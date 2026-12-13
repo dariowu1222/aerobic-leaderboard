@@ -108,7 +108,7 @@ label.f{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px;font-wei
 .rank.r2{background:#cfd8dc;color:#263238;border-color:#cfd8dc}
 .rank.r3{background:#e09a6c;color:#3a1e08;border-color:#e09a6c}
 .row .who{flex:1;min-width:0}
-.row .name{font-weight:900;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .name{font-weight:900;font-size:16px;line-height:1.45;overflow-wrap:anywhere}
 .row .meta{color:var(--mut);font-size:12.5px;margin-top:2px;line-height:1.5}
 .row .pts{text-align:right;flex:none}
 .row .pts .n{font-size:21px;font-weight:900;color:var(--mint);font-variant-numeric:tabular-nums}
@@ -143,7 +143,7 @@ ol.steps b{color:var(--mint)}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(8,28,37,.96);
   border-top:1px solid var(--line);backdrop-filter:blur(10px);
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-.tabbar-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);height:var(--tabh)}
+.tabbar-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--tabh)}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   color:var(--dim);font-size:12px;font-weight:700;min-height:var(--tabh)}
 .tab svg{width:23px;height:23px}
@@ -160,6 +160,65 @@ details.fold>summary{font-size:16px;font-weight:900;cursor:pointer;list-style:no
 details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary .chev{color:var(--mint);font-size:13px;font-weight:700;flex:none}
 details.fold[open]>summary{margin-bottom:4px}
+/* avatar + frames + title plates */
+.ava{position:relative;width:48px;height:48px;flex:none}
+.ava .face{position:absolute;inset:3px;border-radius:50%;background:linear-gradient(150deg,#1b4a5e,#0e2a36);
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;color:var(--ink);
+  border:2px solid rgba(255,255,255,.14)}
+.ava.frame_silver .face{border:3px solid #d7dee3;box-shadow:0 0 0 2px #8fa3ad,0 0 10px rgba(215,222,227,.45)}
+.ava.frame_gold .face{border:3px solid #ffd34d;box-shadow:0 0 0 2px #b8860b,0 0 12px rgba(255,211,77,.55)}
+.ava.frame_crown .face{border:3px solid #ffd34d;box-shadow:0 0 0 2px #ff9d2e,0 0 16px rgba(255,184,77,.75)}
+.ava .crown{position:absolute;top:-11px;left:50%;transform:translateX(-50%) rotate(-8deg);width:24px;height:24px;color:#ffd34d;z-index:2}
+.ava .rk{position:absolute;right:-3px;bottom:-3px;min-width:21px;height:21px;border-radius:999px;padding:0 4px;
+  background:var(--bg2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:900;z-index:2}
+.ava .rk.r1{background:var(--amber);color:#3a2400;border-color:var(--amber)}
+.ava .rk.r2{background:#cfd8dc;color:#263238;border-color:#cfd8dc}
+.ava .rk.r3{background:#e09a6c;color:#3a1e08;border-color:#e09a6c}
+.plate{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;margin-left:7px;
+  font-size:12px;font-weight:900;vertical-align:2px;white-space:nowrap}
+.plate svg{width:13px;height:13px;flex:none}
+.plate.title_walker{background:rgba(46,230,168,.16);color:#7df0c6;border:1px solid rgba(46,230,168,.5)}
+.plate.title_vitality{background:rgba(255,150,60,.16);color:#ffc48a;border:1px solid rgba(255,150,60,.55)}
+.plate.title_champion{background:linear-gradient(120deg,#ffd34d,#ffb84d);color:#4a2c00;border:1px solid #ffd34d}
+/* coins + shop */
+.coin-ic{width:22px;height:22px;flex:none;vertical-align:-5px}
+.shop-banner{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:14px;
+  background:linear-gradient(150deg,#3a2c08,#0e2a36);border:1px solid rgba(255,184,77,.45);
+  border-radius:22px;padding:15px 16px;color:var(--ink)}
+.shop-banner .bal{flex:1;min-width:0}
+.shop-banner .bal .k{font-size:13px;color:#ffdf9e;font-weight:700}
+.shop-banner .bal .v{font-size:27px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+.shop-banner .go{background:var(--amber);color:#3a2400;font-weight:900;border-radius:999px;padding:12px 20px;font-size:16px;flex:none}
+.coin-hero{background:linear-gradient(150deg,#3a2c08,#0e2a36);border:1px solid rgba(255,184,77,.45);
+  border-radius:24px;padding:18px;margin-top:14px;text-align:center}
+.coin-hero .k{font-size:15px;color:#ffdf9e;font-weight:700}
+.coin-hero .v{font-size:clamp(44px,13vw,58px);font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
+.coin-hero .rule{color:#ffe9bd;font-size:14.5px;line-height:1.7;margin:6px 0 0}
+.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.shop-item{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);
+  border-radius:20px;padding:16px 12px 14px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.shop-item.equipped{border-color:rgba(255,184,77,.65)}
+.shop-item .prev{min-height:58px;display:flex;align-items:center;justify-content:center}
+.shop-item .prev .ava{width:56px;height:56px}
+.shop-item .prev .ava .face{font-size:22px}
+.shop-item .prev .plate{margin-left:0;font-size:15px;padding:6px 16px}
+.shop-item .prev .plate svg{width:16px;height:16px}
+.shop-item .nm{font-size:18px;font-weight:900;margin-top:8px}
+.shop-item .pr{color:var(--amber);font-size:16px;font-weight:900;margin-top:3px;font-variant-numeric:tabular-nums}
+.shop-item .act{margin-top:12px;width:100%}
+.shop-item .act .btn{width:100%;padding:13px 6px;font-size:16.5px;min-height:50px}
+.shop-item .unequip{margin-top:6px;color:var(--mut);font-size:13.5px;font-weight:700;padding:8px 12px;min-height:38px}
+.btn-amber{background:var(--amber);color:#3a2400}
+.btn-confirm{background:var(--red);color:#3a0a0a}
+.ledger{margin-top:4px}
+.ledger .li{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14.5px}
+.ledger .li:last-child{border-bottom:0}
+.ledger .why{flex:1;min-width:0}
+.ledger .why .when{color:var(--dim);font-size:12px;margin-top:1px}
+.ledger .amt{font-weight:900;font-variant-numeric:tabular-nums}
+.ledger .amt.plus{color:var(--amber)}
+.ledger .amt.minus{color:var(--mut)}
 @media (max-height:700px){
   .start-btn{width:min(38vw,150px)} .start-btn .big{font-size:27px} .start-btn svg{width:40px;height:40px}
   .hero h2{font-size:24px} .qa{min-height:64px;padding:10px 2px 8px}
@@ -203,6 +262,13 @@ details.fold[open]>summary{margin-bottom:4px}
         <button class="btn btn-ghost" data-goto="upload">手動填步數</button>
       </div>
     </div>
+
+    <!-- 金幣商店入口 -->
+    <button class="shop-banner" data-goto="shop" aria-label="前往金幣商店">
+      <svg class="coin-ic" style="width:38px;height:38px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffb84d" stroke="#b8860b" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#b8860b" stroke-width="1.4"/><text x="12" y="15.6" text-anchor="middle" font-size="8.5" font-weight="900" fill="#7a5200">金</text></svg>
+      <span class="bal"><span class="k">我的金幣</span><br><span class="v" id="home-coins">--</span></span>
+      <span class="go">去商店</span>
+    </button>
 
     <!-- 騎車 GPS -->
     <div class="cycle-head">
@@ -269,8 +335,51 @@ details.fold[open]>summary{margin-bottom:4px}
         <tr><td>步數</td><td>每 1,000 步 = 2 分（上限 20）</td></tr>
         <tr><td>騎車 GPS 即時記錄</td><td>全分</td></tr>
         <tr><td>捷徑／手動上傳</td><td>七折</td></tr>
+        <tr><td>每日前五名金幣</td><td>50 / 40 / 30 / 20 / 10</td></tr>
+        <tr><td>每週前五名金幣</td><td>200 / 160 / 120 / 80 / 50</td></tr>
+        <tr><td>單日一萬步、累計十萬步</td><td>各 +100 金幣</td></tr>
       </table>
-      <p class="note">公平積分不比卡路里，體重不會出現在排行榜上。同一天的上傳以最後一次為準（覆寫當日紀錄），所以捷徑每天傳的是「今日總量」，不是增量。</p>
+      <p class="note">每日前五名、每週前五名自動發金幣，不用按領取，隔天打開排行榜就入帳。金幣可以到「商店」換頭像框和稱號牌，排行榜名字旁大家都看得到。公平積分不比卡路里，體重不會出現在排行榜上。同一天的上傳以最後一次為準（覆寫當日紀錄），所以捷徑每天傳的是「今日總量」，不是增量。</p>
+    </div>
+  </section>
+
+  <!-- ===== 商店 ===== -->
+  <section class="view" id="view-shop">
+    <div class="top"><h1>金幣商店<span class="dot">.</span></h1>
+      <button class="refresh" id="shop-refresh">重新整理</button></div>
+
+    <div class="coin-hero">
+      <div class="k">我的金幣</div>
+      <div class="v"><svg class="coin-ic" style="width:40px;height:40px;vertical-align:-6px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffb84d" stroke="#b8860b" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#b8860b" stroke-width="1.4"/><text x="12" y="15.6" text-anchor="middle" font-size="8.5" font-weight="900" fill="#7a5200">金</text></svg> <span id="shop-coins">--</span></div>
+      <p class="rule">每日前五名、每週前五名自動發金幣，不用按領取。<br>買了自動裝上，排行榜名字旁大家都看得到。</p>
+    </div>
+
+    <div class="card hidden" id="shop-join-hint">
+      <h3>還沒加入</h3>
+      <p class="sub">先回大廳取暱稱、輸入邀請碼加入，才能賺金幣買頭像框和稱號牌。</p>
+      <button class="btn btn-mint btn-block" data-goto="home">回大廳加入</button>
+    </div>
+
+    <div id="shop-body" class="hidden">
+      <div class="cycle-head">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3.2"/><path d="M5.5 19c1.4-2.4 3.8-3.6 6.5-3.6s5.1 1.2 6.5 3.6"/></svg>
+        <div><h3>頭像框</h3><p>套在排行榜頭像外圈，越貴越亮。</p></div>
+      </div>
+      <div class="shop-grid" id="shop-frames"></div>
+
+      <div class="cycle-head">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><path d="m12 9.2 1 2 2.2.3-1.6 1.6.4 2.2-2-1-2 1 .4-2.2-1.6-1.6 2.2-.3 1-2Z"/></svg>
+        <div><h3>稱號牌</h3><p>掛在排行榜名字旁邊。</p></div>
+      </div>
+      <div class="shop-grid" id="shop-titles"></div>
+
+      <div class="msg" id="shop-msg"></div>
+
+      <div class="card">
+        <h3>最近的金幣紀錄</h3>
+        <div class="ledger" id="shop-ledger"><div class="empty">載入中…</div></div>
+        <p class="note">每日獎勵隔天入帳、每週獎勵下週入帳，打開排行榜或商店就會自動結算。單日走一萬步、累計十萬步，各送 100 金幣。</p>
+      </div>
     </div>
   </section>
 
@@ -420,6 +529,9 @@ details.fold[open]>summary{margin-bottom:4px}
     <button class="tab" data-tab="board">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg>排行榜
     </button>
+    <button class="tab" data-tab="shop">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/></svg>商店
+    </button>
     <button class="tab" data-tab="shortcut">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg>捷徑
     </button>
@@ -478,7 +590,14 @@ var ERR_ZH = {
   future_date: "不能上傳未來的日期喔。",
   save_failed: "伺服器儲存失敗，稍後再試一次。",
   query_failed: "排行榜讀取失敗，稍後再試。",
-  create_failed: "加入失敗，稍後再試一次。"
+  create_failed: "加入失敗，稍後再試一次。",
+  not_enough: "金幣不夠，多走幾天、拚進前五名就有了。",
+  already_owned: "這件你已經有了，直接換上就好。",
+  no_item: "找不到這件商品，重新整理商店再試。",
+  not_owned: "這件還沒買，先購買才能換上。",
+  buy_failed: "購買失敗，稍後再試一次。",
+  equip_failed: "換裝失敗，稍後再試一次。",
+  bad_action: "操作不正確，重新整理商店再試。"
 };
 function api(path, opts){
   opts = opts || {};
@@ -504,7 +623,7 @@ function api(path, opts){
 }
 
 /* ---------- tabs ---------- */
-var TABS = ["home","board","shortcut","me"];
+var TABS = ["home","board","shop","shortcut","me"];
 function goto(tab){
   if (tab === "upload") {
     TABS.forEach(function(t){ $("view-"+t).classList.remove("on"); });
@@ -517,6 +636,7 @@ function goto(tab){
       b.classList.toggle("on", b.getAttribute("data-tab") === tab);
     });
     if (tab === "board") loadBoard();
+    if (tab === "shop") loadShop();
     if (tab === "home") loadToday();
   }
   window.scrollTo(0,0);
@@ -561,6 +681,8 @@ function renderPlayer(){
   $("install-join-hint").classList.toggle("hidden", joined);
   $("me-detail").classList.toggle("hidden", !joined);
   $("me-leave-card").classList.toggle("hidden", !joined);
+  $("shop-join-hint").classList.toggle("hidden", joined);
+  if (!joined) { $("shop-body").classList.add("hidden"); $("home-coins").textContent = "--"; $("shop-coins").textContent = "--"; }
   if (joined) {
     $("top-pill").innerHTML = "玩家 <b>" + esc(p.nickname) + "</b>";
     $("hero-title").textContent = "今天動起來，" + p.nickname;
@@ -609,6 +731,33 @@ $("join-btn").addEventListener("click", function(){
     .then(function(){ btn.disabled = false; btn.textContent = "加入"; });
 });
 
+/* ---------- frames & title plates ---------- */
+var ITEM_LABEL = {
+  frame_silver: "銀框", frame_gold: "金框", frame_crown: "皇冠框",
+  title_walker: "健走達人", title_vitality: "活力滿滿", title_champion: "冠軍"
+};
+var STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z"/></svg>';
+var CROWN_SVG = '<svg class="crown" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18l-1.6-9.5L14 13l-2-7-2 7-5.4-4.5L3 18Zm0 2h18v1.6H3V20Z"/></svg>';
+function initialOf(name){
+  var s = String(name || "玩").trim();
+  return s ? s.charAt(0).toUpperCase() : "玩";
+}
+function avatarHtml(name, frame, rankIdx){
+  var f = ITEM_LABEL[frame] && frame.indexOf("frame_") === 0 ? " " + frame : "";
+  var rk = "";
+  if (rankIdx != null) {
+    var medal = rankIdx === 0 ? "🥇" : rankIdx === 1 ? "🥈" : rankIdx === 2 ? "🥉" : String(rankIdx + 1);
+    rk = '<span class="rk r' + (rankIdx + 1) + '">' + medal + "</span>";
+  }
+  return '<div class="ava' + f + '">' +
+    (frame === "frame_crown" ? CROWN_SVG : "") +
+    '<div class="face">' + esc(initialOf(name)) + "</div>" + rk + "</div>";
+}
+function plateHtml(title){
+  if (!title || !ITEM_LABEL[title] || title.indexOf("title_") !== 0) return "";
+  return '<span class="plate ' + title + '">' + STAR_SVG + esc(ITEM_LABEL[title]) + "</span>";
+}
+
 /* ---------- leaderboard ---------- */
 var lbRange = "week";
 function setRange(r){
@@ -635,10 +784,9 @@ function loadBoard(){
     var me = getPlayer();
     box.innerHTML = rows.map(function(r, i){
       var isMe = me && r.nickname === me.nickname;
-      var medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i+1);
       return '<div class="row' + (isMe ? " me" : "") + '">' +
-        '<div class="rank r' + (i+1) + '">' + medal + "</div>" +
-        '<div class="who"><div class="name">' + esc(r.nickname) +
+        avatarHtml(r.nickname, r.frame, i) +
+        '<div class="who"><div class="name">' + esc(r.nickname) + plateHtml(r.title) +
           (isMe ? '<span class="me-tag">我</span>' : "") + "</div>" +
         '<div class="meta">走 ' + Number(r.walk_km).toFixed(1) + " km · 騎 " +
           Number(r.cycle_km).toFixed(1) + " km · " +
@@ -660,6 +808,7 @@ function loadToday(){
     $("today-meta").textContent = "加入後設定捷徑，每天 23:59 自動把健康 App 的步數送上排行榜，完全不用動手。";
     return;
   }
+  loadCoins();
   api("/leaderboard?range=today").then(function(data){
     var rows = data.rows || [], idx = -1;
     for (var i = 0; i < rows.length; i++) if (rows[i].nickname === p.nickname) { idx = i; break; }
@@ -837,6 +986,174 @@ function uploadGps(result){
       showMsg("gps-msg", result._label + "。上傳失敗：" + e.message);
     });
 }
+
+/* ---------- shop ---------- */
+var shopState = null;
+var confirmBuyKey = null, confirmTimer = null;
+var COIN_SVG = '<svg class="coin-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffb84d" stroke="#b8860b" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#b8860b" stroke-width="1.4"/><text x="12" y="15.6" text-anchor="middle" font-size="8.5" font-weight="900" fill="#7a5200">金</text></svg>';
+
+function setCoins(n){
+  var v = Number(n);
+  var text = isFinite(v) ? v.toLocaleString() : "--";
+  $("home-coins").textContent = text;
+  $("shop-coins").textContent = text;
+}
+function loadCoins(){
+  var p = getPlayer();
+  if (!p || !p.token) return;
+  api("/shop", { token: p.token }).then(function(data){
+    shopState = data; setCoins(data.coins);
+  }).catch(function(){ /* 大廳金幣讀不到就維持 --，不擋其他功能 */ });
+}
+function reasonZh(reason){
+  if (reason === "daily_top5") return "每日前五名獎勵";
+  if (reason === "weekly_top5") return "每週前五名獎勵";
+  if (reason === "title_10000_steps") return "成就：單日一萬步";
+  if (reason === "title_100k_total") return "成就：累計十萬步";
+  if (reason && reason.indexOf("buy:") === 0) {
+    var k = reason.slice(4);
+    return "購買「" + (ITEM_LABEL[k] || k) + "」";
+  }
+  return reason || "金幣變動";
+}
+function shopItemHtml(item){
+  var p = getPlayer();
+  var owned = shopState.owned.indexOf(item.item_key) >= 0;
+  var equipped = item.kind === "frame"
+    ? shopState.equipped_frame === item.item_key
+    : shopState.equipped_title === item.item_key;
+  var afford = Number(shopState.coins) >= Number(item.price);
+  var preview = item.kind === "frame"
+    ? avatarHtml(p ? p.nickname : "玩", item.item_key, null)
+    : plateHtml(item.item_key);
+  var action;
+  if (equipped) {
+    action = '<button class="btn btn-ghost" disabled>使用中 ✓</button>' +
+      '<button class="unequip" data-unequip="' + esc(item.kind) + '">卸下</button>';
+  } else if (owned) {
+    action = '<button class="btn btn-mint" data-equip="' + esc(item.item_key) + '" data-kind="' + esc(item.kind) + '">換上</button>';
+  } else if (!afford) {
+    var lack = Number(item.price) - Number(shopState.coins);
+    action = '<button class="btn btn-ghost" data-lack="' + lack + '">還差 ' + lack.toLocaleString() + " 金幣</button>";
+  } else if (confirmBuyKey === item.item_key) {
+    action = '<button class="btn btn-confirm" data-buy="' + esc(item.item_key) + '">確定購買？</button>';
+  } else {
+    action = '<button class="btn btn-amber" data-buy="' + esc(item.item_key) + '">購買</button>';
+  }
+  return '<div class="shop-item' + (equipped ? " equipped" : "") + '">' +
+    '<div class="prev">' + preview + "</div>" +
+    '<div class="nm">' + esc(item.label || ITEM_LABEL[item.item_key] || item.item_key) + "</div>" +
+    '<div class="pr">' + COIN_SVG + " " + Number(item.price).toLocaleString() + " 金幣</div>" +
+    '<div class="act">' + action + "</div></div>";
+}
+function renderShop(){
+  if (!shopState) return;
+  setCoins(shopState.coins);
+  $("shop-body").classList.remove("hidden");
+  var frames = [], titles = [];
+  (shopState.items || []).forEach(function(it){
+    (it.kind === "frame" ? frames : titles).push(it);
+  });
+  $("shop-frames").innerHTML = frames.map(shopItemHtml).join("");
+  $("shop-titles").innerHTML = titles.map(shopItemHtml).join("");
+  var recent = shopState.recent || [];
+  $("shop-ledger").innerHTML = recent.length ? recent.map(function(r){
+    var amt = Number(r.amount) || 0;
+    var when = r.period_key && r.period_key !== "once" ? r.period_key : "";
+    return '<div class="li"><div class="why">' + esc(reasonZh(r.reason)) +
+      (when ? '<div class="when">' + esc(when) + "</div>" : "") + "</div>" +
+      '<div class="amt ' + (amt >= 0 ? "plus" : "minus") + '">' +
+      (amt >= 0 ? "+" : "") + amt.toLocaleString() + " 金幣</div></div>";
+  }).join("") : '<div class="empty">還沒有金幣紀錄。每日前五名、每週前五名自動發金幣，明天打開就入帳。</div>';
+}
+function loadShop(){
+  var p = getPlayer();
+  hideMsg("shop-msg");
+  if (!p || !p.token) {
+    $("shop-body").classList.add("hidden");
+    $("shop-join-hint").classList.remove("hidden");
+    return;
+  }
+  $("shop-join-hint").classList.add("hidden");
+  if (!shopState) {
+    $("shop-frames").innerHTML = '<div class="empty">載入中…</div>';
+    $("shop-titles").innerHTML = "";
+    $("shop-body").classList.remove("hidden");
+  }
+  api("/shop", { token: p.token }).then(function(data){
+    shopState = data; renderShop();
+  }).catch(function(e){
+    showMsg("shop-msg", e.message);
+  });
+}
+$("shop-refresh").addEventListener("click", loadShop);
+
+function shopPost(body){
+  var p = getPlayer();
+  return api("/shop", { method: "POST", token: p.token, body: body });
+}
+function afterShopChange(text){
+  confirmBuyKey = null;
+  toast(text);
+  loadShop();
+}
+document.querySelectorAll("#shop-frames, #shop-titles").forEach(function(grid){
+  grid.addEventListener("click", function(ev){
+    var btn = ev.target.closest("button");
+    if (!btn || btn.disabled) return;
+    hideMsg("shop-msg");
+    if (btn.hasAttribute("data-lack")) {
+      showMsg("shop-msg", "還差 " + Number(btn.getAttribute("data-lack")).toLocaleString() +
+        " 金幣。每日前五名、每週前五名自動發金幣，多走幾天就夠了。");
+      return;
+    }
+    if (btn.hasAttribute("data-buy")) {
+      var key = btn.getAttribute("data-buy");
+      if (confirmBuyKey !== key) {
+        confirmBuyKey = key;
+        renderShop();
+        clearTimeout(confirmTimer);
+        confirmTimer = setTimeout(function(){
+          if (confirmBuyKey === key) { confirmBuyKey = null; renderShop(); }
+        }, 4000);
+        return;
+      }
+      clearTimeout(confirmTimer);
+      btn.disabled = true; btn.textContent = "購買中…";
+      shopPost({ action: "buy", item_key: key }).then(function(data){
+        if (data && data.ok) {
+          afterShopChange("買好了，已經自動裝上！去排行榜看看");
+        } else {
+          confirmBuyKey = null;
+          showMsg("shop-msg", ERR_ZH[data && data.error] || "購買失敗，稍後再試一次。");
+          loadShop();
+        }
+      }).catch(function(e){
+        confirmBuyKey = null;
+        showMsg("shop-msg", e.message);
+        loadShop();
+      });
+      return;
+    }
+    if (btn.hasAttribute("data-equip")) {
+      btn.disabled = true; btn.textContent = "換裝中…";
+      shopPost({ action: "equip", kind: btn.getAttribute("data-kind"),
+                 item_key: btn.getAttribute("data-equip") }).then(function(data){
+        if (data && data.ok) afterShopChange("換好了！排行榜名字旁看得到");
+        else { showMsg("shop-msg", ERR_ZH[data && data.error] || "換裝失敗，稍後再試一次。"); loadShop(); }
+      }).catch(function(e){ showMsg("shop-msg", e.message); loadShop(); });
+      return;
+    }
+    if (btn.hasAttribute("data-unequip")) {
+      btn.disabled = true;
+      shopPost({ action: "equip", kind: btn.getAttribute("data-unequip"), item_key: null })
+        .then(function(data){
+          if (data && data.ok) afterShopChange("已卸下");
+          else { showMsg("shop-msg", ERR_ZH[data && data.error] || "卸下失敗，稍後再試一次。"); loadShop(); }
+        }).catch(function(e){ showMsg("shop-msg", e.message); loadShop(); });
+    }
+  });
+});
 
 /* ---------- me ---------- */
 $("me-weight").value = getWeight();
