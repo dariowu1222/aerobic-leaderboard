@@ -55,13 +55,20 @@ label.f{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px;font-wei
 .msg.on{display:block}
 .msg.err{background:rgba(255,122,122,.12);color:#ffb3b3;border:1px solid rgba(255,122,122,.35)}
 .msg.ok{background:rgba(46,230,168,.12);color:#a9f5d8;border:1px solid rgba(46,230,168,.35)}
-/* mode + start */
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.mode{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 8px;
-  font-size:17px;font-weight:900;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px}
-.mode svg{width:24px;height:24px}
-.mode.on{background:var(--mint);color:#04231a;border-color:var(--mint)}
-.mode-note{text-align:center;color:var(--mut);font-size:13px;line-height:1.6;margin:10px 4px 0}
+/* today steps */
+.today-card{background:linear-gradient(160deg,#11402f,#0e2a36);border:1px solid rgba(46,230,168,.35);
+  border-radius:24px;padding:18px;margin-top:16px}
+.today-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.today-top .lab{font-size:14px;font-weight:900;color:var(--mint)}
+.today-steps{font-size:clamp(44px,13vw,60px);font-weight:900;line-height:1.1;margin-top:6px;font-variant-numeric:tabular-nums}
+.today-steps .unit{font-size:18px;color:var(--mut);font-weight:700;margin-left:6px}
+.today-meta{color:var(--mut);font-size:13.5px;line-height:1.65;margin:4px 0 0}
+.today-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.today-actions .btn{padding:12px 8px}
+.cycle-head{display:flex;align-items:center;gap:10px;margin-top:22px}
+.cycle-head svg{width:26px;height:26px;color:var(--mint);flex:none}
+.cycle-head h3{margin:0;font-size:17px;font-weight:900}
+.cycle-head p{margin:2px 0 0;color:var(--mut);font-size:13px;line-height:1.55}
 .start-zone{display:flex;flex-direction:column;align-items:center;margin-top:14px}
 .start-btn{width:min(46vw,196px);aspect-ratio:1;border-radius:50%;background:var(--mint);color:#04231a;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
@@ -171,7 +178,7 @@ details.fold[open]>summary{margin-bottom:4px}
 
     <div class="hero">
       <h2 id="hero-title">今天動起來</h2>
-      <p id="hero-sub">走路、騎車都能上榜，跟朋友比積分，不比體重。</p>
+      <p id="hero-sub">步數以健康 App 為準，捷徑每天自動上傳。跟朋友比積分，不比體重。</p>
     </div>
 
     <!-- 未加入 -->
@@ -186,24 +193,28 @@ details.fold[open]>summary{margin-bottom:4px}
       <div class="msg" id="join-msg"></div>
     </div>
 
-    <!-- 模式 + GPS -->
-    <div class="modes" role="tablist" aria-label="運動模式">
-      <button class="mode on" id="mode-walk">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.4C4 11 5.6 9.8 7 8.6c.9-.8 1.5-1.9 1.7-3.1L9 3.5c.1-.8 1.2-1 1.6-.3l1.6 3c.3.6.2 1.3-.2 1.9L9.6 11c-.4.5-.6 1.1-.6 1.8V16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M13.5 20.5c2.8.6 5.5-.3 6.5-2.2.5-1-.3-2-1.4-2.1l-3.4-.3c-.8-.1-1.5.4-1.8 1.1l-.7 1.9c-.3.7.1 1.5.8 1.6Z"/></svg>
-        走路模式
-      </button>
-      <button class="mode" id="mode-cycle">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h6l3.5 8M9 9 8 5.5H6.2M15 9l-1.6-3.5h-2"/></svg>
-        腳踏車模式
-      </button>
+    <!-- 今日步數 -->
+    <div class="today-card">
+      <div class="today-top"><span class="lab">今日步數（健康 App）</span><span class="pill" id="today-rank">尚未上榜</span></div>
+      <div class="today-steps"><span id="today-steps">--</span><span class="unit">步</span></div>
+      <p class="today-meta" id="today-meta">加入後設定捷徑，每天 23:59 自動把健康 App 的步數送上排行榜，完全不用動手。</p>
+      <div class="today-actions">
+        <button class="btn btn-mint" data-goto="shortcut">捷徑自動上傳</button>
+        <button class="btn btn-ghost" data-goto="upload">手動填步數</button>
+      </div>
     </div>
-    <p class="mode-note" id="mode-note">有效速度上限 8 km/h，超過的路段不計分（防搭車作弊）。</p>
+
+    <!-- 騎車 GPS -->
+    <div class="cycle-head">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h6l3.5 8M9 9 8 5.5H6.2M15 9l-1.6-3.5h-2"/></svg>
+      <div><h3>騎車記錄</h3><p>捷徑不讀騎車距離，騎車用 GPS 記錄（全分），或手動填公里。</p></div>
+    </div>
 
     <div class="start-zone">
-      <button class="start-btn" id="start-btn" aria-label="開始或結束 GPS 記錄">
-        <svg id="start-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-2.4C4 11 5.6 9.8 7 8.6c.9-.8 1.5-1.9 1.7-3.1L9 3.5c.1-.8 1.2-1 1.6-.3l1.6 3c.3.6.2 1.3-.2 1.9L9.6 11c-.4.5-.6 1.1-.6 1.8V16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M13.5 20.5c2.8.6 5.5-.3 6.5-2.2.5-1-.3-2-1.4-2.1l-3.4-.3c-.8-.1-1.5.4-1.8 1.1l-.7 1.9c-.3.7.1 1.5.8 1.6Z"/></svg>
+      <button class="start-btn" id="start-btn" aria-label="開始或結束騎車 GPS 記錄">
+        <svg id="start-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h6l3.5 8M9 9 8 5.5H6.2M15 9l-1.6-3.5h-2"/></svg>
         <span class="big" id="start-label">開始</span>
-        <span class="small" id="start-sub">GPS 前景追蹤</span>
+        <span class="small" id="start-sub">騎車 GPS 記錄</span>
       </button>
 
       <div class="live" id="live">
@@ -213,7 +224,7 @@ details.fold[open]>summary{margin-bottom:4px}
           <div class="stat"><div class="v" id="lv-time">00:00</div><div class="k">時間</div></div>
           <div class="stat"><div class="v" id="lv-kcal">0</div><div class="k">消耗 kcal</div></div>
         </div>
-        <p class="warn" id="lv-warn">保持螢幕開啟，鎖屏或切到背景定位會中斷。</p>
+        <p class="warn" id="lv-warn">騎車不要看手機，到了再按結束。鎖屏定位會中斷。</p>
       </div>
       <div class="msg" id="gps-msg" style="width:100%"></div>
     </div>
@@ -256,7 +267,7 @@ details.fold[open]>summary{margin-bottom:4px}
         <tr><td>走路</td><td>1 km = 10 分</td></tr>
         <tr><td>騎車</td><td>1 km = 4 分</td></tr>
         <tr><td>步數</td><td>每 1,000 步 = 2 分（上限 20）</td></tr>
-        <tr><td>GPS 即時記錄</td><td>全分</td></tr>
+        <tr><td>騎車 GPS 即時記錄</td><td>全分</td></tr>
         <tr><td>捷徑／手動上傳</td><td>七折</td></tr>
       </table>
       <p class="note">公平積分不比卡路里，體重不會出現在排行榜上。同一天的上傳以最後一次為準（覆寫當日紀錄），所以捷徑每天傳的是「今日總量」，不是增量。</p>
@@ -268,7 +279,7 @@ details.fold[open]>summary{margin-bottom:4px}
     <div class="top"><h1>手動上傳<span class="dot">.</span></h1></div>
     <div class="card" id="upload-card">
       <h3>今日成績</h3>
-      <p class="sub">打開 iPhone「健康」App 看今日步數與距離，填進來就好。手動上傳積分打七折；想全分就用大廳的 GPS 模式，或設定捷徑自動上傳。</p>
+      <p class="sub">打開 iPhone「健康」App 看今日步數與距離，填進來就好。手動上傳積分打七折；步數平常靠捷徑自動上傳就好，騎車想拿全分就用大廳的 GPS 騎車記錄。</p>
       <label class="f" for="up-date">日期</label>
       <input type="date" id="up-date">
       <div class="grid3">
@@ -387,7 +398,7 @@ details.fold[open]>summary{margin-bottom:4px}
     </div>
     <div class="card">
       <h3>卡路里計算</h3>
-      <p class="sub">GPS 模式即時估算消耗：走路用 ACSM 公式（VO₂ = 3.5 + 0.1×速度），騎車用 2024 Compendium 的 MET 分段。體重只存在這台手機、不上傳、不上榜。</p>
+      <p class="sub">騎車 GPS 記錄即時估算消耗，用 2024 Compendium 的 MET 分段。體重只存在這台手機、不上傳、不上榜。</p>
       <label class="f" for="me-weight">體重 kg（本機）</label>
       <input type="number" id="me-weight" inputmode="decimal" min="30" max="200" step="0.1" placeholder="70">
       <button class="btn btn-ghost btn-block" id="me-weight-btn">儲存體重</button>
@@ -506,6 +517,7 @@ function goto(tab){
       b.classList.toggle("on", b.getAttribute("data-tab") === tab);
     });
     if (tab === "board") loadBoard();
+    if (tab === "home") loadToday();
   }
   window.scrollTo(0,0);
 }
@@ -552,7 +564,7 @@ function renderPlayer(){
   if (joined) {
     $("top-pill").innerHTML = "玩家 <b>" + esc(p.nickname) + "</b>";
     $("hero-title").textContent = "今天動起來，" + p.nickname;
-    $("hero-sub").textContent = "GPS 記錄全分，捷徑與手動上傳七折。本週拚到第幾名？";
+    $("hero-sub").textContent = "步數靠捷徑自動上傳，騎車用 GPS 記錄。本週拚到第幾名？";
     $("sc-token").textContent = p.token;
     $("sc-url").textContent = BASE + "/upload";
     $("sc-auth").textContent = "Bearer " + p.token;
@@ -564,7 +576,7 @@ function renderPlayer(){
   } else {
     $("top-pill").textContent = "尚未加入";
     $("hero-title").textContent = "今天動起來";
-    $("hero-sub").textContent = "走路、騎車都能上榜，跟朋友比積分，不比體重。";
+    $("hero-sub").textContent = "步數以健康 App 為準，捷徑每天自動上傳。跟朋友比積分，不比體重。";
     $("me-name").textContent = "尚未加入";
     $("me-sub").textContent = "回大廳取暱稱、輸入邀請碼加入排行榜。";
   }
@@ -583,7 +595,7 @@ $("join-btn").addEventListener("click", function(){
   api("/join", { method:"POST", body:{ invite_code: code, nickname: nick } })
     .then(function(data){
       setPlayer({ player_id: data.player_id, nickname: data.nickname, token: data.upload_token });
-      renderPlayer();
+      renderPlayer(); loadToday();
       toast("歡迎加入，" + data.nickname + "！");
       if (pendingGps) {
         var g = pendingGps; pendingGps = null;
@@ -638,6 +650,35 @@ function loadBoard(){
   });
 }
 
+
+/* ---------- today summary (home) ---------- */
+function loadToday(){
+  var p = getPlayer();
+  if (!p || !p.token) {
+    $("today-steps").textContent = "--";
+    $("today-rank").textContent = "尚未加入";
+    $("today-meta").textContent = "加入後設定捷徑，每天 23:59 自動把健康 App 的步數送上排行榜，完全不用動手。";
+    return;
+  }
+  api("/leaderboard?range=today").then(function(data){
+    var rows = data.rows || [], idx = -1;
+    for (var i = 0; i < rows.length; i++) if (rows[i].nickname === p.nickname) { idx = i; break; }
+    if (idx < 0) {
+      $("today-steps").textContent = "0";
+      $("today-rank").textContent = "今日尚未上傳";
+      $("today-meta").textContent = "今天還沒有你的紀錄。捷徑會在 23:59 自動上傳健康 App 的步數，也可以先手動填。";
+      return;
+    }
+    var r = rows[idx];
+    $("today-steps").textContent = Number(r.steps).toLocaleString();
+    $("today-rank").textContent = "今日第 " + (idx + 1) + " 名";
+    $("today-meta").textContent = "今日 " + r.points + " 分 · 走 " + Number(r.walk_km).toFixed(1) +
+      " km · 騎 " + Number(r.cycle_km).toFixed(1) + " km。步數以健康 App 為準，捷徑 23:59 自動更新。";
+  }).catch(function(){
+    $("today-meta").textContent = "今日步數讀取失敗，檢查網路後回大廳再試。";
+  });
+}
+
 /* ---------- manual upload ---------- */
 $("up-date").value = todayTaipei();
 $("up-date").max = todayTaipei();
@@ -658,31 +699,15 @@ $("up-btn").addEventListener("click", function(){
     body:{ date:date, steps:steps, walk_km:walk, cycle_km:cycle, source:"manual" } })
     .then(function(data){
       showMsg("up-msg", "上傳成功！今日 " + data.points + " 分（手動七折）。去排行榜看看排名。", true);
-      toast("+" + data.points + " 分");
+      toast("+" + data.points + " 分"); loadToday();
     })
     .catch(function(e){ showMsg("up-msg", e.message); })
     .then(function(){ btn.disabled = false; btn.textContent = "上傳上榜"; });
 });
 
 /* ---------- GPS ---------- */
-var ICON_WALK = '<path d="M4 16v-2.4C4 11 5.6 9.8 7 8.6c.9-.8 1.5-1.9 1.7-3.1L9 3.5c.1-.8 1.2-1 1.6-.3l1.6 3c.3.6.2 1.3-.2 1.9L9.6 11c-.4.5-.6 1.1-.6 1.8V16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M13.5 20.5c2.8.6 5.5-.3 6.5-2.2.5-1-.3-2-1.4-2.1l-3.4-.3c-.8-.1-1.5.4-1.8 1.1l-.7 1.9c-.3.7.1 1.5.8 1.6Z"/>';
-var ICON_CYCLE = '<circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h6l3.5 8M9 9 8 5.5H6.2M15 9l-1.6-3.5h-2"/>';
-var mode = "walk";
-var CAP = { walk: 8, cycle: 35 };
+var CAP_CYCLE = 35; // 騎車有效速度上限（km/h），超過路段不計分
 var track = null;
-
-function setMode(m){
-  if (track) { toast("記錄中不能切換模式，先結束這次記錄"); return; }
-  mode = m;
-  $("mode-walk").classList.toggle("on", m === "walk");
-  $("mode-cycle").classList.toggle("on", m === "cycle");
-  $("start-icon").innerHTML = m === "walk" ? ICON_WALK : ICON_CYCLE;
-  $("mode-note").textContent = m === "walk"
-    ? "有效速度上限 8 km/h，超過的路段不計分（防搭車作弊）。"
-    : "有效速度上限 35 km/h，超過的路段不計分；騎車不要邊騎邊看手機。";
-}
-$("mode-walk").addEventListener("click", function(){ setMode("walk"); });
-$("mode-cycle").addEventListener("click", function(){ setMode("cycle"); });
 
 function haversineKm(a, b){
   var R = 6371, dLat = (b.lat-a.lat)*Math.PI/180, dLon = (b.lon-a.lon)*Math.PI/180;
@@ -690,14 +715,9 @@ function haversineKm(a, b){
     Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
   return 2*R*Math.asin(Math.sqrt(s));
 }
-function kcalEstimate(modeName, km, seconds){
+function kcalEstimate(km, seconds){
   if (km <= 0 || seconds <= 0) return 0;
   var w = getWeight(), hours = seconds/3600, kmh = km/hours;
-  if (modeName === "walk") {
-    var v = kmh*1000/60;                 // m/min
-    var vo2 = 3.5 + 0.1*v;               // ACSM，坡度 0
-    return Math.round(vo2 * w / 1000 * 5 * (seconds/60));
-  }
   var met = kmh < 16 ? 4.0 : kmh < 19 ? 6.8 : kmh < 22 ? 8.0 : 10.0; // 2024 Compendium
   return Math.round(met * w * hours);
 }
@@ -711,7 +731,7 @@ function renderLive(){
   $("lv-dist").textContent = track.km.toFixed(2);
   $("lv-speed").textContent = track.speed.toFixed(1);
   $("lv-time").textContent = fmtTime(sec);
-  $("lv-kcal").textContent = kcalEstimate(track.mode, track.km, Math.max(sec,1));
+  $("lv-kcal").textContent = kcalEstimate(track.km, Math.max(sec,1));
 }
 
 $("start-btn").addEventListener("click", function(){
@@ -721,15 +741,13 @@ $("start-btn").addEventListener("click", function(){
     showMsg("gps-msg", "這個瀏覽器不支援定位，改用手動上傳或捷徑吧。");
     return;
   }
-  track = { mode: mode, km: 0, excludedKm: 0, speed: 0, last: null,
+  track = { km: 0, excludedKm: 0, speed: 0, last: null,
             startAt: Date.now(), watchId: null, timer: null };
   $("start-btn").classList.add("tracking");
   $("start-label").textContent = "結束";
-  $("start-sub").textContent = mode === "walk" ? "走路記錄中" : "騎車記錄中";
+  $("start-sub").textContent = "騎車記錄中";
   $("live").classList.add("on");
-  $("lv-warn").textContent = mode === "cycle"
-    ? "騎車不要看手機，到了再按結束。鎖屏定位會中斷。"
-    : "保持螢幕開啟，鎖屏或切到背景定位會中斷。";
+  $("lv-warn").textContent = "騎車不要看手機，到了再按結束。鎖屏定位會中斷。";
   renderLive();
   track.timer = setInterval(renderLive, 1000);
   track.watchId = navigator.geolocation.watchPosition(onPos, onPosErr,
@@ -746,14 +764,12 @@ function onPos(pos){
     if (dt > 0 && d > 0.002) {                    // 忽略 2m 內抖動
       var kmh = d/(dt/3600);
       track.speed = (c.speed != null && c.speed >= 0) ? c.speed*3.6 : kmh;
-      if (kmh <= CAP[track.mode]) {
+      if (kmh <= CAP_CYCLE) {
         track.km += d;
-        $("lv-warn").textContent = track.mode === "cycle"
-          ? "騎車不要看手機，到了再按結束。鎖屏定位會中斷。"
-          : "保持螢幕開啟，鎖屏或切到背景定位會中斷。";
+        $("lv-warn").textContent = "騎車不要看手機，到了再按結束。鎖屏定位會中斷。";
       } else {
         track.excludedKm += d;
-        $("lv-warn").textContent = "速度 " + kmh.toFixed(0) + " km/h 超過上限，這段不計分。";
+        $("lv-warn").textContent = "速度 " + kmh.toFixed(0) + " km/h 太快，這段不計分。";
       }
       track.last = pt;
     } else if (c.speed != null && c.speed >= 0) {
@@ -777,11 +793,11 @@ function finishTrack(){
   clearInterval(t.timer);
   $("start-btn").classList.remove("tracking");
   $("start-label").textContent = "開始";
-  $("start-sub").textContent = "GPS 前景追蹤";
+  $("start-sub").textContent = "騎車 GPS 記錄";
   $("live").classList.remove("on");
   var sec = Math.floor((Date.now()-t.startAt)/1000);
   var km = Math.round(t.km*100)/100;
-  var kcal = kcalEstimate(t.mode, km, Math.max(sec,1));
+  var kcal = kcalEstimate(km, Math.max(sec,1));
   if (km < 0.05) {
     showMsg("gps-msg", "這次有效距離只有 " + km.toFixed(2) + " km，太短就不上傳了" +
       (t.excludedKm > 0.05 ? "（有 " + t.excludedKm.toFixed(2) + " km 超速不計）" : "") + "。");
@@ -789,11 +805,11 @@ function finishTrack(){
   }
   var result = {
     date: todayTaipei(),
-    steps: t.mode === "walk" ? Math.round(km*1333) : 0,
-    walk_km: t.mode === "walk" ? km : 0,
-    cycle_km: t.mode === "cycle" ? km : 0,
+    steps: 0,
+    walk_km: 0,
+    cycle_km: km,
     source: "gps",
-    _label: (t.mode === "walk" ? "走路 " : "騎車 ") + km.toFixed(2) + " km · " +
+    _label: "騎車 " + km.toFixed(2) + " km · " +
       fmtTime(sec) + " · 約 " + kcal + " kcal" +
       (t.excludedKm > 0.05 ? "（超速排除 " + t.excludedKm.toFixed(2) + " km）" : "")
   };
@@ -815,7 +831,7 @@ function uploadGps(result){
     .then(function(data){
       showMsg("gps-msg", result._label + "。上傳成功，今日 " + data.points +
         " 分（GPS 全分）！注意：這會覆寫今日紀錄，之後捷徑傳今日總量也會覆寫，以最後一次為準。", true);
-      toast("+" + data.points + " 分");
+      toast("+" + data.points + " 分"); loadToday();
     })
     .catch(function(e){
       showMsg("gps-msg", result._label + "。上傳失敗：" + e.message);
@@ -834,7 +850,7 @@ $("me-weight-btn").addEventListener("click", function(){
 });
 $("me-leave").addEventListener("click", function(){
   clearPlayer();
-  renderPlayer();
+  renderPlayer(); loadToday();
   toast("已清除，重新加入吧");
   goto("home");
 });
@@ -842,6 +858,7 @@ $("me-leave").addEventListener("click", function(){
 /* ---------- init ---------- */
 renderPlayer();
 loadBoard();
+loadToday();
 })();
 </script>
 </body>
