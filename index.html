@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.13-3 -->
+<!-- app-version: 2026.12.13-4 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -835,6 +835,46 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 .pod.pod2 .ped{height:70px;background:linear-gradient(180deg,#cfdde6,#9db4c2)}
 .pod.pod3 .ped{height:54px;background:linear-gradient(180deg,#eda97a,#cf7f4a)}
 .pod.me .pname{color:#0b6b4a}
+/* 前三名：像素角色＋寵物靜態站立（3D 快照），微浮動＋閃光，不亂跑 */
+/* 容器比例＝畫布 320x384（5:6），高度由寬度推，角色不拉伸 */
+.pod-fig{position:relative;width:min(100%,116px);aspect-ratio:5/6;margin-bottom:2px}
+.pod.pod1 .pod-fig{width:min(100%,140px)}
+.pod-fig::before{content:"";position:absolute;inset:2% -6% 8%;border-radius:50%;
+  background:radial-gradient(circle at 50% 44%,rgba(255,255,255,.75),rgba(255,255,255,0) 64%)}
+.pod.pod1 .pod-fig::before{background:radial-gradient(circle at 50% 42%,rgba(255,211,77,.6),rgba(255,211,77,0) 64%)}
+.pod-fig canvas{position:relative;z-index:1;width:100%;height:100%;display:block;
+  animation:podFloat 2.6s ease-in-out infinite}
+.pod.pod2 .pod-fig canvas{animation-delay:.35s}
+.pod.pod3 .pod-fig canvas{animation-delay:.7s}
+@keyframes podFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.pod-shadow{position:absolute;left:13%;right:13%;bottom:1px;height:13px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(90,60,20,.34),rgba(90,60,20,0) 70%);
+  animation:podShadow 2.6s ease-in-out infinite}
+.pod.pod2 .pod-shadow{animation-delay:.35s}
+.pod.pod3 .pod-shadow{animation-delay:.7s}
+@keyframes podShadow{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.9);opacity:.65}}
+.pod-fig .rk{position:absolute;right:-2px;bottom:4px;z-index:3;width:32px;height:32px;flex:none;
+  border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:900;background:#fff;border:2px solid rgba(255,255,255,.9);
+  box-shadow:0 4px 10px rgba(90,60,20,.25)}
+.pod-fig .rk.r1{background:#ffd34d}.pod-fig .rk.r2{background:#dfe7ec}.pod-fig .rk.r3{background:#f0b183}
+.pod-fig .crown{position:absolute;top:-9px;left:38%;transform:translateX(-50%) rotate(-9deg);
+  width:38px;height:38px;color:#ffb84d;z-index:3;
+  filter:drop-shadow(0 3px 5px rgba(200,120,20,.45))}
+.pod-fig .spark{position:absolute;z-index:2;pointer-events:none;font-size:15px;line-height:1;
+  color:#ffb84d;text-shadow:0 0 7px rgba(255,184,77,.9);
+  animation:podSpark 1.9s ease-in-out infinite}
+.pod.pod2 .spark{color:#9db4c2;text-shadow:0 0 7px rgba(157,180,194,.9)}
+.pod.pod3 .spark{color:#e09a6c;text-shadow:0 0 7px rgba(224,154,108,.9)}
+.pod-fig .spark.s1{top:9%;left:3%}
+.pod-fig .spark.s2{top:26%;right:1%;font-size:12px;animation-delay:.6s}
+.pod-fig .spark.s3{top:52%;left:-2%;font-size:11px;animation-delay:1.15s}
+@keyframes podSpark{0%,100%{opacity:.15;transform:scale(.6) rotate(0deg)}
+  50%{opacity:1;transform:scale(1.18) rotate(22deg)}}
+@media (prefers-reduced-motion:reduce){
+  .pod-fig canvas,.pod-shadow,.pod-fig .spark{animation:none}
+  .pod-fig .spark{opacity:.85}
+}
 .rows{margin-top:6px}
 .row{background:#fff;border:2px solid #f3e5cb;border-radius:20px;padding:12px 14px;margin-top:10px;
   border-bottom:2px solid #f3e5cb;box-shadow:0 5px 14px rgba(90,60,20,.08)}
@@ -999,10 +1039,8 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 #view-upload .grid2 input{text-align:center;font-size:23px;font-weight:900;padding:16px 6px}
 #view-upload .grid2 label.f{text-align:center;font-size:15.5px}
 .app-ver{text-align:center;color:#b08d5f;font-size:12.5px;font-weight:700;margin:18px 0 0}
-.callout.dup-warn{margin-top:14px;text-align:left}
 /* 未加入時場景縮一點，加入卡輸入框不要被底部功能列遮住 */
 body.not-joined .lobby-scene{height:clamp(300px,42dvh,380px)}
-.sc-done .callout.dup-warn{margin:14px 0 4px}
 
 /* ===== 大廳封面固定一屏：不上下捲，場景高度自適應 =====
    資源列/標題/大圓鈕/底部列全部在一屏內；離開大廳（lobby-on 移除）
@@ -1046,6 +1084,92 @@ body.not-joined .scene-steps .num{font-size:clamp(34px,min(14vw,7dvh),60px)}
   #view-home .hero p{display:none}
   .lobby-hint,.lobby-look-chip{top:9px;padding:6px 11px;font-size:13px}
   .scene-steps{top:32px}
+}
+
+/* ===== 響應式尺寸（不同 iPhone 不失真、不裁切）=====
+   原則：圖形容器固定 aspect-ratio、字體與按鈕用 clamp(vw) 流動縮放、
+   全屏高度用 dvh。320px 小機到 430px Pro Max 都同比例，不拉伸。 */
+html{-webkit-text-size-adjust:100%}
+img,canvas,svg{max-width:100%}
+.wrap{padding-left:clamp(12px,4.2vw,16px);padding-right:clamp(12px,4.2vw,16px)}
+body.lobby-on .wrap{padding-left:clamp(12px,4.2vw,16px);padding-right:clamp(12px,4.2vw,16px)}
+:root{--tabh:clamp(68px,10.5dvh,76px)}
+.tab{font-size:clamp(13px,3.8vw,14.5px)}
+.tab svg{width:clamp(24px,7vw,27px);height:clamp(24px,7vw,27px)}
+.top h1{font-size:clamp(22px,6.4vw,27px)}
+.page-sub{font-size:clamp(13px,3.7vw,14.5px)}
+.page-ic{width:clamp(48px,14vw,56px);height:auto;aspect-ratio:1}
+.page-ic svg{width:clamp(26px,7.5vw,30px);height:clamp(26px,7.5vw,30px)}
+.refresh{font-size:clamp(14px,4vw,15px);padding:10px clamp(12px,4vw,16px)}
+.card{padding:clamp(14px,4.6vw,18px)}
+.card h3{font-size:clamp(17.5px,5vw,19.5px)}
+.btn,#view-home .btn{font-size:clamp(15.5px,4.4vw,17px);
+  min-height:clamp(50px,13.5vw,54px);
+  padding-top:12px;padding-bottom:12px;
+  padding-left:clamp(16px,5.5vw,22px);padding-right:clamp(16px,5.5vw,22px)}
+.seg button,.px-seg button{font-size:clamp(15px,4.4vw,17px);min-height:clamp(46px,12.5vw,50px)}
+input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自動放大 */
+/* 大廳圓鈕：寬高同一個 clamp＋aspect-ratio，矮螢幕用 dvh、窄螢幕用 vw 取小 */
+.dock-main{width:clamp(100px,min(16.5dvh,34vw),132px);height:auto;aspect-ratio:1;
+  font-size:clamp(17px,min(2.7dvh,5.4vw),21px)}
+.dock-side{width:clamp(66px,min(11.5dvh,23vw),88px);height:auto;aspect-ratio:1;
+  font-size:clamp(14px,min(2.2dvh,4.4vw),16.5px)}
+.res-pill{font-size:clamp(14px,4.2vw,15.5px);padding:8px clamp(9px,3vw,12px)}
+.res-ava{width:clamp(34px,9.5vw,40px);height:auto;aspect-ratio:1}
+.start-btn{width:min(46vw,27dvh,196px);aspect-ratio:1}
+.start-btn .big{font-size:clamp(26px,8.5vw,34px)}
+/* 排行榜頒獎台：角色圖 5:6 不拉伸，字體/台高跟著螢幕縮 */
+.podium{padding:clamp(16px,5vw,22px) clamp(6px,2.6vw,10px) 0}
+.podium-in{gap:clamp(4px,1.6vw,6px)}
+.pod-fig{width:min(100%,clamp(92px,29vw,116px));aspect-ratio:5/6}
+.pod.pod1 .pod-fig{width:min(100%,clamp(108px,35vw,140px))}
+.pod-fig canvas{width:100%;height:auto;aspect-ratio:5/6}
+.pod-fig .rk{width:clamp(28px,8.2vw,32px);height:auto;aspect-ratio:1;
+  font-size:clamp(14px,4.2vw,16px)}
+.pod-fig .crown{width:clamp(32px,9.5vw,38px);height:auto;aspect-ratio:1}
+.pod .pname{font-size:clamp(15px,4.4vw,17px)}
+.pod.pod1 .pname{font-size:clamp(17px,5.2vw,20px)}
+.pod .ppts{font-size:clamp(18px,5.6vw,21px)}
+.pod.pod1 .ppts{font-size:clamp(22px,7vw,27px)}
+.pod .pmeta{font-size:clamp(11.5px,3.3vw,12.5px)}
+.pod .ped .no{font-size:clamp(26px,8vw,32px)}
+.pod.pod1 .ped{height:clamp(76px,12.5dvh,98px)}
+.pod.pod2 .ped{height:clamp(56px,9dvh,70px)}
+.pod.pod3 .ped{height:clamp(44px,7dvh,54px)}
+.lb-head{flex-wrap:wrap}
+#lb-range{font-size:clamp(12px,3.6vw,14px);white-space:nowrap}
+.row{gap:clamp(9px,3vw,12px);padding:12px clamp(10px,3.4vw,14px)}
+.row .ava{width:clamp(46px,13.5vw,54px);height:auto;aspect-ratio:1}
+.row .name{font-size:clamp(16px,4.6vw,17.5px)}
+.row .meta{font-size:clamp(12.5px,3.6vw,13.5px)}
+.row .pts .n{font-size:clamp(21px,6vw,24px)}
+/* 商店：商品圖 4:3 不拉伸，格距與字體流動 */
+.px-grid,.shop-grid{gap:clamp(8px,3vw,12px)}
+.px-item canvas{width:100%;height:auto;aspect-ratio:4/3}
+.px-item .nm,.shop-item .nm{font-size:clamp(16.5px,4.8vw,18.5px)}
+.px-item .pr,.shop-item .pr{font-size:clamp(15px,4.4vw,16.5px)}
+.px-item .act .btn{font-size:clamp(15px,4.4vw,16.5px);min-height:clamp(46px,12.5vw,50px)}
+.coin-hero .v{font-size:clamp(40px,12vw,58px)}
+.house-enter{padding:clamp(14px,4.4vw,18px) clamp(12px,4vw,16px);gap:clamp(10px,3.4vw,14px)}
+.house-enter svg{width:clamp(36px,11vw,44px);height:clamp(36px,11vw,44px)}
+.house-enter .t b{font-size:clamp(17px,5vw,19px)}
+/* 小屋滿版與衣櫃：dvh 高度、控件 clamp，矮螢幕不裁切 */
+#house-overlay{height:100dvh}
+.house-rail button{width:clamp(52px,15vw,60px);min-height:clamp(58px,9dvh,66px);
+  font-size:clamp(11.5px,3.4vw,12.5px)}
+.house-rail button.gold{width:clamp(56px,16vw,64px);min-height:clamp(64px,10dvh,74px)}
+.ward-arrow{width:clamp(42px,12.5vw,48px);height:auto;aspect-ratio:1}
+#wardrobe{max-height:min(58dvh,520px);overflow-y:auto}
+.wn-name{font-size:clamp(22px,6.8vw,27px)}
+.pay-card{max-height:88dvh;overflow-y:auto}
+.sc-run,.install-btn{font-size:clamp(17px,5vw,19.5px);min-height:clamp(56px,15vw,62px)}
+#view-upload .grid2 input,#view-upload .grid3 input{font-size:clamp(19px,5.8vw,23px)}
+.me-ava{width:clamp(58px,17vw,66px);height:auto;aspect-ratio:1}
+#me-name{font-size:clamp(22px,6.4vw,25px)}
+@media (max-width:340px){
+  .podium-in{grid-template-columns:1fr 1.14fr 1fr}
+  .plate{font-size:12px;padding:3px 8px}
+  .seg button,.px-seg button{padding-left:2px;padding-right:2px}
 }
 </style>
 </head>
@@ -1267,7 +1391,6 @@ body.not-joined .scene-steps .num{font-size:clamp(34px,min(14vw,7dvh),60px)}
         立即上傳步數
       </a>
       <p class="note info-src">按了會跳去捷徑 App 執行「每日健康數據自動上傳 2」，跑完回來看排行榜就會更新。按了沒反應的話，檢查捷徑名稱是不是叫這個（不一樣就改名成「每日健康數據自動上傳 2」），或點下面開啟捷徑 App 手動跑一次。</p>
-      <div class="callout dup-warn"><b>步數比健康 App 多很多（像 7 千變 1 萬 3）？</b><br>那是 iPhone 和 Apple Watch 兩邊步數被重複加總。打開捷徑「每日健康數據自動上傳 2」，兩個「尋找健康樣本」都加篩選「<b>來源是 iPhone</b>」（只選 iPhone，步數和步行距離都要），改完手動跑一次，今日步數就會覆寫成正確的。</div>
       <div class="sc-small-row">
         <a class="sc-small-link" href="shortcuts://">打不開？開啟捷徑 App</a>
         <button class="sc-small-link" id="sc-reinstall" type="button">重新安裝捷徑</button>
@@ -1298,7 +1421,6 @@ body.not-joined .scene-steps .num{font-size:clamp(34px,min(14vw,7dvh),60px)}
         <li>裝好後先<b>手動跑一次</b>「每日健康數據自動上傳 2」，跳出健康權限時按<b>允許</b>（步數、步行＋跑步距離都要開）。</li>
         <li>回來這裡看排行榜有沒有你的成績，通了再照下面設每天 23:59 自動執行。</li>
       </ol>
-      <div class="callout dup-warn"><b>有戴 Apple Watch 的注意：步數會翻倍！</b><br>iPhone 和 Watch 都會記錄步數，捷徑直接加總就會重複計算（走 7 千多步，榜上變 1 萬 3 千多）。裝好後打開捷徑，兩個「尋找健康樣本」（步數、步行＋跑步距離）都加篩選「<b>來源是 iPhone</b>」，只算 iPhone 這一份，數字才會跟健康 App 一樣。</div>
       <div class="callout">token 等於你的上傳鑰匙，知道的人就能用你的名字上傳成績。不要傳給別人、不要截圖公開。遺失或外洩就找 Dario 處理。</div>
     </div>
 
@@ -1334,7 +1456,7 @@ body.not-joined .scene-steps .num{font-size:clamp(34px,min(14vw,7dvh),60px)}
       <ol class="steps">
         <li>打開 iPhone「<b>捷徑</b>」App → 右上角 <span class="kbd">＋</span> 新增捷徑，命名「每日健康數據自動上傳 2」。</li>
         <li>先加入「<b>文字</b>」動作，內容貼你的 token（就是上面複製的那串）。</li>
-        <li>加入動作「<b>尋找健康樣本</b>」（Find Health Samples）：類型選<b>步數</b>，篩選加兩個——「開始日期是今天」和「<b>來源是 iPhone</b>」（只選 iPhone，不然有戴 Apple Watch 的步數會跟 iPhone 重複加總、數字翻倍）。第一次會跳出健康權限，按允許。</li>
+        <li>加入動作「<b>尋找健康樣本</b>」（Find Health Samples）：類型選<b>步數</b>，篩選加兩個——「開始日期是今天」和「<b>來源是 iPhone</b>」（只選 iPhone）。第一次會跳出健康權限，按允許。</li>
         <li>加入「<b>計算統計資料</b>」（Calculate Statistics）：對上一步結果算<b>總和</b>，這就是今日步數。</li>
         <li>再加入一個「<b>尋找健康樣本</b>」：類型選<b>步行＋跑步距離</b>，篩選一樣加「開始日期是今天」和「<b>來源是 iPhone</b>」；接著「計算統計資料」算<b>總和</b>，單位確認是<b>公里</b>。不要加騎車距離查詢——騎車目前暫停不計分，而且當天沒騎車時讀不到樣本，捷徑會中斷送不出去。</li>
         <li>加入「<b>目前日期</b>」→「<b>調整日期</b>」減 1 分鐘 →「<b>格式化日期</b>」：自訂格式 <span class="kbd">yyyy-MM-dd</span>。減這 1 分鐘是防自動化拖過午夜記錯天。</li>
@@ -1352,7 +1474,6 @@ body.not-joined .scene-steps .num{font-size:clamp(34px,min(14vw,7dvh),60px)}
   "source": "shortcut"
 }</pre><button class="copy-btn" data-copy="sc-json">複製</button></div>
       <p class="note">欄位說明：date 是日期變數（yyyy-MM-dd）、steps 是步數總和、walk_km 是步行距離總和（公里）、cycle_km 固定填數字 0（騎車暫停，不計分）、source 固定填 shortcut。</p>
-      <div class="callout dup-warn"><b>步數翻倍就是這個原因：</b>iPhone 和 Apple Watch 會同時記錄步數，直接加總會重複計算（實際走 7 千多，榜上顯示 1 萬 3 千多）。兩個「尋找健康樣本」都要加篩選「<b>來源是 iPhone</b>」，只算 iPhone 一份。已經裝好的人也要回去改，改完手動跑一次覆寫今日成績。</div>
     </details>
 
     <div class="card sc-confirm">
@@ -1392,7 +1513,7 @@ body.not-joined .scene-steps .num{font-size:clamp(34px,min(14vw,7dvh),60px)}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.13-3</p>
+    <p class="app-ver">版本 2026.12.13-4</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -6583,6 +6704,141 @@ function plateHtml(title){
   return '<span class="plate ' + title + '">' + STAR_SVG + esc(ITEM_LABEL[title]) + "</span>";
 }
 
+/* ---------- 頒獎台像素角色＋寵物 ----------
+   前三名大圓頭像改成該玩家目前裝扮的像素角色與寵物，靜態站立
+   （3D 快照一張，CSS 微浮動＋閃光），不亂跑、不開連續渲染迴圈。
+   裝扮來源：後端 row.pixel（equipped_pixel 格式，kind→item_key，
+   可能是後端 key）；沒資料用基本款；自己用本機造型（pxEffectiveLook，
+   含當週第一名冠軍裝覆蓋）。當週第一名的別人也套冠軍金裝＋披風，
+   跟皇冠框／冠軍稱號同一套顯示邏輯。 */
+function podLookOf(r, isMe, champ){
+  if (isMe) {
+    try { return pxEffectiveLook(); } catch (e) { /* 本機造型還沒好就往下用基本款 */ }
+  }
+  var look = {};
+  Object.keys(PX_DEFAULT_LOOK).forEach(function(g){ look[g] = PX_DEFAULT_LOOK[g]; });
+  var px = r.pixel || r.equipped_pixel || r.pixel_look || null;
+  if (px && typeof px === "object") {
+    var kindMap = { hair_color:"haircolor", pet_accessory:"petacc",
+      haircolor:"haircolor", petacc:"petacc", person:"person", hair:"hair",
+      hairdo:"hairdo", face:"face", outfit:"outfit", hat:"hat",
+      glasses:"glasses", pet:"pet" };
+    Object.keys(px).forEach(function(k){
+      var g = kindMap[k];
+      if (!g) return;
+      var v = px[k];
+      if (v && typeof v === "object") v = v.item_key || v.key || v.id;
+      if (!v || typeof v !== "string") return;
+      if (!pxItem(g, v)) {          /* 後端 key 換回前端 key */
+        Object.keys(PX_BACKEND_KEY).forEach(function(fk){
+          if (PX_BACKEND_KEY[fk] === v) v = fk;
+        });
+      }
+      if (pxItem(g, v)) pxSetLookPart(look, g, v);
+    });
+  }
+  if (champ) {
+    look.outfit = "outfit_champion";
+    look.petacc = "petacc_champcape";
+  }
+  return look;
+}
+function podFigHtml(r, i, champ){
+  var medal = i === 0 ? "🥇" : i === 1 ? "🥈" : "🥉";
+  return '<div class="pod-fig">' +
+    '<span class="spark s1" aria-hidden="true">✦</span>' +
+    '<span class="spark s2" aria-hidden="true">✦</span>' +
+    '<span class="spark s3" aria-hidden="true">✦</span>' +
+    (champ ? CROWN_SVG : "") +
+    '<canvas width="320" height="384" data-pod-fig="' + i + '" role="img" ' +
+      'aria-label="' + esc(r.nickname) + '的像素角色與寵物"></canvas>' +
+    '<div class="pod-shadow" aria-hidden="true"></div>' +
+    '<span class="rk r' + (i + 1) + '">' + medal + "</span></div>";
+}
+var podFigCache = new Map();
+function podFig2D(canvas, look){
+  /* WebGL 不可用／快照空白時的退路：同一套裝扮的 2D 像素圖 */
+  var g = canvas.getContext("2d");
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, canvas.width, canvas.height);
+  drawPerson(g, 118, 376, 7.4, look);
+  drawPet(g, 240, 376, 5.6, look.pet, look.petacc);
+}
+function podFigDraw(canvas, look){
+  var sig = JSON.stringify(look);
+  var hit = podFigCache.get(sig);
+  if (hit) {
+    var g0 = canvas.getContext("2d");
+    g0.setTransform(1, 0, 0, 1, 0, 0);
+    g0.clearRect(0, 0, canvas.width, canvas.height);
+    g0.drawImage(hit, 0, 0);
+    return;
+  }
+  try {
+    if (!pxPrevInit()) throw new Error("no webgl");
+    var models = px3BuildModels(px3Cfg(look), pxPrevBox);
+    var grp = new THREE.Group();
+    models.person.position.set(-0.44, 0, 0);
+    models.person.rotation.y = 0.3;
+    models.pet.position.set(0.52, 0, 0.22);
+    models.pet.rotation.y = -0.32;
+    grp.add(models.person); grp.add(models.pet);
+    var scene = pxPrev.scene;
+    if (pxPrev.current) { scene.remove(pxPrev.current); pxPrev.current = null; }
+    pxPrev.ground.visible = false;
+    scene.add(grp);
+    var bb = new THREE.Box3().setFromObject(grp);
+    var size = new THREE.Vector3(), center = new THREE.Vector3();
+    bb.getSize(size); bb.getCenter(center);
+    var aspect = canvas.width / canvas.height;
+    var fitH = Math.max(size.y, size.x / aspect) * 1.06;
+    var dist = (fitH / 2) / Math.tan(34 * Math.PI / 360);
+    pxPrev.renderer.setSize(canvas.width, canvas.height);
+    pxPrev.camera.aspect = aspect;
+    pxPrev.camera.updateProjectionMatrix();
+    pxPrev.camera.position.set(center.x, center.y + dist * 0.14, dist * 0.98);
+    pxPrev.camera.lookAt(center.x, center.y, 0);
+    pxPrev.renderer.render(scene, pxPrev.camera);
+    /* 驗證真的有畫出東西（部分 iPhone Safari 會清掉 WebGL 畫布） */
+    var any = false;
+    try {
+      var gl = pxPrev.renderer.getContext();
+      var pxb = new Uint8Array(4);
+      for (var yy = 0.15; yy <= 0.9 && !any; yy += 0.15)
+        for (var xx = 0.15; xx <= 0.9 && !any; xx += 0.15) {
+          gl.readPixels(Math.floor(canvas.width * xx),
+            Math.floor(canvas.height * yy), 1, 1,
+            gl.RGBA, gl.UNSIGNED_BYTE, pxb);
+          if (pxb[3] > 0) any = true;
+        }
+    } catch (e) { any = true; }
+    var g = canvas.getContext("2d");
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, canvas.width, canvas.height);
+    if (any) g.drawImage(pxPrev.renderer.domElement, 0, 0);
+    /* 還原商店預覽共用的 renderer 設定 */
+    scene.remove(grp);
+    pxPrev.ground.visible = true;
+    pxPrev.renderer.setSize(288, 216);
+    pxPrev.camera.aspect = 288 / 216;
+    pxPrev.camera.updateProjectionMatrix();
+    if (!any) throw new Error("blank snapshot");
+    var snap = document.createElement("canvas");
+    snap.width = canvas.width; snap.height = canvas.height;
+    snap.getContext("2d").drawImage(canvas, 0, 0);
+    if (podFigCache.size > 24) podFigCache.delete(podFigCache.keys().next().value);
+    podFigCache.set(sig, snap);
+  } catch (e) {
+    try { podFig2D(canvas, look); } catch (e2) {}
+  }
+}
+function drawPodFigures(box, looks){
+  box.querySelectorAll("canvas[data-pod-fig]").forEach(function(cv){
+    var look = looks[Number(cv.getAttribute("data-pod-fig"))];
+    if (look) podFigDraw(cv, look);
+  });
+}
+
 /* ---------- leaderboard ---------- */
 /* 當週第一名專屬（皇冠框＋冠軍稱號＋冠軍金裝＋寵物冠軍披風）：
    純前端顯示覆蓋，依本週排行榜第一名暱稱判斷，不用買、不用領、
@@ -6656,13 +6912,15 @@ function loadBoard(){
        皇冠框＋冠軍稱號只給當週第一名，邏輯不變。 */
     var topN = Math.min(3, rows.length);
     var order = topN === 3 ? [1, 0, 2] : topN === 2 ? [1, 0] : [0];
+    var podLooks = {};
     var podium = '<div class="podium"><div class="podium-in n' + topN + '">' +
       order.map(function(i){
         var r = rows[i], champ = champOf(r);
         var isMe = me && r.nickname === me.nickname;
         var plate = plateHtml(champ ? "title_champion" : r.title);
+        podLooks[i] = podLookOf(r, isMe, champ);
         return '<div class="pod pod' + (i + 1) + (isMe ? " me" : "") + '">' +
-          avatarHtml(r.nickname, champ ? "frame_crown" : r.frame, i) +
+          podFigHtml(r, i, champ) +
           '<div class="pname">' + esc(r.nickname) +
             (isMe ? '<span class="me-tag">我</span>' : "") + "</div>" +
           (plate ? '<div class="pplate">' + plate + "</div>" : "") +
@@ -6684,6 +6942,7 @@ function loadBoard(){
         '<div class="pts"><div class="n">' + r.points + '</div><div class="u">分</div></div></div>';
     }).join("");
     box.innerHTML = podium + rest;
+    drawPodFigures(box, podLooks);
   }).catch(function(e){
     box.innerHTML = '<div class="empty">' + esc(e.message) + "</div>";
   });
