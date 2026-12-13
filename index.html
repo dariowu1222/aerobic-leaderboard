@@ -553,21 +553,190 @@ a.qa{text-decoration:none}
   .start-btn{width:min(38vw,150px)} .start-btn .big{font-size:27px} .start-btn svg{width:40px;height:40px}
   .hero h2{font-size:24px} .qa{min-height:64px;padding:10px 2px 8px}
 }
+
+/* ===== 明亮遊戲大廳（首頁） ===== */
+:root{--tabh:76px}
+body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 72%,#ffe9c4 100%) fixed,#fff3d9}
+#view-home{color:#4a3220}
+#view-home .lobby-res{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.res-player{display:flex;align-items:center;gap:9px;background:rgba(255,252,244,.92);
+  border:2px solid rgba(255,255,255,.9);border-radius:999px;padding:5px 14px 5px 5px;
+  box-shadow:0 5px 16px rgba(90,60,20,.18);min-height:54px}
+.res-ava{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;
+  justify-content:center;font-size:21px;font-weight:900;color:#fff;
+  background:linear-gradient(150deg,#ffb84d,#f28c4b);border:3px solid #fff;
+  box-shadow:0 0 0 2px #ffb84d}
+#view-home #top-pill{background:none;border:0;padding:0;font-size:16.5px;color:#8a5a33;
+  font-weight:700;min-height:0}
+#view-home #top-pill b{color:#4a3220;font-size:18px}
+.res-pill{display:inline-flex;align-items:center;gap:7px;background:rgba(255,252,244,.92);
+  border:2px solid rgba(255,255,255,.9);border-radius:999px;padding:9px 15px;
+  font-size:16px;font-weight:900;color:#4a3220;min-height:54px;
+  box-shadow:0 5px 16px rgba(90,60,20,.18);font-variant-numeric:tabular-nums}
+.res-pill .k{font-size:13.5px;color:#9a7a55;font-weight:800}
+.res-pill .coin-ic{width:26px;height:26px;vertical-align:0}
+.res-pill svg.ic{width:23px;height:23px;flex:none}
+.res-steps{color:#0b7a55}.res-rank{color:#c9761a}
+#view-home .hero{margin:14px 2px 10px}
+#view-home .hero h2{font-size:clamp(27px,7.4vw,36px);margin:0;color:#43301e;
+  text-shadow:0 2px 0 rgba(255,255,255,.65)}
+#view-home .hero p{margin-top:3px;color:#7a5c3d;font-size:15px;font-weight:600}
+.lobby-scene-wrap{position:relative;margin-top:4px}
+.lobby-scene{position:relative;height:clamp(330px,54dvh,440px);border-radius:30px;overflow:hidden;
+  background:linear-gradient(180deg,#8fd4f2 0%,#bde9f7 42%,#e8f7e3 78%,#cdeebd 100%);
+  border:3px solid rgba(255,255,255,.85);
+  box-shadow:0 18px 42px rgba(80,55,15,.28),inset 0 0 0 2px rgba(154,107,63,.25);
+  cursor:pointer}
+#lobby-stage{position:absolute;inset:0}
+#lobby-stage canvas{display:block}
+.lobby-look-chip{position:absolute;top:12px;right:12px;z-index:3;pointer-events:none;
+  background:rgba(255,248,238,.92);color:#6b4423;border-radius:999px;padding:8px 14px;
+  font-size:14.5px;font-weight:900;box-shadow:0 4px 14px rgba(90,60,20,.22)}
+.lobby-hint{position:absolute;top:12px;left:12px;z-index:3;pointer-events:none;
+  background:rgba(74,50,32,.55);color:#fff7e8;border-radius:999px;padding:8px 14px;
+  font-size:14px;font-weight:800}
+.lobby-dock{position:relative;z-index:4;display:flex;align-items:flex-end;justify-content:center;
+  gap:clamp(14px,6vw,34px);margin-top:-58px;padding:0 8px;pointer-events:none}
+.dock-btn{pointer-events:auto;border-radius:50%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;font-weight:900;color:#4a3220;
+  border:3px solid rgba(255,255,255,.95);transition:transform .1s;touch-action:manipulation}
+.dock-btn:active{transform:scale(.94)}
+.dock-btn svg{flex:none}
+.dock-side{width:88px;height:88px;font-size:16.5px;margin-bottom:6px;
+  background:linear-gradient(165deg,#fffdf6,#ffeec9);
+  box-shadow:0 10px 24px rgba(90,60,20,.30),inset 0 -5px 0 rgba(230,180,90,.45)}
+.dock-side svg{width:32px;height:32px}
+.dock-side.board{color:#c9761a}.dock-side.shop{color:#0b7a55}
+.dock-main{width:132px;height:132px;font-size:21px;color:#4a2c00;
+  background:radial-gradient(circle at 50% 32%,#ffe98a 0%,#ffd34d 55%,#ffb84d 100%);
+  box-shadow:0 16px 36px rgba(200,120,20,.45),0 0 0 7px rgba(255,211,77,.35),
+    inset 0 -8px 0 rgba(217,140,30,.5)}
+.dock-main svg{width:46px;height:46px}
+.dock-main small{font-size:13px;font-weight:800;color:#8a5a10}
+#view-home.entering .lobby-dock,#view-home.entering .lobby-scene{pointer-events:none}
+#view-home .card{background:rgba(255,252,244,.96);border:2px solid rgba(255,255,255,.9);
+  color:#4a3220;box-shadow:0 10px 26px rgba(90,60,20,.16);border-radius:26px}
+#view-home .card h3{font-size:19px}
+#view-home .card .sub{color:#7a5c3d;font-size:14.5px}
+#view-home label.f{color:#8a5a33;font-size:14.5px}
+#view-home input{background:#fff;border:2px solid #ecd9b8;color:#4a3220;font-size:17px;
+  padding:14px 16px;border-radius:16px}
+#view-home input:focus{border-color:#ffb84d}
+#view-home .btn{font-size:17px;min-height:54px;padding:14px 20px}
+#view-home .btn-mint{background:linear-gradient(165deg,#3fe0a8,#17b982);color:#04382a;
+  box-shadow:0 8px 20px rgba(23,185,130,.35),inset 0 -4px 0 rgba(6,110,78,.45)}
+#view-home .btn-ghost{background:#fff8ec;color:#6b4423;border:2px solid #ecd9b8}
+#view-home .msg.err{background:#ffe3e3;color:#a33;border-color:#f2b8b8}
+#view-home .msg.ok{background:#dcf7e9;color:#0b6b4a;border-color:#9fe3c6}
+#view-home .today-card{background:linear-gradient(160deg,#ffffff,#eafff3);
+  border:2px solid rgba(255,255,255,.95);box-shadow:0 12px 30px rgba(20,110,80,.20);
+  border-radius:28px;margin-top:20px}
+#view-home .today-top .lab{color:#0b7a55;font-size:16px}
+#view-home #today-rank{background:#fff3d9;border:2px solid #ffd98a;color:#a8640f;
+  font-size:15px;font-weight:900;padding:8px 15px}
+#view-home .today-steps{color:#23402f}
+#view-home .today-steps .unit{color:#7a9a86}
+#view-home .today-meta{color:#5f7a68;font-size:14.5px}
+#view-home .cycle-head h3{font-size:19px;color:#43301e}
+#view-home .cycle-head p{color:#7a5c3d;font-size:14px}
+#view-home .cycle-head svg{color:#0b7a55}
+#view-home .start-btn{background:radial-gradient(circle at 50% 32%,#5ff0bc,#17b982 75%);
+  color:#04382a;box-shadow:0 0 0 10px rgba(46,230,168,.22),0 18px 40px rgba(20,110,80,.35),
+    inset 0 -8px 0 rgba(6,110,78,.4)}
+#view-home .start-btn.tracking{background:radial-gradient(circle at 50% 32%,#ffb3b3,#ff7a7a 75%);
+  color:#5a1010;box-shadow:0 0 0 10px rgba(255,122,122,.22),0 18px 40px rgba(160,50,50,.3)}
+#view-home .stat{background:rgba(255,252,244,.96);border:2px solid #f0e2c8;color:#4a3220}
+#view-home .stat .k{color:#9a7a55}
+#view-home .live .warn{color:#b06a10;font-weight:700}
+#view-home .qa{background:rgba(255,252,244,.96);border:2px solid rgba(255,255,255,.9);
+  color:#4a3220;font-size:15px;min-height:82px;border-radius:22px;
+  box-shadow:0 8px 20px rgba(90,60,20,.15)}
+#view-home .qa:active{background:#fff3d9}
+#view-home .qa svg{width:28px;height:28px}
+#view-home .c-mint{color:#0b9a6c}#view-home .c-amber{color:#e08a10}
+#view-home .c-red{color:#e05a4e}#view-home .c-blue{color:#3a8ac9}
+/* 底部功能列：明亮遊戲風、字大好按 */
+.tabbar{background:rgba(255,250,238,.97);border-top:2px solid rgba(240,220,180,.9);
+  box-shadow:0 -8px 26px rgba(90,60,20,.16)}
+.tabbar-in{padding:6px 8px;gap:4px}
+.tab{color:#9a7a55;font-size:14.5px;font-weight:900;gap:3px;border-radius:20px;
+  min-height:calc(var(--tabh) - 12px)}
+.tab svg{width:27px;height:27px}
+.tab.on{color:#0b7a55;background:rgba(46,230,168,.20);
+  box-shadow:inset 0 -3px 0 rgba(23,185,130,.55)}
+/* 進屋黑色圓形遮罩 */
+#iris{position:fixed;inset:0;z-index:90;background:#000;pointer-events:none;
+  clip-path:circle(0% at 50% 42%);visibility:hidden}
+#iris.on{visibility:visible;pointer-events:auto}
+@media (max-width:380px){
+  .dock-main{width:118px;height:118px;font-size:19px}
+  .dock-main svg{width:40px;height:40px}
+  .dock-side{width:78px;height:78px;font-size:15px}
+  .lobby-dock{margin-top:-50px}
+  .res-pill{padding:8px 12px;font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){
+  .dock-btn{transition:none}
+}
+
 </style>
 </head>
-<body>
+<body class="lobby-on">
 <div class="wrap">
 
-  <!-- ===== 大廳 ===== -->
+  <!-- ===== 大廳（明亮遊戲大廳＋像素木屋外觀） ===== -->
   <section class="view on" id="view-home">
-    <div class="top">
-      <h1>有氧排行榜<span class="dot">.</span></h1>
-      <span class="pill" id="top-pill">尚未加入</span>
+    <!-- 頂部資源列 -->
+    <div class="lobby-res">
+      <div class="res-player">
+        <span class="res-ava" id="res-ava" aria-hidden="true">玩</span>
+        <span class="pill" id="top-pill">尚未加入</span>
+      </div>
+      <span class="res-pill" aria-label="我的金幣">
+        <svg class="coin-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffb84d" stroke="#b8860b" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#b8860b" stroke-width="1.4"/><text x="12" y="15.6" text-anchor="middle" font-size="8.5" font-weight="900" fill="#7a5200">金</text></svg>
+        <span id="home-coins">--</span>
+      </span>
+      <span class="res-pill res-steps" aria-label="今日步數">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4.5a1.8 1.8 0 1 0 0-.01M10.5 21l1.6-4.2-2.3-2 .8-4.3 3-1.7 2.2 2.2 2.7.8M9.8 21H6.5M13.4 7.8 10 9.6 7.6 8.2 5 9.8"/></svg>
+        <span class="k">今日</span><span id="res-steps">--</span><span class="k">步</span>
+      </span>
+      <span class="res-pill res-rank" aria-label="今日名次">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg>
+        <span id="res-rank">尚未上榜</span>
+      </span>
     </div>
 
     <div class="hero">
       <h2 id="hero-title">今天動起來</h2>
       <p id="hero-sub">步數以健康 App 為準，捷徑每天自動上傳。跟朋友比積分，不比體重。</p>
+    </div>
+
+    <!-- 像素木屋外觀場景 -->
+    <div class="lobby-scene-wrap">
+      <div class="lobby-scene" id="lobby-scene" role="button" tabindex="0"
+        aria-label="我的小屋，點一下進屋">
+        <div id="lobby-stage"></div>
+        <span class="lobby-hint">點小屋進去玩</span>
+        <span class="lobby-look-chip" id="home-look-name">男生＋布偶貓</span>
+      </div>
+      <div class="lobby-dock">
+        <button class="dock-btn dock-side board" data-goto="board" type="button"
+          aria-label="去排行榜">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg>
+          排行榜
+        </button>
+        <button class="dock-btn dock-main" id="house-enter-home" type="button"
+          aria-label="進入我的小屋">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5h5v5"/></svg>
+          我的小屋
+          <small>點我進屋</small>
+        </button>
+        <button class="dock-btn dock-side shop" data-goto="shop" type="button"
+          aria-label="去商店換造型">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1.4 12.2a1.8 1.8 0 0 1-1.8 1.6H7.2a1.8 1.8 0 0 1-1.8-1.6L4 7Z"/><path d="M8.5 10V6a3.5 3.5 0 0 1 7 0v4"/></svg>
+          商店
+        </button>
+      </div>
     </div>
 
     <!-- 未加入 -->
@@ -592,26 +761,6 @@ a.qa{text-decoration:none}
         <button class="btn btn-ghost" data-goto="upload">手動填步數</button>
       </div>
     </div>
-
-    <!-- 我的小屋 -->
-    <div class="card house-card">
-      <div class="lb-head"><h3>我的小屋</h3><span class="pill" id="home-look-name">男生＋布偶貓</span></div>
-      <button class="house-enter" id="house-enter-home" type="button"
-        aria-label="進入我的 3D 像素小屋">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5h5v5"/></svg>
-        <span class="t"><b>進小屋看實景</b>
-        <span>3D 木屋裡人物和寵物會走動互動，初始有水盆和飼料盆。點我進去，拖曳可以轉視角。</span></span>
-        <span class="go">進入</span>
-      </button>
-      <button class="btn btn-ghost btn-block" data-goto="shop">去商店換造型</button>
-    </div>
-
-    <!-- 金幣商店入口 -->
-    <button class="shop-banner" data-goto="shop" aria-label="前往金幣商店">
-      <svg class="coin-ic" style="width:38px;height:38px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffb84d" stroke="#b8860b" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#b8860b" stroke-width="1.4"/><text x="12" y="15.6" text-anchor="middle" font-size="8.5" font-weight="900" fill="#7a5200">金</text></svg>
-      <span class="bal"><span class="k">我的金幣</span><br><span class="v" id="home-coins">--</span></span>
-      <span class="go">去商店</span>
-    </button>
 
     <!-- 騎車 GPS -->
     <div class="cycle-head">
@@ -1028,6 +1177,7 @@ a.qa{text-decoration:none}
   </div>
 </div>
 
+<div id="iris" aria-hidden="true"></div>
 <nav class="tabbar" aria-label="主要分頁">
   <div class="tabbar-in">
     <button class="tab on" data-tab="home">
@@ -5816,6 +5966,7 @@ function api(path, opts){
 /* ---------- tabs ---------- */
 var TABS = ["home","board","shop","shortcut","me"];
 function goto(tab){
+  document.body.classList.toggle("lobby-on", tab === "home");
   if (tab === "upload") {
     TABS.forEach(function(t){ $("view-"+t).classList.remove("on"); });
     $("view-upload").classList.add("on");
@@ -5977,6 +6128,7 @@ function renderPlayer(){
     $("me-sub").textContent = "回大廳取暱稱、輸入邀請碼加入排行榜。";
   }
   renderShortcut();
+  lobbySync();
 }
 
 /* ---------- join ---------- */
@@ -6122,6 +6274,7 @@ function loadToday(){
     $("today-steps").textContent = "--";
     $("today-rank").textContent = "尚未加入";
     $("today-meta").textContent = "加入後設定捷徑，每天 23:59 自動把健康 App 的步數送上排行榜，完全不用動手。";
+    lobbySync();
     return;
   }
   loadCoins();
@@ -6134,6 +6287,7 @@ function loadToday(){
       $("today-steps").textContent = "0";
       $("today-rank").textContent = "今日尚未上傳";
       $("today-meta").textContent = "今天還沒有你的紀錄。捷徑會在 23:59 自動上傳健康 App 的步數，也可以先手動填。";
+      lobbySync();
       return;
     }
     var r = rows[idx];
@@ -6141,8 +6295,10 @@ function loadToday(){
     $("today-rank").textContent = "今日第 " + (idx + 1) + " 名";
     $("today-meta").textContent = "今日 " + r.points + " 分 · 走 " + Number(r.walk_km).toFixed(1) +
       " km · 騎 " + Number(r.cycle_km).toFixed(1) + " km。步數以健康 App 為準，捷徑 23:59 自動更新。";
+    lobbySync();
   }).catch(function(){
     $("today-meta").textContent = "今日步數讀取失敗，檢查網路後回大廳再試。";
+    lobbySync();
   });
 }
 
@@ -10200,7 +10356,7 @@ function closeHouse(){
   drawScenes();
 }
 function houseApi(){ return house3d.scene ? house3d.scene.api : null; }
-$("house-enter-home").addEventListener("click", function(){ openHouse(false); });
+$("house-enter-home").addEventListener("click", function(){ lobbyEnter(); });
 $("house-enter-shop").addEventListener("click", function(){ openHouse(true); });
 $("house-close").addEventListener("click", function(){
   /* 衣櫃開著時，返回先回到小屋，不直接跳回列表頁 */
@@ -10249,6 +10405,621 @@ $("me-leave").addEventListener("click", function(){
   toast("已清除，重新加入吧");
   goto("home");
 });
+
+
+/* ===== 明亮遊戲大廳：像素木屋外觀＋進屋轉場 =====
+   外觀沿用屋內同一套人物/寵物模型（px3BuildModels）與木屋配色
+   （奶油木牆、木色邊框、粉色窗簾），點「我的小屋」時人物與寵物
+   走進門，黑色圓形遮罩擴張蓋滿，再張開露出屋內 3D 小屋。 */
+function lobbySync(){
+  var p = getPlayer();
+  var ava = $("res-ava");
+  if (ava) ava.textContent = initialOf(p && p.nickname ? p.nickname : "玩");
+  var rs = $("res-steps"), rr = $("res-rank");
+  if (rs) rs.textContent = $("today-steps").textContent;
+  if (rr) rr.textContent = $("today-rank").textContent;
+}
+var lobby = { ready:false, failed:false, entering:false, opened:false,
+  reduced: !!(window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches) };
+
+function lobbyInit(){
+  var mount = $("lobby-stage");
+  if (!mount || typeof THREE === "undefined") { lobby.failed = true; return; }
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+  } catch(e) { lobby.failed = true; return; }
+  lobby.ready = true;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.setClearColor(0x000000, 0);
+  mount.appendChild(renderer.domElement);
+  renderer.domElement.style.display = "block";
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(40, 1.3, 0.1, 80);
+  var camDist = 11, enterZoom = 0;
+
+  scene.add(new THREE.HemisphereLight(0xfff6e0, 0x9fc98a, 1.15));
+  var sun = new THREE.DirectionalLight(0xffe8c4, 2.2);
+  sun.position.set(5, 9, 6);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -8; sun.shadow.camera.right = 8;
+  sun.shadow.camera.top = 8; sun.shadow.camera.bottom = -8;
+  sun.shadow.camera.far = 30; sun.shadow.bias = -0.0004;
+  scene.add(sun);
+  var fill = new THREE.DirectionalLight(0xdfeaff, 0.5);
+  fill.position.set(-6, 4, 7);
+  scene.add(fill);
+
+  /* 方塊工具（與屋內相同作法） */
+  var matCache = new Map();
+  function mat(color){
+    var m = matCache.get(color);
+    if (!m) {
+      m = new THREE.MeshLambertMaterial({ color:new THREE.Color(color) });
+      matCache.set(color, m);
+    }
+    return m;
+  }
+  var boxGeo = new THREE.BoxGeometry(1, 1, 1);
+  function box(parent, w, h, d, color, x, y, z){
+    var m = new THREE.Mesh(boxGeo, mat(color));
+    m.scale.set(w, h, d);
+    m.position.set(x, y, z);
+    m.castShadow = true; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+  function pixelTex(size, draw, rx, ry){
+    var c = document.createElement("canvas");
+    c.width = size; c.height = size;
+    var g = c.getContext("2d");
+    if (g) draw(g, size);
+    var t = new THREE.CanvasTexture(c);
+    t.magFilter = THREE.NearestFilter;
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(rx || 1, ry || 1);
+    return t;
+  }
+  function texBox(parent, w, h, d, tex, x, y, z){
+    var m = new THREE.Mesh(boxGeo, new THREE.MeshLambertMaterial({ map:tex }));
+    m.scale.set(w, h, d);
+    m.position.set(x, y, z);
+    m.castShadow = true; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+  function speck(g, s, colors, n, px){
+    for (var i = 0; i < n; i++) {
+      g.fillStyle = colors[i % colors.length];
+      g.fillRect(Math.floor(Math.random() * (s / px)) * px,
+        Math.floor(Math.random() * (s / px)) * px, px, px);
+    }
+  }
+
+  /* ── 草地與石板路 ── */
+  var grassTex = pixelTex(128, function(g, s){
+    g.fillStyle = "#7ec96a"; g.fillRect(0, 0, s, s);
+    speck(g, s, ["rgba(70,150,60,.55)", "rgba(160,225,130,.6)",
+      "rgba(95,180,80,.55)"], 320, 4);
+  }, 7, 5);
+  var ground = texBox(scene, 19, 0.2, 13.5, grassTex, 0, -0.1, 0.9);
+  ground.castShadow = false;
+  for (var si = 0; si < 6; si++) {
+    var stone = box(scene, 0.92, 0.07, 0.56, si % 2 ? "#d8cbb2" : "#e4d8bf",
+      (si % 2 ? 0.09 : -0.09), 0.035, 2.15 + si * 0.64);
+    stone.castShadow = false;
+  }
+
+  /* ── 木屋外觀（呼應屋內：奶油木牆／木框／粉窗簾／木地板色門廊） ── */
+  var house = new THREE.Group();
+  scene.add(house);
+  var wallTex = pixelTex(128, function(g, s){
+    g.fillStyle = "#f0dfc2"; g.fillRect(0, 0, s, s);
+    speck(g, s, ["rgba(214,188,148,.55)", "rgba(255,255,255,.35)"], 240, 4);
+    g.fillStyle = "rgba(176,138,92,.6)";
+    for (var y = 0; y < s; y += 32) g.fillRect(0, y, s, 3);
+  }, 3, 2);
+  var sideTex = pixelTex(128, function(g, s){
+    g.fillStyle = "#e8d3ae"; g.fillRect(0, 0, s, s);
+    speck(g, s, ["rgba(200,170,125,.55)", "rgba(255,255,255,.3)"], 240, 4);
+    g.fillStyle = "rgba(165,128,85,.6)";
+    for (var y = 0; y < s; y += 32) g.fillRect(0, y, s, 3);
+  }, 3, 2);
+  /* 前牆（留門洞） */
+  texBox(house, 2.4, 3.0, 0.24, wallTex, -1.7, 1.5, 0.2);
+  texBox(house, 2.4, 3.0, 0.24, wallTex, 1.7, 1.5, 0.2);
+  texBox(house, 1.0, 0.95, 0.24, wallTex, 0, 2.525, 0.2);
+  /* 側牆與後牆 */
+  texBox(house, 0.24, 3.0, 3.2, sideTex, -2.9, 1.5, -1.4);
+  texBox(house, 0.24, 3.0, 3.2, sideTex, 2.9, 1.5, -1.4);
+  texBox(house, 5.8, 3.0, 0.24, sideTex, 0, 1.5, -3.0);
+  /* 屋內暗面（進門時不透光） */
+  var inner = box(house, 1.3, 2.2, 0.1, "#2a1c10", 0, 1.1, -0.62);
+  inner.castShadow = false;
+  /* 木框柱與橫樑（屋內同色 #9a6b3f） */
+  [-2.9, -0.56, 0.56, 2.9].forEach(function(x){
+    box(house, 0.26, 3.0, 0.3, "#9a6b3f", x, 1.5, 0.22);
+  });
+  box(house, 6.05, 0.28, 0.34, "#9a6b3f", 0, 3.02, 0.22);
+  box(house, 6.05, 0.24, 0.34, "#9a6b3f", 0, 0.12, 0.22);
+
+  /* 窗戶：天空玻璃＋粉色窗簾＋花箱（跟屋內窗一樣） */
+  function frontWindow(x){
+    var g = new THREE.Group();
+    g.position.set(x, 1.78, 0.34);
+    house.add(g);
+    box(g, 1.24, 1.24, 0.1, "#9a6b3f", 0, 0, 0);
+    box(g, 1.06, 1.06, 0.12, "#a5d6f2", 0, 0, 0.01);
+    box(g, 0.34, 0.34, 0.13, "#ffe98a", 0.26, 0.28, 0.015);
+    box(g, 0.44, 0.16, 0.13, "#ffffff", -0.22, 0.3, 0.015);
+    box(g, 0.3, 0.2, 0.13, "#8fce7a", -0.3, -0.42, 0.015);
+    box(g, 0.36, 0.26, 0.13, "#7ec96a", 0.28, -0.38, 0.015);
+    box(g, 0.07, 1.06, 0.14, "#9a6b3f", 0, 0, 0.02);
+    box(g, 1.06, 0.07, 0.14, "#9a6b3f", 0, 0, 0.02);
+    box(g, 0.24, 1.16, 0.16, "#e8b4b8", -0.56, 0.02, 0.03);
+    box(g, 0.24, 1.16, 0.16, "#e8b4b8", 0.56, 0.02, 0.03);
+    box(g, 1.34, 0.1, 0.2, "#9a6b3f", 0, 0.66, 0.03);
+    /* 花箱 */
+    box(g, 1.2, 0.2, 0.3, "#8a5a33", 0, -0.74, 0.1);
+    var cols = ["#f27d9b", "#ffd34d", "#ff9d6c", "#f27d9b", "#c9a0e8"];
+    for (var i = 0; i < 5; i++) {
+      box(g, 0.16, 0.14, 0.16, "#5da85f", -0.44 + i * 0.22, -0.6, 0.1);
+      box(g, 0.13, 0.13, 0.13, cols[i], -0.44 + i * 0.22, -0.48, 0.12);
+    }
+  }
+  frontWindow(-1.72);
+  frontWindow(1.72);
+
+  /* 大門（可開，鉸鏈在左邊） */
+  var doorPivot = new THREE.Group();
+  doorPivot.position.set(-0.5, 0, 0.24);
+  house.add(doorPivot);
+  var doorTex = pixelTex(128, function(g, s){
+    var tones = ["#a9713f", "#9a6535", "#b27c46", "#9a6535"];
+    for (var i = 0; i < 4; i++) {
+      g.fillStyle = tones[i];
+      g.fillRect(i * s / 4, 0, s / 4, s);
+    }
+    speck(g, s, ["rgba(110,70,35,.4)", "rgba(230,190,140,.35)"], 140, 4);
+    g.fillStyle = "#6e4520";
+    for (var x = 0; x <= s; x += 32) g.fillRect(x - 1, 0, 3, s);
+  }, 1, 1);
+  texBox(doorPivot, 1.0, 2.05, 0.12, doorTex, 0.5, 1.025, 0);
+  box(doorPivot, 0.42, 0.42, 0.05, "#9a6b3f", 0.5, 1.58, 0.07);
+  box(doorPivot, 0.3, 0.3, 0.06, "#ffe9a8", 0.5, 1.58, 0.075);
+  box(doorPivot, 0.09, 0.09, 0.09, "#ffd34d", 0.86, 1.02, 0.1);
+  box(doorPivot, 0.84, 0.09, 0.04, "#6e4520", 0.5, 0.32, 0.07);
+  var doorAngle = 0, doorTarget = 0;
+
+  /* 門廊木地板（屋內地板色）＋台階＋門燈 */
+  var deckTex = pixelTex(128, function(g, s){
+    var tones = ["#c99a63", "#bf8f57", "#d2a36b", "#c4945e"];
+    for (var r = 0; r < 4; r++) {
+      g.fillStyle = tones[r];
+      g.fillRect(0, r * s / 4, s, s / 4);
+    }
+    speck(g, s, ["rgba(140,95,50,.35)", "rgba(230,190,140,.35)"], 200, 4);
+    g.fillStyle = "#8a5f36";
+    for (var y = 0; y < s; y += 32) g.fillRect(0, y, s, 3);
+  }, 3, 2);
+  texBox(house, 3.6, 0.24, 1.5, deckTex, 0, 0.0, 1.05);
+  box(house, 1.7, 0.12, 0.42, "#b98a55", 0, 0.06, 1.98);
+  [-0.86, 0.86].forEach(function(x){
+    box(house, 0.09, 0.3, 0.09, "#4a3220", x, 2.32, 0.42);
+    box(house, 0.2, 0.26, 0.2, "#ffe9a8", x, 2.08, 0.42);
+    box(house, 0.26, 0.07, 0.26, "#9a6b3f", x, 2.25, 0.42);
+  });
+
+  /* 階梯像素屋頂 */
+  var roofCols = ["#b27c46", "#a06a38", "#b98a55", "#a9713f"];
+  for (var ri = 0; ri < 7; ri++) {
+    var rw = 6.6 - ri * 0.8;
+    texBox(house, rw, 0.27, 4.05, pixelTex(128, function(g, s){
+      g.fillStyle = roofCols[ri % roofCols.length];
+      g.fillRect(0, 0, s, s);
+      speck(g, s, ["rgba(90,55,25,.4)", "rgba(255,225,180,.3)"], 180, 4);
+      g.fillStyle = "rgba(90,55,25,.55)";
+      for (var x = 0; x < s; x += 32) g.fillRect(x, 0, 3, s);
+      g.fillRect(0, s - 5, s, 5);
+    }, Math.max(2, Math.round(rw)), 2), 0, 3.28 + ri * 0.25, -1.32);
+  }
+  box(house, 1.35, 0.22, 4.15, "#8a5a33", 0, 5.12, -1.32);
+  /* 閣樓小窗 */
+  box(house, 0.56, 0.56, 0.1, "#9a6b3f", 0, 3.85, 0.74);
+  box(house, 0.42, 0.42, 0.12, "#ffe9a8", 0, 3.85, 0.75);
+  box(house, 0.06, 0.42, 0.13, "#9a6b3f", 0, 3.85, 0.76);
+  /* 煙囪＋像素煙 */
+  box(house, 0.62, 1.7, 0.62, "#b06a4e", 2.05, 4.45, -2.0);
+  box(house, 0.78, 0.18, 0.78, "#8a5a33", 2.05, 5.36, -2.0);
+  var smokes = [];
+  for (var smi = 0; smi < 5; smi++) {
+    var sm = new THREE.Mesh(boxGeo, new THREE.MeshLambertMaterial({
+      color:0xffffff, transparent:true, opacity:0.75 }));
+    sm.position.set(2.05, 5.6, -2.0);
+    scene.add(sm);
+    smokes.push({ m:sm, off:smi / 5 });
+  }
+
+  /* ── 院子：樹、灌木、柵欄、花、信箱、木牌 ── */
+  function tree(x, z, sc){
+    var g = new THREE.Group();
+    g.position.set(x, 0, z); g.scale.setScalar(sc);
+    scene.add(g);
+    box(g, 0.42, 1.5, 0.42, "#8a5a33", 0, 0.75, 0);
+    box(g, 0.3, 0.7, 0.3, "#96602f", 0.28, 1.55, 0);
+    var greens = ["#5da85f", "#4c9450", "#6fb96a", "#57a55c"];
+    var blobs = [[0,2.35,0,1.9],[0,3.15,0,1.45],[0,3.85,0,0.95],
+      [-0.85,2.6,0.2,1.05],[0.85,2.7,-0.15,1.05],[0.1,2.5,0.85,1.0],
+      [-0.15,2.55,-0.85,1.0]];
+    blobs.forEach(function(b, i){
+      box(g, b[3], b[3] * 0.82, b[3], greens[i % greens.length], b[0], b[1], b[2]);
+    });
+    [[-0.7,2.9,0.75],[0.75,3.2,0.55],[0.2,3.7,0.5],[-0.45,2.2,0.85],
+     [0.9,2.35,0.45]].forEach(function(a){
+      box(g, 0.17, 0.17, 0.17, "#e05a4e", a[0], a[1], a[2]);
+    });
+    return g;
+  }
+  tree(-4.45, -0.7, 1.18);
+  tree(4.5, -1.25, 1.3);
+  tree(-4.9, 2.9, 0.78);
+  function bush(x, z, sc){
+    var g = new THREE.Group();
+    g.position.set(x, 0, z); g.scale.setScalar(sc);
+    scene.add(g);
+    box(g, 0.95, 0.62, 0.8, "#57a55c", 0, 0.31, 0);
+    box(g, 0.7, 0.5, 0.62, "#6fb96a", -0.18, 0.68, 0.08);
+    box(g, 0.55, 0.42, 0.5, "#4c9450", 0.32, 0.62, -0.1);
+    [[-0.3,0.72,0.36],[0.25,0.85,0.28],[0.05,0.5,0.42]].forEach(function(f){
+      box(g, 0.14, 0.14, 0.14, "#f27d9b", f[0], f[1], f[2]);
+    });
+  }
+  bush(-3.45, 0.75, 1.05); bush(3.45, 0.75, 1.05);
+  bush(-3.15, 3.6, 0.85); bush(3.6, 3.15, 0.9);
+  function fence(x0, x1, z){
+    var n = Math.round((x1 - x0) / 0.62);
+    for (var i = 0; i <= n; i++)
+      box(scene, 0.13, 0.78, 0.09, "#e8d9bd", x0 + i * 0.62, 0.39, z);
+    box(scene, x1 - x0 + 0.2, 0.11, 0.07, "#dcc9a4", (x0 + x1) / 2, 0.62, z - 0.03);
+    box(scene, x1 - x0 + 0.2, 0.11, 0.07, "#dcc9a4", (x0 + x1) / 2, 0.3, z - 0.03);
+  }
+  fence(-5.6, -3.55, 2.35);
+  fence(3.55, 5.6, 2.35);
+  var flowerCols = ["#f27d9b", "#ffd34d", "#ffffff", "#c9a0e8", "#ff9d6c"];
+  var seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  for (var fi = 0; fi < 42; fi++) {
+    var fx = -5.4 + rnd() * 10.8, fz = 1.9 + rnd() * 3.6;
+    if (Math.abs(fx) < 1.0 && fz > 1.8) fx += fx < 0 ? -1.3 : 1.3;
+    box(scene, 0.05, 0.24, 0.05, "#4c9450", fx, 0.12, fz).castShadow = false;
+    box(scene, 0.15, 0.13, 0.15, flowerCols[fi % flowerCols.length],
+      fx, 0.3, fz).castShadow = false;
+  }
+  for (var gi = 0; gi < 36; gi++) {
+    var gx = -5.8 + rnd() * 11.6, gz = 0.6 + rnd() * 5.2;
+    if (Math.abs(gx) < 0.95 && gz > 1.7) continue;
+    box(scene, 0.2, 0.2, 0.2, gi % 2 ? "#6fb96a" : "#57a55c",
+      gx, 0.1, gz).castShadow = false;
+  }
+  /* 信箱與木牌 */
+  var mb = new THREE.Group(); mb.position.set(2.3, 0, 4.75); scene.add(mb);
+  box(mb, 0.12, 0.95, 0.12, "#8a5a33", 0, 0.48, 0);
+  box(mb, 0.52, 0.4, 0.72, "#e05a4e", 0, 1.12, 0);
+  box(mb, 0.56, 0.14, 0.76, "#c94a3e", 0, 1.38, 0);
+  box(mb, 0.4, 0.26, 0.05, "#fff3d9", 0, 1.12, 0.38);
+  box(mb, 0.06, 0.34, 0.06, "#ffd34d", 0.3, 1.3, 0.2);
+  var sign = new THREE.Group(); sign.position.set(-2.55, 0, 4.95);
+  sign.rotation.y = 0.35; scene.add(sign);
+  box(sign, 0.13, 1.05, 0.13, "#8a5a33", 0, 0.52, 0);
+  box(sign, 0.95, 0.52, 0.09, "#c99a63", 0, 1.18, 0);
+  box(sign, 0.7, 0.12, 0.05, "#8a5a33", 0, 1.28, 0.06);
+  box(sign, 0.5, 0.12, 0.05, "#8a5a33", -0.08, 1.05, 0.06);
+
+  /* ── 天空：像素太陽與雲 ── */
+  var sunBox = box(scene, 1.15, 1.15, 0.18, "#ffd94d", -4.35, 5.65, -6.5);
+  sunBox.castShadow = false;
+  var sunIn = box(scene, 0.8, 0.8, 0.2, "#ffe98a", -4.35, 5.65, -6.48);
+  sunIn.castShadow = false;
+  var clouds = [];
+  function cloud(x, y, z, sc, speed){
+    var g = new THREE.Group();
+    g.position.set(x, y, z); g.scale.setScalar(sc);
+    scene.add(g);
+    [[0,0,0,1.7,0.55],[ -0.85,-0.08,0,1.0,0.42],[0.85,-0.06,0,1.1,0.46],
+     [0.15,0.36,0,1.0,0.5]].forEach(function(b){
+      var m = box(g, b[3], b[4], 0.55, "#ffffff", b[0], b[1], b[2]);
+      m.castShadow = false; m.receiveShadow = false;
+    });
+    clouds.push({ g:g, speed:speed });
+  }
+  cloud(-2.6, 5.55, -5.6, 1.0, 0.14);
+  cloud(2.8, 6.05, -6.2, 1.25, 0.1);
+  cloud(5.6, 5.5, -5.2, 0.8, 0.18);
+  cloud(-6.2, 6.2, -6.4, 0.9, 0.12);
+
+  /* ── 人物與寵物（沿用屋內模型） ── */
+  var models = null, lookSig = "";
+  var person = { obj:null, x:-1.55, z:3.35, yaw:0.3, tx:-1.55, tz:3.35,
+    pause:1.4, phase:0, speed:0.85, moving:false };
+  var pet = { obj:null, x:1.05, z:3.9, yaw:-0.35, tx:1.05, tz:3.9,
+    pause:0.9, phase:0, speed:1.05, moving:false };
+  function buildModels(){
+    var look = pxEffectiveLook();
+    var sig = JSON.stringify(look);
+    if (models && sig === lookSig) return;
+    lookSig = sig;
+    if (models) { scene.remove(models.person); scene.remove(models.pet); }
+    models = px3BuildModels(px3Cfg(look), box);
+    person.obj = models.person; pet.obj = models.pet;
+    scene.add(person.obj); scene.add(pet.obj);
+    place(person); place(pet);
+  }
+  function deckY(z){
+    if (z >= 2.0) return 0;
+    if (z <= 1.72) return 0.12;
+    return 0.12 * (2.0 - z) / 0.28;
+  }
+  function place(a){
+    if (!a.obj) return;
+    a.obj.position.set(a.x, deckY(a.z), a.z);
+    a.obj.rotation.y = a.yaw;
+  }
+  function lerpAngle(a, b, t){
+    var d = (b - a) % (Math.PI * 2);
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    return a + d * t;
+  }
+  function walkToward(a, tx, tz, speed, dt){
+    var dx = tx - a.x, dz = tz - a.z;
+    var dist = Math.hypot(dx, dz);
+    if (dist < 0.06) { a.moving = false; return true; }
+    var step = Math.min(dist, speed * dt);
+    a.x += dx / dist * step;
+    a.z += dz / dist * step;
+    a.yaw = lerpAngle(a.yaw, Math.atan2(dx, dz), Math.min(1, dt * 7));
+    a.phase += dt * speed * 6.4;
+    a.moving = true;
+    place(a);
+    return dist - step < 0.06;
+  }
+  function poseWalk(t){
+    if (!models) return;
+    var pp = person.moving ? Math.sin(person.phase) : 0;
+    models.pLegL.rotation.x = pp * 0.62;
+    models.pLegR.rotation.x = -pp * 0.62;
+    var wave = !person.moving && !lobby.entering && !lobby.reduced &&
+      (t % 11) > 9.2;
+    models.armL.rotation.x = -pp * 0.5;
+    if (wave) {
+      models.armR.rotation.x = 0;
+      models.armR.rotation.z = -2.55 + Math.sin(t * 9) * 0.38;
+    } else {
+      models.armR.rotation.x = pp * 0.5;
+      models.armR.rotation.z += (0.1 - models.armR.rotation.z) *
+        Math.min(1, 0.2);
+    }
+    models.pBody.position.y = person.moving
+      ? Math.abs(Math.cos(person.phase)) * 0.055
+      : Math.sin(t * 1.7) * 0.014;
+    models.pHead.rotation.y = person.moving ? 0 : Math.sin(t * 0.55) * 0.16;
+    var tp = pet.moving ? Math.sin(pet.phase) : 0;
+    models.legFL.rotation.x = tp * 0.7;
+    models.legBR.rotation.x = tp * 0.7;
+    models.legFR.rotation.x = -tp * 0.7;
+    models.legBL.rotation.x = -tp * 0.7;
+    models.petBody.position.y = pet.moving
+      ? Math.abs(Math.cos(pet.phase)) * 0.04
+      : Math.sin(t * 2.1) * 0.012;
+    models.petHead.rotation.z = pet.moving ? 0 : Math.sin(t * 0.9) * 0.07;
+    models.petHead.rotation.y = pet.moving ? 0 : Math.sin(t * 0.7 + 1) * 0.22;
+    models.tailSegs.forEach(function(s, i){
+      s.rotation.y = Math.sin(t * (pet.moving ? 7 : 3.4) - i * 0.7) * 0.3;
+    });
+    var blink = (t % 3.8) < 0.13 ? 0.12 : 1;
+    [models.pEyeL, models.pEyeR, models.petEyeL, models.petEyeR]
+      .forEach(function(e){ if (e) e.scale.y = blink; });
+  }
+  function wander(a, dt, isPet){
+    if (a.pause > 0) {
+      a.pause -= dt; a.moving = false;
+      a.yaw = lerpAngle(a.yaw, isPet ? -0.2 : 0.15, Math.min(1, dt * 2.2));
+      place(a);
+      return;
+    }
+    if (walkToward(a, a.tx, a.tz, a.speed, dt)) {
+      a.pause = 1.6 + Math.random() * 2.8;
+      if (isPet && Math.random() < 0.55) {
+        a.tx = Math.max(-3, Math.min(3, person.x + (Math.random() - 0.5) * 1.9));
+        a.tz = Math.max(2.05, Math.min(4.9, person.z + (Math.random() - 0.5) * 1.6));
+      } else if (isPet) {
+        a.tx = -3 + Math.random() * 6;
+        a.tz = 2.05 + Math.random() * 2.8;
+      } else {
+        a.tx = -2.7 + Math.random() * 5.4;
+        a.tz = 2.2 + Math.random() * 2.5;
+      }
+    }
+  }
+
+  /* ── 進屋動畫狀態 ── */
+  var enterPath = null;
+  lobby._beginEnter = function(){
+    enterPath = {
+      person: [[0, 2.5], [0, 1.2], [0, 0.1], [0, -0.95]],
+      pet: [[0.66, 2.85], [0.36, 1.55], [0.14, 0.4], [0, -0.45]],
+      pi: 0, ti: 0, petDelay: 0.32, doorWait: 0
+    };
+    person.pause = 0; pet.pause = 0;
+  };
+  lobby._resetYard = function(){
+    enterPath = null;
+    doorTarget = 0; doorAngle = 0; doorPivot.rotation.y = 0;
+    enterZoom = 0;
+    person.x = -1.55; person.z = 3.35; person.yaw = 0.3;
+    person.tx = person.x; person.tz = person.z; person.pause = 1.2;
+    pet.x = 1.05; pet.z = 3.9; pet.yaw = -0.35;
+    pet.tx = pet.x; pet.tz = pet.z; pet.pause = 0.8;
+    person.moving = false; pet.moving = false;
+    place(person); place(pet);
+  };
+  function updateEnter(dt){
+    if (!enterPath) return;
+    enterZoom = Math.min(1.25, enterZoom + dt * 0.55);
+    var ep = enterPath;
+    if (ep.pi < ep.person.length) {
+      if (walkToward(person, ep.person[ep.pi][0], ep.person[ep.pi][1], 1.8, dt))
+        ep.pi++;
+    } else person.moving = false;
+    if (ep.petDelay > 0) { ep.petDelay -= dt; pet.moving = false; }
+    else if (ep.ti < ep.pet.length) {
+      if (walkToward(pet, ep.pet[ep.ti][0], ep.pet[ep.ti][1], 1.95, dt))
+        ep.ti++;
+    } else pet.moving = false;
+    doorTarget = (person.z < 1.95 && pet.z > 0.02) ? 1.85 : 0;
+    if (ep.pi >= ep.person.length && ep.ti >= ep.pet.length &&
+        doorAngle < 0.14) {
+      ep.doorWait += dt;
+      if (ep.doorWait > 0.22) {
+        enterPath = null;
+        lobbyIris(true, function(){
+          lobby.opened = true;
+          openHouse(false);
+          lobbyIris(false, function(){
+            lobby.entering = false;
+            $("view-home").classList.remove("entering");
+            lobby._resetYard();
+          });
+        });
+      }
+    }
+  }
+
+  function resize(){
+    var w = mount.clientWidth, h = mount.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    renderer.domElement.style.width = w + "px";
+    renderer.domElement.style.height = h + "px";
+    camera.aspect = w / h;
+    camDist = camera.aspect < 0.85 ? 13.2 :
+      camera.aspect < 1.05 ? 11.8 : camera.aspect < 1.35 ? 10.6 : 9.8;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener("resize", resize);
+  resize();
+  buildModels();
+  lobby._resetYard();
+
+  var last = performance.now();
+  function frame(now){
+    requestAnimationFrame(frame);
+    var dt = Math.min(0.085, (now - last) / 1000);
+    last = now;
+    if (document.hidden) return;
+    if (!$("view-home").classList.contains("on")) return;
+    if ($("house-overlay").classList.contains("on")) return;
+    var t = now / 1000;
+    buildModels();
+    if (lobby.entering) updateEnter(dt);
+    else if (!lobby.reduced) { wander(person, dt, false); wander(pet, dt, true); }
+    else { person.moving = false; pet.moving = false; }
+    poseWalk(lobby.reduced ? 0 : t);
+    doorAngle += (doorTarget - doorAngle) * Math.min(1, dt * 5.2);
+    doorPivot.rotation.y = doorAngle;
+    clouds.forEach(function(c){
+      c.g.position.x += c.speed * dt;
+      if (c.g.position.x > 8.5) c.g.position.x = -8.5;
+    });
+    smokes.forEach(function(s){
+      var k = lobby.reduced ? s.off : ((t * 0.16 + s.off) % 1);
+      s.m.position.set(2.05 + k * 0.55, 5.62 + k * 1.15, -2.0);
+      var sc = 0.22 + k * 0.4;
+      s.m.scale.set(sc, sc * 0.8, sc);
+      s.m.material.opacity = 0.72 * (1 - k);
+      s.m.rotation.y = k * 1.4;
+    });
+    var sway = lobby.reduced ? 0 : Math.sin(t * 0.18) * 0.28;
+    camera.position.set(sway, 3.55 + (lobby.reduced ? 0 : Math.sin(t * 0.23) * 0.07),
+      camDist - enterZoom);
+    camera.lookAt(0, 1.52, -0.4);
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* 黑色圓形遮罩：擴張蓋滿 → 張開露出屋內 */
+function lobbyIris(cover, cb){
+  var el = $("iris");
+  var done = false;
+  function finish(){ if (!done) { done = true; cb(); } }
+  if (!el) { finish(); return; }
+  el.classList.add("on");
+  var from = cover ? "circle(0% at 50% 42%)" : "circle(155% at 50% 42%)";
+  var to = cover ? "circle(155% at 50% 42%)" : "circle(0% at 50% 42%)";
+  el.style.clipPath = from;
+  var dur = lobby.reduced ? 240 : (cover ? 620 : 740);
+  if (el.animate) {
+    var anim = el.animate([{ clipPath: from }, { clipPath: to }],
+      { duration: dur, easing: "cubic-bezier(.65,0,.35,1)", fill: "forwards" });
+    anim.onfinish = function(){
+      el.style.clipPath = to;
+      if (!cover) { el.classList.remove("on"); anim.cancel(); }
+      finish();
+    };
+    setTimeout(finish, dur + 350);
+  } else {
+    el.style.clipPath = to;
+    setTimeout(function(){
+      if (!cover) el.classList.remove("on");
+      finish();
+    }, dur);
+  }
+}
+function lobbyEnter(){
+  if (lobby.entering || house3d.open) return;
+  lobby.entering = true;
+  lobby.opened = false;
+  $("view-home").classList.add("entering");
+  /* 保險：動畫被系統暫停時，逾時直接進屋，不卡住 */
+  setTimeout(function(){
+    if (lobby.entering && !lobby.opened) {
+      lobby.opened = true;
+      openHouse(false);
+      var el = $("iris");
+      if (el) el.classList.remove("on");
+      lobby.entering = false;
+      $("view-home").classList.remove("entering");
+      if (lobby._resetYard) lobby._resetYard();
+    }
+  }, 8000);
+  if (!lobby.ready || lobby.failed || lobby.reduced) {
+    lobbyIris(true, function(){
+      lobby.opened = true;
+      openHouse(false);
+      lobbyIris(false, function(){
+        lobby.entering = false;
+        $("view-home").classList.remove("entering");
+        if (lobby._resetYard) lobby._resetYard();
+      });
+    });
+    return;
+  }
+  lobby._beginEnter();
+}
+$("lobby-scene").addEventListener("click", lobbyEnter);
+$("lobby-scene").addEventListener("keydown", function(e){
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); lobbyEnter(); }
+});
+lobbyInit();
+lobbySync();
 
 /* ---------- init ---------- */
 renderPlayer();
