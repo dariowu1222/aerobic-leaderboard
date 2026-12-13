@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<!-- app-version: 2026.12.13-2 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -959,9 +962,50 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
   .refresh,.copy-btn{transition:none}
 }
 
+
+/* ===== 說明驚嘆號：長說明收進右上角 !，點其他地方隱藏 ===== */
+.has-info{position:relative}
+.info-btn{position:absolute;top:12px;right:12px;z-index:6;width:34px;height:34px;min-height:34px;
+  border-radius:50%;background:linear-gradient(165deg,#ffd34d,#ffb84d);color:#6b3d00;
+  font-size:19px;font-weight:900;line-height:1;border:2px solid #fff;
+  box-shadow:0 6px 16px rgba(200,120,20,.35),inset 0 -3px 0 rgba(217,140,30,.5);
+  display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.info-btn:active{transform:scale(.92)}
+.info-pop{position:absolute;top:54px;right:12px;left:12px;z-index:30;
+  background:#fffdf6;color:#5d4630;border:2px solid #ffd98a;border-radius:18px;
+  padding:14px 16px;font-size:14.5px;line-height:1.75;font-weight:600;
+  box-shadow:0 18px 44px rgba(90,60,20,.35);max-height:min(46dvh,340px);overflow:auto}
+.info-pop p{margin:0}
+.info-pop p+p{margin-top:8px}
+.info-pop a{color:#0b7a55;font-weight:900}
+.has-info>.info-btn~h3,.has-info>.lb-head{padding-right:40px}
+.coin-hero.has-info .k{padding-right:40px}
+.today-card.has-info .today-top{padding-right:42px}
+.sc-done.has-info h3{padding-right:40px}
+/* 今日步數卡（已移到捷徑頁，樣式不綁大廳） */
+.today-card{background:linear-gradient(160deg,#ffffff,#eafff3);
+  border:2px solid rgba(255,255,255,.95);box-shadow:0 12px 30px rgba(20,110,80,.20);
+  border-radius:28px;margin-top:14px;color:#23402f}
+.today-top .lab{color:#0b7a55;font-size:16px}
+#today-rank{background:#fff3d9;border:2px solid #ffd98a;color:#a8640f;
+  font-size:15px;font-weight:900;padding:8px 15px}
+.today-steps{color:#23402f}
+.today-steps .unit{color:#7a9a86}
+.today-meta{color:#5f7a68;font-size:14.5px}
+.today-actions .btn-mint{background:linear-gradient(165deg,#3fe0a8,#17b982);color:#04382a;
+  box-shadow:0 8px 20px rgba(23,185,130,.35),inset 0 -4px 0 rgba(6,110,78,.45)}
+.today-actions .btn-ghost{background:#fff8ec;color:#6b4423;border:2px solid #ecd9b8}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#view-upload .grid2 input{text-align:center;font-size:23px;font-weight:900;padding:16px 6px}
+#view-upload .grid2 label.f{text-align:center;font-size:15.5px}
+.app-ver{text-align:center;color:#b08d5f;font-size:12.5px;font-weight:700;margin:18px 0 0}
+.callout.dup-warn{margin-top:14px;text-align:left}
+/* 未加入時場景縮一點，加入卡輸入框不要被底部功能列遮住 */
+body.not-joined .lobby-scene{height:clamp(300px,42dvh,380px)}
+.sc-done .callout.dup-warn{margin:14px 0 4px}
 </style>
 </head>
-<body class="lobby-on">
+<body class="lobby-on not-joined">
 <div class="wrap">
 
   <!-- ===== 大廳（明亮遊戲大廳＋像素木屋外觀） ===== -->
@@ -984,7 +1028,7 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 
     <div class="hero">
       <h2 id="hero-title">今天動起來</h2>
-      <p id="hero-sub">步數以健康 App 為準，捷徑每天自動上傳。跟朋友比積分，不比體重。</p>
+      <p id="hero-sub">跟朋友比步數積分，本週拚到第幾名？</p>
     </div>
 
     <!-- 像素木屋外觀場景 -->
@@ -1022,7 +1066,7 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
     <!-- 未加入 -->
     <div class="card" id="join-card">
       <h3><span class="sec-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg></span>加入排行榜</h3>
-      <p class="sub">取個暱稱、輸入 Dario 給你的邀請碼就完成，不用註冊帳號。加入後會拿到你專屬的上傳 token，之後每天自動上榜。</p>
+      <p class="sub info-src">取個暱稱、輸入 Dario 給你的邀請碼就完成，不用註冊帳號。加入後會拿到你專屬的上傳 token，之後每天自動上榜。</p>
       <label class="f" for="join-nick">暱稱</label>
       <input id="join-nick" maxlength="20" placeholder="例如：阿哲" autocomplete="off">
       <label class="f" for="join-code">邀請碼（向 Dario 拿）</label>
@@ -1031,66 +1075,12 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
       <div class="msg" id="join-msg"></div>
     </div>
 
-    <!-- 今日步數 -->
-    <div class="today-card">
-      <div class="today-top"><span class="lab">今日步數（健康 App）</span><span class="pill" id="today-rank">尚未上榜</span></div>
-      <div class="today-steps"><span id="today-steps">--</span><span class="unit">步</span></div>
-      <p class="today-meta" id="today-meta">加入後設定捷徑，每天 23:59 自動把健康 App 的步數送上排行榜，完全不用動手。</p>
-      <div class="today-actions">
-        <a class="btn btn-mint sc-run-link" id="home-sc-btn" href="shortcuts://run-shortcut?name=%E6%AF%8F%E6%97%A5%E5%81%A5%E5%BA%B7%E6%95%B8%E6%93%9A%E8%87%AA%E5%8B%95%E4%B8%8A%E5%82%B3%202">捷徑自動上傳</a>
-        <button class="btn btn-ghost" data-goto="upload">手動填步數</button>
-      </div>
-      <p class="sc-hint hidden" id="home-sc-hint">按「立即上傳步數」會跳去捷徑 App 執行「每日健康數據自動上傳 2」。按了沒反應的話，檢查捷徑名稱是不是叫這個（不一樣就改名成「每日健康數據自動上傳 2」），或<a href="shortcuts://">開啟捷徑 App</a>手動跑一次。</p>
-    </div>
 
-    <!-- 騎車 GPS -->
-    <div class="cycle-head">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h6l3.5 8M9 9 8 5.5H6.2M15 9l-1.6-3.5h-2"/></svg>
-      <div><h3>騎車記錄</h3><p>捷徑不讀騎車距離，騎車用 GPS 記錄（全分），或手動填公里。</p></div>
-    </div>
-
-    <div class="start-zone">
-      <button class="start-btn" id="start-btn" aria-label="開始或結束騎車 GPS 記錄">
-        <svg id="start-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17 9 9h6l3.5 8M9 9 8 5.5H6.2M15 9l-1.6-3.5h-2"/></svg>
-        <span class="big" id="start-label">開始</span>
-        <span class="small" id="start-sub">騎車 GPS 記錄</span>
-      </button>
-
-      <div class="live" id="live">
-        <div class="live-grid">
-          <div class="stat"><div class="v" id="lv-dist">0.00</div><div class="k">有效距離 km</div></div>
-          <div class="stat"><div class="v" id="lv-speed">0.0</div><div class="k">速度 km/h</div></div>
-          <div class="stat"><div class="v" id="lv-time">00:00</div><div class="k">時間</div></div>
-          <div class="stat"><div class="v" id="lv-kcal">0</div><div class="k">消耗 kcal</div></div>
-        </div>
-        <p class="warn" id="lv-warn">騎車不要看手機，到了再按結束。鎖屏定位會中斷。</p>
-      </div>
-      <div class="msg" id="gps-msg" style="width:100%"></div>
-    </div>
-
-    <div class="quick">
-      <button class="qa" data-goto="upload">
-        <svg class="c-mint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        手動上傳
-      </button>
-      <a class="qa sc-run-link" id="quick-sc-btn" href="shortcuts://run-shortcut?name=%E6%AF%8F%E6%97%A5%E5%81%A5%E5%BA%B7%E6%95%B8%E6%93%9A%E8%87%AA%E5%8B%95%E4%B8%8A%E5%82%B3%202">
-        <svg class="c-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg>
-        <span id="quick-sc-label">捷徑自動</span>
-      </a>
-      <button class="qa" data-goto="board">
-        <svg class="c-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg>
-        排行榜
-      </button>
-      <button class="qa" data-goto="me">
-        <svg class="c-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>
-        我的
-      </button>
-    </div>
   </section>
 
   <!-- ===== 排行榜 ===== -->
   <section class="view" id="view-board">
-    <div class="top"><div class="page-head"><span class="page-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg></span><div><h1>排行榜</h1><p class="page-sub">走越多、騎越多，名次越前面</p></div></div>
+    <div class="top"><div class="page-head"><span class="page-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg></span><div><h1>排行榜</h1><p class="page-sub">步數越多，名次越前面</p></div></div>
       <button class="refresh" id="lb-refresh">重新整理</button></div>
     <div class="seg" role="tablist" aria-label="排行榜範圍">
       <button id="seg-week" class="on">本週（近 7 天）</button>
@@ -1104,15 +1094,14 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
       <h3><span class="sec-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8L12 3Z"/></svg></span>積分怎麼算</h3>
       <table class="score-table">
         <tr><td>走路</td><td>1 km = 10 分</td></tr>
-        <tr><td>騎車</td><td>1 km = 4 分</td></tr>
         <tr><td>步數</td><td>每 1,000 步 = 2 分（上限 20）</td></tr>
-        <tr><td>騎車 GPS 即時記錄</td><td>全分</td></tr>
         <tr><td>捷徑／手動上傳</td><td>七折</td></tr>
+        <tr><td>騎車</td><td>暫停，不計分</td></tr>
         <tr><td>每日前五名金幣</td><td>50 / 40 / 30 / 20 / 10</td></tr>
         <tr><td>每週前五名金幣</td><td>200 / 160 / 120 / 80 / 50</td></tr>
         <tr><td>單日一萬步、累計十萬步</td><td>各 +100 金幣</td></tr>
       </table>
-      <p class="note">每日前五名、每週前五名自動發金幣，不用按領取，隔天打開排行榜就入帳。金幣可以到「商店」買人物與寵物造型、頭像框和稱號牌；基本造型免費選，大廳小屋看得到。當週第一名不用買也不用領，自動戴皇冠框、掛冠軍稱號，人物穿冠軍金裝、寵物披冠軍披風；不在第一名時自動換回原本的造型。公平積分不比卡路里，體重不會出現在排行榜上。同一天的上傳以最後一次為準（覆寫當日紀錄），所以捷徑每天傳的是「今日總量」，不是增量。</p>
+      <p class="note info-src">每日前五名、每週前五名自動發金幣，不用按領取，隔天打開排行榜就入帳。金幣可以到「商店」買人物與寵物造型、頭像框和稱號牌；基本造型免費選，大廳小屋看得到。當週第一名不用買也不用領，自動戴皇冠框、掛冠軍稱號，人物穿冠軍金裝、寵物披冠軍披風；不在第一名時自動換回原本的造型。公平積分不比卡路里，體重不會出現在排行榜上。同一天的上傳以最後一次為準（覆寫當日紀錄），所以捷徑每天傳的是「今日總量」，不是增量。</p>
     </div>
   </section>
 
@@ -1124,7 +1113,7 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
     <div class="coin-hero">
       <div class="k">我的金幣</div>
       <div class="v"><svg class="coin-ic" style="width:40px;height:40px;vertical-align:-6px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffb84d" stroke="#b8860b" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#b8860b" stroke-width="1.4"/><text x="12" y="15.6" text-anchor="middle" font-size="8.5" font-weight="900" fill="#7a5200">金</text></svg> <span id="shop-coins">--</span></div>
-      <p class="rule">每日前五名、每週前五名自動發金幣，不用按領取。<br>基本造型免費選；金幣可以買進階造型、寵物、頭像框和稱號牌。<br>當週第一名自動擁有皇冠框＋冠軍稱號，冠軍金裝和寵物披風也直接穿好，不用領。</p>
+      <p class="rule info-src">每日前五名、每週前五名自動發金幣，不用按領取。<br>基本造型免費選；金幣可以買進階造型、寵物、頭像框和稱號牌。<br>當週第一名自動擁有皇冠框＋冠軍稱號，冠軍金裝和寵物披風也直接穿好，不用領。</p>
     </div>
 
     <div class="card hidden" id="shop-join-hint">
@@ -1147,7 +1136,7 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
           <span class="t" id="trybar-text">試看中</span>
           <button id="trybar-reset" type="button">回到我的造型</button>
         </div>
-        <p class="sub" style="margin-top:10px">點商品先試看，再按上面「進小屋看實景」確認樣子，喜歡再按「選用」或「購買」。基本款免費，選了會記住。</p>
+        <p class="sub info-src" style="margin-top:10px">點商品先試看，再按上面「進小屋看實景」確認樣子，喜歡再按「選用」或「購買」。基本款免費，選了會記住。</p>
       </div>
 
       <div class="seg px-seg" role="tablist" aria-label="商店分類">
@@ -1178,7 +1167,7 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
       <div class="card">
         <h3><span class="sec-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg></span>最近的金幣紀錄</h3>
         <div class="ledger" id="shop-ledger"><div class="empty">載入中…</div></div>
-        <p class="note">每日獎勵隔天入帳、每週獎勵下週入帳，打開排行榜或商店就會自動結算。單日走一萬步、累計十萬步，各送 100 金幣。</p>
+        <p class="note info-src">每日獎勵隔天入帳、每週獎勵下週入帳，打開排行榜或商店就會自動結算。單日走一萬步、累計十萬步，各送 100 金幣。</p>
       </div>
     </div>
   </section>
@@ -1188,17 +1177,16 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
     <div class="top"><div class="page-head"><span class="page-ic blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><div><h1>手動上傳</h1><p class="page-sub">把今天的步數填進來就好</p></div></div><button class="refresh" data-goto="home" type="button">回大廳</button></div>
     <div class="card" id="upload-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg></span>今日成績</h3>
-      <p class="sub">打開 iPhone「健康」App 看今日步數與距離，填進來就好。手動上傳積分打七折；步數平常靠捷徑自動上傳就好，騎車想拿全分就用大廳的 GPS 騎車記錄。</p>
+      <p class="sub info-src">打開 iPhone「健康」App 看今日步數與距離，填進來就好。手動上傳積分打七折；步數平常靠捷徑自動上傳就好。騎車目前暫停，不列入成績。</p>
       <label class="f" for="up-date">日期</label>
       <input type="date" id="up-date">
-      <div class="grid3">
+      <div class="grid2">
         <div><label class="f" for="up-steps">步數</label><input type="number" id="up-steps" inputmode="numeric" min="0" max="60000" placeholder="8000"></div>
         <div><label class="f" for="up-walk">走路 km</label><input type="number" id="up-walk" inputmode="decimal" min="0" max="60" step="0.1" placeholder="5.0"></div>
-        <div><label class="f" for="up-cycle">騎車 km</label><input type="number" id="up-cycle" inputmode="decimal" min="0" max="200" step="0.1" placeholder="0"></div>
       </div>
       <button class="btn btn-mint btn-block" id="up-btn">上傳上榜</button>
       <div class="msg" id="up-msg"></div>
-      <p class="note">同一天重複上傳會覆寫當日紀錄，請填「當日總量」。上限：步數 60,000、走路 60 km、騎車 200 km，超過會被伺服器截斷。</p>
+      <p class="note info-src">同一天重複上傳會覆寫當日紀錄，請填「當日總量」。上限：步數 60,000、走路 60 km，超過會被伺服器截斷。</p>
     </div>
     <div class="card hidden" id="upload-join-hint">
       <h3>還沒加入</h3>
@@ -1211,18 +1199,31 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
   <section class="view" id="view-shortcut">
     <div class="top"><div class="page-head"><span class="page-ic red" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg></span><div><h1>捷徑自動上傳</h1><p class="page-sub">設定一次，每天自動上榜</p></div></div></div>
 
+    <!-- 今日步數（與捷徑同步顯示） -->
+    <div class="today-card">
+      <div class="today-top"><span class="lab">今日步數（健康 App）</span><span class="pill" id="today-rank">尚未上榜</span></div>
+      <div class="today-steps"><span id="today-steps">--</span><span class="unit">步</span></div>
+      <p class="today-meta" id="today-meta">捷徑每天 23:59 自動更新。</p>
+      <div class="today-actions">
+        <a class="btn btn-mint sc-run-link" id="home-sc-btn" href="shortcuts://run-shortcut?name=%E6%AF%8F%E6%97%A5%E5%81%A5%E5%BA%B7%E6%95%B8%E6%93%9A%E8%87%AA%E5%8B%95%E4%B8%8A%E5%82%B3%202">捷徑自動上傳</a>
+        <button class="btn btn-ghost" data-goto="upload">手動填步數</button>
+      </div>
+      <p class="sc-hint info-src" id="home-sc-hint">按「立即上傳步數」會跳去捷徑 App 執行「每日健康數據自動上傳 2」。按了沒反應的話，檢查捷徑名稱是不是叫這個（不一樣就改名成「每日健康數據自動上傳 2」），或<a href="shortcuts://">開啟捷徑 App</a>手動跑一次。</p>
+    </div>
+
     <!-- 已安裝：只顯示完成狀態＋立即上傳，教學收起來 -->
     <div class="card sc-done hidden" id="sc-done">
       <div class="sc-check" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>
       </div>
       <h3>已設定完成</h3>
-      <p class="sub">捷徑每天 <b style="color:var(--mint)">23:59</b> 會自動把健康 App 的步數與步行距離送上排行榜，你不用動手。<br>想現在就更新今日步數，按下面直接啟動捷徑。</p>
+      <p class="sub">每天 <b style="color:#0b7a55">23:59</b> 自動上傳，你不用動手。</p>
       <a class="btn btn-mint sc-run sc-run-link" href="shortcuts://run-shortcut?name=%E6%AF%8F%E6%97%A5%E5%81%A5%E5%BA%B7%E6%95%B8%E6%93%9A%E8%87%AA%E5%8B%95%E4%B8%8A%E5%82%B3%202">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg>
         立即上傳步數
       </a>
-      <p class="note">按了會跳去捷徑 App 執行「每日健康數據自動上傳 2」，跑完回來看排行榜就會更新。按了沒反應的話，檢查捷徑名稱是不是叫這個（不一樣就改名成「每日健康數據自動上傳 2」），或點下面開啟捷徑 App 手動跑一次。</p>
+      <p class="note info-src">按了會跳去捷徑 App 執行「每日健康數據自動上傳 2」，跑完回來看排行榜就會更新。按了沒反應的話，檢查捷徑名稱是不是叫這個（不一樣就改名成「每日健康數據自動上傳 2」），或點下面開啟捷徑 App 手動跑一次。</p>
+      <div class="callout dup-warn"><b>步數比健康 App 多很多（像 7 千變 1 萬 3）？</b><br>那是 iPhone 和 Apple Watch 兩邊步數被重複加總。打開捷徑「每日健康數據自動上傳 2」，兩個「尋找健康樣本」都加篩選「<b>來源是 iPhone</b>」（只選 iPhone，步數和步行距離都要），改完手動跑一次，今日步數就會覆寫成正確的。</div>
       <div class="sc-small-row">
         <a class="sc-small-link" href="shortcuts://">打不開？開啟捷徑 App</a>
         <button class="sc-small-link" id="sc-reinstall" type="button">重新安裝捷徑</button>
@@ -1230,11 +1231,11 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
     </div>
 
     <div id="sc-setup">
-    <p class="sub" style="color:var(--mut);line-height:1.7;margin:0">設定一次，之後每天 23:59 手機自動讀 Apple 健康的步數與步行距離送上排行榜，你完全不用動手。網頁讀不到 HealthKit，所以由你手機本機的捷徑讀完再送出。</p>
+    <p class="sub info-src" style="color:var(--mut);line-height:1.7;margin:0">設定一次，之後每天 23:59 手機自動讀 Apple 健康的步數與步行距離送上排行榜，你完全不用動手。網頁讀不到 HealthKit，所以由你手機本機的捷徑讀完再送出。</p>
 
     <div class="card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6.5 10.5 12 16l5.5-5.5"/><path d="M4 20h16"/></svg></span>一鍵安裝（推薦）</h3>
-      <p class="sub">捷徑已經幫你拼好了，不用自己一個一個加動作。安裝時它會問你填「Bearer 空格加你的 token」（例如 Bearer abc123），不是只貼 token。先複製下面那串，安裝時整串貼上就好。</p>
+      <p class="sub info-src">捷徑已經幫你拼好了，不用自己一個一個加動作。安裝時它會問你填「Bearer 空格加你的 token」（例如 Bearer abc123），不是只貼 token。先複製下面那串，安裝時整串貼上就好。</p>
       <div id="install-token-row">
         <label class="f">先複製這串（安裝時整串貼上，含 Bearer）</label>
         <div class="copybox"><code id="sc-token"></code><button class="copy-btn" data-copy="sc-token">複製</button></div>
@@ -1253,7 +1254,7 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
         <li>裝好後先<b>手動跑一次</b>「每日健康數據自動上傳 2」，跳出健康權限時按<b>允許</b>（步數、步行＋跑步距離都要開）。</li>
         <li>回來這裡看排行榜有沒有你的成績，通了再照下面設每天 23:59 自動執行。</li>
       </ol>
-      <p class="note">捷徑只上傳步數與步行距離，不讀騎車距離——實測發現當天沒騎車時，讀騎車距離會讓捷徑直接中斷、整天成績都送不出去。騎車請用大廳的 GPS 腳踏車模式記錄，還是全分，比捷徑七折划算。</p>
+      <div class="callout dup-warn"><b>有戴 Apple Watch 的注意：步數會翻倍！</b><br>iPhone 和 Watch 都會記錄步數，捷徑直接加總就會重複計算（走 7 千多步，榜上變 1 萬 3 千多）。裝好後打開捷徑，兩個「尋找健康樣本」（步數、步行＋跑步距離）都加篩選「<b>來源是 iPhone</b>」，只算 iPhone 這一份，數字才會跟健康 App 一樣。</div>
       <div class="callout">token 等於你的上傳鑰匙，知道的人就能用你的名字上傳成績。不要傳給別人、不要截圖公開。遺失或外洩就找 Dario 處理。</div>
     </div>
 
@@ -1264,7 +1265,7 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
         <li>時間設 <b>23:59</b>、重複「每天」，選「<b>立即執行</b>」（不要選「執行前詢問」，不然每天要按確認）。</li>
         <li>動作選執行「<b>每日健康數據自動上傳 2</b>」捷徑，完成。</li>
       </ol>
-      <p class="note">一天跑這一次就夠了：23:59 傳的是當天一整天的總量，隔天不用再補傳。捷徑裡的日期已經先減 1 分鐘，就算自動化晚個幾十秒、拖過午夜才跑，算的還是前一天，不會把步數歸零或記錯天。</p>
+      <p class="note info-src">一天跑這一次就夠了：23:59 傳的是當天一整天的總量，隔天不用再補傳。捷徑裡的日期已經先減 1 分鐘，就算自動化晚個幾十秒、拖過午夜才跑，算的還是前一天，不會把步數歸零或記錯天。</p>
     </div>
 
     <div class="card">
@@ -1289,9 +1290,9 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
       <ol class="steps">
         <li>打開 iPhone「<b>捷徑</b>」App → 右上角 <span class="kbd">＋</span> 新增捷徑，命名「每日健康數據自動上傳 2」。</li>
         <li>先加入「<b>文字</b>」動作，內容貼你的 token（就是上面複製的那串）。</li>
-        <li>加入動作「<b>尋找健康樣本</b>」（Find Health Samples）：類型選<b>步數</b>，篩選「開始日期是今天」。第一次會跳出健康權限，按允許。</li>
+        <li>加入動作「<b>尋找健康樣本</b>」（Find Health Samples）：類型選<b>步數</b>，篩選加兩個——「開始日期是今天」和「<b>來源是 iPhone</b>」（只選 iPhone，不然有戴 Apple Watch 的步數會跟 iPhone 重複加總、數字翻倍）。第一次會跳出健康權限，按允許。</li>
         <li>加入「<b>計算統計資料</b>」（Calculate Statistics）：對上一步結果算<b>總和</b>，這就是今日步數。</li>
-        <li>再加入一個「<b>尋找健康樣本</b>」：類型選<b>步行＋跑步距離</b>，篩選「開始日期是今天」；接著「計算統計資料」算<b>總和</b>，單位確認是<b>公里</b>。不要再加騎車距離查詢——當天沒騎車時讀不到樣本，捷徑會中斷送不出去；騎車改用遊戲 GPS 腳踏車模式記錄，全分。</li>
+        <li>再加入一個「<b>尋找健康樣本</b>」：類型選<b>步行＋跑步距離</b>，篩選一樣加「開始日期是今天」和「<b>來源是 iPhone</b>」；接著「計算統計資料」算<b>總和</b>，單位確認是<b>公里</b>。不要加騎車距離查詢——騎車目前暫停不計分，而且當天沒騎車時讀不到樣本，捷徑會中斷送不出去。</li>
         <li>加入「<b>目前日期</b>」→「<b>調整日期</b>」減 1 分鐘 →「<b>格式化日期</b>」：自訂格式 <span class="kbd">yyyy-MM-dd</span>。減這 1 分鐘是防自動化拖過午夜記錯天。</li>
         <li>加入「<b>取得 URL 內容</b>」（Get Contents of URL）：網址貼上面的上傳網址，方法選 <b>POST</b>。</li>
         <li>在「標頭」（Headers）加兩列：<span class="kbd">Authorization</span> = <span class="kbd">Bearer</span> 後面接第 2 步的文字變數；<span class="kbd">apikey</span> = 上面的 apikey 值。</li>
@@ -1306,13 +1307,13 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
   "cycle_km": 0,
   "source": "shortcut"
 }</pre><button class="copy-btn" data-copy="sc-json">複製</button></div>
-      <p class="note">欄位說明：date 是日期變數（yyyy-MM-dd）、steps 是步數總和、walk_km 是步行距離總和（公里）、cycle_km 固定填數字 0（捷徑不讀騎車距離，騎車用 GPS 腳踏車模式記錄）、source 固定填 shortcut。</p>
-      <div class="callout">iPhone 和 Apple Watch 會同時記錄步數，直接加總會重複計算。尋找健康樣本時加篩選「來源」只選一個裝置（有戴 Watch 就選 Watch，沒有就選 iPhone）。</div>
+      <p class="note">欄位說明：date 是日期變數（yyyy-MM-dd）、steps 是步數總和、walk_km 是步行距離總和（公里）、cycle_km 固定填數字 0（騎車暫停，不計分）、source 固定填 shortcut。</p>
+      <div class="callout dup-warn"><b>步數翻倍就是這個原因：</b>iPhone 和 Apple Watch 會同時記錄步數，直接加總會重複計算（實際走 7 千多，榜上顯示 1 萬 3 千多）。兩個「尋找健康樣本」都要加篩選「<b>來源是 iPhone</b>」，只算 iPhone 一份。已經裝好的人也要回去改，改完手動跑一次覆寫今日成績。</div>
     </details>
 
     <div class="card sc-confirm">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>都裝好了嗎？</h3>
-      <p class="sub">捷徑裝好、也手動跑過一次、23:59 自動化也設好了，按下面確認。之後這頁只會顯示「已設定完成」和立即上傳，安裝教學會收起來，不會再跳出來要你下載。</p>
+      <p class="sub info-src">捷徑裝好、也手動跑過一次、23:59 自動化也設好了，按下面確認。之後這頁只會顯示「已設定完成」和立即上傳，安裝教學會收起來，不會再跳出來要你下載。</p>
       <button class="btn btn-mint btn-block" id="sc-confirm-btn" type="button" style="padding:16px 22px;font-size:18px;border-radius:18px">✓ 我已安裝完成</button>
       <div class="sc-small-row hidden" id="sc-collapse-row">
         <button class="sc-small-link" id="sc-collapse" type="button">收起教學</button>
@@ -1337,16 +1338,8 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
         <div class="copybox"><code id="me-url"></code><button class="copy-btn" data-copy="me-url">複製</button></div>
         <label class="f">我的 token（保管好，不要外傳）</label>
         <div class="copybox"><code id="me-token"></code><button class="copy-btn" data-copy="me-token">複製</button></div>
-        <p class="note">token 只存在這台手機的瀏覽器裡。換手機或清除瀏覽資料後會不見，需要重新向 Dario 拿邀請碼加入（會變成新玩家）。</p>
+        <p class="note info-src">token 只存在這台手機的瀏覽器裡。換手機或清除瀏覽資料後會不見，需要重新向 Dario 拿邀請碼加入（會變成新玩家）。</p>
       </div>
-    </div>
-    <div class="card">
-      <h3><span class="sec-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3-2 4.5-2 7a4 4 0 0 0 8 0c0-1.5-.5-2.5-1.5-4C18 7.5 19 9.5 19 12a7 7 0 0 1-14 0c0-4 4-6 7-9Z"/></svg></span>卡路里計算</h3>
-      <p class="sub">騎車 GPS 記錄即時估算消耗，用 2024 Compendium 的 MET 分段。體重只存在這台手機、不上傳、不上榜。</p>
-      <label class="f" for="me-weight">體重 kg（本機）</label>
-      <input type="number" id="me-weight" inputmode="decimal" min="30" max="200" step="0.1" placeholder="70">
-      <button class="btn btn-ghost btn-block" id="me-weight-btn">儲存體重</button>
-      <div class="msg" id="me-msg"></div>
     </div>
     <div class="card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></span>設定</h3>
@@ -1355,9 +1348,10 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
+    <p class="app-ver">版本 2026.12.13-2</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
-      <p class="sub">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
+      <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
       <button class="btn btn-ghost btn-block" id="me-leave">清除本機加入資料</button>
     </div>
   </section>
@@ -6249,6 +6243,59 @@ function api(path, opts){
   });
 }
 
+
+/* ---------- 說明驚嘆號：.info-src 長說明收進卡片右上角 ! ----------
+   點 ! 開提示框，點其他任何地方（或 Esc）隱藏。版面保持乾淨。 */
+function initInfoPops(){
+  var groups = new Map();
+  document.querySelectorAll(".info-src").forEach(function(el){
+    var host = el.closest(".card,.coin-hero,.today-card,.sc-done");
+    if (!host) { /* 段落不在卡片裡（如捷徑頁開頭）→ 收進下一張卡 */
+      var sib = el.nextElementSibling;
+      host = (sib && sib.classList.contains("card")) ? sib : el.parentElement;
+    }
+    if (!groups.has(host)) groups.set(host, []);
+    groups.get(host).push(el);
+  });
+  groups.forEach(function(els, host){
+    host.classList.add("has-info");
+    var pop = document.createElement("div");
+    pop.className = "info-pop"; pop.hidden = true;
+    pop.setAttribute("role", "note");
+    els.forEach(function(el){
+      el.classList.remove("info-src","hidden");
+      el.removeAttribute("style");
+      pop.appendChild(el);
+    });
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "info-btn"; btn.textContent = "!";
+    btn.setAttribute("aria-label", "看說明");
+    btn.setAttribute("aria-expanded", "false");
+    btn.addEventListener("click", function(ev){
+      ev.stopPropagation();
+      var willOpen = pop.hidden;
+      document.querySelectorAll(".info-pop").forEach(function(q){ q.hidden = true; });
+      document.querySelectorAll(".info-btn").forEach(function(b){
+        b.setAttribute("aria-expanded", "false"); });
+      pop.hidden = !willOpen;
+      btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    });
+    pop.addEventListener("click", function(ev){ ev.stopPropagation(); });
+    host.appendChild(btn);
+    host.appendChild(pop);
+  });
+  document.addEventListener("click", function(){
+    document.querySelectorAll(".info-pop").forEach(function(q){ q.hidden = true; });
+    document.querySelectorAll(".info-btn").forEach(function(b){
+      b.setAttribute("aria-expanded", "false"); });
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key !== "Escape") return;
+    document.querySelectorAll(".info-pop").forEach(function(q){ q.hidden = true; });
+  });
+}
+initInfoPops();
+
 /* ---------- tabs ---------- */
 var TABS = ["home","board","shop","shortcut","me"];
 function goto(tab){
@@ -6272,9 +6319,12 @@ function goto(tab){
       b.classList.toggle("on", b.getAttribute("data-tab") === tab);
     });
     if (tab === "board") loadBoard();
-    if (tab === "shop") loadShop();
+    if (tab === "shop") { loadShop();
+      /* 商店 3D 旋轉預覽：切進來就主動啟動，不只靠 IntersectionObserver */
+      setTimeout(function(){ if (typeof pxPrevRegisterAll === "function") pxPrevRegisterAll(true); }, 60);
+    }
     if (tab === "home") loadToday();
-    if (tab === "shortcut") renderShortcut();
+    if (tab === "shortcut") { renderShortcut(); loadToday(); }
   }
   window.scrollTo(0,0);
 }
@@ -6344,19 +6394,14 @@ function renderShortcut(){
   $("me-sc-status").textContent = done
     ? "捷徑已設定完成，每天 23:59 自動上傳步數。要重裝或換手機再點下面。"
     : "捷徑自動上傳還沒設定好，去「捷徑」分頁照教學裝一次就好。";
-  /* 大廳按鈕：未安裝去教學，已安裝直接啟動捷徑 */
-  var home = $("home-sc-btn"), quick = $("quick-sc-btn");
-  $("home-sc-hint").classList.toggle("hidden", !done);
+  /* 步數卡按鈕（捷徑頁）：未安裝去教學，已安裝直接啟動捷徑 */
+  var home = $("home-sc-btn");
   if (done) {
     home.textContent = "立即上傳步數";
     home.setAttribute("href", SC_RUN_URL);
-    quick.setAttribute("href", SC_RUN_URL);
-    $("quick-sc-label").textContent = "立即上傳";
   } else {
     home.textContent = "捷徑自動上傳";
     home.setAttribute("href", "#");
-    quick.setAttribute("href", "#");
-    $("quick-sc-label").textContent = "捷徑自動";
   }
 }
 function scRunFeedback(el, labelEl){
@@ -6371,11 +6416,9 @@ function scRunFeedback(el, labelEl){
     if (labelEl && orig != null) labelEl.textContent = orig;
   }, 2600);
 }
-["home-sc-btn", "quick-sc-btn"].forEach(function(id){
-  $(id).addEventListener("click", function(ev){
-    if (!scInstalled()) { ev.preventDefault(); goto("shortcut"); return; }
-    scRunFeedback(this, id === "quick-sc-btn" ? $("quick-sc-label") : this);
-  });
+$("home-sc-btn").addEventListener("click", function(ev){
+  if (!scInstalled()) { ev.preventDefault(); goto("shortcut"); return; }
+  scRunFeedback(this, this);
 });
 document.querySelectorAll(".sc-run").forEach(function(el){
   el.addEventListener("click", function(){ scRunFeedback(el, null); });
@@ -6408,6 +6451,8 @@ function renderPlayer(){
   var p = getPlayer();
   var joined = !!(p && p.token);
   $("join-card").classList.toggle("hidden", joined);
+  document.body.classList.toggle("not-joined", !joined);
+  try { window.dispatchEvent(new Event("resize")); } catch(e){}
   $("upload-card").classList.toggle("hidden", !joined);
   $("upload-join-hint").classList.toggle("hidden", joined);
   $("sc-joined").classList.toggle("hidden", !joined);
@@ -6421,7 +6466,7 @@ function renderPlayer(){
   if (joined) {
     $("top-pill").innerHTML = "玩家 <b>" + esc(p.nickname) + "</b>";
     $("hero-title").textContent = "今天動起來，" + p.nickname;
-    $("hero-sub").textContent = "步數靠捷徑自動上傳，騎車用 GPS 記錄。本週拚到第幾名？";
+    $("hero-sub").textContent = "本週拚到第幾名？";
     $("sc-token").textContent = "Bearer " + p.token;
     $("sc-url").textContent = BASE + "/upload";
     $("sc-auth").textContent = "Bearer " + p.token;
@@ -6434,7 +6479,7 @@ function renderPlayer(){
   } else {
     $("top-pill").textContent = "尚未加入";
     $("hero-title").textContent = "今天動起來";
-    $("hero-sub").textContent = "步數以健康 App 為準，捷徑每天自動上傳。跟朋友比積分，不比體重。";
+    $("hero-sub").textContent = "跟朋友比步數積分，本週拚到第幾名？";
     $("me-name").textContent = "尚未加入";
     $("me-ava").textContent = "玩";
     $("me-sub").textContent = "回大廳取暱稱、輸入邀請碼加入排行榜。";
@@ -6444,7 +6489,6 @@ function renderPlayer(){
 }
 
 /* ---------- join ---------- */
-var pendingGps = null; // GPS 結束但未加入時暫存
 $("join-btn").addEventListener("click", function(){
   var nick = $("join-nick").value.trim();
   var code = $("join-code").value.trim();
@@ -6460,13 +6504,8 @@ $("join-btn").addEventListener("click", function(){
       shopState = null; pxClearPreview(); pxSanitizeLook(true);
       renderPlayer(); loadToday();
       toast("歡迎加入，" + data.nickname + "！");
-      if (pendingGps) {
-        var g = pendingGps; pendingGps = null;
-        uploadGps(g);
-      } else {
-        goto("shortcut");
-        toast("加入成功！照教學設定捷徑，每天自動上榜");
-      }
+      goto("shortcut");
+      toast("加入成功！照教學設定捷徑，每天自動上榜");
     })
     .catch(function(e){ showMsg("join-msg", e.message); })
     .then(function(){ btn.disabled = false; btn.textContent = "加入"; });
@@ -6565,8 +6604,7 @@ function loadBoard(){
                 r.nickname === weekLeaderNick);
     }
     function metaOf(r){
-      return "走 " + Number(r.walk_km).toFixed(1) + " km · 騎 " +
-        Number(r.cycle_km).toFixed(1) + " km · " +
+      return "走 " + Number(r.walk_km).toFixed(1) + " km · " +
         Number(r.steps).toLocaleString() + " 步 · 活躍 " + r.active_days + " 天";
     }
     /* 前三名站上頒獎台（2、1、3 排列），第四名起維持名次列。
@@ -6585,8 +6623,7 @@ function loadBoard(){
           (plate ? '<div class="pplate">' + plate + "</div>" : "") +
           '<div class="ppts">' + r.points + '<span class="u">分</span></div>' +
           '<div class="pmeta">' + Number(r.steps).toLocaleString() + " 步<br>走 " +
-            Number(r.walk_km).toFixed(1) + " · 騎 " +
-            Number(r.cycle_km).toFixed(1) + " km</div>" +
+            Number(r.walk_km).toFixed(1) + " km</div>" +
           '<div class="ped"><span class="no">' + (i + 1) + '</span>' +
           '<span class="no-lab">第 ' + (i + 1) + ' 名</span></div></div>';
       }).join("") + "</div></div>";
@@ -6614,7 +6651,7 @@ function loadToday(){
   if (!p || !p.token) {
     $("today-steps").textContent = "--";
     $("today-rank").textContent = "尚未加入";
-    $("today-meta").textContent = "加入後設定捷徑，每天 23:59 自動把健康 App 的步數送上排行榜，完全不用動手。";
+    $("today-meta").textContent = "加入後設定捷徑，每天 23:59 自動更新。";
     lobbySync();
     return;
   }
@@ -6627,15 +6664,15 @@ function loadToday(){
     if (idx < 0) {
       $("today-steps").textContent = "0";
       $("today-rank").textContent = "今日尚未上傳";
-      $("today-meta").textContent = "今天還沒有你的紀錄。捷徑會在 23:59 自動上傳健康 App 的步數，也可以先手動填。";
+      $("today-meta").textContent = "今天還沒有紀錄，23:59 捷徑會自動上傳。";
       lobbySync();
       return;
     }
     var r = rows[idx];
     $("today-steps").textContent = Number(r.steps).toLocaleString();
     $("today-rank").textContent = "今日第 " + (idx + 1) + " 名";
-    $("today-meta").textContent = "今日 " + r.points + " 分 · 走 " + Number(r.walk_km).toFixed(1) +
-      " km · 騎 " + Number(r.cycle_km).toFixed(1) + " km。步數以健康 App 為準，捷徑 23:59 自動更新。";
+    $("today-meta").textContent = "今日 " + r.points + " 分 · 走 " +
+      Number(r.walk_km).toFixed(1) + " km · 23:59 自動更新。";
     lobbySync();
   }).catch(function(){
     $("today-meta").textContent = "今日步數讀取失敗，檢查網路後回大廳再試。";
@@ -6652,10 +6689,10 @@ $("up-btn").addEventListener("click", function(){
   if (!p || !p.token) { showMsg("up-msg", "還沒加入，先回大廳加入。"); return; }
   var steps = Math.round(Number($("up-steps").value) || 0);
   var walk = Number($("up-walk").value) || 0;
-  var cycle = Number($("up-cycle").value) || 0;
+  var cycle = 0; /* 騎車暫停，不列入成績 */
   var date = $("up-date").value || todayTaipei();
-  if (steps <= 0 && walk <= 0 && cycle <= 0) {
-    showMsg("up-msg", "至少填一項：步數、走路或騎車距離。"); return;
+  if (steps <= 0 && walk <= 0) {
+    showMsg("up-msg", "至少填一項：步數或走路距離。"); return;
   }
   var btn = $("up-btn");
   btn.disabled = true; btn.textContent = "上傳中…";
@@ -6669,138 +6706,7 @@ $("up-btn").addEventListener("click", function(){
     .then(function(){ btn.disabled = false; btn.textContent = "上傳上榜"; });
 });
 
-/* ---------- GPS ---------- */
-var CAP_CYCLE = 35; // 騎車有效速度上限（km/h），超過路段不計分
-var track = null;
-
-function haversineKm(a, b){
-  var R = 6371, dLat = (b.lat-a.lat)*Math.PI/180, dLon = (b.lon-a.lon)*Math.PI/180;
-  var s = Math.sin(dLat/2)*Math.sin(dLat/2) +
-    Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);
-  return 2*R*Math.asin(Math.sqrt(s));
-}
-function kcalEstimate(km, seconds){
-  if (km <= 0 || seconds <= 0) return 0;
-  var w = getWeight(), hours = seconds/3600, kmh = km/hours;
-  var met = kmh < 16 ? 4.0 : kmh < 19 ? 6.8 : kmh < 22 ? 8.0 : 10.0; // 2024 Compendium
-  return Math.round(met * w * hours);
-}
-function fmtTime(sec){
-  var m = Math.floor(sec/60), s = sec%60;
-  return (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
-}
-function renderLive(){
-  if (!track) return;
-  var sec = Math.floor((Date.now()-track.startAt)/1000);
-  $("lv-dist").textContent = track.km.toFixed(2);
-  $("lv-speed").textContent = track.speed.toFixed(1);
-  $("lv-time").textContent = fmtTime(sec);
-  $("lv-kcal").textContent = kcalEstimate(track.km, Math.max(sec,1));
-}
-
-$("start-btn").addEventListener("click", function(){
-  if (track) { finishTrack(); return; }
-  hideMsg("gps-msg");
-  if (!navigator.geolocation) {
-    showMsg("gps-msg", "這個瀏覽器不支援定位，改用手動上傳或捷徑吧。");
-    return;
-  }
-  track = { km: 0, excludedKm: 0, speed: 0, last: null,
-            startAt: Date.now(), watchId: null, timer: null };
-  $("start-btn").classList.add("tracking");
-  $("start-label").textContent = "結束";
-  $("start-sub").textContent = "騎車記錄中";
-  $("live").classList.add("on");
-  $("lv-warn").textContent = "騎車不要看手機，到了再按結束。鎖屏定位會中斷。";
-  renderLive();
-  track.timer = setInterval(renderLive, 1000);
-  track.watchId = navigator.geolocation.watchPosition(onPos, onPosErr,
-    { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
-});
-function onPos(pos){
-  if (!track) return;
-  var c = pos.coords;
-  if (c.accuracy && c.accuracy > 65) return;      // 太不準的點丟掉
-  var pt = { lat: c.latitude, lon: c.longitude, t: pos.timestamp };
-  if (track.last) {
-    var dt = (pt.t - track.last.t)/1000;
-    var d = haversineKm(track.last, pt);
-    if (dt > 0 && d > 0.002) {                    // 忽略 2m 內抖動
-      var kmh = d/(dt/3600);
-      track.speed = (c.speed != null && c.speed >= 0) ? c.speed*3.6 : kmh;
-      if (kmh <= CAP_CYCLE) {
-        track.km += d;
-        $("lv-warn").textContent = "騎車不要看手機，到了再按結束。鎖屏定位會中斷。";
-      } else {
-        track.excludedKm += d;
-        $("lv-warn").textContent = "速度 " + kmh.toFixed(0) + " km/h 太快，這段不計分。";
-      }
-      track.last = pt;
-    } else if (c.speed != null && c.speed >= 0) {
-      track.speed = c.speed*3.6;
-    }
-  } else {
-    track.last = pt;
-    if (c.speed != null && c.speed >= 0) track.speed = c.speed*3.6;
-  }
-  renderLive();
-}
-function onPosErr(err){
-  if (!track) return;
-  $("lv-warn").textContent = err.code === 1
-    ? "定位權限被拒絕，請到瀏覽器設定允許定位後重新開始。"
-    : "定位訊號不穩，移動到空曠處試試。";
-}
-function finishTrack(){
-  var t = track; track = null;
-  if (t.watchId != null) navigator.geolocation.clearWatch(t.watchId);
-  clearInterval(t.timer);
-  $("start-btn").classList.remove("tracking");
-  $("start-label").textContent = "開始";
-  $("start-sub").textContent = "騎車 GPS 記錄";
-  $("live").classList.remove("on");
-  var sec = Math.floor((Date.now()-t.startAt)/1000);
-  var km = Math.round(t.km*100)/100;
-  var kcal = kcalEstimate(km, Math.max(sec,1));
-  if (km < 0.05) {
-    showMsg("gps-msg", "這次有效距離只有 " + km.toFixed(2) + " km，太短就不上傳了" +
-      (t.excludedKm > 0.05 ? "（有 " + t.excludedKm.toFixed(2) + " km 超速不計）" : "") + "。");
-    return;
-  }
-  var result = {
-    date: todayTaipei(),
-    steps: 0,
-    walk_km: 0,
-    cycle_km: km,
-    source: "gps",
-    _label: "騎車 " + km.toFixed(2) + " km · " +
-      fmtTime(sec) + " · 約 " + kcal + " kcal" +
-      (t.excludedKm > 0.05 ? "（超速排除 " + t.excludedKm.toFixed(2) + " km）" : "")
-  };
-  var p = getPlayer();
-  if (!p || !p.token) {
-    pendingGps = result;
-    showMsg("gps-msg", result._label + "。先加入排行榜，這次成績就會自動上傳。", true);
-    $("join-card").scrollIntoView({ behavior:"smooth", block:"center" });
-    return;
-  }
-  uploadGps(result);
-}
-function uploadGps(result){
-  var p = getPlayer();
-  showMsg("gps-msg", result._label + "，上傳中…", true);
-  api("/upload", { method:"POST", token:p.token, body:{
-      date: result.date, steps: result.steps,
-      walk_km: result.walk_km, cycle_km: result.cycle_km, source: "gps" } })
-    .then(function(data){
-      showMsg("gps-msg", result._label + "。上傳成功，今日 " + data.points +
-        " 分（GPS 全分）！注意：這會覆寫今日紀錄，之後捷徑傳今日總量也會覆寫，以最後一次為準。", true);
-      toast("+" + data.points + " 分"); loadToday();
-    })
-    .catch(function(e){
-      showMsg("gps-msg", result._label + "。上傳失敗：" + e.message);
-    });
-}
+/* 騎車 GPS 已關閉：不記錄、不上傳、不計分。 */
 
 /* ---------- shop ---------- */
 var shopState = null;
@@ -7607,7 +7513,7 @@ var pxPrev = {
   renderer: null, scene: null, camera: null, ground: null,
   boxGeo: null, matCache: new Map(), cache: new Map(),
   entries: new Map(), visible: new Set(), io: null,
-  raf: 0, lastDraw: 0, failed: false,
+  raf: 0, lastDraw: 0, failed: false, tries: 0, blankChecked: false,
   reduced: !!(window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches)
 };
@@ -7623,11 +7529,35 @@ function pxPrevBox(parent, w, h, d, color, x, y, z){
   parent.add(mesh);
   return mesh;
 }
+function pxPrevFallback2D(){
+  document.querySelectorAll("canvas[data-pxprev]").forEach(function(cv){
+    var parts = cv.getAttribute("data-pxprev").split(":");
+    try { pxPreviewDraw(cv, parts[0], parts[1]); } catch (e) {}
+  });
+}
 function pxPrevInit(){
-  if (pxPrev.renderer || pxPrev.failed) return !pxPrev.failed;
+  if (pxPrev.renderer) return true;
+  if (pxPrev.failed) return false;
   try {
     if (typeof THREE === "undefined") throw new Error("no three");
-    var r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    pxPrev.tries++;
+    var r = new THREE.WebGLRenderer({
+      antialias: true, alpha: true,
+      /* 關鍵修復：沒開 preserveDrawingBuffer 時，部分 iPhone Safari
+         在 render 後立刻把 WebGL 畫布清掉，drawImage 複製到商品卡
+         2D canvas 只剩透明，別人那邊就看不到旋轉物件。 */
+      preserveDrawingBuffer: true,
+      failIfMajorPerformanceCaveat: false,
+      powerPreference: "default", stencil: false
+    });
+    r.domElement.addEventListener("webglcontextlost", function(ev){
+      ev.preventDefault();
+      pxPrev.renderer = null; pxPrev.failed = true; pxPrev.blankChecked = false;
+      pxPrevFallback2D();   /* context 被系統收走時先退 2D，不留空白卡 */
+    });
+    r.domElement.addEventListener("webglcontextrestored", function(){
+      pxPrev.failed = false; pxPrevRegisterAll(true);
+    });
     r.setPixelRatio(1);
     r.setSize(288, 216);
     r.setClearColor(0x000000, 0);
@@ -7707,6 +7637,26 @@ function pxPrevDraw(entry, t){
   pxPrev.camera.position.set(0, m.cy + dist * (m.upper ? 0.1 : 0.18), dist * 0.98);
   pxPrev.camera.lookAt(0, m.cy, 0);
   pxPrev.renderer.render(scene, pxPrev.camera);
+  if (!pxPrev.blankChecked) {
+    /* 第一次渲染驗證真的有畫出東西；全透明＝這台裝置 WebGL 複製失敗，
+       直接退回 2D 預覽，不要讓商品卡空白。 */
+    pxPrev.blankChecked = true;
+    try {
+      var gl = pxPrev.renderer.getContext();
+      var px = new Uint8Array(4), any = false;
+      for (var yy = 0.25; yy <= 0.76 && !any; yy += 0.17)
+        for (var xx = 0.25; xx <= 0.76 && !any; xx += 0.17) {
+          gl.readPixels(Math.floor(288 * xx), Math.floor(216 * yy),
+                        1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+          if (px[3] > 0) any = true;
+        }
+      if (!any) {
+        pxPrev.failed = true;
+        pxPrevFallback2D();
+        return;
+      }
+    } catch (e) { /* 驗證失敗不擋正常渲染 */ }
+  }
   var g = entry.ctx, W = entry.canvas.width, H = entry.canvas.height;
   var grad = g.createLinearGradient(0, 0, 0, H);
   grad.addColorStop(0, "#a8ddf2");
@@ -7741,15 +7691,20 @@ function pxPrevKick(){
   if (!pxPrev.raf && pxPrev.visible.size)
     pxPrev.raf = requestAnimationFrame(pxPrevLoop);
 }
-function pxPrevRegisterAll(){
+function pxPrevRegisterAll(force){
   var canvases = document.querySelectorAll("canvas[data-pxprev]");
-  if (!pxPrevInit()) {
-    canvases.forEach(function(cv){
-      var parts = cv.getAttribute("data-pxprev").split(":");
-      pxPreviewDraw(cv, parts[0], parts[1]);
-    });
-    return;
+  /* 先畫 2D 底圖：不管 3D 啟動多慢、裝置支不支援，商品卡永遠有圖，
+     3D 旋轉渲染成功後再蓋上去。 */
+  canvases.forEach(function(cv){
+    if (cv.dataset.px2d) return;
+    cv.dataset.px2d = "1";
+    var parts = cv.getAttribute("data-pxprev").split(":");
+    try { pxPreviewDraw(cv, parts[0], parts[1]); } catch (e) {}
+  });
+  if (pxPrev.failed && force && pxPrev.tries < 4) {
+    pxPrev.failed = false;   /* 進商店時重試（例如小屋關閉後 context 釋放） */
   }
+  if (!pxPrevInit()) { pxPrevFallback2D(); return; }
   if (!pxPrev.io) {
     pxPrev.io = new IntersectionObserver(function(list){
       list.forEach(function(it){
@@ -7771,7 +7726,10 @@ function pxPrevRegisterAll(){
     }
   });
   canvases.forEach(function(cv){
-    if (pxPrev.entries.has(cv)) return;
+    if (pxPrev.entries.has(cv)) {
+      if (force) { var e0 = pxPrev.entries.get(cv); e0.drawn = false; e0.start = 0; }
+      return;
+    }
     var parts = cv.getAttribute("data-pxprev").split(":");
     pxPrev.entries.set(cv, {
       canvas: cv, ctx: cv.getContext("2d"),
@@ -7779,6 +7737,21 @@ function pxPrevRegisterAll(){
     });
     pxPrev.io.observe(cv);
   });
+  /* 不只靠 IntersectionObserver：主動掃一次目前看得到的卡片並啟動，
+     避免某些瀏覽器切頁後 IO 沒觸發、旋轉物件一直不出現。 */
+  function scanVisible(){
+    var vh = window.innerHeight || 800;
+    pxPrev.entries.forEach(function(entry, cv){
+      if (!cv.isConnected || !cv.offsetParent) return;
+      var r = cv.getBoundingClientRect();
+      if (r.bottom > -90 && r.top < vh + 90 && r.width > 0)
+        pxPrev.visible.add(entry);
+    });
+    pxPrevKick();
+  }
+  scanVisible();
+  requestAnimationFrame(scanVisible);
+  setTimeout(scanVisible, 350);
   pxPrevKick();
 }
 
@@ -7838,8 +7811,8 @@ function renderPxCatalog(){
     if (!box) return;
     box.innerHTML = PX_SECTIONS.filter(function(s){ return s.cat === cat; })
       .map(function(sec){
-        return '<div class="px-sec"><h3>' + esc(sec.title) + "</h3><p>" + esc(sec.sub) +
-          '</p><div class="px-grid">' +
+        return '<div class="px-sec"><h3>' + esc(sec.title) + "</h3>" +
+          '<div class="px-grid">' +
           sec.items.map(function(it){ return pxItemHtml(sec, it, sd); }).join("") +
           "</div></div>";
       }).join("");
@@ -7853,6 +7826,7 @@ function renderPxCatalog(){
       $("px-tab-" + c).classList.toggle("on", c === p[0]);
       $("panel-" + c).classList.toggle("on", c === p[0]);
     });
+    setTimeout(function(){ pxPrevRegisterAll(true); }, 60);
   });
 });
 /* 換像素造型同步後端 equip（kind: hair_color/face/outfit/hat/glasses/
@@ -10798,15 +10772,6 @@ renderPxCatalog();
 drawScenes();
 
 /* ---------- me ---------- */
-$("me-weight").value = getWeight();
-$("me-weight-btn").addEventListener("click", function(){
-  var w = parseFloat($("me-weight").value);
-  if (!isFinite(w) || w < 30 || w > 200) {
-    showMsg("me-msg", "體重請填 30～200 kg。"); return;
-  }
-  localStorage.setItem(LS_WEIGHT, String(w));
-  showMsg("me-msg", "已儲存（只存在這台手機）。", true);
-});
 $("me-leave").addEventListener("click", function(){
   clearPlayer();
   shopState = null;
