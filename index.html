@@ -620,7 +620,7 @@ a.qa{text-decoration:none}
         <tr><td>每週前五名金幣</td><td>200 / 160 / 120 / 80 / 50</td></tr>
         <tr><td>單日一萬步、累計十萬步</td><td>各 +100 金幣</td></tr>
       </table>
-      <p class="note">每日前五名、每週前五名自動發金幣，不用按領取，隔天打開排行榜就入帳。金幣可以到「商店」買人物與寵物造型、頭像框和稱號牌；基本造型免費選，大廳小屋看得到。公平積分不比卡路里，體重不會出現在排行榜上。同一天的上傳以最後一次為準（覆寫當日紀錄），所以捷徑每天傳的是「今日總量」，不是增量。</p>
+      <p class="note">每日前五名、每週前五名自動發金幣，不用按領取，隔天打開排行榜就入帳。金幣可以到「商店」買人物與寵物造型、頭像框和稱號牌；基本造型免費選，大廳小屋看得到。當週第一名不用買也不用領，自動戴皇冠框、掛冠軍稱號，人物穿冠軍金裝、寵物披冠軍披風；不在第一名時自動換回原本的造型。公平積分不比卡路里，體重不會出現在排行榜上。同一天的上傳以最後一次為準（覆寫當日紀錄），所以捷徑每天傳的是「今日總量」，不是增量。</p>
     </div>
   </section>
 
@@ -632,7 +632,7 @@ a.qa{text-decoration:none}
     <div class="coin-hero">
       <div class="k">我的金幣</div>
       <div class="v"><svg class="coin-ic" style="width:40px;height:40px;vertical-align:-6px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffb84d" stroke="#b8860b" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#b8860b" stroke-width="1.4"/><text x="12" y="15.6" text-anchor="middle" font-size="8.5" font-weight="900" fill="#7a5200">金</text></svg> <span id="shop-coins">--</span></div>
-      <p class="rule">每日前五名、每週前五名自動發金幣，不用按領取。<br>基本造型免費選；金幣可以買進階造型、寵物、頭像框和稱號牌。</p>
+      <p class="rule">每日前五名、每週前五名自動發金幣，不用按領取。<br>基本造型免費選；金幣可以買進階造型、寵物、頭像框和稱號牌。<br>當週第一名自動擁有皇冠框＋冠軍稱號，冠軍金裝和寵物披風也直接穿好，不用領。</p>
     </div>
 
     <div class="card hidden" id="shop-join-hint">
@@ -670,13 +670,13 @@ a.qa{text-decoration:none}
       <div class="px-panel" id="panel-frame">
       <div class="cycle-head">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3.2"/><path d="M5.5 19c1.4-2.4 3.8-3.6 6.5-3.6s5.1 1.2 6.5 3.6"/></svg>
-        <div><h3>頭像框</h3><p>套在排行榜頭像外圈，越貴越亮。</p></div>
+        <div><h3>頭像框</h3><p>套在排行榜頭像外圈。皇冠框是當週第一名專屬，自動戴上，不用買。</p></div>
       </div>
       <div class="shop-grid" id="shop-frames"></div>
 
       <div class="cycle-head">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><path d="m12 9.2 1 2 2.2.3-1.6 1.6.4 2.2-2-1-2 1 .4-2.2-1.6-1.6 2.2-.3 1-2Z"/></svg>
-        <div><h3>稱號牌</h3><p>掛在排行榜名字旁邊。</p></div>
+        <div><h3>稱號牌</h3><p>掛在排行榜名字旁邊。冠軍稱號是當週第一名專屬，自動掛上，不用買。</p></div>
       </div>
       <div class="shop-grid" id="shop-titles"></div>
       </div><!-- /panel-frame -->
@@ -5959,6 +5959,38 @@ function plateHtml(title){
 }
 
 /* ---------- leaderboard ---------- */
+/* 當週第一名專屬（皇冠框＋冠軍稱號＋冠軍金裝＋寵物冠軍披風）：
+   純前端顯示覆蓋，依本週排行榜第一名暱稱判斷，不用買、不用領、
+   不寫後端。pxLook 保留玩家原本造型，不在第一名時自動換回。 */
+var weekLeaderNick = null, weekLeaderKnown = false, weekLeaderAt = 0;
+var weekLeaderFetching = false;
+function isWeekLeader(){
+  var p = getPlayer();
+  return !!(weekLeaderKnown && weekLeaderNick && p && p.token &&
+            p.nickname === weekLeaderNick);
+}
+function setWeekLeader(nick){
+  var changed = !weekLeaderKnown || weekLeaderNick !== nick;
+  weekLeaderNick = nick; weekLeaderKnown = true; weekLeaderAt = Date.now();
+  if (!changed) return;
+  pxPreviewLook = null;
+  if (typeof wardrobeState !== "undefined") {
+    wardrobeState.tryGroup = null; wardrobeState.tryKey = null;
+  }
+  renderShop();   /* 商店框/稱號/衣服卡＋小屋造型一起更新 */
+}
+function refreshWeekLeader(){
+  if (weekLeaderFetching) return;
+  if (weekLeaderKnown && Date.now() - weekLeaderAt < 15000) return;
+  weekLeaderFetching = true;
+  api("/leaderboard?range=week").then(function(data){
+    var rows = data.rows || [];
+    setWeekLeader(rows.length ? rows[0].nickname : null);
+    if ($("view-board").classList.contains("on") && lbRange !== "week")
+      loadBoard();   /* 今日榜也要把皇冠戴到當週第一名身上 */
+  }).catch(function(){ /* 讀不到先維持現況，不擋其他功能 */ })
+    .then(function(){ weekLeaderFetching = false; });
+}
 var lbRange = "week";
 function setRange(r){
   lbRange = r;
@@ -5973,21 +6005,28 @@ $("lb-refresh").addEventListener("click", loadBoard);
 
 function loadBoard(){
   var box = $("lb-rows");
-  api("/leaderboard?range=" + lbRange).then(function(data){
+  var range = lbRange;
+  api("/leaderboard?range=" + range).then(function(data){
     var rows = data.rows || [];
     maybeMarkScFromRows(rows);
+    if (range === "week")
+      setWeekLeader(rows.length ? rows[0].nickname : null);
+    else refreshWeekLeader();
     $("lb-range").textContent = data.from === data.to ? data.to : (data.from + " ～ " + data.to);
     if (!rows.length) {
       box.innerHTML = '<div class="empty"><span class="big">🏁</span>' +
-        (lbRange === "today" ? "今天還沒有人上傳，第一名等你來拿。" : "這週還沒有紀錄，動起來搶第一！") + "</div>";
+        (range === "today" ? "今天還沒有人上傳，第一名等你來拿。" : "這週還沒有紀錄，動起來搶第一！") + "</div>";
       return;
     }
     var me = getPlayer();
     box.innerHTML = rows.map(function(r, i){
       var isMe = me && r.nickname === me.nickname;
+      var champ = weekLeaderKnown && weekLeaderNick &&
+                  r.nickname === weekLeaderNick;
       return '<div class="row' + (isMe ? " me" : "") + '">' +
-        avatarHtml(r.nickname, r.frame, i) +
-        '<div class="who"><div class="name">' + esc(r.nickname) + plateHtml(r.title) +
+        avatarHtml(r.nickname, champ ? "frame_crown" : r.frame, i) +
+        '<div class="who"><div class="name">' + esc(r.nickname) +
+          plateHtml(champ ? "title_champion" : r.title) +
           (isMe ? '<span class="me-tag">我</span>' : "") + "</div>" +
         '<div class="meta">走 ' + Number(r.walk_km).toFixed(1) + " km · 騎 " +
           Number(r.cycle_km).toFixed(1) + " km · " +
@@ -6010,6 +6049,7 @@ function loadToday(){
     return;
   }
   loadCoins();
+  refreshWeekLeader();
   api("/leaderboard?range=today").then(function(data){
     var rows = data.rows || [], idx = -1;
     maybeMarkScFromRows(rows);
@@ -6244,29 +6284,50 @@ function reasonZh(reason){
 function shopItemHtml(item){
   var p = getPlayer();
   var sd = shopData();
-  var owned = sd.owned.indexOf(item.item_key) >= 0;
-  var equipped = item.kind === "frame"
-    ? sd.equipped_frame === item.item_key
-    : sd.equipped_title === item.item_key;
+  var leader = isWeekLeader();
+  /* 皇冠框／冠軍稱號：當週第一名專屬，自動擁有，不販售 */
+  var champItem = item.item_key === "frame_crown" ||
+                  item.item_key === "title_champion";
+  var owned = champItem ? leader
+                        : sd.owned.indexOf(item.item_key) >= 0;
+  var equipped = champItem ? leader
+    : !leader && (item.kind === "frame"
+        ? sd.equipped_frame === item.item_key
+        : sd.equipped_title === item.item_key);
   var afford = sd.coins >= Number(item.price);
   var preview = item.kind === "frame"
     ? avatarHtml(p ? p.nickname : "玩", item.item_key, null)
     : plateHtml(item.item_key);
-  var action;
-  if (equipped) {
-    action = '<button class="btn btn-ghost" disabled>使用中 ✓</button>' +
-      '<button class="unequip" data-unequip="' + esc(item.kind) + '">卸下</button>';
-  } else if (owned) {
-    action = '<button class="btn btn-mint" data-equip="' + esc(item.item_key) + '" data-kind="' + esc(item.kind) + '">換上</button>';
+  var badge = "", price, action;
+  if (champItem) {
+    badge = '<span class="badge weekly">週第一限定</span>';
+    if (leader) {
+      price = '<div class="pr">已擁有・當週冠軍專屬</div>';
+      action = '<button class="btn btn-ghost" disabled>使用中 ✓</button>';
+    } else {
+      price = '<div class="pr">週第一專屬・不販售</div>';
+      action = '<button class="btn btn-ghost" disabled>當週第一名專屬</button>';
+    }
   } else {
-    action = '<button class="btn btn-amber" data-buy="' + esc(item.item_key) + '">購買</button>';
+    price = '<div class="pr' + (!owned && !afford ? " lack" : "") + '">' +
+      COIN_SVG + " " + Number(item.price).toLocaleString() + " 金幣</div>";
+    if (equipped) {
+      action = '<button class="btn btn-ghost" disabled>使用中 ✓</button>' +
+        '<button class="unequip" data-unequip="' + esc(item.kind) + '">卸下</button>';
+    } else if (owned) {
+      action = '<button class="btn btn-mint" data-equip="' + esc(item.item_key) + '" data-kind="' + esc(item.kind) + '">換上</button>';
+    } else {
+      action = '<button class="btn btn-amber" data-buy="' + esc(item.item_key) + '">購買</button>';
+    }
   }
-  var rar = pxRarity(Number(item.price) || 0, null);
+  var rar = champItem ? pxRarity(0, "weekly")
+                      : pxRarity(Number(item.price) || 0, null);
   return '<div class="shop-item ' + rar.cls + (equipped ? " equipped" : "") + '">' +
+    badge +
     '<span class="rar-tag">' + rar.name + "</span>" +
     '<div class="prev">' + preview + "</div>" +
     '<div class="nm">' + esc(item.label || ITEM_LABEL[item.item_key] || item.item_key) + "</div>" +
-    '<div class="pr' + (!owned && !afford ? " lack" : "") + '">' + COIN_SVG + " " + Number(item.price).toLocaleString() + " 金幣</div>" +
+    price +
     '<div class="act">' + action + "</div></div>";
 }
 function renderShop(){
@@ -6297,6 +6358,7 @@ function renderShop(){
 function loadShop(){
   var p = getPlayer();
   hideMsg("shop-msg");
+  refreshWeekLeader();
   if (!p || !p.token) {
     $("shop-join-hint").classList.remove("hidden");
     renderShop();
@@ -6343,7 +6405,9 @@ document.querySelectorAll("#shop-frames, #shop-titles, #px-human, #px-pet").forE
       btn.disabled = true; btn.textContent = "換裝中…";
       shopPost({ action: "equip", kind: btn.getAttribute("data-kind"),
                  item_key: btn.getAttribute("data-equip") }).then(function(data){
-        if (data && data.ok) afterShopChange("換好了！排行榜名字旁看得到");
+        if (data && data.ok) afterShopChange(isWeekLeader()
+          ? "已記住！你是當週第一名，先戴皇冠框掛冠軍稱號，不在第一名時自動換回這件"
+          : "換好了！排行榜名字旁看得到");
         else { showMsg("shop-msg", ERR_ZH[data && data.error] || "換裝失敗，稍後再試一次。"); loadShop(); }
       }).catch(function(e){ showMsg("shop-msg", e.message); loadShop(); });
       return;
@@ -6400,7 +6464,7 @@ var PX_SECTIONS = [
     { key:"face_star", name:"星星眼", tier:"shop", price:80 },
     { key:"face_sleepy", name:"想睡", tier:"shop", price:80 }
   ]},
-  { cat:"human", group:"outfit", title:"衣服", sub:"日常、運動免費；冠軍金裝是每週第一名限定，不販售。", items:[
+  { cat:"human", group:"outfit", title:"衣服", sub:"日常、運動免費；冠軍金裝不販售，當週第一名自動穿上，不用領。", items:[
     { key:"outfit_casual", name:"日常休閒", tier:"basic" },
     { key:"outfit_sport", name:"運動健身服", tier:"basic" },
     { key:"outfit_pajama", name:"睡衣", tier:"shop", price:200 },
@@ -6436,7 +6500,7 @@ var PX_SECTIONS = [
     { key:"pet_hamster", name:"倉鼠", tier:"shop", price:600 },
     { key:"pet_panda", name:"熊貓", tier:"shop", price:1000 }
   ]},
-  { cat:"pet", group:"petacc", title:"寵物配件", sub:"冠軍披風是每週第一名限定，不販售。", items:[
+  { cat:"pet", group:"petacc", title:"寵物配件", sub:"冠軍披風不販售，當週第一名寵物自動披上，不用領。", items:[
     { key:"petacc_none", name:"不戴配件", tier:"basic" },
     { key:"petacc_bow", name:"蝴蝶結", tier:"shop", price:100 },
     { key:"petacc_scarf", name:"圍巾", tier:"shop", price:150 },
@@ -6500,6 +6564,22 @@ function pxLoadLook(){
 }
 var pxLook = pxLoadLook();
 var pxPreviewLook = null, pxPreviewName = "";
+/* 實際穿著的造型：當週第一名自動穿冠軍金裝＋寵物冠軍披風，
+   pxLook 保留原本衣服，不在第一名時自動換回原本那件。 */
+function pxEffectiveLook(){
+  var look = {};
+  Object.keys(pxLook).forEach(function(k){ look[k] = pxLook[k]; });
+  if (isWeekLeader()) {
+    look.outfit = "outfit_champion";
+    look.petacc = "petacc_champcape";
+  } else {
+    if (look.outfit === "outfit_champion")
+      look.outfit = PX_DEFAULT_LOOK.outfit;
+    if (look.petacc === "petacc_champcape")
+      look.petacc = PX_DEFAULT_LOOK.petacc;
+  }
+  return look;
+}
 function pxSaveLook(){ localStorage.setItem(LS_LOOK, JSON.stringify(pxLook)); }
 
 /* ---------- pixel drawing：人物 ---------- */
@@ -6779,8 +6859,9 @@ function pxLookName(look){
   return (p ? p.name : "") + "＋" + (pet ? pet.name : "");
 }
 function drawScenes(){
-  $("home-look-name").textContent = pxLookName(pxLook);
-  var shopLook = pxPreviewLook || pxLook;
+  var eff = pxEffectiveLook();
+  $("home-look-name").textContent = pxLookName(eff);
+  var shopLook = pxPreviewLook || eff;
   $("shop-look-name").textContent = pxLookName(shopLook);
   var bar = $("trybar");
   if (pxPreviewLook) {
@@ -6788,7 +6869,7 @@ function drawScenes(){
     bar.classList.add("on");
   } else bar.classList.remove("on");
   if (house3d.open) {
-    house3d.look = pxPreviewLook || pxLook;
+    house3d.look = pxPreviewLook || eff;
     $("house-look-name").textContent = pxLookName(house3d.look) +
       (pxPreviewLook ? "（試看中）" : "");
     syncHouseLook();
@@ -6804,13 +6885,12 @@ function pxPreviewDraw(canvas, group, key){
   g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
   g.fillStyle = "#0e2f3d"; g.fillRect(0, 0, W, H);
   g.fillStyle = "#0a2531"; g.fillRect(0, H - 16, W, 16);
-  var look = {};
-  Object.keys(pxLook).forEach(function(k){ look[k] = pxLook[k]; });
+  var look = pxEffectiveLook();
   look[group] = key;
   if (group === "pet") {
-    drawPet(g, W / 2, H - 8, 4.4, key, "petacc_none");
+    drawPet(g, W / 2, H - 8, 4.4, key, look.petacc);
   } else if (group === "petacc") {
-    drawPet(g, W / 2, H - 8, 4.4, pxLook.pet, key);
+    drawPet(g, W / 2, H - 8, 4.4, look.pet, key);
   } else if (group === "outfit") {
     drawPerson(g, W / 2, H - 6, 2.7, look);
   } else { /* 人物/髮型/髮色/臉/帽子/眼鏡：頭部特寫 */
@@ -6881,8 +6961,7 @@ function pxPrevInit(){
   }
 }
 function pxPrevModel(group, key){
-  var look = {};
-  Object.keys(pxLook).forEach(function(k){ look[k] = pxLook[k]; });
+  var look = pxEffectiveLook();
   look[group] = key;
   var isPet = group === "pet" || group === "petacc";
   var upper = !isPet && group !== "person" && group !== "outfit";
@@ -7016,14 +7095,16 @@ function pxItemHtml(sec, item, sd){
     if (it.item_key === pxBackendKey(item.key)) backendItem = it;
   });
   var priceVal = backendItem ? Number(backendItem.price) : item.price;
-  var selected = pxLook[sec.group] === item.key;
+  var selected = pxEffectiveLook()[sec.group] === item.key;
   var badge, price, action;
   if (item.tier === "basic") {
     badge = '<span class="badge free">基本免費</span>';
     price = '<div class="pr free">免費</div>';
   } else if (item.tier === "weekly") {
     badge = '<span class="badge weekly">週第一限定</span>';
-    price = '<div class="pr">不販售・當週第一名領</div>';
+    price = isWeekLeader()
+      ? '<div class="pr">已擁有・當週冠軍專屬</div>'
+      : '<div class="pr">不販售・當週第一名自動穿</div>';
   } else {
     badge = owned ? '<span class="badge free">已擁有</span>' : "";
     price = '<div class="pr' + (!owned && sd.coins < priceVal ? " lack" : "") + '">' +
@@ -7034,7 +7115,7 @@ function pxItemHtml(sec, item, sd){
   } else if (item.tier === "basic" || owned) {
     action = '<button class="btn btn-mint" data-px-select="' + sec.group + ":" + item.key + '">選用</button>';
   } else if (item.tier === "weekly") {
-    action = '<button class="btn btn-ghost" disabled>當週第一名領取</button>';
+    action = '<button class="btn btn-ghost" disabled>當週第一名專屬</button>';
   } else {
     action = '<button class="btn btn-amber" data-px-buy="' + sec.group + ":" + item.key + '">購買</button>';
   }
@@ -7096,13 +7177,18 @@ function pxSyncEquip(group, key){
     .catch(function(){ /* 後端同步失敗，本機造型照樣換 */ });
 }
 function pxSelect(group, key){
+  var item0 = pxItem(group, key);
+  if (item0 && item0.tier === "weekly") return; /* 冠軍裝自動穿，不用選 */
   pxLook[group] = key;
   pxSyncEquip(group, key);
   pxSaveLook();
   pxPreviewLook = null;
   renderPxCatalog();
   drawScenes();
-  if (!(typeof house3d !== "undefined" && house3d.open))
+  if (isWeekLeader() && (group === "outfit" || group === "petacc"))
+    toast("你是當週第一名，冠軍裝先穿著；「" + (pxNameByKey(key) || "") +
+          "」已記住，不在第一名時自動換回");
+  else if (!(typeof house3d !== "undefined" && house3d.open))
     toast("已換上「" + (pxNameByKey(key) || "") + "」，小屋裡看得到");
 }
 function pxBuy(group, key){
@@ -7123,9 +7209,10 @@ function pxShopClick(ev){
     return true;
   }
   /* 點卡片（或已停用的按鈕）＝試看，不會真的換上 */
-  if (pxLook[group] === key) { pxPreviewLook = null; drawScenes(); return true; }
-  pxPreviewLook = {};
-  Object.keys(pxLook).forEach(function(k){ pxPreviewLook[k] = pxLook[k]; });
+  if (pxEffectiveLook()[group] === key) {
+    pxPreviewLook = null; drawScenes(); return true;
+  }
+  pxPreviewLook = pxEffectiveLook();
   pxPreviewLook[group] = key;
   pxPreviewName = pxNameByKey(key) || "";
   drawScenes();
@@ -7195,6 +7282,12 @@ function showPayLack(o, coins){
 /* 統一購買入口：未加入／金幣不足都先擋下通知，不扣幣；
    金幣夠才跳確認，確認後才呼叫後端。o = {key,label,price,group,kind} */
 function requestBuy(o){
+  if (o.key === "frame_crown" || o.key === "title_champion") {
+    showPayInfo("當週第一名專屬",
+      "「<b>" + esc(o.label) + "</b>」不用買也不用領，當週排行榜第一名會自動擁有。" +
+      (isWeekLeader() ? "<br>你現在就是第一名，已經戴上了。" : ""));
+    return;
+  }
   var p = getPlayer();
   if (!p || !p.token) {
     showPayInfo("還沒加入排行榜",
@@ -7307,7 +7400,7 @@ function wardClearTry(revert){
 }
 function wardCardHtml(sec, item, sd){
   var owned = pxOwned(sd, item.key);
-  var selected = pxLook[sec.group] === item.key;
+  var selected = pxEffectiveLook()[sec.group] === item.key;
   var trying = wardrobeState.tryKey === item.key && wardrobeState.tryGroup === sec.group;
   var rar = pxRarity(item.price || 0, item.tier);
   var preview = sec.group === "haircolor"
@@ -7350,7 +7443,7 @@ function renderWardrobe(){
     bar.classList.add("on");
     if (tryItem.tier === "weekly") {
       $("ward-try-text").innerHTML = "試穿中：<b>" + esc(tryItem.name) +
-        '</b> <span class="pr">週第一限定，不販售</span>';
+        '</b> <span class="pr">週第一限定，當週第一名自動穿上，不販售</span>';
       buyBtn.style.display = "none";
     } else {
       var lack = sd.coins < tryItem.price;
@@ -7364,6 +7457,7 @@ function renderWardrobe(){
   pxPrevRegisterAll();
 }
 function openWardrobe(){
+  refreshWeekLeader();
   wardrobeState.open = true;
   $("house-overlay").classList.add("wardrobe-open");
   renderWardrobe();
@@ -7418,7 +7512,7 @@ $("ward-grid").addEventListener("click", function(ev){
   if (!item) return;
   var sd = shopData();
   var owned = pxOwned(sd, key);
-  if (pxLook[group] === key) {
+  if (pxEffectiveLook()[group] === key) {
     wardClearTry(true); renderWardrobe(); return;
   }
   if (item.tier === "basic" || owned) {
@@ -7430,8 +7524,7 @@ $("ward-grid").addEventListener("click", function(ev){
   }
   /* 未擁有／週限定：先試穿上身，購買列再確認 */
   wardrobeState.tryGroup = group; wardrobeState.tryKey = key;
-  pxPreviewLook = {};
-  Object.keys(pxLook).forEach(function(k){ pxPreviewLook[k] = pxLook[k]; });
+  pxPreviewLook = pxEffectiveLook();
   pxPreviewLook[group] = key;
   pxPreviewName = item.name;
   drawScenes();
@@ -9591,12 +9684,14 @@ function syncHouseLook(){
   $("house-act-crouch").setAttribute("aria-label", "蹲下摸摸" + petName);
 }
 function openHouse(usePreview){
+  refreshWeekLeader();
   wardrobeState.open = false;
   wardrobeState.tryGroup = null; wardrobeState.tryKey = null;
   $("house-overlay").classList.remove("wardrobe-open");
   house3d.pos.focus = null;
   house3d.pos.cam = null;
-  house3d.look = (usePreview && pxPreviewLook) ? pxPreviewLook : pxLook;
+  house3d.look = (usePreview && pxPreviewLook) ? pxPreviewLook
+                                                 : pxEffectiveLook();
   $("house-look-name").textContent = pxLookName(house3d.look) +
     (usePreview && pxPreviewLook ? "（試看中）" : "");
   $("house-overlay").classList.add("on");
