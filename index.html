@@ -7782,6 +7782,7 @@ function openWardrobe(){
   wardrobeState.open = true;
   wardOpenedAt = Date.now();
   $("house-overlay").classList.add("wardrobe-open");
+  $("house-close").textContent = "← 回小屋";
   wardNameCurrent(wardrobeState.cat === "human" ? "person" : "pet");
   renderWardrobe(true);
   focusWardrobe();
@@ -7798,6 +7799,7 @@ function closeWardrobe(){
   wardrobeState.open = false;
   wardResetQueue();
   $("house-overlay").classList.remove("wardrobe-open");
+  $("house-close").textContent = "← 返回";
   wardClearTry(true);
   houseStatus("拖曳旋轉・雙指縮放・點人物或寵物互動");
   var a = (typeof houseApi === "function") ? houseApi() : null;
@@ -10168,6 +10170,7 @@ function openHouse(usePreview){
   wardResetQueue();
   wardrobeState.tryGroup = null; wardrobeState.tryKey = null;
   $("house-overlay").classList.remove("wardrobe-open");
+  $("house-close").textContent = "← 返回";
   house3d.pos.focus = null;
   house3d.pos.cam = null;
   house3d.look = (usePreview && pxPreviewLook) ? pxPreviewLook
@@ -10191,6 +10194,7 @@ function closeHouse(){
   pxPreviewLook = null;
   house3d.pos.focus = null;
   house3d.pos.cam = null;
+  $("house-close").textContent = "← 返回";
   $("house-overlay").classList.remove("on", "wardrobe-open");
   disposeHouseScene();
   drawScenes();
@@ -10198,7 +10202,11 @@ function closeHouse(){
 function houseApi(){ return house3d.scene ? house3d.scene.api : null; }
 $("house-enter-home").addEventListener("click", function(){ openHouse(false); });
 $("house-enter-shop").addEventListener("click", function(){ openHouse(true); });
-$("house-close").addEventListener("click", closeHouse);
+$("house-close").addEventListener("click", function(){
+  /* 衣櫃開著時，返回先回到小屋，不直接跳回列表頁 */
+  if (house3d.open && wardrobeState.open) { closeWardrobe(); return; }
+  closeHouse();
+});
 $("house-act-petwalk").addEventListener("click", function(){ var a=houseApi(); if(a) a.petWalk(); });
 $("house-act-jump").addEventListener("click", function(){ var a=houseApi(); if(a) a.petJump(); });
 $("house-act-sit").addEventListener("click", function(){ var a=houseApi(); if(a) a.petSit(); });
