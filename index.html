@@ -219,6 +219,36 @@ details.fold[open]>summary{margin-bottom:4px}
 .ledger .amt{font-weight:900;font-variant-numeric:tabular-nums}
 .ledger .amt.plus{color:var(--amber)}
 .ledger .amt.minus{color:var(--mut)}
+/* pixel house + catalog */
+.scene{width:100%;height:auto;display:block;border-radius:16px;image-rendering:pixelated;background:#9c6b3f;margin-top:10px}
+.house-card h3{margin:0}
+.px-seg{margin-top:14px}
+.px-seg button{font-size:16px;padding:12px 0;min-height:48px}
+.px-panel{display:none}.px-panel.on{display:block}
+.px-sec{margin-top:22px}
+.px-sec h3{margin:0;font-size:18px;font-weight:900}
+.px-sec p{margin:3px 0 0;color:var(--mut);font-size:13.5px;line-height:1.55}
+.px-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.px-item{position:relative;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);
+  border-radius:20px;padding:14px 10px 12px;text-align:center;cursor:pointer}
+.px-item.sel{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint)}
+.px-item canvas{width:100%;max-width:152px;height:auto;border-radius:12px;background:#0a2531;image-rendering:pixelated}
+.px-item .badge{position:absolute;top:8px;left:8px;z-index:2;border-radius:999px;padding:3px 9px;
+  font-size:12px;font-weight:900}
+.badge.free{background:var(--mint);color:#04231a}
+.badge.soon{background:rgba(255,184,77,.14);color:#ffcf87;border:1px solid rgba(255,184,77,.6)}
+.badge.weekly{background:linear-gradient(120deg,#ffd34d,#ffb84d);color:#4a2c00}
+.px-item .nm{font-size:17.5px;font-weight:900;margin-top:8px}
+.px-item .pr{color:var(--amber);font-size:15.5px;font-weight:900;margin-top:3px;font-variant-numeric:tabular-nums}
+.px-item .pr.free{color:var(--mint)}
+.px-item .act{margin-top:11px}
+.px-item .act .btn{width:100%;padding:13px 6px;font-size:16.5px;min-height:50px}
+.trybar{display:none;align-items:center;gap:10px;margin-top:12px;background:rgba(255,184,77,.1);
+  border:1px solid rgba(255,184,77,.45);border-radius:16px;padding:10px 12px;font-size:14.5px;line-height:1.5}
+.trybar.on{display:flex}
+.trybar .t{flex:1;min-width:0}
+.trybar button{flex:none;background:var(--amber);color:#3a2400;font-weight:900;border-radius:999px;
+  padding:10px 16px;font-size:14.5px;min-height:44px}
 @media (max-height:700px){
   .start-btn{width:min(38vw,150px)} .start-btn .big{font-size:27px} .start-btn svg{width:40px;height:40px}
   .hero h2{font-size:24px} .qa{min-height:64px;padding:10px 2px 8px}
@@ -261,6 +291,15 @@ details.fold[open]>summary{margin-bottom:4px}
         <button class="btn btn-mint" data-goto="shortcut">捷徑自動上傳</button>
         <button class="btn btn-ghost" data-goto="upload">手動填步數</button>
       </div>
+    </div>
+
+    <!-- 我的小屋 -->
+    <div class="card house-card">
+      <div class="lb-head"><h3>我的小屋</h3><span class="pill" id="home-look-name">阿哲＋布偶貓</span></div>
+      <canvas id="home-scene" class="scene" width="384" height="240" role="img"
+        aria-label="我的像素人物和寵物在木屋裡，旁邊有水盆和飼料盆"></canvas>
+      <p class="sub" style="margin-top:10px">初始木屋有水盆和飼料盆。人物、寵物基本款免費換，進階造型用金幣買。</p>
+      <button class="btn btn-ghost btn-block" data-goto="shop">去商店換造型</button>
     </div>
 
     <!-- 金幣商店入口 -->
@@ -339,7 +378,7 @@ details.fold[open]>summary{margin-bottom:4px}
         <tr><td>每週前五名金幣</td><td>200 / 160 / 120 / 80 / 50</td></tr>
         <tr><td>單日一萬步、累計十萬步</td><td>各 +100 金幣</td></tr>
       </table>
-      <p class="note">每日前五名、每週前五名自動發金幣，不用按領取，隔天打開排行榜就入帳。金幣可以到「商店」換頭像框和稱號牌，排行榜名字旁大家都看得到。公平積分不比卡路里，體重不會出現在排行榜上。同一天的上傳以最後一次為準（覆寫當日紀錄），所以捷徑每天傳的是「今日總量」，不是增量。</p>
+      <p class="note">每日前五名、每週前五名自動發金幣，不用按領取，隔天打開排行榜就入帳。金幣可以到「商店」買人物與寵物造型、頭像框和稱號牌；基本造型免費選，大廳小屋看得到。公平積分不比卡路里，體重不會出現在排行榜上。同一天的上傳以最後一次為準（覆寫當日紀錄），所以捷徑每天傳的是「今日總量」，不是增量。</p>
     </div>
   </section>
 
@@ -351,16 +390,37 @@ details.fold[open]>summary{margin-bottom:4px}
     <div class="coin-hero">
       <div class="k">我的金幣</div>
       <div class="v"><svg class="coin-ic" style="width:40px;height:40px;vertical-align:-6px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffb84d" stroke="#b8860b" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#b8860b" stroke-width="1.4"/><text x="12" y="15.6" text-anchor="middle" font-size="8.5" font-weight="900" fill="#7a5200">金</text></svg> <span id="shop-coins">--</span></div>
-      <p class="rule">每日前五名、每週前五名自動發金幣，不用按領取。<br>買了自動裝上，排行榜名字旁大家都看得到。</p>
+      <p class="rule">每日前五名、每週前五名自動發金幣，不用按領取。<br>基本造型免費選；金幣可以買進階造型、寵物、頭像框和稱號牌。</p>
     </div>
 
     <div class="card hidden" id="shop-join-hint">
       <h3>還沒加入</h3>
-      <p class="sub">先回大廳取暱稱、輸入邀請碼加入，才能賺金幣買頭像框和稱號牌。</p>
+      <p class="sub">基本造型可以先免費選。加入後才能賺金幣，買進階造型、寵物、頭像框和稱號牌。</p>
       <button class="btn btn-mint btn-block" data-goto="home">回大廳加入</button>
     </div>
 
-    <div id="shop-body" class="hidden">
+    <div id="shop-body">
+      <div class="card house-card" style="margin-top:14px">
+        <div class="lb-head"><h3>我的小屋</h3><span class="pill" id="shop-look-name">阿哲＋布偶貓</span></div>
+        <canvas id="shop-scene" class="scene" width="384" height="240" role="img"
+          aria-label="我的像素人物和寵物在木屋裡，旁邊有水盆和飼料盆"></canvas>
+        <div class="trybar" id="trybar">
+          <span class="t" id="trybar-text">試看中</span>
+          <button id="trybar-reset" type="button">回到我的造型</button>
+        </div>
+        <p class="sub" style="margin-top:10px">點商品可以先試看，喜歡再按「選用」或「購買」。基本款免費，選了會記住。</p>
+      </div>
+
+      <div class="seg px-seg" role="tablist" aria-label="商店分類">
+        <button id="px-tab-human" class="on" type="button">人類</button>
+        <button id="px-tab-pet" type="button">寵物</button>
+        <button id="px-tab-frame" type="button">頭像框・稱號</button>
+      </div>
+
+      <div class="px-panel on" id="panel-human"><div id="px-human"></div></div>
+      <div class="px-panel" id="panel-pet"><div id="px-pet"></div></div>
+
+      <div class="px-panel" id="panel-frame">
       <div class="cycle-head">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3.2"/><path d="M5.5 19c1.4-2.4 3.8-3.6 6.5-3.6s5.1 1.2 6.5 3.6"/></svg>
         <div><h3>頭像框</h3><p>套在排行榜頭像外圈，越貴越亮。</p></div>
@@ -372,6 +432,7 @@ details.fold[open]>summary{margin-bottom:4px}
         <div><h3>稱號牌</h3><p>掛在排行榜名字旁邊。</p></div>
       </div>
       <div class="shop-grid" id="shop-titles"></div>
+      </div><!-- /panel-frame -->
 
       <div class="msg" id="shop-msg"></div>
 
@@ -682,7 +743,7 @@ function renderPlayer(){
   $("me-detail").classList.toggle("hidden", !joined);
   $("me-leave-card").classList.toggle("hidden", !joined);
   $("shop-join-hint").classList.toggle("hidden", joined);
-  if (!joined) { $("shop-body").classList.add("hidden"); $("home-coins").textContent = "--"; $("shop-coins").textContent = "--"; }
+  if (!joined) { $("home-coins").textContent = "--"; $("shop-coins").textContent = "--"; }
   if (joined) {
     $("top-pill").innerHTML = "玩家 <b>" + esc(p.nickname) + "</b>";
     $("hero-title").textContent = "今天動起來，" + p.nickname;
@@ -992,6 +1053,26 @@ var shopState = null;
 var confirmBuyKey = null, confirmTimer = null;
 var COIN_SVG = '<svg class="coin-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffb84d" stroke="#b8860b" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#b8860b" stroke-width="1.4"/><text x="12" y="15.6" text-anchor="middle" font-size="8.5" font-weight="900" fill="#7a5200">金</text></svg>';
 
+/* 後端 shop_items 目前的 6 件（框/稱號）；API 還沒回來或未加入時先用這份目錄顯示 */
+var FALLBACK_ITEMS = [
+  { item_key:"frame_silver", kind:"frame", label:"銀框", price:100 },
+  { item_key:"frame_gold", kind:"frame", label:"金框", price:300 },
+  { item_key:"frame_crown", kind:"frame", label:"皇冠框", price:800 },
+  { item_key:"title_walker", kind:"title", label:"健走達人", price:150 },
+  { item_key:"title_vitality", kind:"title", label:"活力滿滿", price:300 },
+  { item_key:"title_champion", kind:"title", label:"冠軍", price:800 }
+];
+function shopData(){
+  var d = shopState || {};
+  return {
+    coins: Number(d.coins) || 0,
+    owned: d.owned || [],
+    items: (d.items && d.items.length) ? d.items : FALLBACK_ITEMS,
+    recent: d.recent || [],
+    equipped_frame: d.equipped_frame || null,
+    equipped_title: d.equipped_title || null
+  };
+}
 function setCoins(n){
   var v = Number(n);
   var text = isFinite(v) ? v.toLocaleString() : "--";
@@ -1012,17 +1093,18 @@ function reasonZh(reason){
   if (reason === "title_100k_total") return "成就：累計十萬步";
   if (reason && reason.indexOf("buy:") === 0) {
     var k = reason.slice(4);
-    return "購買「" + (ITEM_LABEL[k] || k) + "」";
+    return "購買「" + (ITEM_LABEL[k] || pxNameByKey(k) || k) + "」";
   }
   return reason || "金幣變動";
 }
 function shopItemHtml(item){
   var p = getPlayer();
-  var owned = shopState.owned.indexOf(item.item_key) >= 0;
+  var sd = shopData();
+  var owned = sd.owned.indexOf(item.item_key) >= 0;
   var equipped = item.kind === "frame"
-    ? shopState.equipped_frame === item.item_key
-    : shopState.equipped_title === item.item_key;
-  var afford = Number(shopState.coins) >= Number(item.price);
+    ? sd.equipped_frame === item.item_key
+    : sd.equipped_title === item.item_key;
+  var afford = sd.coins >= Number(item.price);
   var preview = item.kind === "frame"
     ? avatarHtml(p ? p.nickname : "玩", item.item_key, null)
     : plateHtml(item.item_key);
@@ -1033,7 +1115,7 @@ function shopItemHtml(item){
   } else if (owned) {
     action = '<button class="btn btn-mint" data-equip="' + esc(item.item_key) + '" data-kind="' + esc(item.kind) + '">換上</button>';
   } else if (!afford) {
-    var lack = Number(item.price) - Number(shopState.coins);
+    var lack = Number(item.price) - sd.coins;
     action = '<button class="btn btn-ghost" data-lack="' + lack + '">還差 ' + lack.toLocaleString() + " 金幣</button>";
   } else if (confirmBuyKey === item.item_key) {
     action = '<button class="btn btn-confirm" data-buy="' + esc(item.item_key) + '">確定購買？</button>';
@@ -1047,16 +1129,18 @@ function shopItemHtml(item){
     '<div class="act">' + action + "</div></div>";
 }
 function renderShop(){
-  if (!shopState) return;
-  setCoins(shopState.coins);
-  $("shop-body").classList.remove("hidden");
+  var sd = shopData();
+  if (shopState) setCoins(sd.coins);
   var frames = [], titles = [];
-  (shopState.items || []).forEach(function(it){
-    (it.kind === "frame" ? frames : titles).push(it);
+  sd.items.forEach(function(it){
+    if (it.kind === "frame") frames.push(it);
+    else if (it.kind === "title") titles.push(it);
   });
   $("shop-frames").innerHTML = frames.map(shopItemHtml).join("");
   $("shop-titles").innerHTML = titles.map(shopItemHtml).join("");
-  var recent = shopState.recent || [];
+  renderPxCatalog();
+  drawScenes();
+  var recent = sd.recent;
   $("shop-ledger").innerHTML = recent.length ? recent.map(function(r){
     var amt = Number(r.amount) || 0;
     var when = r.period_key && r.period_key !== "once" ? r.period_key : "";
@@ -1064,22 +1148,20 @@ function renderShop(){
       (when ? '<div class="when">' + esc(when) + "</div>" : "") + "</div>" +
       '<div class="amt ' + (amt >= 0 ? "plus" : "minus") + '">' +
       (amt >= 0 ? "+" : "") + amt.toLocaleString() + " 金幣</div></div>";
-  }).join("") : '<div class="empty">還沒有金幣紀錄。每日前五名、每週前五名自動發金幣，明天打開就入帳。</div>';
+  }).join("") : '<div class="empty">' + (getPlayer() && getPlayer().token
+    ? "還沒有金幣紀錄。每日前五名、每週前五名自動發金幣，明天打開就入帳。"
+    : "加入排行榜後，這裡會顯示你的金幣紀錄。") + "</div>";
 }
 function loadShop(){
   var p = getPlayer();
   hideMsg("shop-msg");
   if (!p || !p.token) {
-    $("shop-body").classList.add("hidden");
     $("shop-join-hint").classList.remove("hidden");
+    renderShop();
     return;
   }
   $("shop-join-hint").classList.add("hidden");
-  if (!shopState) {
-    $("shop-frames").innerHTML = '<div class="empty">載入中…</div>';
-    $("shop-titles").innerHTML = "";
-    $("shop-body").classList.remove("hidden");
-  }
+  renderShop();
   api("/shop", { token: p.token }).then(function(data){
     shopState = data; renderShop();
   }).catch(function(e){
@@ -1097,11 +1179,17 @@ function afterShopChange(text){
   toast(text);
   loadShop();
 }
-document.querySelectorAll("#shop-frames, #shop-titles").forEach(function(grid){
+document.querySelectorAll("#shop-frames, #shop-titles, #px-human, #px-pet").forEach(function(grid){
   grid.addEventListener("click", function(ev){
+    if (pxShopClick(ev)) return;
     var btn = ev.target.closest("button");
     if (!btn || btn.disabled) return;
     hideMsg("shop-msg");
+    var pl = getPlayer();
+    if (!pl || !pl.token) {
+      showMsg("shop-msg", "先回大廳取暱稱、輸入邀請碼加入，才能用金幣購買。基本造型可以先免費選。");
+      return;
+    }
     if (btn.hasAttribute("data-lack")) {
       showMsg("shop-msg", "還差 " + Number(btn.getAttribute("data-lack")).toLocaleString() +
         " 金幣。每日前五名、每週前五名自動發金幣，多走幾天就夠了。");
@@ -1155,6 +1243,635 @@ document.querySelectorAll("#shop-frames, #shop-titles").forEach(function(grid){
   });
 });
 
+/* ---------- pixel catalog（設計：PIXEL-SHOP-DESIGN，Dario 核准） ---------- */
+/* tier: basic=免費選 / shop=金幣買（走既有 shop API，後端未上架顯示即將上架）/ weekly=週第一限定不賣 */
+var PX_SECTIONS = [
+  { cat:"human", group:"person", title:"人物", sub:"6 個基本人物，免費選。", items:[
+    { key:"person_azhe", name:"阿哲", tier:"basic", skin:"#f2c79b", h:1 },
+    { key:"person_xiaokui", name:"小葵", tier:"basic", skin:"#ffd9b8", h:0.98 },
+    { key:"person_xiaoqing", name:"小晴", tier:"basic", skin:"#f7cfa5", h:0.98 },
+    { key:"person_akai", name:"阿凱", tier:"basic", skin:"#dfa878", h:1.02 },
+    { key:"person_meimei", name:"莓莓", tier:"basic", skin:"#ffe0c2", h:0.92 },
+    { key:"person_ama", name:"阿嬤", tier:"basic", skin:"#eec39a", h:0.94 }
+  ]},
+  { cat:"human", group:"hair", title:"髮型", sub:"8 種髮型，全部免費。", items:[
+    { key:"hair_short", name:"短髮", tier:"basic" },
+    { key:"hair_long", name:"長髮", tier:"basic" },
+    { key:"hair_ponytail", name:"馬尾", tier:"basic" },
+    { key:"hair_curly", name:"捲髮", tier:"basic" },
+    { key:"hair_twin", name:"雙馬尾", tier:"basic" },
+    { key:"hair_bun", name:"丸子頭", tier:"basic" },
+    { key:"hair_bob", name:"妹妹頭", tier:"basic" },
+    { key:"hair_buzz", name:"平頭", tier:"basic" }
+  ]},
+  { cat:"human", group:"haircolor", title:"髮色", sub:"黑、棕、深棕免費；亮色髮色用金幣買。", items:[
+    { key:"haircolor_black", name:"黑色", tier:"basic", color:"#2b2118" },
+    { key:"haircolor_brown", name:"棕色", tier:"basic", color:"#7a4a21" },
+    { key:"haircolor_darkbrown", name:"深棕", tier:"basic", color:"#402818" },
+    { key:"haircolor_pink", name:"粉色", tier:"shop", price:100, color:"#f28bb4" },
+    { key:"haircolor_blue", name:"藍色", tier:"shop", price:100, color:"#4a90d9" },
+    { key:"haircolor_purple", name:"紫色", tier:"shop", price:100, color:"#9b6dd6" },
+    { key:"haircolor_gold", name:"金色", tier:"shop", price:100, color:"#e8b93c" },
+    { key:"haircolor_silver", name:"銀白", tier:"shop", price:100, color:"#d9dee6" }
+  ]},
+  { cat:"human", group:"face", title:"臉", sub:"4 種基本臉免費，特別的臉用金幣買。", items:[
+    { key:"face_smile", name:"微笑", tier:"basic" },
+    { key:"face_happy", name:"開心笑眼", tier:"basic" },
+    { key:"face_blush", name:"腮紅", tier:"basic" },
+    { key:"face_freckles", name:"雀斑", tier:"basic" },
+    { key:"face_cat", name:"貓嘴", tier:"shop", price:80 },
+    { key:"face_wink", name:"眨眼", tier:"shop", price:80 },
+    { key:"face_star", name:"星星眼", tier:"shop", price:80 },
+    { key:"face_sleepy", name:"想睡", tier:"shop", price:80 }
+  ]},
+  { cat:"human", group:"outfit", title:"衣服", sub:"日常、運動免費；冠軍金裝是每週第一名限定，不販售。", items:[
+    { key:"outfit_casual", name:"日常休閒", tier:"basic" },
+    { key:"outfit_sport", name:"運動健身服", tier:"basic" },
+    { key:"outfit_pajama", name:"睡衣", tier:"shop", price:200 },
+    { key:"outfit_dress", name:"洋裝", tier:"shop", price:300 },
+    { key:"outfit_suit", name:"西裝", tier:"shop", price:300 },
+    { key:"outfit_cathoodie", name:"貓咪連帽衣", tier:"shop", price:400 },
+    { key:"outfit_christmas", name:"聖誕裝", tier:"shop", price:500 },
+    { key:"outfit_champion", name:"冠軍金裝", tier:"weekly" }
+  ]},
+  { cat:"human", group:"hat", title:"帽子", sub:"棒球帽免費。", items:[
+    { key:"hat_none", name:"不戴帽子", tier:"basic" },
+    { key:"hat_cap", name:"棒球帽", tier:"basic" },
+    { key:"hat_beanie", name:"毛帽", tier:"shop", price:150 },
+    { key:"hat_catears", name:"貓耳髮箍", tier:"shop", price:200 },
+    { key:"hat_crown", name:"皇冠", tier:"shop", price:800 }
+  ]},
+  { cat:"human", group:"glasses", title:"眼鏡", sub:"圓框眼鏡免費。", items:[
+    { key:"glasses_none", name:"不戴眼鏡", tier:"basic" },
+    { key:"glasses_round", name:"圓框眼鏡", tier:"basic" },
+    { key:"glasses_sun", name:"墨鏡", tier:"shop", price:200 },
+    { key:"glasses_heart", name:"愛心眼鏡", tier:"shop", price:250 }
+  ]},
+  { cat:"pet", group:"pet", title:"寵物", sub:"布偶貓、橘貓、柴犬免費陪你；其他寵物用金幣買。", items:[
+    { key:"pet_ragdoll", name:"布偶貓", tier:"basic" },
+    { key:"pet_orange", name:"橘貓", tier:"basic" },
+    { key:"pet_shiba", name:"柴犬", tier:"basic" },
+    { key:"pet_blackcat", name:"黑貓", tier:"shop", price:300 },
+    { key:"pet_tuxedo", name:"賓士貓", tier:"shop", price:300 },
+    { key:"pet_calico", name:"三花貓", tier:"shop", price:400 },
+    { key:"pet_siamese", name:"暹羅貓", tier:"shop", price:500 },
+    { key:"pet_corgi", name:"柯基", tier:"shop", price:500 },
+    { key:"pet_rabbit", name:"兔子", tier:"shop", price:600 },
+    { key:"pet_hamster", name:"倉鼠", tier:"shop", price:600 },
+    { key:"pet_panda", name:"熊貓", tier:"shop", price:1000 }
+  ]},
+  { cat:"pet", group:"petacc", title:"寵物配件", sub:"冠軍披風是每週第一名限定，不販售。", items:[
+    { key:"petacc_none", name:"不戴配件", tier:"basic" },
+    { key:"petacc_bow", name:"蝴蝶結", tier:"shop", price:100 },
+    { key:"petacc_scarf", name:"圍巾", tier:"shop", price:150 },
+    { key:"petacc_sunglasses", name:"寵物墨鏡", tier:"shop", price:200 },
+    { key:"petacc_cape", name:"小披風", tier:"shop", price:250 },
+    { key:"petacc_sweater", name:"毛衣", tier:"shop", price:300 },
+    { key:"petacc_crown", name:"小皇冠", tier:"shop", price:600 },
+    { key:"petacc_champcape", name:"冠軍披風", tier:"weekly" }
+  ]}
+];
+var PX_DEFAULT_LOOK = {
+  person:"person_azhe", hair:"hair_short", haircolor:"haircolor_black",
+  face:"face_smile", outfit:"outfit_casual", hat:"hat_none",
+  glasses:"glasses_none", pet:"pet_ragdoll", petacc:"petacc_none"
+};
+var LS_LOOK = "aerobic_pixel_look_v1";
+function pxSection(group){
+  for (var i = 0; i < PX_SECTIONS.length; i++)
+    if (PX_SECTIONS[i].group === group) return PX_SECTIONS[i];
+  return null;
+}
+function pxItem(group, key){
+  var sec = pxSection(group);
+  if (!sec) return null;
+  for (var i = 0; i < sec.items.length; i++)
+    if (sec.items[i].key === key) return sec.items[i];
+  return null;
+}
+function pxNameByKey(key){
+  for (var i = 0; i < PX_SECTIONS.length; i++) {
+    var items = PX_SECTIONS[i].items;
+    for (var j = 0; j < items.length; j++)
+      if (items[j].key === key) return items[j].name;
+  }
+  return null;
+}
+function pxLoadLook(){
+  var look = {}, saved = null;
+  try { saved = JSON.parse(localStorage.getItem(LS_LOOK) || "null"); } catch(e) {}
+  Object.keys(PX_DEFAULT_LOOK).forEach(function(g){
+    look[g] = (saved && pxItem(g, saved[g])) ? saved[g] : PX_DEFAULT_LOOK[g];
+  });
+  return look;
+}
+var pxLook = pxLoadLook();
+var pxPreviewLook = null, pxPreviewName = "";
+var pxConfirmKey = null, pxConfirmTimer = null;
+function pxSaveLook(){ localStorage.setItem(LS_LOOK, JSON.stringify(pxLook)); }
+
+/* ---------- pixel drawing：人物 ---------- */
+function drawPerson(g, cx, gy, u, look){
+  var person = pxItem("person", look.person) || { skin:"#f2c79b", h:1 };
+  var hcItem = pxItem("haircolor", look.haircolor) || { color:"#2b2118" };
+  var skin = person.skin, hc = hcItem.color;
+  u = u * (person.h || 1);
+  var top = gy - 36 * u;
+  function r(dx, dy, w, h, c){
+    g.fillStyle = c;
+    g.fillRect(Math.round(cx + dx * u), Math.round(top + dy * u),
+               Math.ceil(w * u), Math.ceil(h * u));
+  }
+  var outfit = look.outfit;
+  var O = {
+    outfit_casual:    { main:"#3aa7a3", pants:"#3b5bdb", shoes:"#f4f6f8", sleeve:"#3aa7a3" },
+    outfit_sport:     { main:"#2ee6a8", pants:"#263238", shoes:"#ff9d2e", sleeve:null },
+    outfit_pajama:    { main:"#a8c8ec", pants:"#c4daf5", shoes:"#f28bb4", sleeve:"#a8c8ec" },
+    outfit_dress:     { main:"#f28bb4", pants:null, shoes:"#d94f6a", sleeve:null },
+    outfit_suit:      { main:"#2f3542", pants:"#2f3542", shoes:"#15181f", sleeve:"#2f3542" },
+    outfit_cathoodie: { main:"#f6c453", pants:"#6b7280", shoes:"#f4f6f8", sleeve:"#f6c453" },
+    outfit_christmas: { main:"#d94040", pants:"#2e7d4f", shoes:"#15181f", sleeve:"#d94040" },
+    outfit_champion:  { main:"#f2b93c", pants:"#f7f3e8", shoes:"#b8860b", sleeve:"#f2b93c" }
+  }[outfit] || { main:"#3aa7a3", pants:"#3b5bdb", shoes:"#f4f6f8", sleeve:"#3aa7a3" };
+
+  if (outfit === "outfit_champion") {           /* 披風 */
+    r(-10, 13, 20, 20, "#c0392b"); r(-10, 13, 20, 2, "#e8b93c");
+  }
+  if (outfit === "outfit_dress") {              /* 洋裝：腿＋裙襬 */
+    r(-4, 29, 3, 5, skin); r(1, 29, 3, 5, skin);
+    r(-6, 16, 12, 5, O.main); r(-7, 21, 14, 4, O.main); r(-8, 25, 16, 5, O.main);
+    r(-2, 16, 4, 2, "#ffffff"); r(-8, 28.6, 16, 1.4, "#ffffff");
+  } else {
+    r(-5, 26, 4, 8, O.pants); r(1, 26, 4, 8, O.pants);
+    r(-6, 16, 12, 10, O.main);
+    if (outfit === "outfit_sport") { r(-6, 23.4, 12, 1.6, "#0b3d2c"); r(-1, 16, 2, 7.4, "#ffffff"); }
+    if (outfit === "outfit_pajama") {
+      r(-4, 18, 1.4, 1.4, "#ffffff"); r(2, 20, 1.4, 1.4, "#ffffff");
+      r(-2, 22.4, 1.4, 1.4, "#ffffff"); r(3.4, 17.4, 1.4, 1.4, "#ffffff");
+    }
+    if (outfit === "outfit_suit") {
+      r(-2, 16, 4, 9, "#ffffff"); r(-0.6, 17, 1.2, 5.4, "#c0392b");
+      r(-6, 16, 2.4, 6, "#232833"); r(3.6, 16, 2.4, 6, "#232833");
+    }
+    if (outfit === "outfit_cathoodie") { r(-3.4, 22, 6.8, 3.4, "#e0a83c"); }
+    if (outfit === "outfit_christmas") {
+      r(-1, 16, 2, 10, "#ffffff"); r(-6, 22.6, 12, 2, "#15181f"); r(-1.2, 22.8, 2.4, 1.6, "#ffd34d");
+    }
+    if (outfit === "outfit_champion") {
+      r(-6, 16, 12, 2, "#ffffff"); r(-0.7, 18, 1.4, 3.4, "#c0392b");
+      r(-1.6, 21.2, 3.2, 3.2, "#ffd34d"); r(-0.8, 22, 1.6, 1.6, "#ffb84d");
+    }
+  }
+  r(-5.6, 34, 5.2, 2, O.shoes); r(0.4, 34, 5.2, 2, O.shoes);
+  /* 手臂 */
+  if (O.sleeve) { r(-9, 16, 3, 6, O.sleeve); r(6, 16, 3, 6, O.sleeve); }
+  else { r(-9, 16, 3, 3, O.main); r(6, 16, 3, 3, O.main); }
+  r(-9, 21, 3, 4.4, skin); r(6, 21, 3, 4.4, skin);
+  /* 貓咪連帽衣的帽子（在頭後面） */
+  if (outfit === "outfit_cathoodie") {
+    r(-8, 0.6, 16, 14.4, "#f6c453");
+    r(-8, -2.4, 3.6, 3.4, "#f6c453"); r(4.4, -2.4, 3.6, 3.4, "#f6c453");
+    r(-7.2, -1.4, 2, 2, "#f28bb4"); r(5.2, -1.4, 2, 2, "#f28bb4");
+  }
+  /* 頭 */
+  r(-2, 14, 4, 2.4, skin);
+  r(-7, 7, 1.2, 3, skin); r(5.8, 7, 1.2, 3, skin);
+  r(-6, 2, 12, 12, skin);
+  /* 髮型 */
+  var hair = look.hair;
+  if (hair === "hair_long") {
+    r(-8.4, 1, 2.6, 17, hc); r(5.8, 1, 2.6, 17, hc);
+    r(-6, 0, 12, 4, hc); r(-6, 4, 3, 1.6, hc); r(3, 4, 3, 1.6, hc);
+  } else if (hair === "hair_ponytail") {
+    r(6, 2.4, 3, 12, hc); r(-6, 0, 12, 4.2, hc); r(5.4, 1.6, 2.4, 2.4, "#f28bb4");
+  } else if (hair === "hair_curly") {
+    r(-7, 0, 4, 4, hc); r(-3.4, -1.2, 4, 4, hc); r(0.6, -1.2, 4, 4, hc); r(4, 0, 3.4, 4, hc);
+    r(-7.2, 4, 2.2, 4.4, hc); r(5, 4, 2.2, 4.4, hc);
+  } else if (hair === "hair_twin") {
+    r(-10.2, 3, 3.2, 11.4, hc); r(7, 3, 3.2, 11.4, hc);
+    r(-6, 0, 12, 4.2, hc);
+    r(-8, 2.2, 2.2, 2.2, "#f28bb4"); r(5.8, 2.2, 2.2, 2.2, "#f28bb4");
+  } else if (hair === "hair_bun") {
+    r(-2.6, -3.4, 5.2, 4, hc); r(-6, 0, 12, 4.2, hc);
+  } else if (hair === "hair_bob") {
+    r(-7, 0, 14, 5, hc); r(-7, 5, 2.2, 7.4, hc); r(4.8, 5, 2.2, 7.4, hc);
+    r(-6, 4, 12, 2, hc);
+  } else if (hair === "hair_buzz") {
+    r(-6, 1.2, 12, 2.2, hc);
+  } else { /* 短髮 */
+    r(-6, 0, 12, 4, hc); r(-6, 4, 2, 3, hc); r(4, 4, 2, 3, hc);
+    r(-4, 4, 3, 1.2, hc); r(1, 4, 3, 1.2, hc);
+  }
+  /* 臉 */
+  var face = look.face, ink = "#2b2118";
+  function eye(dx){ r(dx, 8, 1.3, 1.9, ink); r(dx + 0.2, 8.2, 0.5, 0.6, "#ffffff"); }
+  function smileMouth(){
+    r(-2.1, 10.8, 1, 0.8, "#b3543f"); r(-1.1, 11.5, 2.2, 0.8, "#b3543f"); r(1.1, 10.8, 1, 0.8, "#b3543f");
+  }
+  if (face === "face_happy") {
+    r(-4.2, 8.9, 1, 0.8, ink); r(-3.2, 8.1, 1, 0.8, ink); r(-2.2, 8.9, 1, 0.8, ink);
+    r(1.4, 8.9, 1, 0.8, ink); r(2.4, 8.1, 1, 0.8, ink); r(3.4, 8.9, 1, 0.8, ink);
+    r(-1.2, 10.8, 2.4, 1.8, "#8e3b2c"); r(-1.2, 11.9, 2.4, 0.7, "#f28b8b");
+  } else if (face === "face_star") {
+    [[-3.6],[2.6]].forEach(function(p){
+      r(p[0], 7.4, 1.2, 3.4, "#e8a93c"); r(p[0] - 1.1, 8.5, 3.4, 1.2, "#e8a93c");
+    });
+    r(-1.2, 10.8, 2.4, 1.8, "#8e3b2c"); r(-1.2, 11.9, 2.4, 0.7, "#f28b8b");
+  } else if (face === "face_sleepy") {
+    r(-4.4, 8.8, 2.2, 0.8, ink); r(2.2, 8.8, 2.2, 0.8, ink);
+    r(-0.7, 11, 1.4, 1.4, "#b3543f");
+    r(-5.4, 10.2, 2, 1.1, "rgba(242,139,180,.65)"); r(3.4, 10.2, 2, 1.1, "rgba(242,139,180,.65)");
+  } else if (face === "face_wink") {
+    eye(-3.9); r(2.2, 8.8, 2.2, 0.8, ink); smileMouth();
+  } else if (face === "face_cat") {
+    eye(-3.9); eye(2.6);
+    r(-2, 10.9, 1, 0.8, "#b3543f"); r(-1, 11.6, 1, 0.8, "#b3543f");
+    r(0, 10.9, 1, 0.8, "#b3543f"); r(1, 11.6, 1, 0.8, "#b3543f");
+  } else {
+    eye(-3.9); eye(2.6); smileMouth();
+    if (face === "face_blush") {
+      r(-5.6, 10.1, 2.2, 1.2, "rgba(242,139,180,.75)");
+      r(3.4, 10.1, 2.2, 1.2, "rgba(242,139,180,.75)");
+    }
+    if (face === "face_freckles") {
+      [[-4.6,9.9],[-3.4,10.4],[-2.2,9.9],[1.4,9.9],[2.6,10.4],[3.8,9.9]].forEach(function(p){
+        r(p[0], p[1], 0.7, 0.7, "#c98a5a");
+      });
+    }
+  }
+  /* 眼鏡 */
+  if (look.glasses === "glasses_round") {
+    g.strokeStyle = "#33424d"; g.lineWidth = Math.max(1.4, u * 0.45);
+    g.strokeRect(cx - 5.2 * u, top + 6.9 * u, 3.9 * u, 3.5 * u);
+    g.strokeRect(cx + 1.3 * u, top + 6.9 * u, 3.9 * u, 3.5 * u);
+    r(-1.3, 8.1, 2.6, 0.6, "#33424d");
+  } else if (look.glasses === "glasses_sun") {
+    r(-5.6, 7.2, 4.8, 2.9, "#1c2128"); r(0.8, 7.2, 4.8, 2.9, "#1c2128");
+    r(-0.8, 8, 1.6, 0.7, "#1c2128");
+    r(-4.8, 7.7, 1.6, 0.7, "rgba(255,255,255,.5)"); r(1.6, 7.7, 1.6, 0.7, "rgba(255,255,255,.5)");
+  } else if (look.glasses === "glasses_heart") {
+    [[-5.4],[1]].forEach(function(p){
+      r(p[0], 7.2, 2, 1.8, "#f26d9d"); r(p[0] + 2.4, 7.2, 2, 1.8, "#f26d9d");
+      r(p[0] + 0.4, 8.8, 3.6, 1.4, "#f26d9d"); r(p[0] + 1.4, 10, 1.6, 1.2, "#f26d9d");
+    });
+    r(-1, 8, 2, 0.7, "#f26d9d");
+  }
+  /* 帽子 */
+  if (look.hat === "hat_cap") {
+    r(-6.2, -0.6, 12.4, 3.6, "#d94f4f"); r(-7.4, 2.8, 14.8, 1.3, "#b83a3a");
+    r(-1, -1.6, 2, 1.2, "#b83a3a");
+  } else if (look.hat === "hat_beanie") {
+    r(-6.6, -1, 13.2, 4.4, "#4a90d9"); r(-6.6, 3.2, 13.2, 1.8, "#3570ad");
+    r(-1.7, -3.2, 3.4, 2.6, "#ffffff");
+  } else if (look.hat === "hat_catears") {
+    r(-6.2, 0.8, 12.4, 1.4, "#f28bb4");
+    r(-6.2, -2.6, 3.4, 3.6, "#f28bb4"); r(2.8, -2.6, 3.4, 3.6, "#f28bb4");
+    r(-5.4, -1.6, 1.8, 2.2, "#ffd3e4"); r(3.6, -1.6, 1.8, 2.2, "#ffd3e4");
+  } else if (look.hat === "hat_crown") {
+    r(-4.4, -3.4, 8.8, 3.8, "#ffd34d");
+    r(-4.4, -5.6, 2.2, 2.4, "#ffd34d"); r(-1.1, -6.2, 2.2, 3, "#ffd34d"); r(2.2, -5.6, 2.2, 2.4, "#ffd34d");
+    r(-3.2, -2.2, 1.4, 1.4, "#d94f6a"); r(-0.7, -2.2, 1.4, 1.4, "#4a90d9"); r(1.8, -2.2, 1.4, 1.4, "#2ee6a8");
+  }
+}
+
+/* ---------- pixel drawing：寵物 ---------- */
+var PET_STYLE = {
+  pet_ragdoll:  { body:"#f3e9dc", head:"#f3e9dc", ear:"#6b4a3a", inner:"#a97c68", earType:"cat",
+                  mask:"#6b4a3a", muzzle:"#e8dcc8", eye:"#4a90d9", nose:"#c97b8a", paw:"#e8dcc8", tail:"#6b4a3a", whisker:true },
+  pet_orange:   { body:"#f59e42", head:"#f59e42", ear:"#f59e42", inner:"#ffd3a8", earType:"cat",
+                  stripe:"#d97c26", muzzle:"#ffe3c2", eye:"#2b2118", nose:"#c97b8a", paw:"#ffe3c2", tail:"#f59e42", whisker:true },
+  pet_shiba:    { body:"#d98e4a", head:"#d98e4a", ear:"#c47a38", inner:"#f2c79b", earType:"dog",
+                  muzzle:"#fff3e2", chest:"#fff3e2", eye:"#2b2118", nose:"#2b2118", paw:"#fff3e2", tail:"#d98e4a" },
+  pet_blackcat: { body:"#33363f", head:"#33363f", ear:"#33363f", inner:"#5a5e6b", earType:"cat",
+                  eye:"#ffd34d", nose:"#8a8f9c", paw:"#33363f", tail:"#33363f", whisker:true },
+  pet_tuxedo:   { body:"#2e3138", head:"#2e3138", ear:"#2e3138", inner:"#5a5e6b", earType:"cat",
+                  muzzle:"#ffffff", chest:"#ffffff", eye:"#7dd87d", nose:"#c97b8a", paw:"#ffffff", tail:"#2e3138", whisker:true },
+  pet_calico:   { body:"#ffffff", head:"#ffffff", ear:"#f59e42", inner:"#ffd3a8", earType:"cat",
+                  patchA:"#f59e42", patchB:"#33363f", eye:"#2b2118", nose:"#c97b8a", paw:"#ffffff", tail:"#f59e42", whisker:true },
+  pet_siamese:  { body:"#efe3d0", head:"#efe3d0", ear:"#4a3428", inner:"#7a5a48", earType:"cat",
+                  mask:"#4a3428", muzzle:"#4a3428", eye:"#4a90d9", nose:"#2b2118", paw:"#4a3428", tail:"#4a3428", whisker:true },
+  pet_corgi:    { body:"#e0a458", head:"#e0a458", ear:"#e0a458", inner:"#f7cfa5", earType:"bigdog",
+                  muzzle:"#fff3e2", chest:"#fff3e2", eye:"#2b2118", nose:"#2b2118", paw:"#fff3e2", tail:"#e0a458" },
+  pet_rabbit:   { body:"#eef0f2", head:"#eef0f2", ear:"#eef0f2", inner:"#f7b8cc", earType:"rabbit",
+                  muzzle:"#ffffff", eye:"#2b2118", nose:"#f28bb4", paw:"#ffffff", tail:"#ffffff", teeth:true },
+  pet_hamster:  { body:"#f2b26b", head:"#f2b26b", ear:"#e09a4e", inner:"#f7cfa5", earType:"round",
+                  muzzle:"#fff3e2", chest:"#fff3e2", eye:"#2b2118", nose:"#c97b8a", paw:"#fff3e2", tail:null, size:0.74 },
+  pet_panda:    { body:"#ffffff", head:"#ffffff", ear:"#26262b", inner:"#26262b", earType:"round",
+                  panda:true, eye:"#26262b", nose:"#26262b", paw:"#26262b", tail:null }
+};
+function drawPet(g, cx, gy, u, petKey, accKey){
+  var S = PET_STYLE[petKey] || PET_STYLE.pet_ragdoll;
+  u = u * (S.size || 1);
+  var top = gy - 18 * u;
+  function r(dx, dy, w, h, c){
+    g.fillStyle = c;
+    g.fillRect(Math.round(cx + dx * u), Math.round(top + dy * u),
+               Math.ceil(w * u), Math.ceil(h * u));
+  }
+  if (accKey === "petacc_cape" || accKey === "petacc_champcape") {
+    r(-8.2, 6, 16.4, 11.4, accKey === "petacc_champcape" ? "#c0392b" : "#7a4a9e");
+    r(-8.2, 6, 16.4, 1.8, accKey === "petacc_champcape" ? "#e8b93c" : "#5d3780");
+  }
+  if (S.tail) { r(6.4, 9.6, 2.6, 6.4, S.tail); r(6.4, 8.4, 2.6, 1.6, S.tail); }
+  /* 身體 */
+  r(-6, 11, 12, 6.4, S.body);
+  if (S.chest) r(-3, 11.6, 6, 5.2, S.chest);
+  if (S.panda) { r(-7.4, 11.4, 2.6, 5, "#26262b"); r(4.8, 11.4, 2.6, 5, "#26262b"); }
+  if (accKey === "petacc_sweater") {
+    r(-6.6, 10.8, 13.2, 6.4, "#3aa7a3"); r(-6.6, 13.6, 13.2, 1.4, "#ffd34d");
+  }
+  r(-5, 16.4, 3.8, 1.8, S.paw); r(1.2, 16.4, 3.8, 1.8, S.paw);
+  /* 耳朵 */
+  if (S.earType === "rabbit") {
+    r(-4.8, -3.6, 2.8, 7.8, S.ear); r(2, -3.6, 2.8, 7.8, S.ear);
+    r(-4.1, -2.6, 1.4, 5.6, S.inner); r(2.7, -2.6, 1.4, 5.6, S.inner);
+  } else if (S.earType === "round") {
+    r(-6.6, 1.8, 3.6, 3.6, S.ear); r(3, 1.8, 3.6, 3.6, S.ear);
+    if (!S.panda) { r(-5.7, 2.7, 1.8, 1.8, S.inner); r(3.9, 2.7, 1.8, 1.8, S.inner); }
+  } else if (S.earType === "bigdog") {
+    r(-6.8, -0.4, 3.8, 5, S.ear); r(3, -0.4, 3.8, 5, S.ear);
+    r(-5.9, 0.6, 2, 3.2, S.inner); r(3.9, 0.6, 2, 3.2, S.inner);
+  } else if (S.earType === "dog") {
+    r(-6.2, 0.8, 3.4, 4.2, S.ear); r(2.8, 0.8, 3.4, 4.2, S.ear);
+    r(-5.4, 1.8, 1.8, 2.4, S.inner); r(3.6, 1.8, 1.8, 2.4, S.inner);
+  } else { /* cat */
+    r(-6.2, 1, 3.4, 3.8, S.ear); r(2.8, 1, 3.4, 3.8, S.ear);
+    r(-5.4, 2, 1.8, 2.2, S.inner); r(3.6, 2, 1.8, 2.2, S.inner);
+  }
+  /* 頭 */
+  r(-6, 3.6, 12, 9, S.head);
+  if (S.patchA) { r(-6, 3.6, 4.6, 4.2, S.patchA); r(2.8, 3.6, 3.2, 3.4, S.patchB); r(3.4, 13, 2.8, 3, S.patchA); }
+  if (S.stripe) { r(-1, 3.6, 2, 1.8, S.stripe); r(-4.6, 4.4, 1.4, 1.6, S.stripe); r(3.2, 4.4, 1.4, 1.6, S.stripe); }
+  if (S.mask) r(-4.4, 6.2, 8.8, 5.8, S.mask);
+  if (S.panda) { r(-4.8, 6.4, 3.2, 3.8, "#26262b"); r(1.6, 6.4, 3.2, 3.8, "#26262b"); }
+  if (S.muzzle && !S.mask) r(-3, 9.2, 6, 3.4, S.muzzle);
+  if (S.mask && S.muzzle !== S.mask) r(-2.2, 9.8, 4.4, 2.6, S.muzzle);
+  /* 臉 */
+  r(-3.7, 7.5, 1.4, 1.9, S.eye); r(2.3, 7.5, 1.4, 1.9, S.eye);
+  r(-3.4, 7.7, 0.55, 0.65, "#ffffff"); r(2.6, 7.7, 0.55, 0.65, "#ffffff");
+  r(-0.85, 10.1, 1.7, 1.05, S.nose);
+  if (S.teeth) { r(-0.95, 11.3, 1.9, 1.5, "#ffffff"); r(-0.18, 11.3, 0.36, 1.5, "#c9ced6"); }
+  else {
+    var mc = S.mask ? "#e8dcc8" : "#8a5a48";
+    r(-1.7, 11.3, 1.1, 0.7, mc); r(-0.55, 11.9, 1.1, 0.7, mc); r(0.6, 11.3, 1.1, 0.7, mc);
+  }
+  if (S.whisker) {
+    var wc = "rgba(255,255,255,.55)";
+    r(-8.8, 9.4, 2.6, 0.36, wc); r(-8.8, 10.6, 2.6, 0.36, wc);
+    r(6.2, 9.4, 2.6, 0.36, wc); r(6.2, 10.6, 2.6, 0.36, wc);
+  }
+  /* 配件 */
+  if (accKey === "petacc_bow") {
+    r(2.6, 0.9, 2.8, 2.2, "#f26d9d"); r(6.6, 0.9, 2.8, 2.2, "#f26d9d");
+    r(5.3, 1.3, 1.5, 1.5, "#d94f7e");
+  } else if (accKey === "petacc_scarf") {
+    r(-6.2, 11.6, 12.4, 2.5, "#d94f4f"); r(2.6, 13.8, 2.9, 3.8, "#d94f4f");
+    r(2.6, 15.8, 2.9, 0.9, "#ffd34d");
+  } else if (accKey === "petacc_sunglasses") {
+    r(-5.6, 6.9, 4.9, 2.8, "#1c2128"); r(0.7, 6.9, 4.9, 2.8, "#1c2128");
+    r(-0.7, 7.7, 1.4, 0.7, "#1c2128");
+    r(-4.8, 7.4, 1.6, 0.7, "rgba(255,255,255,.5)"); r(1.5, 7.4, 1.6, 0.7, "rgba(255,255,255,.5)");
+  } else if (accKey === "petacc_crown") {
+    r(-2.7, 0.7, 5.4, 2.7, "#ffd34d");
+    r(-2.7, -1, 1.5, 1.8, "#ffd34d"); r(-0.75, -1.5, 1.5, 2.3, "#ffd34d"); r(1.2, -1, 1.5, 1.8, "#ffd34d");
+    r(-0.7, 1.5, 1.4, 1.4, "#d94f6a");
+  }
+  if (accKey === "petacc_champcape") {
+    r(-0.7, 12.4, 1.4, 1.8, "#c0392b");
+    r(-1.5, 14, 3, 3, "#ffd34d"); r(-0.75, 14.75, 1.5, 1.5, "#ffb84d");
+  }
+}
+
+/* ---------- pixel 小屋場景：初始木屋＋水盆＋飼料盆 ---------- */
+function drawBowl(g, cx, gy, kind){
+  g.fillStyle = "rgba(0,0,0,.18)";
+  g.fillRect(cx - 24, gy - 2, 48, 5);
+  g.fillStyle = kind === "water" ? "#3a7bd9" : "#b3543f";
+  g.fillRect(cx - 23, gy - 13, 46, 6);
+  g.fillRect(cx - 18, gy - 7, 36, 7);
+  if (kind === "water") {
+    g.fillStyle = "#a8dcff"; g.fillRect(cx - 19, gy - 16, 38, 5);
+    g.fillStyle = "rgba(255,255,255,.75)"; g.fillRect(cx - 12, gy - 15, 12, 2);
+  } else {
+    g.fillStyle = "#8a5a33"; g.fillRect(cx - 19, gy - 16, 38, 5);
+    g.fillStyle = "#c98a4b";
+    [[-14,-15],[-6,-16],[2,-15],[10,-16],[-10,-13],[6,-13]].forEach(function(p){
+      g.fillRect(cx + p[0], gy + p[1], 5, 4);
+    });
+  }
+}
+function drawScene(canvas, look){
+  if (!canvas) return;
+  var g = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+  var floorY = Math.round(H * 0.72), x, y;
+  g.fillStyle = "#a06a3b"; g.fillRect(0, 0, W, floorY);            /* 木牆 */
+  g.fillStyle = "rgba(0,0,0,.16)";
+  for (y = 26; y < floorY; y += 27) g.fillRect(0, y, W, 2);
+  for (y = 0, x = 40; y < floorY; y += 27, x = (x + 90) % W) g.fillRect(x, y, 2, 27);
+  g.fillStyle = "#7c4f27"; g.fillRect(0, floorY, W, H - floorY);   /* 木地板 */
+  g.fillStyle = "rgba(0,0,0,.2)";
+  for (y = floorY + 16; y < H; y += 17) g.fillRect(0, y, W, 2);
+  g.fillStyle = "#5d3a1c"; g.fillRect(0, floorY - 5, W, 6);
+  /* 窗戶 */
+  var wx = W - 94, wy = 22, ww = 70, wh = 70;
+  g.fillStyle = "#5d3a1c"; g.fillRect(wx - 5, wy - 5, ww + 10, wh + 10);
+  g.fillStyle = "#bfe8ff"; g.fillRect(wx, wy, ww, wh);
+  g.fillStyle = "#ffd34d"; g.fillRect(wx + 8, wy + 8, 14, 14);
+  g.fillStyle = "#7dd87d"; g.fillRect(wx, wy + wh - 18, ww, 18);
+  g.fillStyle = "#5d3a1c";
+  g.fillRect(wx + ww / 2 - 2, wy, 4, wh); g.fillRect(wx, wy + wh / 2 - 2, ww, 4);
+  /* 影子＋人物＋寵物＋盆 */
+  g.fillStyle = "rgba(0,0,0,.18)";
+  g.fillRect(96, 212, 84, 7); g.fillRect(206, 212, 84, 7);
+  drawBowl(g, 54, 224, "water");
+  drawBowl(g, W - 54, 224, "food");
+  drawPerson(g, 138, 216, 4.7, look);
+  drawPet(g, 248, 216, 4.7, look.pet, look.petacc);
+}
+function pxLookName(look){
+  var p = pxItem("person", look.person), pet = pxItem("pet", look.pet);
+  return (p ? p.name : "") + "＋" + (pet ? pet.name : "");
+}
+function drawScenes(){
+  drawScene($("home-scene"), pxLook);
+  $("home-look-name").textContent = pxLookName(pxLook);
+  var shopLook = pxPreviewLook || pxLook;
+  drawScene($("shop-scene"), shopLook);
+  $("shop-look-name").textContent = pxLookName(shopLook);
+  var bar = $("trybar");
+  if (pxPreviewLook) {
+    $("trybar-text").textContent = "試看中：「" + pxPreviewName + "」還沒換上，喜歡再按選用或購買。";
+    bar.classList.add("on");
+  } else bar.classList.remove("on");
+}
+$("trybar-reset").addEventListener("click", function(){
+  pxPreviewLook = null; drawScenes();
+});
+
+/* ---------- pixel 商店目錄 ---------- */
+function pxPreviewDraw(canvas, group, key){
+  var g = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+  g.fillStyle = "#0e2f3d"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#0a2531"; g.fillRect(0, H - 16, W, 16);
+  var look = {};
+  Object.keys(pxLook).forEach(function(k){ look[k] = pxLook[k]; });
+  look[group] = key;
+  if (group === "pet") {
+    drawPet(g, W / 2, H - 8, 4.4, key, "petacc_none");
+  } else if (group === "petacc") {
+    drawPet(g, W / 2, H - 8, 4.4, pxLook.pet, key);
+  } else if (group === "outfit") {
+    drawPerson(g, W / 2, H - 6, 2.7, look);
+  } else { /* 人物/髮型/髮色/臉/帽子/眼鏡：頭部特寫 */
+    drawPerson(g, W / 2, H + 106, 6, look);
+  }
+}
+function pxItemHtml(sec, item, sd){
+  var owned = sd.owned.indexOf(item.key) >= 0;
+  var backendHas = sd.items.some(function(it){ return it.item_key === item.key; });
+  var selected = pxLook[sec.group] === item.key;
+  var badge, price, action;
+  if (item.tier === "basic") {
+    badge = '<span class="badge free">基本免費</span>';
+    price = '<div class="pr free">免費</div>';
+  } else if (item.tier === "weekly") {
+    badge = '<span class="badge weekly">週第一限定</span>';
+    price = '<div class="pr">不販售・當週第一名領</div>';
+  } else {
+    badge = owned ? '<span class="badge free">已擁有</span>'
+      : backendHas ? "" : '<span class="badge soon">即將上架</span>';
+    price = '<div class="pr">' + COIN_SVG + " " + item.price.toLocaleString() + " 金幣</div>";
+  }
+  if (selected) {
+    action = '<button class="btn btn-ghost" disabled>使用中 ✓</button>';
+  } else if (item.tier === "basic" || owned) {
+    action = '<button class="btn btn-mint" data-px-select="' + sec.group + ":" + item.key + '">選用</button>';
+  } else if (item.tier === "weekly") {
+    action = '<button class="btn btn-ghost" disabled>當週第一名領取</button>';
+  } else if (backendHas && sd.coins < item.price) {
+    var lack = item.price - sd.coins;
+    action = '<button class="btn btn-ghost" data-px-lack="' + lack + '">還差 ' +
+      lack.toLocaleString() + " 金幣</button>";
+  } else if (pxConfirmKey === item.key) {
+    action = '<button class="btn btn-confirm" data-px-buy="' + sec.group + ":" + item.key + '">確定購買？</button>';
+  } else {
+    action = '<button class="btn btn-amber" data-px-buy="' + sec.group + ":" + item.key + '">購買</button>';
+  }
+  return '<div class="px-item' + (selected ? " sel" : "") + '" data-px-card="' +
+    sec.group + ":" + item.key + '">' + badge +
+    '<canvas width="144" height="108" data-pxprev="' + sec.group + ":" + item.key +
+    '" role="img" aria-label="' + esc(item.name) + '預覽"></canvas>' +
+    '<div class="nm">' + esc(item.name) + "</div>" + price +
+    '<div class="act">' + action + "</div></div>";
+}
+function renderPxCatalog(){
+  var sd = shopData();
+  ["human", "pet"].forEach(function(cat){
+    var box = $("px-" + cat);
+    if (!box) return;
+    box.innerHTML = PX_SECTIONS.filter(function(s){ return s.cat === cat; })
+      .map(function(sec){
+        return '<div class="px-sec"><h3>' + esc(sec.title) + "</h3><p>" + esc(sec.sub) +
+          '</p><div class="px-grid">' +
+          sec.items.map(function(it){ return pxItemHtml(sec, it, sd); }).join("") +
+          "</div></div>";
+      }).join("");
+  });
+  document.querySelectorAll("canvas[data-pxprev]").forEach(function(cv){
+    var parts = cv.getAttribute("data-pxprev").split(":");
+    pxPreviewDraw(cv, parts[0], parts[1]);
+  });
+}
+/* 商店分類切換 */
+[["human"], ["pet"], ["frame"]].forEach(function(p){
+  $("px-tab-" + p[0]).addEventListener("click", function(){
+    ["human", "pet", "frame"].forEach(function(c){
+      $("px-tab-" + c).classList.toggle("on", c === p[0]);
+      $("panel-" + c).classList.toggle("on", c === p[0]);
+    });
+  });
+});
+function pxSelect(group, key){
+  pxLook[group] = key;
+  pxSaveLook();
+  pxPreviewLook = null;
+  pxConfirmKey = null;
+  renderPxCatalog();
+  drawScenes();
+  toast("已換上「" + (pxNameByKey(key) || "") + "」，小屋裡看得到");
+}
+function pxBuy(group, key, btn){
+  var p = getPlayer();
+  if (!p || !p.token) {
+    showMsg("shop-msg", "先回大廳取暱稱、輸入邀請碼加入，才能用金幣購買。基本造型可以先免費選。");
+    return;
+  }
+  if (pxConfirmKey !== key) {
+    pxConfirmKey = key;
+    renderPxCatalog();
+    clearTimeout(pxConfirmTimer);
+    pxConfirmTimer = setTimeout(function(){
+      if (pxConfirmKey === key) { pxConfirmKey = null; renderPxCatalog(); }
+    }, 4000);
+    return;
+  }
+  clearTimeout(pxConfirmTimer);
+  btn.disabled = true; btn.textContent = "購買中…";
+  shopPost({ action: "buy", item_key: key }).then(function(data){
+    pxConfirmKey = null;
+    if (data && data.ok) {
+      pxSelect(group, key);
+      loadShop();
+    } else if (data && data.error === "no_item") {
+      showMsg("shop-msg", "「" + (pxNameByKey(key) || "這件") +
+        "」還在準備中，即將上架，金幣沒有被扣。可以先點商品試看造型，開放後就能買。");
+      renderPxCatalog();
+    } else {
+      showMsg("shop-msg", ERR_ZH[data && data.error] || "購買失敗，稍後再試一次。");
+      loadShop();
+    }
+  }).catch(function(e){
+    pxConfirmKey = null;
+    if (e.code === "no_item") {
+      showMsg("shop-msg", "「" + (pxNameByKey(key) || "這件") +
+        "」還在準備中，即將上架，金幣沒有被扣。可以先點商品試看造型，開放後就能買。");
+      renderPxCatalog();
+    } else {
+      showMsg("shop-msg", e.message);
+      loadShop();
+    }
+  });
+}
+function pxShopClick(ev){
+  var card = ev.target.closest ? ev.target.closest("[data-px-card]") : null;
+  if (!card) return false;
+  var parts = card.getAttribute("data-px-card").split(":");
+  var group = parts[0], key = parts[1];
+  var btn = ev.target.closest("button");
+  hideMsg("shop-msg");
+  if (btn && !btn.disabled) {
+    if (btn.hasAttribute("data-px-select")) { pxSelect(group, key); return true; }
+    if (btn.hasAttribute("data-px-buy")) { pxBuy(group, key, btn); return true; }
+    if (btn.hasAttribute("data-px-lack")) {
+      showMsg("shop-msg", "還差 " + Number(btn.getAttribute("data-px-lack")).toLocaleString() +
+        " 金幣。每日前五名、每週前五名自動發金幣，多走幾天就夠了。");
+      return true;
+    }
+    return true;
+  }
+  /* 點卡片（或已停用的按鈕）＝試看，不會真的換上 */
+  if (pxLook[group] === key) { pxPreviewLook = null; drawScenes(); return true; }
+  pxPreviewLook = {};
+  Object.keys(pxLook).forEach(function(k){ pxPreviewLook[k] = pxLook[k]; });
+  pxPreviewLook[group] = key;
+  pxPreviewName = pxNameByKey(key) || "";
+  drawScenes();
+  $("shop-scene").scrollIntoView({ behavior: "smooth", block: "center" });
+  return true;
+}
+renderPxCatalog();
+drawScenes();
+
 /* ---------- me ---------- */
 $("me-weight").value = getWeight();
 $("me-weight-btn").addEventListener("click", function(){
@@ -1167,7 +1884,8 @@ $("me-weight-btn").addEventListener("click", function(){
 });
 $("me-leave").addEventListener("click", function(){
   clearPlayer();
-  renderPlayer(); loadToday();
+  shopState = null;
+  renderPlayer(); renderShop(); loadToday();
   toast("已清除，重新加入吧");
   goto("home");
 });
