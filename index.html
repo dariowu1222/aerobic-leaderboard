@@ -247,12 +247,22 @@ a.qa{text-decoration:none}
 .px-sec h3{margin:0;font-size:18px;font-weight:900}
 .px-sec p{margin:3px 0 0;color:var(--mut);font-size:13.5px;line-height:1.55}
 .px-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
-.px-set-head{margin:22px 2px 0;padding:14px 16px;border-radius:20px;color:#fff8ec;
+.px-item.px-set-card{grid-column:1/-1;display:flex;gap:14px;align-items:stretch;text-align:left;
+  padding:14px;color:#fff8ec;
   background:linear-gradient(150deg,var(--sh1,#5b2a4a),var(--sh2,#2e1a33));
   border:1.5px solid rgba(255,211,77,.55);box-shadow:0 8px 22px rgba(60,30,60,.28)}
-.px-set-head .t{font-size:20px;font-weight:900;letter-spacing:.02em}
-.px-set-head .t .tot{float:right;font-size:14.5px;color:#ffd34d;font-weight:900;margin-top:3px}
-.px-set-head .d{font-size:13.5px;line-height:1.55;color:rgba(255,248,236,.88);margin-top:4px}
+.px-item.px-set-card canvas{width:42%;max-width:190px;flex:none;align-self:center}
+.px-item.px-set-card .set-info{flex:1;min-width:0;display:flex;flex-direction:column}
+.px-item.px-set-card .nm{font-size:20px;margin-top:2px;color:#fff8ec}
+.px-item.px-set-card .rar-tag{right:auto;left:calc(42% - 34px);top:22px}
+.px-item.px-set-card .desc{color:rgba(255,248,236,.88);min-height:0;margin-top:5px}
+.px-item.px-set-card .pr{color:#ffd34d;font-size:17px;margin-top:auto;padding-top:8px}
+.px-item.px-set-card .pr.lack{color:#ffb3b3}
+.px-item.px-set-card .pr .part{color:rgba(255,248,236,.75);font-size:13px;font-weight:700}
+.px-item.px-set-card .act{margin-top:8px}
+@media (max-width:380px){.px-item.px-set-card{gap:10px;padding:12px}
+  .px-item.px-set-card canvas{width:38%}.px-item.px-set-card .nm{font-size:18px}
+  .px-item.px-set-card .rar-tag{left:calc(38% - 30px);top:20px}}
 .px-item{position:relative;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);
   border-radius:20px;padding:14px 10px 12px;text-align:center;cursor:pointer;overflow:hidden}
 .px-item.sel{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint)}
@@ -476,6 +486,10 @@ a.qa{text-decoration:none}
 .ward-arrow:active{transform:scale(.88)}
 .ward-row.focus .ward-arrow{background:rgba(255,184,77,.82);color:#4a2c00;
   border-color:rgba(255,243,214,.95)}
+.ward-row-label{position:absolute;left:62px;top:50%;transform:translateY(-50%);
+  background:rgba(30,22,16,.5);border:1px solid rgba(255,211,77,.65);color:#ffd98a;
+  border-radius:999px;padding:4px 11px;font-size:13px;font-weight:900;letter-spacing:.08em;
+  pointer-events:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .ward-row.try .ward-arrow{border-color:#ffd34d;
   box-shadow:0 0 0 2px rgba(255,184,77,.6),0 4px 14px rgba(60,40,20,.28)}
 .ward-spark{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:2px;
@@ -1014,6 +1028,62 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 #pay-ok{background:linear-gradient(165deg,#ffd34d,#ffb84d);color:#4a2c00;
   box-shadow:inset 0 -4px 0 rgba(217,140,30,.55)}
 
+/* 今日任務：首頁場景右側捲軸入口＋任務面板 */
+.task-entry{position:absolute;right:10px;top:44%;transform:translateY(-50%);z-index:5;
+  width:66px;padding:10px 4px 8px;border-radius:20px;border:3px solid rgba(255,255,255,.95);
+  background:linear-gradient(165deg,#fff6dc,#f3dfae);color:#7a4d12;font-weight:900;
+  font-size:13.5px;line-height:1.25;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:3px;
+  box-shadow:0 10px 24px rgba(90,60,20,.32),inset 0 -4px 0 rgba(190,140,60,.45);
+  touch-action:manipulation;transition:transform .1s}
+.task-entry:active{transform:translateY(-50%) scale(.94)}
+.task-entry svg{width:30px;height:30px;color:#a8640f}
+.task-entry .task-badge{position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;
+  padding:0 6px;border-radius:999px;background:#e5484d;color:#fff;font-size:13px;font-weight:900;
+  display:none;align-items:center;justify-content:center;border:2.5px solid #fff;
+  box-shadow:0 4px 10px rgba(180,40,40,.45)}
+.task-entry.has-claim .task-badge{display:flex}
+.task-entry.has-claim{animation:taskPulse 1.6s ease-in-out infinite}
+@keyframes taskPulse{0%,100%{box-shadow:0 10px 24px rgba(90,60,20,.32),0 0 0 0 rgba(255,184,77,.55),inset 0 -4px 0 rgba(190,140,60,.45)}
+  50%{box-shadow:0 10px 24px rgba(90,60,20,.32),0 0 0 9px rgba(255,184,77,0),inset 0 -4px 0 rgba(190,140,60,.45)}}
+@media (prefers-reduced-motion:reduce){.task-entry.has-claim{animation:none}}
+#task-modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
+  padding:18px;background:rgba(4,14,19,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#task-modal.on{display:flex}
+.task-card{width:min(94vw,430px);max-height:88dvh;overflow-y:auto;border-radius:26px;
+  background:linear-gradient(165deg,#fffaf0,#f7e8c8);border:3px solid #fff;color:#4a3220;
+  box-shadow:0 24px 60px rgba(60,35,10,.45);padding:20px 18px 16px;animation:payIn .28s cubic-bezier(.3,1.4,.5,1)}
+.task-head{display:flex;align-items:center;gap:10px}
+.task-head .ic{flex:none;width:46px;height:46px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(165deg,#ffe9b8,#f3d48a);color:#a8640f;box-shadow:inset 0 -3px 0 rgba(190,140,60,.4)}
+.task-head .ic svg{width:27px;height:27px}
+.task-head h3{margin:0;font-size:23px;font-weight:900}
+.task-head p{margin:1px 0 0;font-size:13.5px;color:#8a6a45;font-weight:700}
+.task-close{margin-left:auto;flex:none;width:42px;height:42px;border-radius:50%;border:2px solid #ecd9b8;
+  background:#fff8ec;color:#6b4423;font-size:19px;font-weight:900}
+.task-list{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.task-item{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.75);
+  border:2px solid #f0e2c8;border-radius:18px;padding:12px 14px}
+.task-item.done{border-color:#ffd98a;background:#fffaf0}
+.task-item.claimed{opacity:.62}
+.task-info{flex:1;min-width:0}
+.task-name{font-size:17px;font-weight:900;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.task-tag{font-size:11.5px;font-weight:900;border-radius:999px;padding:2px 8px}
+.task-tag.easy{background:#dcf7e9;color:#0b6b4a}
+.task-tag.medium{background:#ffe9c4;color:#a8640f}
+.task-bar{height:10px;border-radius:999px;background:#f0e2c8;margin-top:8px;overflow:hidden}
+.task-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#3fe0a8,#17b982);
+  transition:width .4s}
+.task-prog{font-size:13px;color:#8a6a45;font-weight:800;margin-top:5px;font-variant-numeric:tabular-nums}
+.task-side{flex:none;text-align:center}
+.task-reward{font-size:15px;font-weight:900;color:#c9761a;font-variant-numeric:tabular-nums}
+.task-reward .coin-ic{width:20px;height:20px;vertical-align:-4px}
+.task-claim{margin-top:6px;border-radius:999px;padding:11px 18px;min-height:46px;font-size:15.5px;font-weight:900;
+  background:linear-gradient(165deg,#ffd34d,#ffb84d);color:#4a2c00;border:0;
+  box-shadow:inset 0 -3px 0 rgba(217,140,30,.55);touch-action:manipulation}
+.task-claim:active{transform:scale(.96)}
+.task-claim[disabled]{background:#f3e9d4;color:#a68d64;box-shadow:none}
+.task-note{margin:13px 2px 0;font-size:13px;line-height:1.65;color:#8a6a45;font-weight:600}
+
 @media (max-width:380px){
   .top h1{font-size:24px}
   .page-ic{width:50px;height:50px}
@@ -1239,6 +1309,12 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
         <span class="lobby-hint">點小屋進去玩</span>
         <span class="lobby-look-chip" id="home-look-name">男生＋布偶貓</span>
       </div>
+      <button class="task-entry" id="task-entry" type="button"
+        aria-label="今日任務，點開看走路任務">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2h4"/><path d="M15 8H9"/><path d="M15 12H9"/></svg>
+        今日任務
+        <span class="task-badge" id="task-badge">0</span>
+      </button>
       <div class="lobby-dock">
         <button class="dock-btn dock-side board" data-goto="board" type="button"
           aria-label="去排行榜">
@@ -1657,6 +1733,18 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
       <button id="pay-cancel" type="button">取消</button>
       <button id="pay-ok" type="button">確定</button>
     </div>
+  </div>
+</div>
+
+<div id="task-modal" role="dialog" aria-modal="true" aria-labelledby="task-title">
+  <div class="task-card">
+    <div class="task-head">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2h4"/><path d="M15 8H9"/><path d="M15 12H9"/></svg></span>
+      <div><h3 id="task-title">今日任務</h3><p id="task-sub">今天走路賺金幣，達成就能領</p></div>
+      <button class="task-close" id="task-close" type="button" aria-label="關閉今日任務">✕</button>
+    </div>
+    <div class="task-list" id="task-list"></div>
+    <p class="task-note">進度以今日上傳的步數為準，捷徑每天 23:59 自動上傳，也可以手動上傳更新。任務金幣先記在這台手機，之後會入帳。</p>
   </div>
 </div>
 
@@ -7032,6 +7120,7 @@ function loadBoard(force){
 function loadToday(){
   var p = getPlayer();
   if (!p || !p.token) {
+    todayRow = { steps:0, km:0 };
     $("today-steps").textContent = "--";
     $("today-rank").textContent = "尚未加入";
     $("today-meta").textContent = "加入後設定捷徑，每天 23:59 自動更新。";
@@ -7045,6 +7134,7 @@ function loadToday(){
     maybeMarkScFromRows(rows);
     for (var i = 0; i < rows.length; i++) if (rows[i].nickname === p.nickname) { idx = i; break; }
     if (idx < 0) {
+      todayRow = { steps:0, km:0 };
       $("today-steps").textContent = "0";
       $("today-rank").textContent = "今日尚未上傳";
       $("today-meta").textContent = "今天還沒有紀錄，23:59 捷徑會自動上傳。";
@@ -7052,6 +7142,7 @@ function loadToday(){
       return;
     }
     var r = rows[idx];
+    todayRow = { steps:Number(r.steps) || 0, km:Number(r.walk_km) || 0 };
     $("today-steps").textContent = Number(r.steps).toLocaleString();
     $("today-rank").textContent = "今日第 " + (idx + 1) + " 名";
     $("today-meta").textContent = "今日 " + r.points + " 分 · 走 " +
@@ -7062,6 +7153,121 @@ function loadToday(){
     lobbySync();
   });
 }
+
+/* ---------- 今日任務 ----------
+   4 個好達成的走路任務＋1 個中等，達成領金幣。後端還沒上，
+   先本機領取：領取紀錄以日期＋任務 id 存 localStorage 防重複領，
+   領到的金幣累計成本機餘額（taskBonus），顯示與商店判斷都加上，
+   之後後端入帳時再對帳。進度以今日上傳的步數／距離為準。 */
+var DAILY_TASKS = [
+  { id:"steps1000", name:"走 1,000 步", level:"easy",   metric:"steps", target:1000, reward:5 },
+  { id:"steps3000", name:"走 3,000 步", level:"easy",   metric:"steps", target:3000, reward:10 },
+  { id:"walk2km",   name:"走 2 公里",   level:"easy",   metric:"km",    target:2,    reward:10 },
+  { id:"steps5000", name:"走 5,000 步", level:"easy",   metric:"steps", target:5000, reward:15 },
+  { id:"steps8000", name:"走 8,000 步", level:"medium", metric:"steps", target:8000, reward:30 }
+];
+var LS_TASKS = "aerobic_daily_tasks_v1";
+var todayRow = { steps:0, km:0 };
+function taskState(){
+  var st = { bonus:0, days:{} };
+  try {
+    var saved = JSON.parse(localStorage.getItem(LS_TASKS) || "null");
+    if (saved) {
+      st.bonus = Number(saved.bonus) || 0;
+      if (saved.days) st.days = saved.days;
+    }
+  } catch(e) {}
+  return st;
+}
+function taskSave(st){
+  /* 只留最近 14 天的領取紀錄 */
+  var dates = Object.keys(st.days).sort();
+  while (dates.length > 14) delete st.days[dates.shift()];
+  try { localStorage.setItem(LS_TASKS, JSON.stringify(st)); } catch(e) {}
+}
+function taskBonus(){ return taskState().bonus; }
+function taskClaimedToday(id){
+  var day = taskState().days[todayTaipei()];
+  return !!(day && day[id]);
+}
+function taskProgress(t){
+  return t.metric === "km" ? todayRow.km : todayRow.steps;
+}
+function taskDone(t){ return taskProgress(t) >= t.target; }
+function taskClaimableCount(){
+  return DAILY_TASKS.filter(function(t){
+    return taskDone(t) && !taskClaimedToday(t.id);
+  }).length;
+}
+function renderTasks(){
+  var entry = $("task-entry"), badge = $("task-badge");
+  if (!entry || !badge) return;
+  var n = taskClaimableCount();
+  badge.textContent = n;
+  entry.classList.toggle("has-claim", n > 0);
+  entry.setAttribute("aria-label", n > 0
+    ? "今日任務，有 " + n + " 個可以領金幣"
+    : "今日任務，點開看走路任務");
+  var list = $("task-list");
+  if (!list || !$("task-modal").classList.contains("on")) return;
+  var joined = !!(getPlayer() && getPlayer().token);
+  list.innerHTML = DAILY_TASKS.map(function(t){
+    var cur = taskProgress(t), done = taskDone(t);
+    var claimed = taskClaimedToday(t.id);
+    var pct = Math.min(100, Math.round(cur / t.target * 100));
+    var prog = t.metric === "km"
+      ? Math.min(cur, t.target).toFixed(1) + " / " + t.target + " 公里"
+      : Math.min(cur, t.target).toLocaleString() + " / " +
+        t.target.toLocaleString() + " 步";
+    var btn = claimed
+      ? '<button class="task-claim" disabled>已領取 ✓</button>'
+      : done && joined
+        ? '<button class="task-claim" data-task-claim="' + t.id + '">領取</button>'
+        : '<button class="task-claim" disabled>' +
+          (done ? "先加入" : "未達成") + "</button>";
+    return '<div class="task-item' + (claimed ? " claimed" : done ? " done" : "") + '">' +
+      '<div class="task-info"><div class="task-name">' + esc(t.name) +
+      '<span class="task-tag ' + t.level + '">' +
+      (t.level === "medium" ? "中等" : "簡單") + "</span></div>" +
+      '<div class="task-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="task-prog">' + prog + "</div></div>" +
+      '<div class="task-side"><div class="task-reward">' + COIN_SVG +
+      " +" + t.reward + "</div>" + btn + "</div></div>";
+  }).join("");
+}
+function claimTask(id){
+  var t = null;
+  DAILY_TASKS.forEach(function(x){ if (x.id === id) t = x; });
+  if (!t || !taskDone(t)) return;
+  var p = getPlayer();
+  if (!p || !p.token) { toast("先回大廳加入排行榜，才能領任務金幣"); return; }
+  var st = taskState(), today = todayTaipei();
+  if (!st.days[today]) st.days[today] = {};
+  if (st.days[today][id]) { renderTasks(); return; } /* 防重複領 */
+  st.days[today][id] = 1;
+  st.bonus += t.reward;
+  taskSave(st);
+  if (typeof shopState !== "undefined" && shopState)
+    setCoins(shopState.coins);
+  renderTasks();
+  if (typeof renderPxCatalog === "function") renderPxCatalog();
+  toast("任務完成，+" + t.reward + " 金幣");
+}
+$("task-entry").addEventListener("click", function(){
+  $("task-modal").classList.add("on");
+  renderTasks();
+  loadToday();
+});
+$("task-close").addEventListener("click", function(){
+  $("task-modal").classList.remove("on");
+});
+$("task-modal").addEventListener("click", function(ev){
+  if (ev.target === this) this.classList.remove("on");
+});
+$("task-list").addEventListener("click", function(ev){
+  var btn = ev.target.closest ? ev.target.closest("[data-task-claim]") : null;
+  if (btn && !btn.disabled) claimTask(btn.getAttribute("data-task-claim"));
+});
 
 /* ---------- manual upload ---------- */
 $("up-date").value = todayTaipei();
@@ -7117,7 +7323,7 @@ function setShopState(data){
 function shopData(){
   var d = shopState || {};
   return {
-    coins: Number(d.coins) || 0,
+    coins: (Number(d.coins) || 0) + taskBonus(), /* 含本機任務金幣 */
     owned: d.owned || [],
     items: (d.items && d.items.length) ? d.items : FALLBACK_ITEMS,
     recent: d.recent || [],
@@ -7128,7 +7334,7 @@ function shopData(){
 }
 function setCoins(n){
   var v = Number(n);
-  var text = isFinite(v) ? v.toLocaleString() : "--";
+  var text = isFinite(v) ? (v + taskBonus()).toLocaleString() : "--";
   $("home-coins").textContent = text;
   $("shop-coins").textContent = text;
   var wc = $("ward-coins"); if (wc) wc.textContent = text;
@@ -7339,12 +7545,12 @@ var PX_SECTIONS = [
     { key:"hairdo_twin_ears", name:"雙馬尾＋貓耳髮箍", tier:"shop", price:200, hair:"hair_twin", hat:"hat_catears" },
     { key:"hairdo_curly_ears", name:"捲髮＋貓耳髮箍", tier:"shop", price:200, hair:"hair_curly", hat:"hat_catears" },
     { key:"hairdo_long_crown", name:"長髮＋皇冠", tier:"shop", price:800, hair:"hair_long", hat:"hat_crown" },
-    { key:"set_noble_head", name:"古歐洲貴族套裝-頭", tier:"shop", price:600, hair:"hair_long", hat:"set_noble_head" },
-    { key:"set_greek_head", name:"希臘套裝-頭", tier:"shop", price:500, hair:"hair_bun", hat:"set_greek_head" },
-    { key:"set_gentle_head", name:"紳士套裝-頭", tier:"shop", price:400, hair:"hair_short", hat:"set_gentle_head" },
-    { key:"set_lady_head", name:"淑女套裝-頭", tier:"shop", price:400, hair:"hair_long", hat:"set_lady_head" },
-    { key:"set_napo_head", name:"拿破崙套裝-頭", tier:"shop", price:800, hair:"hair_short", hat:"set_napo_head" },
-    { key:"set_armor_head", name:"盔甲套裝-頭", tier:"shop", price:800, hair:"hair_buzz", hat:"set_armor_head" }
+    { key:"set_noble_head", name:"古歐洲貴族套裝-頭", tier:"shop", setOnly:true, price:600, hair:"hair_long", hat:"set_noble_head" },
+    { key:"set_greek_head", name:"希臘套裝-頭", tier:"shop", setOnly:true, price:500, hair:"hair_bun", hat:"set_greek_head" },
+    { key:"set_gentle_head", name:"紳士套裝-頭", tier:"shop", setOnly:true, price:400, hair:"hair_short", hat:"set_gentle_head" },
+    { key:"set_lady_head", name:"淑女套裝-頭", tier:"shop", setOnly:true, price:400, hair:"hair_long", hat:"set_lady_head" },
+    { key:"set_napo_head", name:"拿破崙套裝-頭", tier:"shop", setOnly:true, price:800, hair:"hair_short", hat:"set_napo_head" },
+    { key:"set_armor_head", name:"盔甲套裝-頭", tier:"shop", setOnly:true, price:800, hair:"hair_buzz", hat:"set_armor_head" }
   ]},
   { cat:"human", group:"face", title:"臉", sub:"4 種基本臉免費，特別的臉用金幣買。", items:[
     { key:"face_smile", name:"微笑", tier:"basic" },
@@ -7374,12 +7580,12 @@ var PX_SECTIONS = [
     { key:"glasses_round", name:"圓框眼鏡", tier:"basic" },
     { key:"glasses_sun", name:"墨鏡", tier:"shop", price:200 },
     { key:"glasses_heart", name:"愛心眼鏡", tier:"shop", price:250 },
-    { key:"set_noble_acc", name:"古歐洲貴族套裝-配件", tier:"shop", price:500 },
-    { key:"set_greek_acc", name:"希臘套裝-配件", tier:"shop", price:400 },
-    { key:"set_gentle_acc", name:"紳士套裝-配件", tier:"shop", price:300 },
-    { key:"set_lady_acc", name:"淑女套裝-配件", tier:"shop", price:300 },
-    { key:"set_napo_acc", name:"拿破崙套裝-配件", tier:"shop", price:600 },
-    { key:"set_armor_acc", name:"盔甲套裝-配件", tier:"shop", price:600 }
+    { key:"set_noble_acc", name:"古歐洲貴族套裝-配件", tier:"shop", setOnly:true, price:500 },
+    { key:"set_greek_acc", name:"希臘套裝-配件", tier:"shop", setOnly:true, price:400 },
+    { key:"set_gentle_acc", name:"紳士套裝-配件", tier:"shop", setOnly:true, price:300 },
+    { key:"set_lady_acc", name:"淑女套裝-配件", tier:"shop", setOnly:true, price:300 },
+    { key:"set_napo_acc", name:"拿破崙套裝-配件", tier:"shop", setOnly:true, price:600 },
+    { key:"set_armor_acc", name:"盔甲套裝-配件", tier:"shop", setOnly:true, price:600 }
   ]},
   { cat:"human", group:"outfit", title:"衣服", sub:"日常、運動免費；冠軍金裝不販售，當週第一名自動穿上，不用領。", items:[
     { key:"outfit_casual", name:"日常休閒", tier:"basic" },
@@ -7390,14 +7596,21 @@ var PX_SECTIONS = [
     { key:"outfit_cathoodie", name:"貓咪連帽衣", tier:"shop", price:400 },
     { key:"outfit_christmas", name:"聖誕裝", tier:"shop", price:500 },
     { key:"outfit_champion", name:"冠軍金裝", tier:"weekly" },
-    { key:"set_noble_body", name:"古歐洲貴族套裝-身體", tier:"shop", price:900 },
-    { key:"set_greek_body", name:"希臘套裝-身體", tier:"shop", price:800 },
-    { key:"set_gentle_body", name:"紳士套裝-身體", tier:"shop", price:700 },
-    { key:"set_lady_body", name:"淑女套裝-身體", tier:"shop", price:700 },
-    { key:"set_napo_body", name:"拿破崙套裝-身體", tier:"shop", price:1200 },
-    { key:"set_armor_body", name:"盔甲套裝-身體", tier:"shop", price:1200 }
+    { key:"set_noble_body", name:"古歐洲貴族套裝-身體", tier:"shop", setOnly:true, price:900 },
+    { key:"set_greek_body", name:"希臘套裝-身體", tier:"shop", setOnly:true, price:800 },
+    { key:"set_gentle_body", name:"紳士套裝-身體", tier:"shop", setOnly:true, price:700 },
+    { key:"set_lady_body", name:"淑女套裝-身體", tier:"shop", setOnly:true, price:700 },
+    { key:"set_napo_body", name:"拿破崙套裝-身體", tier:"shop", setOnly:true, price:1200 },
+    { key:"set_armor_body", name:"盔甲套裝-身體", tier:"shop", setOnly:true, price:1200 }
   ]},
-  { cat:"human", group:"set", title:"套裝", sub:"六套三件套，頭／身體／配件分開買、自由混搭。", items:[] },
+  { cat:"human", group:"set", title:"套裝", sub:"整套一起賣、一起穿，不拆賣。點卡先看全套穿好的樣子。", items:[
+    { key:"set_noble", name:"古歐洲貴族套裝", tier:"shop", price:2000 },
+    { key:"set_greek", name:"希臘套裝", tier:"shop", price:1700 },
+    { key:"set_gentle", name:"紳士套裝", tier:"shop", price:1400 },
+    { key:"set_lady", name:"淑女套裝", tier:"shop", price:1400 },
+    { key:"set_napo", name:"拿破崙套裝", tier:"shop", price:2600 },
+    { key:"set_armor", name:"盔甲套裝", tier:"shop", price:2600 }
+  ]},
   { cat:"pet", group:"pet", title:"寵物", sub:"布偶貓、橘貓、柴犬免費陪你；其他寵物用金幣買。", items:[
     { key:"pet_ragdoll", name:"布偶貓", tier:"basic" },
     { key:"pet_orange", name:"橘貓", tier:"basic" },
@@ -7422,8 +7635,9 @@ var PX_SECTIONS = [
     { key:"petacc_champcape", name:"冠軍披風", tier:"weekly" }
   ]}
 ];
-/* 六套三件套：頭走頭髮造型（髮型＋帽子）、身體走衣服、配件走配件，
-   三件分開賣也能混搭；套裝分頁把同一套三件排在一起看。 */
+/* 六套套裝：整套一起賣、一起穿，不拆賣。後端仍是頭／身體／配件
+   三件商品，買整套＝一次買齊還沒擁有的三件；單件只留在目錄裡供
+   造型查詢與擁有判斷，不在頭髮／衣服／配件分頁與衣櫃箭頭出現。 */
 var PX_SETS = [
   { id:"noble",  name:"古歐洲貴族套裝", total:2000, c1:"#6d1f3c", c2:"#2e1024",
     desc:"銀白捲髮假髮配紅寶石小冠，酒紅絲絨禮服滾金邊、白蕾絲領巾，紅寶石項鍊收尾。" },
@@ -7438,6 +7652,51 @@ var PX_SETS = [
   { id:"armor",  name:"盔甲套裝", total:2600, c1:"#5d6a7a", c2:"#232a33",
     desc:"紅羽鋼盔、金邊胸甲與肩甲，紅披風扣環與盾形胸針，騎士本人。" }
 ];
+function pxSetById(id){
+  for (var i = 0; i < PX_SETS.length; i++)
+    if (PX_SETS[i].id === id) return PX_SETS[i];
+  return null;
+}
+function pxSetIdFromKey(key){
+  var id = String(key || "").replace(/^set_/, "");
+  return pxSetById(id) ? id : null;
+}
+/* 整套三件的購買零件（頭買帽子零件、身體買衣服、配件買配件） */
+function pxSetBuyParts(id){
+  return [["hat", "set_" + id + "_head"],
+          ["outfit", "set_" + id + "_body"],
+          ["glasses", "set_" + id + "_acc"]].map(function(pr){
+    return { group: pr[0], item: pxItem(pr[0], pr[1]) };
+  }).filter(function(pr){ return !!pr.item; });
+}
+function pxSetOwned(sd, id){
+  return pxSetBuyParts(id).every(function(pr){
+    return pxOwned(sd, pr.item.key);
+  });
+}
+/* 還要付多少：只算還沒擁有的件（以前單買過的件不重複收） */
+function pxSetPrice(sd, id){
+  return pxSetBuyParts(id).reduce(function(sum, pr){
+    return sum + (pxOwned(sd, pr.item.key) ? 0 : (pr.item.price || 0));
+  }, 0);
+}
+function pxApplySet(look, id){
+  pxSetLookPart(look, "hairdo", "set_" + id + "_head");
+  look.outfit = "set_" + id + "_body";
+  look.glasses = "set_" + id + "_acc";
+  look.set = "set_" + id;
+  return look;
+}
+/* 目前造型是不是完整穿著某一套（頭＋身體＋配件都對上） */
+function pxWornSetId(look){
+  for (var i = 0; i < PX_SETS.length; i++) {
+    var id = PX_SETS[i].id;
+    if (look.hairdo === "set_" + id + "_head" &&
+        look.outfit === "set_" + id + "_body" &&
+        look.glasses === "set_" + id + "_acc") return id;
+  }
+  return null;
+}
 var PX_DEFAULT_LOOK = {
   person:"person_male", hairdo:"hairdo_short",
   hair:"hair_short", haircolor:"haircolor_black",
@@ -7491,6 +7750,10 @@ function pxHairdoParts(item){
   }).filter(function(pr){ return !!pr.item; });
 }
 function pxItemOwned(sd, group, item){
+  if (group === "set") {
+    var sid = pxSetIdFromKey(item.key);
+    return !!sid && pxSetOwned(sd, sid);
+  }
   if (group === "hairdo")
     return pxHairdoParts(item).every(function(pr){
       return pr.item.tier === "basic" || pxOwned(sd, pr.item.key);
@@ -7499,6 +7762,10 @@ function pxItemOwned(sd, group, item){
 }
 /* 還要付多少：造型只算還沒擁有的零件 */
 function pxItemPrice(sd, group, item){
+  if (group === "set") {
+    var sid2 = pxSetIdFromKey(item.key);
+    return sid2 ? pxSetPrice(sd, sid2) : (item.price || 0);
+  }
   if (group === "hairdo")
     return pxHairdoParts(item).reduce(function(sum, pr){
       return sum + ((pr.item.tier === "shop" && !pxOwned(sd, pr.item.key))
@@ -7509,6 +7776,10 @@ function pxItemPrice(sd, group, item){
 /* 把某部位套到造型物件上；頭髮造型同時寫髮型/帽子兩個欄位（髮色不動） */
 function pxSetLookPart(look, group, key){
   look[group] = key;
+  if (group === "set") {
+    var sid3 = pxSetIdFromKey(key);
+    if (sid3) pxApplySet(look, sid3);
+  }
   if (group === "hairdo") {
     var it = pxItem("hairdo", key);
     if (it) { look.hair = it.hair; look.hat = it.hat; }
@@ -8313,7 +8584,7 @@ function pxPreviewDraw(canvas, group, key){
     drawPet(g, W / 2, H - 8, 4.4, key, look.petacc);
   } else if (group === "petacc") {
     drawPet(g, W / 2, H - 8, 4.4, look.pet, key);
-  } else if (group === "outfit") {
+  } else if (group === "outfit" || group === "set") {
     drawPerson(g, W / 2, H - 6, 2.7, look);
   } else { /* 人物/髮型/髮色/臉/帽子/眼鏡：頭部特寫 */
     drawPerson(g, W / 2, H + 106, 6, look);
@@ -8427,7 +8698,7 @@ function pxPrevModel(group, key){
   var look = pxEffectiveLook();
   pxSetLookPart(look, group, key);
   var isPet = group === "pet" || group === "petacc";
-  var upper = !isPet && group !== "person" && group !== "outfit";
+  var upper = !isPet && group !== "person" && group !== "outfit" && group !== "set";
   var sig = isPet
     ? "pet:" + look.pet + ":" + look.petacc
     : "human:" + (upper ? "upper:" : "full:") + [look.person, look.hair,
@@ -8644,10 +8915,40 @@ function pxItemHtml(sec, item, sd){
 function pxItemsDedup(sec){
   var seen = {}, out = [];
   sec.items.forEach(function(it){
+    if (it.setOnly) return; /* 套裝單件不拆賣、不單獨切換 */
     if (seen[it.key]) return;
     seen[it.key] = 1; out.push(it);
   });
   return out;
+}
+/* 套裝卡：一套一張卡，全套穿好預覽，一次買整套、一次穿全套 */
+function pxSetCardHtml(st, sd){
+  var key = "set_" + st.id;
+  var owned = pxSetOwned(sd, st.id);
+  var remain = pxSetPrice(sd, st.id);
+  var selected = pxWornSetId(pxLook) === st.id;
+  var badge = owned ? '<span class="badge free">已擁有</span>' : "";
+  var price = '<div class="pr' + (!owned && sd.coins < remain ? " lack" : "") + '">' +
+    COIN_SVG + " 整套 " + st.total.toLocaleString() + " 金幣" +
+    (!owned && remain < st.total
+      ? ' <span class="part">（已有一部分，還差 ' + remain.toLocaleString() + "）</span>"
+      : "") + "</div>";
+  var action;
+  if (selected)
+    action = '<button class="btn btn-ghost" disabled>穿著中 ✓</button>';
+  else if (owned)
+    action = '<button class="btn btn-mint" data-px-select="set:' + key + '">全套穿上</button>';
+  else
+    action = '<button class="btn btn-amber" data-px-buy="set:' + key + '">購買整套</button>';
+  var rar = pxRarity(st.total, null);
+  return '<div class="px-item px-set-card ' + rar.cls + (selected ? " sel" : "") +
+    '" data-px-card="set:' + key + '" style="--sh1:' + st.c1 + ";--sh2:" + st.c2 +
+    '">' + badge + '<span class="rar-tag">' + rar.name + "</span>" +
+    '<canvas width="288" height="216" data-pxprev="set:' + key +
+    '" role="img" aria-label="' + esc(st.name) + '全套預覽"></canvas>' +
+    '<div class="set-info"><div class="nm">' + esc(st.name) + "</div>" +
+    '<div class="desc">' + esc(st.desc) + "</div>" + price +
+    '<div class="act">' + action + "</div></div></div>";
 }
 /* 子分類順序：人類 頭髮/臉/配件/衣服/髮色；寵物 寵物/寵物配件 */
 var PX_SUBTABS = {
@@ -8670,21 +8971,10 @@ function renderPxCatalog(){
     shopSub[cat] = active.group;
     var gridHtml;
     if (active.group === "set") {
-      /* 套裝分頁：一套一組，頭／身體／配件三張卡排在一起，
-         點卡試看、購買與混搭都走各部位原本的邏輯。 */
-      gridHtml = PX_SETS.map(function(st){
-        var cards = [["hairdo", "set_" + st.id + "_head"],
-                     ["outfit", "set_" + st.id + "_body"],
-                     ["glasses", "set_" + st.id + "_acc"]].map(function(pr){
-          var sec2 = pxSection(pr[0]), it2 = pxItem(pr[0], pr[1]);
-          return (sec2 && it2) ? pxItemHtml(sec2, it2, sd) : "";
-        }).join("");
-        return '<div class="px-set-head" style="--sh1:' + st.c1 +
-          ";--sh2:" + st.c2 + '"><div class="t">' + esc(st.name) +
-          '<span class="tot">整套 ' + st.total.toLocaleString() +
-          ' 金幣</span></div><div class="d">' + esc(st.desc) +
-          '</div></div><div class="px-grid">' + cards + "</div>";
-      }).join("");
+      /* 套裝分頁：一套一張卡，全套穿好預覽，不拆賣 */
+      gridHtml = '<div class="px-grid">' +
+        PX_SETS.map(function(st){ return pxSetCardHtml(st, sd); }).join("") +
+        "</div>";
     } else {
       gridHtml = '<div class="px-grid">' +
         pxItemsDedup(active).map(function(it){ return pxItemHtml(active, it, sd); }).join("") +
@@ -8738,6 +9028,15 @@ var PX_EQUIP_KIND = {
   glasses: "glasses", pet: "pet", petacc: "pet_accessory"
 };
 function pxSyncEquip(group, key){
+  if (group === "set") {
+    var sid4 = pxSetIdFromKey(key);
+    if (sid4) {
+      pxSyncEquip("hairdo", "set_" + sid4 + "_head");
+      pxSyncEquip("outfit", "set_" + sid4 + "_body");
+      pxSyncEquip("glasses", "set_" + sid4 + "_acc");
+    }
+    return;
+  }
   if (group === "hairdo") {
     var hd = pxItem("hairdo", key);
     if (hd) pxSyncEquip("hat", hd.hat);
@@ -8796,6 +9095,17 @@ function pxBuy(group, key){
   var sd = shopData();
   var o = { key: key, label: item.name,
             price: pxItemPrice(sd, group, item), group: group, kind: null };
+  if (group === "set") {
+    /* 整套一起買：一次買齊還沒擁有的頭／身體／配件，不拆賣 */
+    var sid5 = pxSetIdFromKey(key);
+    o.components = sid5 ? pxSetBuyParts(sid5).filter(function(pr){
+      return !pxOwned(sd, pr.item.key);
+    }).map(function(pr){
+      return { key: pr.item.key, buyKey: pxBackendKey(pr.item.key),
+               price: pr.item.price || 0 };
+    }) : [];
+    if (!o.components.length) { pxSelect(group, key); return; }
+  }
   if (group === "hairdo") {
     /* 組合商品：買齊還沒擁有的零件（帽子） */
     o.components = pxHairdoParts(item).filter(function(pr){
@@ -8820,7 +9130,8 @@ function pxShopClick(ev){
     return true;
   }
   /* 點卡片（或已停用的按鈕）＝試看，不會真的換上 */
-  if (pxEffectiveLook()[group] === key) {
+  if (group === "set" ? pxWornSetId(pxLook) === pxSetIdFromKey(key)
+                      : pxEffectiveLook()[group] === key) {
     pxPreviewLook = null; drawScenes(); return true;
   }
   pxPreviewLook = pxEffectiveLook();
@@ -8939,7 +9250,7 @@ function requestBuy(o){
   showPay({
     title: "確認購買",
     body: "買下「<b>" + esc(o.label) + "</b>」嗎？" +
-      (o.group === "furn" ? "買好會直接擺進小屋。" : "買好會直接換上。"),
+      (o.group === "furn" ? "買好會直接擺進小屋。" : o.group === "set" ? "整套一起買，買好會直接全套換上。" : "買好會直接換上。"),
     rows: [["價格", o.price.toLocaleString() + " 金幣", true],
            ["目前金幣", sd.coins.toLocaleString() + " 金幣"],
            ["購買後剩下", (sd.coins - o.price).toLocaleString() + " 金幣"]],
@@ -9050,7 +9361,7 @@ function buyFailed(o, code, msg){
    週第一限定只能試看。面板上方置中顯示最後切到的商品名稱＋稀有度，
    文字帶對應顏色微光。切換有切出（滑出轉身）→切入（滑入小跳轉身）動畫。 */
 var WARD_GROUPS = {
-  human: ["hairdo", "face", "glasses", "outfit"],
+  human: ["hairdo", "face", "glasses", "outfit", "set"],
   pet: ["petacc"]
 };
 /* 箭頭列位置（% of 箭頭區高度，由上而下對齊身體部位） */
@@ -9059,7 +9370,8 @@ var WARD_ROWS = {
     { group: "hairdo",  top: 18, label: "頭髮" },
     { group: "face",    top: 33, label: "臉" },
     { group: "glasses", top: 48, label: "配件" },
-    { group: "outfit",  top: 63, label: "衣服" }
+    { group: "outfit",  top: 63, label: "衣服" },
+    { group: "set",     top: 80, label: "套裝" }
   ],
   pet: [
     { group: "petacc", top: 52, label: "配件" }
@@ -9129,6 +9441,10 @@ function wardResetQueue(){
 function wardDisplayedKey(group){
   if (wardrobeState.tryGroup === group && wardrobeState.tryKey)
     return wardrobeState.tryKey;
+  if (group === "set") {
+    var worn = pxWornSetId(pxLook);
+    return worn ? "set_" + worn : null;
+  }
   if (isWeekLeader() && (group === "outfit" || group === "petacc"))
     return pxLook[group];
   var key = pxEffectiveLook()[group];
@@ -9155,6 +9471,8 @@ function wardRowHtml(row, i, sd){
     (trying ? " try" : "") +
     '" data-ward-row="' + row.group + '" style="top:' + row.top +
     '%;--i:' + i + '">' +
+    (row.group === "set"
+      ? '<span class="ward-row-label">套裝</span>' : "") +
     '<button type="button" class="ward-arrow" data-ward-step="' + row.group +
     ':-1" aria-label="上一個' + esc(label) + '">' + WARD_CHEV_L + "</button>" +
     '<button type="button" class="ward-arrow" data-ward-step="' + row.group +
@@ -9288,6 +9606,12 @@ function wardSwitchCat(cat){
 /* 套用切換結果：基本/已擁有直接換上（其他部位試穿保留），
    未擁有/週限定先試穿。模型重建時帶切入動畫。 */
 function wardApply(group, item, dir){
+  /* 試穿整套時改切頭髮/衣服/配件，整套試穿先收掉，切到的部位才看得到 */
+  if (wardrobeState.tryGroup === "set" && group !== "set" &&
+      ["hairdo", "outfit", "glasses"].indexOf(group) >= 0) {
+    wardrobeState.tryGroup = null; wardrobeState.tryKey = null;
+    pxPreviewLook = null;
+  }
   var sd = shopData();
   var owned = pxItemOwned(sd, group, item);
   if (typeof house3d !== "undefined" && house3d.pos)
@@ -9296,6 +9620,10 @@ function wardApply(group, item, dir){
   wardFx = { group: group, dir: dir };
   if (group === "outfit" || group === "petacc")
     wardShown[group] = item.key; /* 衣櫃顯示切到的那件，不被冠軍裝蓋住 */
+  if (group === "set") {
+    var sid6 = pxSetIdFromKey(item.key);
+    if (sid6) wardShown.outfit = "set_" + sid6 + "_body";
+  }
   if (item.tier !== "weekly" && (item.tier === "basic" || owned)) {
     if (wardrobeState.tryGroup === group) {
       wardrobeState.tryGroup = null; wardrobeState.tryKey = null;
@@ -9331,9 +9659,11 @@ function wardDoStep(group, dir){
   if (!sec || !sec.items.length) return;
   var items = pxItemsDedup(sec);
   var cur = wardDisplayedKey(group);
-  var idx = 0;
+  var idx = -1;
   items.forEach(function(it, i){ if (it.key === cur) idx = i; });
-  var item = items[(idx + dir + items.length) % items.length];
+  /* 目前沒穿整套時，套裝列從第一套（往前）或最後一套（往後）開始 */
+  var item = idx < 0 ? items[dir > 0 ? 0 : items.length - 1]
+                     : items[(idx + dir + items.length) % items.length];
   wardrobeState.group = group;
   wardBusy = true;
   var token = wardToken;
@@ -12936,6 +13266,9 @@ $("house-toggle").addEventListener("click", function(){
 document.addEventListener("keydown", function(e){
   if (e.key !== "Escape") return;
   if ($("pay-modal").classList.contains("on")) { closePay(); return; }
+  if ($("task-modal").classList.contains("on")) {
+    $("task-modal").classList.remove("on"); return;
+  }
   if (house3d.open && wardrobeState.open) { closeWardrobe(); return; }
   if (house3d.open) closeHouse();
 });
@@ -12964,6 +13297,7 @@ function lobbySync(){
   var p = getPlayer();
   var ava = $("res-ava");
   if (ava) ava.textContent = initialOf(p && p.nickname ? p.nickname : "玩");
+  if (typeof renderTasks === "function") renderTasks();
   var ss = $("scene-steps"), rr = $("res-rank");
   if (ss) ss.textContent = $("today-steps").textContent;
   if (rr) {
