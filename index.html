@@ -393,10 +393,54 @@ a.qa{text-decoration:none}
 .ward-seg button{flex:1;border-radius:999px;padding:9px 0;font-weight:900;font-size:17px;
   color:#e8cfae;min-height:44px;transition:.18s}
 .ward-seg button.on{background:#ffd34d;color:#4a2c00;box-shadow:0 4px 14px rgba(255,184,77,.35)}
+/* 面板上方置中：最後切到的商品名稱＋稀有度，純文字加對應微光 */
+#ward-name{position:absolute;left:50%;bottom:calc(100% + 12px);z-index:9;
+  transform:translateX(-50%);pointer-events:none;display:flex;align-items:baseline;
+  gap:9px;white-space:nowrap;max-width:94vw;font-weight:900;
+  filter:drop-shadow(0 2px 5px rgba(40,24,8,.7)) drop-shadow(0 0 13px var(--wn-glow,transparent))}
+#ward-name.in{animation:wnIn .38s cubic-bezier(.3,1.35,.45,1) both}
+@keyframes wnIn{from{opacity:0;transform:translateX(calc(-50% + var(--wn-dx,0px))) translateY(9px) scale(.9)}
+  to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+.wn-rar{font-size:15px;letter-spacing:.16em;color:var(--wn-color)}
+.wn-name{font-size:27px;letter-spacing:.02em;color:var(--wn-color)}
+.wn-common{--wn-color:#eef2f6;--wn-glow:rgba(220,230,240,.45)}
+.wn-rare{--wn-color:#8ec4ff;--wn-glow:rgba(80,150,255,.8)}
+.wn-epic{--wn-color:#d6b6ff;--wn-glow:rgba(165,105,255,.9)}
+.wn-legend{--wn-color:#ffc44d;--wn-glow:rgba(255,155,40,.95)}
+.wn-legend .wn-name{background:linear-gradient(180deg,#ffeeb0,#ffb84d 55%,#ff8a2e);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:wnLegend 1.8s ease-in-out infinite}
+@keyframes wnLegend{0%,100%{filter:drop-shadow(0 0 4px rgba(255,170,50,.55))}
+  50%{filter:drop-shadow(0 0 13px rgba(255,150,40,.95))}}
+.wn-spark{color:var(--wn-color);font-size:15px;align-self:center;
+  animation:wnTwinkle 1.3s ease-in-out infinite alternate}
+.wn-spark.s2{font-size:11px;animation-delay:.55s}
+@keyframes wnTwinkle{from{opacity:.25;transform:scale(.75) rotate(0)}
+  to{opacity:1;transform:scale(1.15) rotate(35deg)}}
+/* 人物男/女小切換（寵物模式換成物種切換），都在面板裡標示清楚 */
+#ward-switch{margin-top:10px;flex:none;display:flex;justify-content:center}
+.ward-gender{display:none;background:rgba(255,247,232,.12);
+  border:1px solid rgba(255,231,196,.25);border-radius:999px;padding:3px;gap:3px}
+.ward-gender.on{display:flex}
+.ward-gender button{border-radius:999px;padding:7px 30px;font-weight:900;
+  font-size:16px;color:#e8cfae;min-height:40px;transition:.18s;touch-action:manipulation}
+.ward-gender button.on{background:#ffd34d;color:#4a2c00;
+  box-shadow:0 4px 14px rgba(255,184,77,.35)}
+.ward-pet-switch{display:none;align-items:center;gap:10px;
+  background:rgba(255,247,232,.12);border:1px solid rgba(255,231,196,.25);
+  border-radius:999px;padding:3px}
+.ward-pet-switch.on{display:flex}
+#ward-pet-label{font-weight:900;font-size:16px;color:#fff7e8;
+  min-width:132px;text-align:center}
+.ward-switch-arrow{flex:none;width:40px;height:40px;border-radius:50%;
+  background:rgba(255,184,77,.88);color:#4a2c00;display:flex;align-items:center;
+  justify-content:center;touch-action:manipulation;transition:transform .12s}
+.ward-switch-arrow svg{width:20px;height:20px}
+.ward-switch-arrow:active{transform:scale(.88)}
 /* 部位箭頭：貼畫面最左右邊緣的簡單半透明圓箭頭，不帶標籤、不擋主體。
    列高對齊身體：頭髮/臉/配件/衣服/人物（寵物：物種/配件）。 */
 #ward-arrows{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));
-  bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  bottom:calc(198px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   left:0;right:0;z-index:7;
   pointer-events:none;opacity:0;visibility:hidden;
   transition:opacity .25s,visibility 0s .25s}
@@ -464,7 +508,7 @@ a.qa{text-decoration:none}
   .house-rail button svg{width:22px;height:22px}
   .house-rail button.gold{width:58px;min-height:64px}
   .ward-arrow{width:44px;height:44px}
-  #ward-arrows{bottom:calc(152px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
+  #ward-arrows{bottom:calc(178px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
 /* 購買確認／金幣不足通知 */
 #pay-modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
   padding:20px;background:rgba(4,14,19,.62);backdrop-filter:blur(6px);
@@ -499,7 +543,8 @@ a.qa{text-decoration:none}
 @media (prefers-reduced-motion:reduce){
   .pay-card,#pay-modal.lack .pay-card{animation:none}
   #wardrobe,#ward-arrows{transition:none}
-  #ward-arrows.enter .ward-row,.ward-spark{animation:none}}
+  #ward-arrows.enter .ward-row,.ward-spark{animation:none}
+  #ward-name.in,.wn-spark,.wn-legend .wn-name{animation:none}}
 #house-fallback{position:absolute;inset:0;z-index:4;display:none;align-items:center;
   justify-content:center;text-align:center;padding:24px;color:#4a3220;font-size:16px;
   line-height:1.8;background:#f3e3cb}
@@ -550,7 +595,7 @@ a.qa{text-decoration:none}
 
     <!-- 我的小屋 -->
     <div class="card house-card">
-      <div class="lb-head"><h3>我的小屋</h3><span class="pill" id="home-look-name">阿哲＋布偶貓</span></div>
+      <div class="lb-head"><h3>我的小屋</h3><span class="pill" id="home-look-name">男生＋布偶貓</span></div>
       <button class="house-enter" id="house-enter-home" type="button"
         aria-label="進入我的 3D 像素小屋">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5h5v5"/></svg>
@@ -660,7 +705,7 @@ a.qa{text-decoration:none}
 
     <div id="shop-body">
       <div class="card house-card" style="margin-top:14px">
-        <div class="lb-head"><h3>我的小屋</h3><span class="pill" id="shop-look-name">阿哲＋布偶貓</span></div>
+        <div class="lb-head"><h3>我的小屋</h3><span class="pill" id="shop-look-name">男生＋布偶貓</span></div>
         <button class="house-enter" id="house-enter-shop" type="button"
           aria-label="進入 3D 小屋看目前造型實景">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5h5v5"/></svg>
@@ -934,6 +979,7 @@ a.qa{text-decoration:none}
 
   <!-- 衣櫃：底部只留人物/寵物切換與試穿購買小列 -->
   <div id="wardrobe" role="dialog" aria-label="衣櫃">
+    <div id="ward-name" aria-live="polite"></div>
     <div class="ward-grip"></div>
     <div class="ward-bar">
       <div class="ward-seg" role="tablist" aria-label="衣櫃對象">
@@ -945,6 +991,19 @@ a.qa{text-decoration:none}
         <span id="ward-coins">--</span>
       </button>
       <button class="ward-close" id="ward-close" type="button" aria-label="關閉衣櫃">✕</button>
+    </div>
+    <div id="ward-switch">
+      <div class="ward-gender on" id="ward-gender" role="tablist" aria-label="人物性別">
+        <button id="ward-male" type="button">男生</button>
+        <button id="ward-female" type="button">女生</button>
+      </div>
+      <div class="ward-pet-switch" id="ward-pet-switch">
+        <button class="ward-switch-arrow" id="ward-pet-prev" type="button" aria-label="上一個寵物">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 4.5-7.5 7.5 7.5 7.5"/></svg></button>
+        <span id="ward-pet-label">換寵物：布偶貓</span>
+        <button class="ward-switch-arrow" id="ward-pet-next" type="button" aria-label="下一個寵物">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 4.5 7.5 7.5-7.5 7.5"/></svg></button>
+      </div>
     </div>
     <div id="ward-colors" role="group" aria-label="髮色"></div>
     <div id="ward-trybar" aria-live="polite">
@@ -6248,7 +6307,7 @@ function uploadGps(result){
 
 /* ---------- shop ---------- */
 var shopState = null;
-var wardrobeState = { open:false, cat:"human", group:"person", tryGroup:null, tryKey:null };
+var wardrobeState = { open:false, cat:"human", group:"hairdo", tryGroup:null, tryKey:null };
 var wardFx = null, wardQueue = [], wardBusy = false, wardToken = 0, wardOpenedAt = 0;
 var payState = { onOk:null, onCancel:null };
 var COIN_SVG = '<svg class="coin-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffb84d" stroke="#b8860b" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#b8860b" stroke-width="1.4"/><text x="12" y="15.6" text-anchor="middle" font-size="8.5" font-weight="900" fill="#7a5200">金</text></svg>';
@@ -6444,13 +6503,9 @@ document.querySelectorAll("#shop-frames, #shop-titles, #px-human, #px-pet").forE
 /* ---------- pixel catalog（設計：PIXEL-SHOP-DESIGN，Dario 核准） ---------- */
 /* tier: basic=免費選 / shop=金幣買（已上架，走 shop API buy）/ weekly=週第一限定不賣 */
 var PX_SECTIONS = [
-  { cat:"part", group:"person", title:"人物", sub:"6 個基本人物，免費選。", items:[
-    { key:"person_azhe", name:"阿哲", tier:"basic", skin:"#f2c79b", h:1 },
-    { key:"person_xiaokui", name:"小葵", tier:"basic", skin:"#ffd9b8", h:0.98 },
-    { key:"person_xiaoqing", name:"小晴", tier:"basic", skin:"#f7cfa5", h:0.98 },
-    { key:"person_akai", name:"阿凱", tier:"basic", skin:"#dfa878", h:1.02 },
-    { key:"person_meimei", name:"莓莓", tier:"basic", skin:"#ffe0c2", h:0.92 },
-    { key:"person_ama", name:"阿嬤", tier:"basic", skin:"#eec39a", h:0.94 }
+  { cat:"part", group:"person", title:"人物", sub:"男生、女生兩種，基本免費。", items:[
+    { key:"person_male", name:"男生", tier:"basic", skin:"#f2c79b", h:1.02, gender:"male" },
+    { key:"person_female", name:"女生", tier:"basic", skin:"#ffe0c2", h:0.97, gender:"female" }
   ]},
   { cat:"part", group:"hair", title:"髮型", sub:"8 種髮型，全部免費。", items:[
     { key:"hair_short", name:"短髮", tier:"basic" },
@@ -6546,7 +6601,7 @@ var PX_SECTIONS = [
   ]}
 ];
 var PX_DEFAULT_LOOK = {
-  person:"person_azhe", hairdo:"hairdo_short",
+  person:"person_male", hairdo:"hairdo_short",
   hair:"hair_short", haircolor:"haircolor_black",
   face:"face_smile", outfit:"outfit_casual", hat:"hat_none",
   glasses:"glasses_none", pet:"pet_ragdoll", petacc:"petacc_none"
@@ -6634,6 +6689,13 @@ function pxNameByKey(key){
 function pxLoadLook(){
   var look = {}, saved = null;
   try { saved = JSON.parse(localStorage.getItem(LS_LOOK) || "null"); } catch(e) {}
+  /* 舊版 6 人物存檔對應到男/女 */
+  if (saved && saved.person) {
+    var oldPerson = { person_azhe:"person_male", person_akai:"person_male",
+      person_xiaokui:"person_female", person_xiaoqing:"person_female",
+      person_meimei:"person_female", person_ama:"person_female" };
+    if (oldPerson[saved.person]) saved.person = oldPerson[saved.person];
+  }
   Object.keys(PX_DEFAULT_LOOK).forEach(function(g){
     look[g] = (saved && pxItem(g, saved[g])) ? saved[g] : PX_DEFAULT_LOOK[g];
   });
@@ -6790,6 +6852,14 @@ function drawPerson(g, cx, gy, u, look){
         r(p[0], p[1], 0.7, 0.7, "#c98a5a");
       });
     }
+  }
+  /* 男/女臉差異：女生腮紅＋睫毛，男生粗眉 */
+  if (look.person === "person_female") {
+    r(-5.6, 10.1, 2.2, 1.2, "rgba(242,139,180,.7)");
+    r(3.4, 10.1, 2.2, 1.2, "rgba(242,139,180,.7)");
+    r(-5.1, 7.5, 1.1, 0.5, ink); r(4, 7.5, 1.1, 0.5, ink);
+  } else {
+    r(-4.3, 6.9, 2.1, 0.6, hc); r(2.2, 6.9, 2.1, 0.6, hc);
   }
   /* 眼鏡 */
   if (look.glasses === "glasses_round") {
@@ -7514,30 +7584,63 @@ function buyFailed(o, code, msg){
 }
 
 /* ---------- 衣櫃（部位箭頭切換） ----------
-   人物/寵物站在中央，畫面最左右邊緣各部位高度一組簡單箭頭，
-   不顯示標題與商品名稱。人物四個部位：頭髮（髮型＋髮色＋帽子
-   一組造型，髮色在下方色票）、臉、配件、衣服，外加人物切換一列；
-   寵物是物種＋配件兩列。點箭頭循環切換該部位全部款式：
+   人物/寵物站在中央，畫面最左右邊緣各部位高度一組簡單箭頭：
+   人物頭髮（髮型＋帽子一組造型，髮色在下方色票）、臉、配件、衣服；
+   寵物只有配件一列。人物男/女、寵物物種改在底部面板切換並標示清楚，
+   不再佔畫面最下面的箭頭列。點箭頭循環切換該部位全部款式：
    基本款/已擁有直接換上，未擁有先試穿、底部小列顯示價格與購買鈕，
-   週第一限定只能試看。切換有切出（滑出轉身）→切入（滑入小跳轉身）動畫。 */
+   週第一限定只能試看。面板上方置中顯示最後切到的商品名稱＋稀有度，
+   文字帶對應顏色微光。切換有切出（滑出轉身）→切入（滑入小跳轉身）動畫。 */
 var WARD_GROUPS = {
-  human: ["person", "hairdo", "face", "glasses", "outfit"],
-  pet: ["pet", "petacc"]
+  human: ["hairdo", "face", "glasses", "outfit"],
+  pet: ["petacc"]
 };
 /* 箭頭列位置（% of 箭頭區高度，由上而下對齊身體部位） */
 var WARD_ROWS = {
   human: [
-    { group: "hairdo",  top: 22, label: "頭髮" },
-    { group: "face",    top: 36, label: "臉" },
-    { group: "glasses", top: 49, label: "配件" },
-    { group: "outfit",  top: 64, label: "衣服" },
-    { group: "person",  top: 80, label: "人物" }
+    { group: "hairdo",  top: 18, label: "頭髮" },
+    { group: "face",    top: 33, label: "臉" },
+    { group: "glasses", top: 48, label: "配件" },
+    { group: "outfit",  top: 63, label: "衣服" }
   ],
   pet: [
-    { group: "pet",    top: 38, label: "寵物" },
-    { group: "petacc", top: 60, label: "配件" }
+    { group: "petacc", top: 52, label: "配件" }
   ]
 };
+/* 面板上方名稱：哪一列最後動就顯示那件（不分部位） */
+var wardName = null, wardNameShown = 0;
+function wardSetName(group, key, dir){
+  if (!pxItem(group, key)) return;
+  wardName = { group: group, key: key, dir: dir || 0,
+               seq: (wardName ? wardName.seq : 0) + 1 };
+  renderWardName();
+}
+function renderWardName(){
+  if (!wardName || wardName.seq === wardNameShown) return;
+  wardNameShown = wardName.seq;
+  var item = pxItem(wardName.group, wardName.key);
+  if (!item) return;
+  var rar = pxRarity(item.price || 0, item.tier);
+  var label = wardName.group === "haircolor"
+    ? "髮色（" + item.name.replace(/色$/, "") + "）" : item.name;
+  var spark = (rar.name === "史詩" || rar.name === "傳說")
+    ? '<span class="wn-spark" aria-hidden="true">✦</span>' : "";
+  var spark2 = rar.name === "傳說"
+    ? '<span class="wn-spark s2" aria-hidden="true">✦</span>' : "";
+  var el = $("ward-name");
+  el.className = rar.cls.replace("rar-", "wn-");
+  el.style.setProperty("--wn-dx", (wardName.dir * 34) + "px");
+  el.innerHTML = spark + '<span class="wn-rar">' + rar.name + '</span>' +
+    '<span class="wn-name">' + esc(label) + "</span>" + spark2;
+  el.classList.remove("in");
+  void el.offsetWidth; /* 重播切入動畫 */
+  el.classList.add("in");
+}
+function wardNameCurrent(group){
+  var key = group === "haircolor"
+    ? pxEffectiveLook().haircolor : wardDisplayedKey(group);
+  wardSetName(group, key, 0);
+}
 var WARD_CHEV_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 4.5-7.5 7.5 7.5 7.5"/></svg>';
 var WARD_CHEV_R = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 4.5 7.5 7.5-7.5 7.5"/></svg>';
 function wardReduced(){
@@ -7605,6 +7708,17 @@ function renderWardrobe(enter){
   $("ward-coins").textContent = shopState ? sd.coins.toLocaleString() : "--";
   $("ward-cat-human").classList.toggle("on", wardrobeState.cat === "human");
   $("ward-cat-pet").classList.toggle("on", wardrobeState.cat === "pet");
+  var isHuman = wardrobeState.cat === "human";
+  $("ward-gender").classList.toggle("on", isHuman);
+  $("ward-pet-switch").classList.toggle("on", !isHuman);
+  if (isHuman) {
+    $("ward-male").classList.toggle("on", pxLook.person === "person_male");
+    $("ward-female").classList.toggle("on", pxLook.person === "person_female");
+  } else {
+    var petItem = pxItem("pet", wardDisplayedKey("pet"));
+    $("ward-pet-label").textContent = "換寵物：" + (petItem ? petItem.name : "");
+  }
+  renderWardName();
   var arrows = $("ward-arrows");
   arrows.innerHTML = WARD_ROWS[wardrobeState.cat].map(function(row, i){
     return wardRowHtml(row, i, sd);
@@ -7668,6 +7782,7 @@ function openWardrobe(){
   wardrobeState.open = true;
   wardOpenedAt = Date.now();
   $("house-overlay").classList.add("wardrobe-open");
+  wardNameCurrent(wardrobeState.cat === "human" ? "person" : "pet");
   renderWardrobe(true);
   focusWardrobe();
   var p = getPlayer();
@@ -7692,11 +7807,12 @@ function wardSwitchCat(cat){
   if (wardrobeState.cat === cat) return;
   wardResetQueue();
   wardrobeState.cat = cat;
-  wardrobeState.group = cat === "human" ? "person" : "pet";
+  wardrobeState.group = cat === "human" ? "hairdo" : "petacc";
   wardOpenedAt = Date.now();
   wardClearTry(false);
   pxPreviewLook = null;
   drawScenes();
+  wardNameCurrent(cat === "human" ? "person" : "pet");
   renderWardrobe(true);
   focusWardrobe();
 }
@@ -7734,6 +7850,7 @@ function wardApply(group, item, dir){
   }
   if (typeof house3d !== "undefined" && house3d.pos)
     house3d.pos.swapIn = null; /* 已被新場景吃掉或造型沒變，清掉防殘留 */
+  wardSetName(group, item.key, dir);
   renderWardrobe();
   /* 剛開衣櫃/切分頁時鏡頭還在移動，重建會打斷 tween，補一次對焦 */
   if (Date.now() - wardOpenedAt < 1100) focusWardrobe();
@@ -7777,6 +7894,33 @@ function wardStep(group, dir){
 }
 $("ward-cat-human").addEventListener("click", function(){ wardSwitchCat("human"); });
 $("ward-cat-pet").addEventListener("click", function(){ wardSwitchCat("pet"); });
+/* 男/女切換：身形/臉跟著換，髮型套該性別預設（男短髮、女長髮），基本免費 */
+function wardSetGender(key){
+  if (!wardrobeState.open || pxLook.person === key) return;
+  wardResetQueue();
+  wardClearTry(false);
+  pxPreviewLook = null;
+  pxLook.person = key;
+  pxSetLookPart(pxLook, "hairdo",
+    key === "person_female" ? "hairdo_long" : "hairdo_short");
+  pxSyncEquip("hairdo", pxLook.hairdo);
+  pxSaveLook();
+  wardrobeState.group = "hairdo";
+  if (typeof house3d !== "undefined" && house3d.pos)
+    house3d.pos.swapIn = wardReduced() ? null
+      : { who: "person", dir: key === "person_female" ? 1 : -1 };
+  wardFx = { group: "hairdo", dir: key === "person_female" ? 1 : -1 };
+  drawScenes();
+  if (typeof house3d !== "undefined" && house3d.pos)
+    house3d.pos.swapIn = null;
+  renderPxCatalog();
+  wardSetName("person", key, key === "person_female" ? 1 : -1);
+  renderWardrobe();
+}
+$("ward-male").addEventListener("click", function(){ wardSetGender("person_male"); });
+$("ward-female").addEventListener("click", function(){ wardSetGender("person_female"); });
+$("ward-pet-prev").addEventListener("click", function(){ wardStep("pet", -1); });
+$("ward-pet-next").addEventListener("click", function(){ wardStep("pet", 1); });
 $("ward-close").addEventListener("click", closeWardrobe);
 $("ward-coins-btn").addEventListener("click", function(){
   closeHouse(); goto("shop");
@@ -7818,11 +7962,14 @@ $("ward-colors").addEventListener("click", function(ev){
     pxPreviewName = item.name + "髮色";
     drawScenes();
   }
+  wardSetName("haircolor", key, 0);
   renderWardrobe();
 });
 $("ward-try-reset").addEventListener("click", function(){
+  var g = wardrobeState.tryGroup;
   wardResetQueue();
   wardClearTry(true);
+  if (g) wardNameCurrent(g);
   renderWardrobe();
 });
 $("ward-try-buy").addEventListener("click", function(){
@@ -7922,40 +8069,16 @@ var PX3_PETS = [
 
 var PX3_PEOPLE = [
   {
-    id: "azhe", name: "阿哲", dot: "#e8a13e", skin: "#ffd9b8",
+    id: "male", name: "男生", gender: "male", dot: "#e8a13e", skin: "#ffd9b8",
     hair: "#4a3428", hairStyle: "short", top: "#e8a13e", topDark: "#d98e2e",
-    bottom: "#5b7fa6", shoes: "#e2728a",
+    bottom: "#5b7fa6", shoes: "#5d8ac9",
     lines: ["嗨！我是像素版的我。", "這間小屋不錯吧？", "方塊的世界，意外的舒服。"],
   },
   {
-    id: "xiaokui", name: "小葵", dot: "#e2728a", skin: "#ffe3c8",
+    id: "female", name: "女生", gender: "female", dot: "#e2728a", skin: "#ffe3c8",
     hair: "#6b3f2a", hairStyle: "long", top: "#e2728a", topDark: "#d95f7c",
     bottom: "#7a5aa0", skirt: true, shoes: "#b85c74",
     lines: ["嗨嗨～今天也來陪寵物玩。", "長頭髮甩起來很有氣勢吧？", "要不要一起看電視？"],
-  },
-  {
-    id: "xiaoqing", name: "小晴", dot: "#5da8a0", skin: "#f7cfa5",
-    hair: "#2e2a33", hairStyle: "ponytail", top: "#5da8a0", topDark: "#4c9189",
-    bottom: "#3e5a78", shoes: "#f2c94c",
-    lines: ["走！帶寵物去散步。", "馬尾甩甩，活力滿滿。", "今天也要運動喔。"],
-  },
-  {
-    id: "akai", name: "阿凱", dot: "#5d8ac9", skin: "#e8b48c",
-    hair: "#1f1a17", hairStyle: "curly", top: "#5d8ac9", topDark: "#4a74ad",
-    bottom: "#4a4a55", shoes: "#ffffff",
-    lines: ["Yo，今天天氣不錯。", "捲髮是天生的，別羨慕。", "來，我摸摸你。"],
-  },
-  {
-    id: "meimei", name: "莓莓", dot: "#f4a7b9", skin: "#ffe8d6",
-    hair: "#e88ca0", hairStyle: "twintail", top: "#fdf0f3", topDark: "#f4c9d4",
-    bottom: "#e2728a", skirt: true, shoes: "#e2728a",
-    lines: ["莓莓來啦～", "雙馬尾就是正義！", "寵物最喜歡我了，對吧？"],
-  },
-  {
-    id: "ama", name: "阿嬤", dot: "#9b7ec9", skin: "#f2d3b3",
-    hair: "#d9d9de", hairStyle: "bun", top: "#9b7ec9", topDark: "#8568b5",
-    bottom: "#6b5a7a", shoes: "#8a5f36",
-    lines: ["乖孫，來坐阿嬤旁邊。", "阿嬤年輕時也養過貓喔。", "吃飽了沒？阿嬤煮給你吃。"],
   },
 ];
 
@@ -8291,10 +8414,13 @@ function px3BuildModels(cfg, box){
     box(g, HS * 0.24, 0.05, 0.04, "#22222a", 0, HS * 0.08, 0);
   }
 
-  // ── 像素人物 ──
+  // ── 像素人物（男/女：身形、臉、預設髮型都有明顯差異）──
+  const FEMALE = PERSON.gender === "female";
   const person = new THREE.Group();
+  person.scale.set(FEMALE ? 0.95 : 1.03, FEMALE ? 0.97 : 1.02, FEMALE ? 0.95 : 1.03);
   const pBody = new THREE.Group();
   person.add(pBody);
+  const TW = FEMALE ? 0.5 : 0.58; /* 軀幹寬：男生肩寬、女生窄身 */
   // 衣服配色（daily 用人物自己的顏色，其他套裝固定配色）
   const OUT = (() => {
     switch (OUTFIT) {
@@ -8321,14 +8447,14 @@ function px3BuildModels(cfg, box){
     g.position.set(0.14 * sx, 0.64, 0);
     pBody.add(g);
     if (OUT.skirt) {
-      box(g, 0.17, 0.5, 0.19, PERSON.skin, 0, -0.27, 0);
+      box(g, 0.15, 0.5, 0.17, PERSON.skin, 0, -0.27, 0);
       box(g, 0.19, 0.14, 0.2, "#ffffff", 0, -0.48, 0); // 襪子
     } else if (OUTFIT === "sport") {
       box(g, 0.21, 0.24, 0.23, OUT.bottom, 0, -0.12, 0); // 短褲
       box(g, 0.17, 0.34, 0.19, PERSON.skin, 0, -0.4, 0);
       box(g, 0.19, 0.1, 0.2, "#ffffff", 0, -0.52, 0);
     } else {
-      box(g, 0.19, 0.52, 0.21, OUT.bottom, 0, -0.27, 0);
+      box(g, FEMALE ? 0.17 : 0.2, 0.52, 0.21, OUT.bottom, 0, -0.27, 0);
       if (OUTFIT === "pajama")
         box(g, 0.2, 0.08, 0.22, "#ffffff", 0, -0.5, 0);
     }
@@ -8353,8 +8479,8 @@ function px3BuildModels(cfg, box){
     cape2.rotation.x = 0.22;
     box(pBody, 0.68, 0.09, 0.07, "#ffd94d", 0, 0.28, -0.38);
   }
-  box(pBody, 0.54, 0.54, 0.32, OUT.top, 0, 0.92, 0);
-  box(pBody, 0.56, 0.12, 0.34, OUT.topDark, 0, 0.68, 0);
+  box(pBody, TW, 0.54, 0.32, OUT.top, 0, 0.92, 0);
+  box(pBody, TW + 0.02, 0.12, 0.34, OUT.topDark, 0, 0.68, 0);
   box(pBody, 0.3, 0.1, 0.05, "#f6e3d3", 0, 1.16, 0.15);
   // 各套衣服的胸前細節
   if (OUTFIT === "daily") {
@@ -8415,7 +8541,7 @@ function px3BuildModels(cfg, box){
   }
   const mkArm = (sx) => {
     const g = new THREE.Group();
-    g.position.set(0.34 * sx, 1.12, 0);
+    g.position.set((TW / 2 + 0.07) * sx, 1.12, 0);
     pBody.add(g);
     if (OUT.sleeve === "none") {
       box(g, 0.19, 0.16, 0.21, OUT.top, 0.02 * sx, -0.06, 0); // 肩帶
@@ -8439,9 +8565,10 @@ function px3BuildModels(cfg, box){
   const pHead = new THREE.Group();
   pHead.position.set(0, 1.2, 0);
   pBody.add(pHead);
-  box(pHead, 0.58, 0.54, 0.52, PERSON.skin, 0, 0.27, 0);
-  box(pHead, 0.1, 0.16, 0.08, PERSON.skin, -0.32, 0.24, 0);
-  box(pHead, 0.1, 0.16, 0.08, PERSON.skin, 0.32, 0.24, 0);
+  const HW = FEMALE ? 0.54 : 0.58; /* 臉寬：女生小臉 */
+  box(pHead, HW, 0.54, 0.52, PERSON.skin, 0, 0.27, 0);
+  box(pHead, 0.1, 0.16, 0.08, PERSON.skin, -(HW / 2 + 0.03), 0.24, 0);
+  box(pHead, 0.1, 0.16, 0.08, PERSON.skin, HW / 2 + 0.03, 0.24, 0);
   // 髮型
   const HAIR = HAIR_COLOR;
   const fringe = () => {
@@ -8578,8 +8705,8 @@ function px3BuildModels(cfg, box){
     } else {
       box(g, 0.08, 0.12, 0.03, "#2b211c", 0, 0, 0);
       box(g, 0.03, 0.04, 0.035, "#ffffff", 0.015 * sx, 0.03, 0.004);
-      if (FACE === "blush") {
-        // 睫毛
+      if (FACE === "blush" || FEMALE) {
+        // 睫毛（女生一律有）
         const lash = box(g, 0.07, 0.03, 0.03, "#2b211c", 0.05 * sx, 0.07, 0);
         lash.rotation.z = -0.4 * sx;
       }
@@ -8588,10 +8715,15 @@ function px3BuildModels(cfg, box){
   };
   const pEyeL = mkPEye(-1);
   const pEyeR = mkPEye(1);
-  // 腮紅（依臉型大小不同）
-  const blushSize =
-    FACE === "blush" ? 0.17 : FACE === "happy" || FACE === "catmouth" ? 0.14 : 0.11;
-  const blushCol = FACE === "blush" ? "#f28ca8" : "#f4a7b9";
+  // 眉毛：男生粗眉、女生細眉
+  for (const sx of [-1, 1])
+    box(pHead, 0.11, FEMALE ? 0.022 : 0.04, 0.025, HAIR,
+        0.15 * sx, FEMALE ? 0.4 : 0.38, 0.27);
+  // 腮紅（女生明顯、男生淡淡的；依臉型再調整）
+  const blushSize = (FACE === "blush" ? 0.17
+    : FACE === "happy" || FACE === "catmouth" ? 0.14 : 0.11) +
+    (FEMALE ? 0.05 : -0.04);
+  const blushCol = FACE === "blush" || FEMALE ? "#f28ca8" : "#f6c3cd";
   box(pHead, blushSize, 0.07, 0.02, blushCol, -0.22, 0.14, 0.27);
   box(pHead, blushSize, 0.07, 0.02, blushCol, 0.22, 0.14, 0.27);
   if (FACE === "freckles") {
