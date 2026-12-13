@@ -653,7 +653,7 @@ details.fold[open]>summary{margin-bottom:4px}
     <button class="house-back" id="house-close" type="button">← 返回</button>
     <div class="house-title">我的小屋 <span id="house-look-name"></span></div>
   </div>
-  <div class="house-hint">拖曳旋轉・雙指縮放・點人物或寵物互動</div>
+  <div class="house-hint" id="house-status">拖曳旋轉・雙指縮放・點人物或寵物互動</div>
   <div id="house-bubble" aria-live="polite"></div>
   <div id="house-controls">
     <div class="house-btns">
@@ -662,6 +662,7 @@ details.fold[open]>summary{margin-bottom:4px}
       <button id="house-act-sit" type="button">坐下／起來</button>
       <button id="house-act-wave" type="button">揮手</button>
       <button class="primary" id="house-act-crouch" type="button">蹲下摸摸寵物</button>
+      <button id="house-act-together" type="button">一起看鏡頭</button>
       <button id="house-act-cam" type="button">重置視角</button>
       <button class="gold" id="house-act-shop" type="button">去商店換造型</button>
     </div>
@@ -6031,7 +6032,7 @@ var PX_SECTIONS = [
     { key:"hair_twin", name:"雙馬尾", tier:"basic" },
     { key:"hair_bun", name:"丸子頭", tier:"basic" },
     { key:"hair_bob", name:"妹妹頭", tier:"basic" },
-    { key:"hair_buzz", name:"平頭", tier:"basic" }
+    { key:"hair_buzz", name:"刺蝟頭", tier:"basic" }
   ]},
   { cat:"human", group:"haircolor", title:"髮色", sub:"黑、棕、深棕免費；亮色髮色用金幣買。", items:[
     { key:"haircolor_black", name:"黑色", tier:"basic", color:"#2b2118" },
@@ -6597,922 +6598,2054 @@ function pxShopClick(ev){
   return true;
 }
 
-/* ---------- 實景 3D 像素小屋 ---------- */
-var house3d = { open:false, ready:false, look:null, sig:"", raf:0, last:0,
-  az:0.42, pol:1.08, dist:10, bubbleTimer:0, hearts:[] };
-function houseSay(text){
+/* ---------- 實景 3D 像素小屋 ----------
+   模型/貼圖/光影/動作直接移植自「布偶貓 3D 小屋」像素小屋
+   (bu-ou-mao-3d-xiao-wu/client/src/PixelSample.tsx)，品質一致；
+   差別只在初始小屋是純木屋＋水盆飼料盆，家具之後商店解鎖，
+   造型跟商店選擇（pxLook / 試看）連動。 */
+var PX3_PETS = [
+  {
+    id: "ragdoll", name: "布偶貓", sound: "喵", dot: "#d8c3a5",
+    body: "#f3e6d4", belly: "#fdf6ea", dark: "#5a4232", paw: "#6b4f3a",
+    eye: "#4a90d9", ear: "pointy", earColor: "#5a4232", tail: "fluffy",
+    tailColor: "#5a4232", mask: true, whiskers: true,
+    scale: 1, legLen: 0.32, bodyW: 0.46, bodyH: 0.36, bodyL: 0.66, headS: 0.46,
+    lines: ["喵～（尾巴搖搖）", "喵嗚，像素的我也可愛吧？", "（慢慢眨眼）喵。"],
+  },
+  {
+    id: "orange", name: "橘貓", sound: "喵", dot: "#f0a04b",
+    body: "#f0a04b", belly: "#fff3e0", dark: "#d97f2e", paw: "#fff3e0",
+    eye: "#5da85f", ear: "pointy", tail: "long", stripes: true, whiskers: true,
+    scale: 1.02, legLen: 0.32, bodyW: 0.48, bodyH: 0.38, bodyL: 0.66, headS: 0.46,
+    lines: ["喵！有吃的嗎？", "喵～橘貓的肚子永遠有空間。", "（盯著飼料盆）喵。"],
+  },
+  {
+    id: "black", name: "黑貓", sound: "喵", dot: "#3a3a42",
+    body: "#3a3a42", belly: "#454552", dark: "#26262e", paw: "#26262e",
+    eye: "#ffd94d", ear: "pointy", tail: "long", whiskers: true,
+    scale: 0.98, legLen: 0.34, bodyW: 0.44, bodyH: 0.36, bodyL: 0.68, headS: 0.44,
+    lines: ["喵。（金色眼睛盯著你）", "喵～我跟影子融為一體了。", "（耳朵抖一下）喵？"],
+  },
+  {
+    id: "tuxedo", name: "賓士貓", sound: "喵", dot: "#55555f",
+    body: "#33333c", belly: "#ffffff", dark: "#22222a", paw: "#ffffff",
+    eye: "#7fc96b", ear: "pointy", tail: "long", tux: true, whiskers: true,
+    scale: 1, legLen: 0.33, bodyW: 0.45, bodyH: 0.37, bodyL: 0.67, headS: 0.45,
+    lines: ["喵，今天也穿得很正式。", "喵～白手套，白襪子。", "（優雅地坐好）喵。"],
+  },
+  {
+    id: "calico", name: "三花貓", sound: "喵", dot: "#e8a13e",
+    body: "#fdf6ea", belly: "#ffffff", dark: "#3a3a42", paw: "#ffffff",
+    eye: "#e0a83e", ear: "pointy", tail: "long", patches: true, whiskers: true,
+    scale: 0.97, legLen: 0.32, bodyW: 0.45, bodyH: 0.36, bodyL: 0.65, headS: 0.45,
+    lines: ["喵～我的花紋獨一無二。", "喵！今天心情是橘色的。", "（舔舔白手套）喵。"],
+  },
+  {
+    id: "siamese", name: "暹羅貓", sound: "喵", dot: "#8a6a4f",
+    body: "#efe0c8", belly: "#f7ecd9", dark: "#5a4232", paw: "#5a4232",
+    leg: "#6b4f3a", eye: "#4a90d9", ear: "pointy", earColor: "#5a4232",
+    tail: "long", tailColor: "#5a4232", mask: true, whiskers: true,
+    scale: 0.96, legLen: 0.35, bodyW: 0.42, bodyH: 0.35, bodyL: 0.68, headS: 0.43,
+    lines: ["喵——（話很多）", "喵喵喵，你有在聽嗎？", "（藍眼睛眨呀眨）喵～"],
+  },
+  {
+    id: "shiba", name: "柴犬", sound: "汪", dot: "#e08a3e",
+    body: "#e08a3e", belly: "#fff6ea", dark: "#b96a28", paw: "#fff6ea",
+    eye: "#2b211c", ear: "pointy", tail: "curl", snout: "#fff6ea", brows: true,
+    scale: 1.05, legLen: 0.34, bodyW: 0.44, bodyH: 0.38, bodyL: 0.62, headS: 0.44,
+    lines: ["汪！散步散步！", "汪～（尾巴捲成圈圈）", "汪！我聞到零食的味道。"],
+  },
+  {
+    id: "corgi", name: "柯基", sound: "汪", dot: "#e59a4f",
+    body: "#e59a4f", belly: "#ffffff", dark: "#c47a34", paw: "#ffffff",
+    eye: "#2b211c", ear: "big", tail: "nub", snout: "#ffffff", faceStripe: true,
+    scale: 1, legLen: 0.18, bodyW: 0.47, bodyH: 0.37, bodyL: 0.74, headS: 0.46,
+    lines: ["汪！腿短但跑很快喔。", "汪～（屁股搖搖）", "汪！大耳朵聽得很清楚。"],
+  },
+  {
+    id: "panda", name: "熊貓", sound: "嗯嗯", dot: "#fdfdf8",
+    body: "#fdfdf8", belly: "#ffffff", dark: "#2e2e36", paw: "#2e2e36",
+    leg: "#2e2e36", eye: "#2e2e36", ear: "round", earColor: "#2e2e36",
+    tail: "nub", pandaEyes: true,
+    scale: 1.14, legLen: 0.3, bodyW: 0.56, bodyH: 0.44, bodyL: 0.66, headS: 0.52,
+    lines: ["嗯嗯～（慢慢嚼竹子）", "嗯……想睡午覺了。", "嗯嗯！翻個滾給你看。"],
+  },
+  {
+    id: "rabbit", name: "兔子", sound: "咕咕", dot: "#f2ede6",
+    body: "#f2ede6", belly: "#ffffff", dark: "#d8cfc2", paw: "#ffffff",
+    eye: "#3a2e2e", ear: "long", tail: "round", teeth: true,
+    scale: 0.95, legLen: 0.26, bodyW: 0.44, bodyH: 0.38, bodyL: 0.56, headS: 0.42,
+    lines: ["咕咕～（耳朵豎起來）", "咕！胡蘿蔔在哪裡？", "（鼻子動呀動）咕咕。"],
+  },
+  {
+    id: "hamster", name: "倉鼠", sound: "吱吱", dot: "#f0b26b",
+    body: "#f0b26b", belly: "#fff6ea", dark: "#d98e4a", paw: "#ffe3c8",
+    eye: "#2b211c", ear: "round", tail: "nub", cheeks: true, teeth: true,
+    scale: 0.62, legLen: 0.16, bodyW: 0.52, bodyH: 0.44, bodyL: 0.56, headS: 0.48,
+    lines: ["吱吱！（頰囊塞滿滿）", "吱～跑跑輪在哪裡？", "（小手手洗臉）吱吱。"],
+  },
+];
+
+var PX3_PEOPLE = [
+  {
+    id: "azhe", name: "阿哲", dot: "#e8a13e", skin: "#ffd9b8",
+    hair: "#4a3428", hairStyle: "short", top: "#e8a13e", topDark: "#d98e2e",
+    bottom: "#5b7fa6", shoes: "#e2728a",
+    lines: ["嗨！我是像素版的我。", "這間小屋不錯吧？", "方塊的世界，意外的舒服。"],
+  },
+  {
+    id: "xiaokui", name: "小葵", dot: "#e2728a", skin: "#ffe3c8",
+    hair: "#6b3f2a", hairStyle: "long", top: "#e2728a", topDark: "#d95f7c",
+    bottom: "#7a5aa0", skirt: true, shoes: "#b85c74",
+    lines: ["嗨嗨～今天也來陪寵物玩。", "長頭髮甩起來很有氣勢吧？", "要不要一起看電視？"],
+  },
+  {
+    id: "xiaoqing", name: "小晴", dot: "#5da8a0", skin: "#f7cfa5",
+    hair: "#2e2a33", hairStyle: "ponytail", top: "#5da8a0", topDark: "#4c9189",
+    bottom: "#3e5a78", shoes: "#f2c94c",
+    lines: ["走！帶寵物去散步。", "馬尾甩甩，活力滿滿。", "今天也要運動喔。"],
+  },
+  {
+    id: "akai", name: "阿凱", dot: "#5d8ac9", skin: "#e8b48c",
+    hair: "#1f1a17", hairStyle: "curly", top: "#5d8ac9", topDark: "#4a74ad",
+    bottom: "#4a4a55", shoes: "#ffffff",
+    lines: ["Yo，今天天氣不錯。", "捲髮是天生的，別羨慕。", "來，我摸摸你。"],
+  },
+  {
+    id: "meimei", name: "莓莓", dot: "#f4a7b9", skin: "#ffe8d6",
+    hair: "#e88ca0", hairStyle: "twintail", top: "#fdf0f3", topDark: "#f4c9d4",
+    bottom: "#e2728a", skirt: true, shoes: "#e2728a",
+    lines: ["莓莓來啦～", "雙馬尾就是正義！", "寵物最喜歡我了，對吧？"],
+  },
+  {
+    id: "ama", name: "阿嬤", dot: "#9b7ec9", skin: "#f2d3b3",
+    hair: "#d9d9de", hairStyle: "bun", top: "#9b7ec9", topDark: "#8568b5",
+    bottom: "#6b5a7a", shoes: "#8a5f36",
+    lines: ["乖孫，來坐阿嬤旁邊。", "阿嬤年輕時也養過貓喔。", "吃飽了沒？阿嬤煮給你吃。"],
+  },
+];
+
+var PX3_HAIR_COLORS = [
+  { id: "black", name: "黑髮", color: "#2e2a33", tag: "基本" },
+  { id: "brown", name: "棕髮", color: "#6b3f2a", tag: "基本" },
+  { id: "darkbrown", name: "深棕", color: "#4a3428", tag: "基本" },
+  { id: "grey", name: "銀灰", color: "#d9d9de", tag: "基本" },
+  { id: "blonde", name: "金髮", color: "#f2c94c", tag: "商店" },
+  { id: "pink", name: "粉髮", color: "#e88ca0", tag: "商店" },
+  { id: "blue", name: "藍髮", color: "#5d8ac9", tag: "商店" },
+  { id: "purple", name: "紫髮", color: "#9b7ec9", tag: "商店" },
+  { id: "red", name: "紅髮", color: "#c95d5d", tag: "商店" },
+  { id: "mint", name: "薄荷綠", color: "#5da8a0", tag: "商店" },
+];
+var PX3_THEME = {
+  id: "wood", name: "木屋暖陽", bg: "#f3e3c8",
+  wall: "#f0dfc2", wallDot: "rgba(214,188,148,0.5)",
+  wallLine: "rgba(176,138,92,0.55)", rugA: "#e8b4b8", rugB: "#f6e3d3",
+  rugBorder: "#b85c74", sofa: "#7fa8a0", sofaDark: "#6f9a92",
+  curtain: "#e8b4b8"
+};
+function px3Find(list, id){ for (var i=0;i<list.length;i++) if (list[i].id===id) return list[i]; return list[0]; }
+function px3Cfg(look){
+  var petMap = { pet_ragdoll:"ragdoll", pet_orange:"orange", pet_shiba:"shiba",
+    pet_blackcat:"black", pet_tuxedo:"tuxedo", pet_calico:"calico",
+    pet_siamese:"siamese", pet_corgi:"corgi", pet_rabbit:"rabbit",
+    pet_hamster:"hamster", pet_panda:"panda" };
+  var hairMap = { hair_short:"short", hair_long:"long", hair_ponytail:"ponytail",
+    hair_curly:"curly", hair_twin:"twintail", hair_bun:"bun", hair_bob:"bob",
+    hair_buzz:"spiky" };
+  var hcMap = { haircolor_black:"black", haircolor_brown:"brown",
+    haircolor_darkbrown:"darkbrown", haircolor_pink:"pink", haircolor_blue:"blue",
+    haircolor_purple:"purple", haircolor_gold:"blonde", haircolor_silver:"grey" };
+  var faceMap = { face_smile:"smile", face_happy:"happy", face_blush:"blush",
+    face_freckles:"freckles", face_cat:"catmouth", face_wink:"wink",
+    face_star:"star", face_sleepy:"sleepy" };
+  var outfitMap = { outfit_casual:"daily", outfit_sport:"sport",
+    outfit_pajama:"pajama", outfit_dress:"dress", outfit_suit:"suit",
+    outfit_cathoodie:"cat", outfit_christmas:"christmas",
+    outfit_champion:"champion" };
+  function strip(k){ return String(k||"").replace(/^(hat|glasses|petacc)_/, ""); }
+  return {
+    pet: px3Find(PX3_PETS, petMap[look.pet] || "ragdoll"),
+    person: px3Find(PX3_PEOPLE, String(look.person||"").replace(/^person_/, "")),
+    hair: hairMap[look.hair] || "short",
+    hairColor: px3Find(PX3_HAIR_COLORS, hcMap[look.haircolor] || "black").color,
+    face: faceMap[look.face] || "smile",
+    outfit: outfitMap[look.outfit] || "daily",
+    hat: strip(look.hat), glasses: strip(look.glasses), petAcc: strip(look.petacc)
+  };
+}
+function buildPixelHouseScene(mount, cfg, posStore, hooks){
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const rand = (lo, hi) => lo + Math.random() * (hi - lo);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)] ?? arr[0];
+  const lerpAngle = (a, b, t) => {
+    let d = (b - a) % (Math.PI * 2);
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    return a + d * t;
+  };
+  const PET = cfg.pet;
+  const PERSON = cfg.person;
+  const TH = PX3_THEME;
+  const HAIR_STYLE = cfg.hair;
+  const HAIR_COLOR = cfg.hairColor;
+  const FACE = cfg.face;
+  const OUTFIT = cfg.outfit;
+  const hat = cfg.hat;
+  const glasses = cfg.glasses;
+  const petAcc = cfg.petAcc;
+  const showBubble = hooks.bubble;
+  const setStatus = hooks.status;
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  mount.appendChild(renderer.domElement);
+  renderer.domElement.style.display = "block";
+  renderer.domElement.style.touchAction = "none";
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(TH.bg);
+  scene.fog = new THREE.Fog(new THREE.Color(TH.bg), 16, 30);
+
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
+  const cam = { yaw: 0.52, pitch: 0.4, dist: 8.4 };
+  const camTarget = new THREE.Vector3(0, 0.75, -0.2);
+  const applyCam = () => {
+    const cp = Math.cos(cam.pitch);
+    camera.position.set(
+      camTarget.x + cam.dist * cp * Math.sin(cam.yaw),
+      camTarget.y + cam.dist * Math.sin(cam.pitch),
+      camTarget.z + cam.dist * cp * Math.cos(cam.yaw),
+    );
+    camera.lookAt(camTarget);
+  };
+
+  scene.add(
+    new THREE.HemisphereLight(
+      TH.night ? 0xbcc8ee : 0xfff4e0,
+      TH.night ? 0x4a4460 : 0xc9a87c,
+      TH.night ? 0.75 : 1.05,
+    ),
+  );
+  const sun = new THREE.DirectionalLight(
+    TH.night ? 0xaFC4ee : 0xffe8c4,
+    TH.night ? 1.1 : 2.1,
+  );
+  sun.position.set(4.5, 7, 4);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -6;
+  sun.shadow.camera.right = 6;
+  sun.shadow.camera.top = 6;
+  sun.shadow.camera.bottom = -6;
+  sun.shadow.camera.far = 22;
+  sun.shadow.bias = -0.0004;
+  scene.add(sun);
+  const fill = new THREE.DirectionalLight(0xdfeaff, 0.45);
+  fill.position.set(-5, 4, 5);
+  scene.add(fill);
+
+  // ── 方塊工具 ──
+  const matCache = new Map();
+  const mat = (color) => {
+    let m = matCache.get(color);
+    if (!m) {
+      m = new THREE.MeshLambertMaterial({ color: new THREE.Color(color) });
+      matCache.set(color, m);
+    }
+    return m;
+  };
+  const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+  const box = (
+    parent,
+    w, h, d,
+    color,
+    x, y, z,
+  ) => {
+    const m = new THREE.Mesh(boxGeo, mat(color));
+    m.scale.set(w, h, d);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  };
+  const pixelTex = (
+    size,
+    draw,
+    repeatX = 1,
+    repeatY = 1,
+  ) => {
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const g = c.getContext("2d");
+    if (g) draw(g, size);
+    const t = new THREE.CanvasTexture(c);
+    t.magFilter = THREE.NearestFilter;
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(repeatX, repeatY);
+    return t;
+  };
+  const texBox = (
+    parent,
+    w, h, d,
+    tex,
+    x, y, z,
+  ) => {
+    const m = new THREE.Mesh(
+      boxGeo,
+      new THREE.MeshLambertMaterial({ map: tex }),
+    );
+    m.scale.set(w, h, d);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  };
+
+  // ── 小屋 ──
+  const room = new THREE.Group();
+  scene.add(room);
+
+  const floorTex = pixelTex(
+    128,
+    (g, s) => {
+      const tones = ["#c99a63", "#bf8f57", "#d2a36b", "#c4945e"];
+      const ph = s / 4;
+      for (let r = 0; r < 4; r++) {
+        g.fillStyle = tones[r % tones.length];
+        g.fillRect(0, r * ph, s, ph);
+        for (let i = 0; i < 90; i++) {
+          g.fillStyle =
+            Math.random() > 0.5
+              ? "rgba(140,95,50,0.35)"
+              : "rgba(230,190,140,0.35)";
+          g.fillRect(
+            Math.floor(Math.random() * 32) * 4,
+            r * ph + Math.floor(Math.random() * 8) * 4,
+            4, 4,
+          );
+        }
+        g.fillStyle = "#8a5f36";
+        g.fillRect(0, r * ph, s, 3);
+        g.fillRect(((r * 53) % s + s) % s, r * ph, 3, ph);
+      }
+    },
+    3, 3,
+  );
+  const floor = texBox(room, 7.4, 0.24, 6.4, floorTex, 0, -0.12, 0);
+  floor.castShadow = false;
+
+  const wallTex = pixelTex(
+    128,
+    (g, s) => {
+      g.fillStyle = TH.wall;
+      g.fillRect(0, 0, s, s);
+      for (let i = 0; i < 260; i++) {
+        g.fillStyle = Math.random() > 0.5 ? TH.wallDot : "rgba(255,255,255,0.35)";
+        g.fillRect(
+          Math.floor(Math.random() * 32) * 4,
+          Math.floor(Math.random() * 32) * 4,
+          4, 4,
+        );
+      }
+      g.fillStyle = TH.wallLine;
+      for (let y = 0; y < s; y += 32) g.fillRect(0, y, s, 3);
+    },
+    4, 2,
+  );
+  const backWall = texBox(room, 7.4, 3.6, 0.24, wallTex, 0, 1.8, -3.2);
+  backWall.castShadow = false;
+  const leftWall = texBox(room, 0.24, 3.6, 6.4, wallTex, -3.7, 1.8, 0);
+  leftWall.castShadow = false;
+  box(room, 7.4, 0.22, 0.3, "#9a6b3f", 0, 0.11, -3.16);
+  box(room, 0.3, 0.22, 6.4, "#9a6b3f", -3.66, 0.11, 0);
+  box(room, 0.3, 3.6, 0.3, "#9a6b3f", -3.62, 1.8, -3.12);
+  box(room, 0.3, 3.6, 0.3, "#9a6b3f", 3.62, 1.8, -3.12);
+  box(room, 7.4, 0.26, 0.3, "#9a6b3f", 0, 3.5, -3.16);
+
+  // 窗戶（白天像素天空／夜晚星空）
+  const skyTex = pixelTex(128, (g, s) => {
+    if (TH.night) {
+      const grad = ["#232c4e", "#2e3a63", "#3a4a78", "#46588c"];
+      grad.forEach((c, i) => {
+        g.fillStyle = c;
+        g.fillRect(0, (s / 4) * i, s, s / 4);
+      });
+      g.fillStyle = "#f7ead2";
+      g.fillRect(92, 14, 24, 24);
+      g.fillStyle = "#232c4e";
+      g.fillRect(104, 10, 20, 24);
+      g.fillStyle = "#ffffff";
+      for (let i = 0; i < 40; i++)
+        g.fillRect(Math.floor(Math.random() * 32) * 4, Math.floor(Math.random() * 24) * 4, 4, 4);
+      g.fillStyle = "#2e4a3a";
+      g.fillRect(0, 112, s, 16);
+    } else {
+      const grad = ["#8ec9ee", "#a5d6f2", "#bfe4f7", "#d9f0fb"];
+      grad.forEach((c, i) => {
+        g.fillStyle = c;
+        g.fillRect(0, (s / 4) * i, s, s / 4);
+      });
+      g.fillStyle = "#ffd94d";
+      g.fillRect(92, 14, 24, 24);
+      g.fillStyle = "#ffe98a";
+      g.fillRect(96, 18, 16, 16);
+      g.fillStyle = "#ffffff";
+      const cloud = (x, y) => {
+        g.fillRect(x, y, 36, 10);
+        g.fillRect(x + 8, y - 8, 20, 8);
+      };
+      cloud(10, 34);
+      cloud(58, 66);
+      cloud(6, 92);
+      g.fillStyle = "#7fb069";
+      g.fillRect(0, 112, s, 16);
+      g.fillStyle = "#679c52";
+      for (let x = 0; x < s; x += 8) g.fillRect(x, 106 + (x % 16), 8, 8);
+    }
+  });
+  const winG = new THREE.Group();
+  winG.position.set(-1.5, 2.05, -3.05);
+  room.add(winG);
+  const sky = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.7, 1.5),
+    new THREE.MeshBasicMaterial({ map: skyTex }),
+  );
+  winG.add(sky);
+  box(winG, 1.9, 0.12, 0.1, "#8a5f36", 0, 0.81, 0.03);
+  box(winG, 1.9, 0.12, 0.14, "#8a5f36", 0, -0.81, 0.05);
+  box(winG, 0.12, 1.74, 0.1, "#8a5f36", -0.91, 0, 0.03);
+  box(winG, 0.12, 1.74, 0.1, "#8a5f36", 0.91, 0, 0.03);
+  box(winG, 0.07, 1.5, 0.06, "#a97a4b", 0, 0, 0.04);
+  box(winG, 1.7, 0.07, 0.06, "#a97a4b", 0, 0, 0.04);
+  // 窗簾
+  box(winG, 0.34, 1.7, 0.08, TH.curtain, -1.02, 0.05, 0.08);
+  box(winG, 0.34, 1.7, 0.08, TH.curtain, 1.02, 0.05, 0.08);
+  box(winG, 2.4, 0.09, 0.09, "#8a5f36", 0, 0.95, 0.08);
+  // 窗台小盆栽
+  box(winG, 0.2, 0.18, 0.2, "#c96f4a", -0.6, -0.66, 0.14);
+  box(winG, 0.26, 0.22, 0.26, "#5da85f", -0.6, -0.46, 0.14);
+  box(winG, 0.16, 0.16, 0.16, "#74c176", -0.6, -0.3, 0.14);
+
+
+  // ── 初始小屋：純木屋＋水盆＋飼料盆（家具之後商店解鎖）──
+  const bowls = new THREE.Group();
+  bowls.position.set(1.85, 0, 1.0);
+  room.add(bowls);
+  box(bowls, 0.44, 0.16, 0.44, "#5d8ac9", -0.28, 0.08, 0);
+  box(bowls, 0.36, 0.06, 0.36, "#a8d4f0", -0.28, 0.17, 0);
+  box(bowls, 0.44, 0.16, 0.44, "#e2728a", 0.28, 0.08, 0);
+  box(bowls, 0.34, 0.08, 0.34, "#a9744f", 0.28, 0.18, 0);
+
+  const obstacles = [{ x: 1.85, z: 1.0, r: 0.62 }];
+  const freePoint = () => {
+    for (let i = 0; i < 40; i++) {
+      const x = rand(-2.8, 2.8);
+      const z = rand(-2.2, 2.45);
+      if (obstacles.every((o) => Math.hypot(x - o.x, z - o.z) > o.r + 0.25))
+        return { x, z };
+    }
+    return { x: 0, z: 0.8 };
+  };
+
+  const PINK = "#e88ca0";
+  const pet = new THREE.Group();
+  pet.position.set(posStore.pet.x, 0, posStore.pet.z);
+  pet.scale.setScalar(PET.scale);
+  scene.add(pet);
+  const petBody = new THREE.Group();
+  pet.add(petBody);
+  const bodyY = PET.legLen + PET.bodyH / 2 - 0.06;
+  box(petBody, PET.bodyW, PET.bodyH, PET.bodyL, PET.body, 0, bodyY, -0.02);
+  // 胸口／肚子
+  box(petBody, PET.bodyW + 0.04, PET.bodyH * 0.82, 0.3, PET.belly, 0, bodyY - 0.03, PET.bodyL / 2 - 0.12);
+  box(petBody, PET.bodyW * 0.86, 0.12, PET.bodyL * 0.66, PET.body, 0, bodyY + PET.bodyH / 2 + 0.02, -0.08);
+  box(petBody, PET.bodyW * 0.96, PET.bodyH * 0.6, 0.24, PET.body, 0, bodyY - 0.02, -PET.bodyL / 2 + 0.02);
+  if (PET.tux) {
+    // 賓士白胸口（階梯三角）
+    box(petBody, 0.3, 0.3, 0.05, "#ffffff", 0, bodyY + 0.02, PET.bodyL / 2 + 0.04);
+    box(petBody, 0.18, 0.18, 0.05, "#ffffff", 0, bodyY - 0.14, PET.bodyL / 2 + 0.04);
+  }
+  if (PET.pandaEyes) {
+    // 熊貓黑肩帶
+    box(petBody, PET.bodyW + 0.05, PET.bodyH + 0.04, 0.24, PET.dark, 0, bodyY, PET.bodyL / 2 - 0.18);
+    box(petBody, PET.bodyW * 0.8, 0.1, 0.26, PET.belly, 0, bodyY + PET.bodyH / 2 + 0.03, PET.bodyL / 2 - 0.18);
+  }
+  if (PET.stripes) {
+    for (let i = 0; i < 3; i++)
+      box(petBody, PET.bodyW * 0.9, 0.05, 0.09, PET.dark, 0, bodyY + PET.bodyH / 2 + 0.06, 0.14 - i * 0.2);
+    box(petBody, 0.06, PET.bodyH * 0.7, 0.08, PET.dark, -PET.bodyW / 2 - 0.01, bodyY, -0.05);
+    box(petBody, 0.06, PET.bodyH * 0.7, 0.08, PET.dark, PET.bodyW / 2 + 0.01, bodyY, -0.18);
+  }
+  if (PET.patches) {
+    // 三花：橘＋黑斑塊不對稱
+    box(petBody, 0.3, 0.1, 0.34, "#f0a04b", -0.1, bodyY + PET.bodyH / 2 + 0.03, -0.14);
+    box(petBody, 0.26, 0.1, 0.28, "#3a3a42", 0.12, bodyY + PET.bodyH / 2 + 0.03, 0.1);
+    box(petBody, 0.05, 0.26, 0.3, "#f0a04b", PET.bodyW / 2 + 0.01, bodyY + 0.02, -0.16);
+    box(petBody, 0.05, 0.22, 0.26, "#3a3a42", -PET.bodyW / 2 - 0.01, bodyY, 0.06);
+  }
+
+  // 頭
+  const petHead = new THREE.Group();
+  petHead.position.set(0, PET.legLen + PET.bodyH - 0.02, PET.bodyL / 2 + 0.1);
+  petBody.add(petHead);
+  const HS = PET.headS;
+  box(petHead, HS, HS * 0.92, HS * 0.88, PET.body, 0, 0.08, 0);
+  box(petHead, HS + 0.05, HS * 0.64, HS * 0.74, PET.body, 0, -0.02, -0.03); // 臉頰
+  if (PET.mask) {
+    const mc = PET.dark;
+    box(petHead, HS * 0.36, HS * 0.52, 0.04, mc, -HS * 0.28, 0.12, HS * 0.43);
+    box(petHead, HS * 0.36, HS * 0.52, 0.04, mc, HS * 0.28, 0.12, HS * 0.43);
+    box(petHead, HS * 0.44, HS * 0.26, 0.04, mc, 0, 0.1 + HS * 0.32, HS * 0.43);
+    box(petHead, HS * 0.2, HS * 0.34, 0.04, mc, 0, 0.1, HS * 0.44);
+  }
+  if (PET.patches) {
+    box(petHead, HS * 0.42, HS * 0.4, 0.04, "#f0a04b", -HS * 0.27, 0.2, HS * 0.44);
+    box(petHead, HS * 0.36, HS * 0.34, 0.04, "#3a3a42", HS * 0.3, 0.24, HS * 0.44);
+    box(petHead, HS * 0.5, 0.08, HS * 0.5, "#3a3a42", HS * 0.16, 0.08 + HS * 0.48, -0.02);
+  }
+  if (PET.faceStripe) {
+    box(petHead, HS * 0.3, HS * 0.8, 0.04, "#ffffff", 0, 0.14, HS * 0.44);
+  }
+  if (PET.pandaEyes) {
+    // 黑眼圈（斜放方塊）
+    for (const sx of [-1, 1]) {
+      const patch = box(petHead, HS * 0.34, HS * 0.46, 0.04, PET.dark, HS * 0.27 * sx, 0.14, HS * 0.43);
+      patch.rotation.z = 0.35 * sx;
+    }
+  }
+  if (PET.brows) {
+    box(petHead, 0.09, 0.05, 0.03, "#fff6ea", -HS * 0.27, 0.3, HS * 0.45);
+    box(petHead, 0.09, 0.05, 0.03, "#fff6ea", HS * 0.27, 0.3, HS * 0.45);
+    // 柴犬白臉頰
+    box(petHead, HS * 0.34, HS * 0.4, 0.04, "#fff6ea", -HS * 0.3, -0.06, HS * 0.42);
+    box(petHead, HS * 0.34, HS * 0.4, 0.04, "#fff6ea", HS * 0.3, -0.06, HS * 0.42);
+  }
+  if (PET.cheeks) {
+    box(petHead, 0.16, 0.2, 0.2, PET.belly, -HS / 2 - 0.03, -0.04, HS * 0.22);
+    box(petHead, 0.16, 0.2, 0.2, PET.belly, HS / 2 + 0.03, -0.04, HS * 0.22);
+  }
+  // 口鼻
+  if (PET.snout) {
+    box(petHead, HS * 0.52, HS * 0.36, HS * 0.34, PET.snout, 0, -0.06, HS * 0.52);
+    box(petHead, 0.1, 0.08, 0.05, "#2b211c", 0, 0.0, HS * 0.7);
+    box(petHead, 0.1, 0.12, 0.03, "#f28ca8", 0, -0.18, HS * 0.62); // 舌頭
+  } else {
+    box(petHead, HS * 0.52, HS * 0.36, 0.04, PET.belly, 0, -0.07, HS * 0.44);
+    box(petHead, 0.08, 0.05, 0.03, PET.pandaEyes ? "#2b211c" : PINK, 0, -0.01, HS * 0.48);
+    box(petHead, 0.03, 0.05, 0.02, "#5a4232", 0, -0.07, HS * 0.47);
+    box(petHead, 0.09, 0.03, 0.02, "#5a4232", -0.05, -0.1, HS * 0.47);
+    box(petHead, 0.09, 0.03, 0.02, "#5a4232", 0.05, -0.1, HS * 0.47);
+  }
+  if (PET.teeth) {
+    box(petHead, 0.09, 0.1, 0.03, "#ffffff", 0, -0.16, HS * 0.46);
+    box(petHead, 0.02, 0.1, 0.035, "#d8cfc2", 0, -0.16, HS * 0.46);
+  }
+  // 眼睛（可眨眼）
+  const mkPetEye = (sx) => {
+    const g = new THREE.Group();
+    g.position.set(HS * 0.28 * sx, 0.14, HS * 0.46);
+    petHead.add(g);
+    if (PET.pandaEyes) box(g, 0.09, 0.11, 0.03, "#ffffff", 0, 0, 0);
+    box(g, 0.075, 0.11, 0.035, PET.eye, 0, 0, 0.004);
+    if (!PET.pandaEyes) box(g, 0.035, 0.065, 0.04, "#1c2b3a", 0, 0, 0.008);
+    box(g, 0.028, 0.028, 0.045, "#ffffff", 0.018 * sx, 0.032, 0.01);
+    return g;
+  };
+  const petEyeL = mkPetEye(-1);
+  const petEyeR = mkPetEye(1);
+  // 耳朵
+  const earCol = PET.earColor ?? PET.body;
+  const mkEar = (sx) => {
+    const g = new THREE.Group();
+    g.position.set(HS * 0.34 * sx, 0.08 + HS * 0.42, -0.02);
+    petHead.add(g);
+    if (PET.ear === "pointy") {
+      box(g, 0.17, 0.12, 0.1, earCol, 0, 0.04, 0);
+      box(g, 0.12, 0.12, 0.09, earCol, 0.015 * sx, 0.15, 0);
+      box(g, 0.07, 0.11, 0.08, earCol, 0.03 * sx, 0.26, 0);
+      box(g, 0.07, 0.1, 0.03, PINK, 0.01 * sx, 0.1, 0.05);
+      g.rotation.z = -0.14 * sx;
+    } else if (PET.ear === "big") {
+      box(g, 0.2, 0.2, 0.1, earCol, 0, 0.08, 0);
+      box(g, 0.16, 0.2, 0.09, earCol, 0.02 * sx, 0.26, 0);
+      box(g, 0.1, 0.14, 0.08, earCol, 0.04 * sx, 0.42, 0);
+      box(g, 0.1, 0.24, 0.03, PINK, 0.02 * sx, 0.2, 0.05);
+      g.rotation.z = -0.18 * sx;
+    } else if (PET.ear === "round") {
+      box(g, 0.18, 0.18, 0.09, earCol, 0.02 * sx, 0.08, -0.02);
+      box(g, 0.1, 0.1, 0.03, PINK, 0.02 * sx, 0.08, 0.04);
+      g.rotation.z = -0.2 * sx;
+    } else {
+      // long：兔子長耳
+      box(g, 0.13, 0.34, 0.07, earCol, 0, 0.17, 0);
+      box(g, 0.11, 0.3, 0.06, earCol, 0.01 * sx, 0.46, 0);
+      box(g, 0.06, 0.4, 0.03, PINK, 0, 0.3, 0.04);
+      g.rotation.z = -0.1 * sx;
+    }
+    return g;
+  };
+  const earL = mkEar(-1);
+  const earR = mkEar(1);
+  if (PET.whiskers) {
+    for (const sx of [-1, 1]) {
+      for (let i = 0; i < 2; i++) {
+        const w = box(petHead, 0.24, 0.015, 0.015, "#ffffff", (HS / 2 + 0.08) * sx, -0.02 - i * 0.06, HS * 0.42);
+        w.rotation.z = (0.1 - i * 0.14) * sx;
+        w.castShadow = false;
+      }
+    }
+  }
+
+  // 腿
+  const legCol = PET.leg ?? PET.body;
+  const mkLeg = (x, z) => {
+    const g = new THREE.Group();
+    g.position.set(x, PET.legLen + 0.04, z);
+    petBody.add(g);
+    box(g, 0.13, PET.legLen + 0.08, 0.14, legCol, 0, -(PET.legLen + 0.08) / 2 + 0.04, 0);
+    box(g, 0.15, 0.09, 0.19, PET.paw, 0, -PET.legLen + 0.005, 0.03);
+    if (PET.stripes)
+      box(g, 0.14, 0.05, 0.15, PET.dark, 0, -PET.legLen * 0.45, 0);
+    return g;
+  };
+  const legFL = mkLeg(-PET.bodyW / 2 + 0.08, PET.bodyL / 2 - 0.14);
+  const legFR = mkLeg(PET.bodyW / 2 - 0.08, PET.bodyL / 2 - 0.14);
+  const legBL = mkLeg(-PET.bodyW / 2 + 0.07, -PET.bodyL / 2 + 0.12);
+  const legBR = mkLeg(PET.bodyW / 2 - 0.07, -PET.bodyL / 2 + 0.12);
+  box(petBody, 0.15, PET.bodyH * 0.8, 0.28, PET.body, -PET.bodyW / 2 - 0.02, bodyY - 0.04, -PET.bodyL / 2 + 0.1);
+  box(petBody, 0.15, PET.bodyH * 0.8, 0.28, PET.body, PET.bodyW / 2 + 0.02, bodyY - 0.04, -PET.bodyL / 2 + 0.1);
+
+  // 尾巴
+  const tailCol = PET.tailColor ?? PET.body;
+  const tailSegs = [];
+  {
+    let parent = petBody;
+    let pos = new THREE.Vector3(0, bodyY + 0.1, -PET.bodyL / 2 - 0.04);
+    const segCount =
+      PET.tail === "fluffy" ? 4 : PET.tail === "long" ? 4 : PET.tail === "curl" ? 4 : 1;
+    for (let i = 0; i < segCount; i++) {
+      const g = new THREE.Group();
+      g.position.copy(pos);
+      parent.add(g);
+      if (PET.tail === "fluffy") {
+        const s = 0.175 - i * 0.01;
+        box(g, s, s + 0.04, 0.24, tailCol, 0, 0.02, -0.1);
+        box(g, s + 0.05, s - 0.02, 0.18, tailCol, 0, 0.1, -0.1);
+        pos = new THREE.Vector3(0, 0.03, -0.2);
+      } else if (PET.tail === "long") {
+        const s = 0.11 - i * 0.012;
+        const c = PET.stripes && i % 2 === 1 ? PET.dark : tailCol;
+        box(g, s, s, 0.22, c, 0, 0, -0.09);
+        pos = new THREE.Vector3(0, 0.02, -0.18);
+      } else if (PET.tail === "curl") {
+        box(g, 0.15, 0.15, 0.2, i === 3 ? PET.belly : tailCol, 0, 0.03, -0.08);
+        box(g, 0.12, 0.1, 0.16, PET.belly, 0, -0.05, -0.08);
+        pos = new THREE.Vector3(0, 0.1, -0.13);
+      } else if (PET.tail === "round") {
+        box(g, 0.2, 0.2, 0.18, PET.belly, 0, 0, -0.08);
+        box(g, 0.14, 0.14, 0.12, PET.belly, 0, 0.08, -0.1);
+      } else {
+        box(g, 0.16, 0.14, 0.14, tailCol, 0, 0, -0.06);
+      }
+      tailSegs.push(g);
+      parent = g;
+    }
+  }
+
+  // 寵物配件
+  if (petAcc === "bow") {
+    const bow = new THREE.Group();
+    bow.position.set(HS * 0.34, 0.08 + HS * 0.5, 0.06);
+    petHead.add(bow);
+    const b1 = box(bow, 0.16, 0.12, 0.06, "#e2728a", -0.1, 0, 0);
+    b1.rotation.z = 0.4;
+    const b2 = box(bow, 0.16, 0.12, 0.06, "#e2728a", 0.1, 0, 0);
+    b2.rotation.z = -0.4;
+    box(bow, 0.09, 0.09, 0.08, "#f2c94c", 0, 0, 0.01);
+  } else if (petAcc === "crown") {
+    const crown = new THREE.Group();
+    crown.position.set(0, 0.08 + HS * 0.52, -0.02);
+    crown.rotation.z = 0.12;
+    petHead.add(crown);
+    box(crown, 0.3, 0.1, 0.3, "#f2c94c", 0, 0.05, 0);
+    for (const [cx, cz] of [[-0.11, -0.11], [0.11, -0.11], [-0.11, 0.11], [0.11, 0.11], [0, 0]] )
+      box(crown, 0.08, 0.14, 0.08, "#ffd94d", cx, 0.16, cz);
+    box(crown, 0.07, 0.07, 0.03, "#e2728a", 0, 0.05, 0.16);
+  } else if (petAcc === "scarf") {
+    const scarf = new THREE.Group();
+    scarf.position.set(0, PET.legLen + PET.bodyH - 0.14, PET.bodyL / 2 - 0.02);
+    petBody.add(scarf);
+    box(scarf, PET.bodyW + 0.12, 0.16, 0.3, "#c95d5d", 0, 0, 0);
+    box(scarf, PET.bodyW + 0.14, 0.06, 0.32, "#e8e0d0", 0, 0.06, 0);
+    box(scarf, 0.14, 0.34, 0.06, "#c95d5d", PET.bodyW / 2 - 0.04, -0.22, 0.14);
+    box(scarf, 0.14, 0.07, 0.06, "#e8e0d0", PET.bodyW / 2 - 0.04, -0.36, 0.14);
+  } else if (petAcc === "cape" || petAcc === "champcape") {
+    const gold = petAcc === "champcape";
+    const capeCol = gold ? "#f2c94c" : "#c93a4a";
+    const trimCol = gold ? "#fff3d6" : "#f2c94c";
+    // 披風：背後階梯垂下＋領口
+    box(petBody, PET.bodyW + 0.16, 0.14, 0.34, capeCol, 0, bodyY + PET.bodyH / 2 + 0.04, PET.bodyL / 2 - 0.22);
+    const drape1 = box(petBody, PET.bodyW + 0.14, 0.5, 0.07, capeCol, 0, bodyY + 0.08, -PET.bodyL / 2 - 0.1);
+    drape1.rotation.x = 0.22;
+    const drape2 = box(petBody, PET.bodyW + 0.2, 0.42, 0.07, capeCol, 0, bodyY - 0.22, -PET.bodyL / 2 - 0.2);
+    drape2.rotation.x = 0.3;
+    const drape3 = box(petBody, PET.bodyW + 0.2, 0.1, 0.07, trimCol, 0, bodyY - 0.42, -PET.bodyL / 2 - 0.26);
+    drape3.rotation.x = 0.3;
+    // 領口蝴蝶結／冠軍獎牌
+    if (gold) {
+      box(petBody, 0.07, 0.16, 0.04, "#c93a4a", -0.05, bodyY + 0.02, PET.bodyL / 2 + 0.1);
+      box(petBody, 0.07, 0.16, 0.04, "#5d8ac9", 0.05, bodyY + 0.02, PET.bodyL / 2 + 0.1);
+      box(petBody, 0.15, 0.15, 0.05, "#ffd94d", 0, bodyY - 0.12, PET.bodyL / 2 + 0.1);
+      box(petBody, 0.08, 0.08, 0.055, "#f2a93e", 0, bodyY - 0.12, PET.bodyL / 2 + 0.1);
+    } else {
+      box(petBody, 0.11, 0.11, 0.06, trimCol, 0, bodyY + 0.1, PET.bodyL / 2 + 0.08);
+    }
+  } else if (petAcc === "sweater") {
+    // 毛衣：包住身體＋條紋＋前腳袖口
+    box(petBody, PET.bodyW + 0.09, PET.bodyH + 0.07, PET.bodyL * 0.66, "#5da8a0", 0, bodyY, -0.04);
+    box(petBody, PET.bodyW + 0.11, PET.bodyH + 0.09, 0.1, "#f6e3d3", 0, bodyY, 0.1);
+    box(petBody, PET.bodyW + 0.11, PET.bodyH + 0.09, 0.1, "#e2728a", 0, bodyY, -0.16);
+    box(petBody, PET.bodyW + 0.12, 0.14, 0.2, "#4c9189", 0, bodyY + PET.bodyH / 2 - 0.02, PET.bodyL / 2 - 0.16);
+    for (const sx of [-1, 1])
+      box(petBody, 0.17, 0.2, 0.18, "#4c9189", (PET.bodyW / 2 - 0.08) * sx, PET.legLen + 0.02, PET.bodyL / 2 - 0.14);
+  } else if (petAcc === "sunglasses") {
+    const g = new THREE.Group();
+    g.position.set(0, 0.15, HS * 0.48);
+    petHead.add(g);
+    for (const sx of [-1, 1]) {
+      box(g, HS * 0.4, HS * 0.3, 0.04, "#22222a", HS * 0.27 * sx, 0, 0);
+      box(g, HS * 0.14, HS * 0.09, 0.045, "#8ec9ee", HS * 0.2 * sx, HS * 0.06, 0.004);
+      box(g, 0.04, 0.04, HS * 0.6, "#22222a", HS * 0.52 * sx, HS * 0.08, -HS * 0.28);
+    }
+    box(g, HS * 0.24, 0.05, 0.04, "#22222a", 0, HS * 0.08, 0);
+  }
+
+  // ── 像素人物 ──
+  const person = new THREE.Group();
+  person.position.set(posStore.person.x, 0, posStore.person.z);
+  scene.add(person);
+  const pBody = new THREE.Group();
+  person.add(pBody);
+  // 衣服配色（daily 用人物自己的顏色，其他套裝固定配色）
+  const OUT = (() => {
+    switch (OUTFIT) {
+      case "sport":
+        return { top: "#5da85f", topDark: "#4c8a4e", bottom: "#2e4a3a", shoes: "#f28c4b", skirt: false, sleeve: "none" };
+      case "suit":
+        return { top: "#3a3a42", topDark: "#2b2b33", bottom: "#2b2b33", shoes: "#5a4232", skirt: false, sleeve: "long" };
+      case "dress":
+        return { top: "#f4a7b9", topDark: "#e2728a", bottom: "#f9c9d6", shoes: "#e2728a", skirt: true, sleeve: "puff" };
+      case "pajama":
+        return { top: "#a8c8ec", topDark: "#8ab2dd", bottom: "#a8c8ec", shoes: "#f4a7b9", skirt: false, sleeve: "long" };
+      case "cat":
+        return { top: "#8a7a6b", topDark: "#756556", bottom: "#5a4a3a", shoes: "#f6e3d3", skirt: false, sleeve: "long" };
+      case "christmas":
+        return { top: "#c93a3a", topDark: "#a82e2e", bottom: "#2e4a3a", shoes: "#2b211c", skirt: false, sleeve: "long" };
+      case "champion":
+        return { top: "#f2c94c", topDark: "#d9a92e", bottom: "#8a5f1e", shoes: "#ffd94d", skirt: false, sleeve: "long" };
+      default:
+        return { top: PERSON.top, topDark: PERSON.topDark, bottom: PERSON.bottom, shoes: PERSON.shoes, skirt: !!PERSON.skirt, sleeve: "long" };
+    }
+  })();
+  const mkPLeg = (sx) => {
+    const g = new THREE.Group();
+    g.position.set(0.14 * sx, 0.64, 0);
+    pBody.add(g);
+    if (OUT.skirt) {
+      box(g, 0.17, 0.5, 0.19, PERSON.skin, 0, -0.27, 0);
+      box(g, 0.19, 0.14, 0.2, "#ffffff", 0, -0.48, 0); // 襪子
+    } else if (OUTFIT === "sport") {
+      box(g, 0.21, 0.24, 0.23, OUT.bottom, 0, -0.12, 0); // 短褲
+      box(g, 0.17, 0.34, 0.19, PERSON.skin, 0, -0.4, 0);
+      box(g, 0.19, 0.1, 0.2, "#ffffff", 0, -0.52, 0);
+    } else {
+      box(g, 0.19, 0.52, 0.21, OUT.bottom, 0, -0.27, 0);
+      if (OUTFIT === "pajama")
+        box(g, 0.2, 0.08, 0.22, "#ffffff", 0, -0.5, 0);
+    }
+    box(g, 0.2, 0.11, 0.3, "#f2f2f2", 0, -0.58, 0.045);
+    box(g, 0.2, 0.05, 0.3, OUT.shoes, 0, -0.63, 0.045);
+    return g;
+  };
+  const pLegL = mkPLeg(-1);
+  const pLegR = mkPLeg(1);
+  if (OUT.skirt) {
+    // 裙子（階梯梯形）
+    box(pBody, 0.56, 0.16, 0.38, OUT.bottom, 0, 0.72, 0);
+    box(pBody, 0.66, 0.16, 0.46, OUT.bottom, 0, 0.58, 0);
+    box(pBody, 0.7, 0.14, 0.5, OUTFIT === "dress" ? "#f9c9d6" : OUT.bottom, 0, 0.46, 0);
+    box(pBody, 0.72, 0.06, 0.52, "#ffffff", 0, 0.38, 0);
+  }
+  // 冠軍披風（背後）
+  if (OUTFIT === "champion") {
+    const cape1 = box(pBody, 0.62, 0.55, 0.07, "#c93a4a", 0, 0.92, -0.24);
+    cape1.rotation.x = 0.14;
+    const cape2 = box(pBody, 0.68, 0.45, 0.07, "#c93a4a", 0, 0.48, -0.32);
+    cape2.rotation.x = 0.22;
+    box(pBody, 0.68, 0.09, 0.07, "#ffd94d", 0, 0.28, -0.38);
+  }
+  box(pBody, 0.54, 0.54, 0.32, OUT.top, 0, 0.92, 0);
+  box(pBody, 0.56, 0.12, 0.34, OUT.topDark, 0, 0.68, 0);
+  box(pBody, 0.3, 0.1, 0.05, "#f6e3d3", 0, 1.16, 0.15);
+  // 各套衣服的胸前細節
+  if (OUTFIT === "daily") {
+    // 像素愛心
+    box(pBody, 0.09, 0.09, 0.03, "#e2728a", -0.07, 0.98, 0.17);
+    box(pBody, 0.09, 0.09, 0.03, "#e2728a", 0.07, 0.98, 0.17);
+    box(pBody, 0.16, 0.09, 0.03, "#e2728a", 0, 0.9, 0.17);
+    box(pBody, 0.08, 0.08, 0.03, "#e2728a", 0, 0.82, 0.17);
+  } else if (OUTFIT === "sport") {
+    box(pBody, 0.54, 0.1, 0.34, "#ffffff", 0, 1.08, 0); // 胸前白條
+    box(pBody, 0.1, 0.2, 0.03, "#ffffff", 0, 0.9, 0.17); // 號碼 1
+    box(pBody, 0.16, 0.06, 0.03, "#ffffff", 0, 0.79, 0.17);
+  } else if (OUTFIT === "suit") {
+    box(pBody, 0.24, 0.44, 0.04, "#ffffff", 0, 0.96, 0.16); // 襯衫
+    box(pBody, 0.09, 0.3, 0.045, "#c93a4a", 0, 0.94, 0.17); // 領帶
+    box(pBody, 0.11, 0.09, 0.045, "#a82e2e", 0, 1.12, 0.17);
+    const lapelL = box(pBody, 0.12, 0.34, 0.04, "#2b2b33", -0.17, 1.0, 0.16);
+    lapelL.rotation.z = 0.25;
+    const lapelR = box(pBody, 0.12, 0.34, 0.04, "#2b2b33", 0.17, 1.0, 0.16);
+    lapelR.rotation.z = -0.25;
+    box(pBody, 0.08, 0.08, 0.03, "#f2c94c", 0.19, 0.82, 0.17); // 口袋巾
+  } else if (OUTFIT === "dress") {
+    box(pBody, 0.56, 0.1, 0.34, "#e2728a", 0, 0.78, 0); // 腰帶
+    box(pBody, 0.13, 0.11, 0.05, "#c93a6b", -0.1, 1.02, 0.17); // 蝴蝶結
+    box(pBody, 0.13, 0.11, 0.05, "#c93a6b", 0.1, 1.02, 0.17);
+    box(pBody, 0.09, 0.09, 0.06, "#f2c94c", 0, 1.02, 0.17);
+    box(pBody, 0.4, 0.08, 0.04, "#ffffff", 0, 1.14, 0.16); // 蕾絲領
+  } else if (OUTFIT === "pajama") {
+    box(pBody, 0.06, 0.44, 0.03, "#ffffff", 0, 0.94, 0.17); // 門襟
+    for (let i = 0; i < 3; i++)
+      box(pBody, 0.05, 0.05, 0.035, "#5d8ac9", 0, 1.06 - i * 0.14, 0.175);
+    box(pBody, 0.13, 0.13, 0.03, "#ffd94d", -0.15, 0.92, 0.17); // 月亮
+    box(pBody, 0.1, 0.13, 0.035, "#a8c8ec", -0.11, 0.94, 0.17);
+    box(pBody, 0.06, 0.06, 0.03, "#ffffff", 0.16, 1.02, 0.17); // 星星
+    box(pBody, 0.06, 0.06, 0.03, "#ffffff", 0.18, 0.84, 0.17);
+  } else if (OUTFIT === "cat") {
+    box(pBody, 0.34, 0.2, 0.05, "#f6e3d3", 0, 0.82, 0.16); // 肚肚口袋
+    box(pBody, 0.1, 0.09, 0.03, "#e88ca0", 0, 1.02, 0.17); // 肉球
+    box(pBody, 0.05, 0.05, 0.03, "#e88ca0", -0.09, 1.1, 0.17);
+    box(pBody, 0.05, 0.05, 0.03, "#e88ca0", 0, 1.12, 0.17);
+    box(pBody, 0.05, 0.05, 0.03, "#e88ca0", 0.09, 1.1, 0.17);
+    box(pBody, 0.05, 0.22, 0.03, "#f6e3d3", -0.1, 1.08, 0.17); // 抽繩
+    box(pBody, 0.05, 0.22, 0.03, "#f6e3d3", 0.1, 1.08, 0.17);
+  } else if (OUTFIT === "christmas") {
+    box(pBody, 0.14, 0.54, 0.04, "#ffffff", 0, 0.92, 0.16); // 白毛邊
+    box(pBody, 0.56, 0.13, 0.35, "#2b211c", 0, 0.74, 0); // 腰帶
+    box(pBody, 0.16, 0.13, 0.04, "#f2c94c", 0, 0.74, 0.18); // 皮帶扣
+    box(pBody, 0.56, 0.1, 0.35, "#ffffff", 0, 0.62, 0);
+    box(pBody, 0.34, 0.09, 0.04, "#ffffff", 0, 1.16, 0.16);
+  } else if (OUTFIT === "champion") {
+    box(pBody, 0.54, 0.1, 0.34, "#fff3d6", 0, 1.1, 0);
+    box(pBody, 0.07, 0.18, 0.04, "#c93a4a", -0.05, 1.0, 0.17); // 獎牌帶
+    box(pBody, 0.07, 0.18, 0.04, "#5d8ac9", 0.05, 1.0, 0.17);
+    box(pBody, 0.18, 0.18, 0.05, "#ffd94d", 0, 0.86, 0.17); // 金牌
+    box(pBody, 0.1, 0.1, 0.055, "#f2a93e", 0, 0.86, 0.17);
+    box(pBody, 0.08, 0.08, 0.03, "#ffffff", -0.19, 1.0, 0.17);
+    box(pBody, 0.08, 0.08, 0.03, "#ffffff", 0.19, 1.0, 0.17);
+  }
+  const mkArm = (sx) => {
+    const g = new THREE.Group();
+    g.position.set(0.34 * sx, 1.12, 0);
+    pBody.add(g);
+    if (OUT.sleeve === "none") {
+      box(g, 0.19, 0.16, 0.21, OUT.top, 0.02 * sx, -0.06, 0); // 肩帶
+      box(g, 0.15, 0.36, 0.17, PERSON.skin, 0.02 * sx, -0.3, 0);
+    } else if (OUT.sleeve === "puff") {
+      box(g, 0.23, 0.2, 0.25, OUT.top, 0.03 * sx, -0.08, 0); // 泡泡袖
+      box(g, 0.15, 0.32, 0.17, PERSON.skin, 0.02 * sx, -0.34, 0);
+    } else {
+      box(g, 0.17, 0.46, 0.19, OUT.top, 0.02 * sx, -0.2, 0);
+      if (OUTFIT === "christmas" || OUTFIT === "champion" || OUTFIT === "pajama")
+        box(g, 0.19, 0.1, 0.21, "#ffffff", 0.02 * sx, -0.42, 0); // 袖口
+      if (OUTFIT === "cat")
+        box(g, 0.19, 0.12, 0.21, "#f6e3d3", 0.02 * sx, -0.42, 0); // 貓爪袖口
+    }
+    box(g, 0.15, 0.16, 0.16, PERSON.skin, 0.02 * sx, -0.5, 0);
+    g.rotation.z = 0.1 * sx;
+    return g;
+  };
+  const armL = mkArm(-1);
+  const armR = mkArm(1);
+  const pHead = new THREE.Group();
+  pHead.position.set(0, 1.2, 0);
+  pBody.add(pHead);
+  box(pHead, 0.58, 0.54, 0.52, PERSON.skin, 0, 0.27, 0);
+  box(pHead, 0.1, 0.16, 0.08, PERSON.skin, -0.32, 0.24, 0);
+  box(pHead, 0.1, 0.16, 0.08, PERSON.skin, 0.32, 0.24, 0);
+  // 髮型
+  const HAIR = HAIR_COLOR;
+  const fringe = () => {
+    box(pHead, 0.6, 0.16, 0.1, HAIR, 0, 0.46, 0.25);
+    box(pHead, 0.18, 0.12, 0.1, HAIR, -0.2, 0.36, 0.25);
+    box(pHead, 0.14, 0.12, 0.1, HAIR, 0.22, 0.36, 0.25);
+  };
+  if (HAIR_STYLE === "short") {
+    box(pHead, 0.64, 0.2, 0.58, HAIR, 0, 0.56, -0.02);
+    box(pHead, 0.64, 0.44, 0.14, HAIR, 0, 0.32, -0.26);
+    box(pHead, 0.13, 0.42, 0.5, HAIR, -0.3, 0.3, -0.02);
+    box(pHead, 0.13, 0.42, 0.5, HAIR, 0.3, 0.3, -0.02);
+    fringe();
+    box(pHead, 0.16, 0.14, 0.16, HAIR, 0.12, 0.72, -0.05);
+  } else if (HAIR_STYLE === "long") {
+    box(pHead, 0.64, 0.2, 0.58, HAIR, 0, 0.56, -0.02);
+    box(pHead, 0.62, 0.95, 0.16, HAIR, 0, 0.02, -0.28);
+    box(pHead, 0.15, 0.8, 0.34, HAIR, -0.31, 0.08, -0.05);
+    box(pHead, 0.15, 0.8, 0.34, HAIR, 0.31, 0.08, -0.05);
+    box(pHead, 0.14, 0.5, 0.12, HAIR, -0.3, 0.05, 0.2);
+    box(pHead, 0.14, 0.5, 0.12, HAIR, 0.3, 0.05, 0.2);
+    fringe();
+    box(pHead, 0.12, 0.12, 0.06, "#f2c94c", 0.26, 0.42, 0.26); // 髮夾
+  } else if (HAIR_STYLE === "ponytail") {
+    box(pHead, 0.64, 0.2, 0.58, HAIR, 0, 0.56, -0.02);
+    box(pHead, 0.64, 0.4, 0.14, HAIR, 0, 0.34, -0.26);
+    box(pHead, 0.13, 0.36, 0.5, HAIR, -0.3, 0.34, -0.02);
+    box(pHead, 0.13, 0.36, 0.5, HAIR, 0.3, 0.34, -0.02);
+    fringe();
+    box(pHead, 0.16, 0.16, 0.16, "#e2728a", 0, 0.68, -0.3); // 髮圈
+    const tail = new THREE.Group();
+    tail.position.set(0, 0.64, -0.34);
+    pHead.add(tail);
+    box(tail, 0.2, 0.34, 0.18, HAIR, 0, -0.14, -0.04);
+    box(tail, 0.17, 0.34, 0.16, HAIR, 0, -0.44, -0.1);
+    box(tail, 0.13, 0.26, 0.13, HAIR, 0, -0.7, -0.14);
+    tail.rotation.x = 0.18;
+  } else if (HAIR_STYLE === "curly") {
+    // 捲髮：一圈方塊雲
+    const curls = [
+      [0, 0.62, 0, 0.66], [-0.24, 0.58, 0.14, 0.3], [0.24, 0.58, 0.14, 0.3],
+      [-0.3, 0.44, 0.1, 0.28], [0.3, 0.44, 0.1, 0.28], [0, 0.56, 0.26, 0.4],
+      [-0.18, 0.5, 0.28, 0.26], [0.18, 0.5, 0.28, 0.26],
+      [-0.32, 0.3, -0.1, 0.26], [0.32, 0.3, -0.1, 0.26],
+      [0, 0.44, -0.28, 0.56], [-0.2, 0.72, -0.1, 0.3], [0.16, 0.74, 0.06, 0.28],
+    ];
+    for (const [cx, cy, cz, cs] of curls)
+      box(pHead, cs, cs * 0.72, cs * 0.8, HAIR, cx, cy, cz);
+  } else if (HAIR_STYLE === "twintail") {
+    box(pHead, 0.64, 0.2, 0.58, HAIR, 0, 0.56, -0.02);
+    box(pHead, 0.64, 0.4, 0.14, HAIR, 0, 0.34, -0.26);
+    fringe();
+    for (const sx of [-1, 1]) {
+      box(pHead, 0.15, 0.15, 0.15, "#e2728a", 0.34 * sx, 0.52, -0.02);
+      const t = new THREE.Group();
+      t.position.set(0.36 * sx, 0.48, -0.02);
+      pHead.add(t);
+      box(t, 0.19, 0.36, 0.19, HAIR, 0.03 * sx, -0.16, 0);
+      box(t, 0.16, 0.36, 0.16, HAIR, 0.06 * sx, -0.48, 0);
+      box(t, 0.12, 0.24, 0.12, HAIR, 0.08 * sx, -0.74, 0);
+      t.rotation.z = 0.12 * sx;
+    }
+  } else if (HAIR_STYLE === "bob") {
+    // 妹妹頭：齊瀏海＋兩側垂到下巴
+    box(pHead, 0.66, 0.22, 0.6, HAIR, 0, 0.56, -0.02);
+    box(pHead, 0.62, 0.62, 0.15, HAIR, 0, 0.22, -0.27);
+    box(pHead, 0.16, 0.66, 0.52, HAIR, -0.31, 0.2, -0.02);
+    box(pHead, 0.16, 0.66, 0.52, HAIR, 0.31, 0.2, -0.02);
+    box(pHead, 0.6, 0.2, 0.1, HAIR, 0, 0.44, 0.25); // 齊瀏海
+    box(pHead, 0.14, 0.1, 0.06, "#e2728a", 0.24, 0.5, 0.27); // 小髮夾
+  } else if (HAIR_STYLE === "spiky") {
+    // 刺蝟頭：往上衝的尖刺
+    box(pHead, 0.64, 0.18, 0.58, HAIR, 0, 0.54, -0.02);
+    box(pHead, 0.64, 0.36, 0.14, HAIR, 0, 0.36, -0.26);
+    box(pHead, 0.12, 0.3, 0.46, HAIR, -0.3, 0.38, -0.02);
+    box(pHead, 0.12, 0.3, 0.46, HAIR, 0.3, 0.38, -0.02);
+    const spikes = [
+      [0, 0.78, 0.1, 0.34], [-0.2, 0.72, 0.14, 0.28], [0.2, 0.72, 0.14, 0.28],
+      [-0.12, 0.8, -0.14, 0.32], [0.14, 0.82, -0.12, 0.34], [0, 0.7, 0.26, 0.24],
+      [-0.28, 0.64, -0.08, 0.24], [0.28, 0.64, -0.08, 0.24],
+    ];
+    for (const [sx2, sy, sz, sh] of spikes) {
+      const spike = box(pHead, 0.16, sh, 0.16, HAIR, sx2, sy, sz);
+      spike.rotation.z = -sx2 * 0.7;
+      spike.rotation.x = sz * 0.5;
+      box(pHead, 0.09, 0.12, 0.09, HAIR, sx2 * 1.15, sy + sh / 2 + 0.03, sz * 1.1);
+    }
+    box(pHead, 0.6, 0.12, 0.1, HAIR, 0, 0.48, 0.25);
+  } else {
+    // bun 丸子頭
+    box(pHead, 0.64, 0.18, 0.58, HAIR, 0, 0.55, -0.02);
+    box(pHead, 0.64, 0.36, 0.14, HAIR, 0, 0.36, -0.26);
+    box(pHead, 0.13, 0.32, 0.5, HAIR, -0.3, 0.36, -0.02);
+    box(pHead, 0.13, 0.32, 0.5, HAIR, 0.3, 0.36, -0.02);
+    fringe();
+    box(pHead, 0.3, 0.26, 0.3, HAIR, 0, 0.76, -0.1);
+    box(pHead, 0.2, 0.16, 0.2, HAIR, 0, 0.92, -0.1);
+    box(pHead, 0.07, 0.3, 0.07, "#c95d5d", 0.14, 0.84, -0.1); // 髮簪
+    box(pHead, 0.11, 0.11, 0.11, "#f2c94c", 0.14, 1.0, -0.1);
+  }
+  // 貓咪連帽衣的帽子（垂在頭後）／運動髮帶
+  if (OUTFIT === "cat") {
+    box(pHead, 0.66, 0.5, 0.16, "#8a7a6b", 0, 0.34, -0.34);
+    box(pHead, 0.56, 0.34, 0.12, "#756556", 0, 0.05, -0.36);
+    for (const sx of [-1, 1]) {
+      box(pHead, 0.17, 0.14, 0.09, "#8a7a6b", 0.22 * sx, 0.64, -0.3);
+      box(pHead, 0.11, 0.12, 0.08, "#8a7a6b", 0.24 * sx, 0.76, -0.3);
+      box(pHead, 0.07, 0.09, 0.03, "#e88ca0", 0.23 * sx, 0.68, -0.25);
+    }
+  }
+  if (OUTFIT === "sport") {
+    box(pHead, 0.62, 0.11, 0.56, "#f28c4b", 0, 0.47, 0);
+    box(pHead, 0.62, 0.05, 0.56, "#ffffff", 0, 0.42, 0);
+  }
+  // 臉（8 種表情）
+  const mkPEye = (sx) => {
+    const g = new THREE.Group();
+    g.position.set(0.15 * sx, 0.27, 0.27);
+    pHead.add(g);
+    if (FACE === "happy") {
+      // 笑眼 ^^
+      const a = box(g, 0.09, 0.035, 0.03, "#2b211c", -0.04, 0.01, 0);
+      a.rotation.z = 0.55;
+      const b = box(g, 0.09, 0.035, 0.03, "#2b211c", 0.04, 0.01, 0);
+      b.rotation.z = -0.55;
+    } else if (FACE === "sleepy" || (FACE === "wink" && sx < 0)) {
+      box(g, 0.11, 0.035, 0.03, "#2b211c", 0, -0.01, 0); // 閉眼線
+      if (FACE === "sleepy")
+        box(g, 0.04, 0.03, 0.03, "#2b211c", 0.05 * sx, -0.045, 0);
+    } else if (FACE === "star") {
+      box(g, 0.05, 0.15, 0.03, "#f2a93e", 0, 0, 0);
+      box(g, 0.13, 0.05, 0.03, "#f2a93e", 0, 0.01, 0);
+      box(g, 0.05, 0.05, 0.035, "#ffd94d", 0, 0.01, 0.004);
+    } else {
+      box(g, 0.08, 0.12, 0.03, "#2b211c", 0, 0, 0);
+      box(g, 0.03, 0.04, 0.035, "#ffffff", 0.015 * sx, 0.03, 0.004);
+      if (FACE === "blush") {
+        // 睫毛
+        const lash = box(g, 0.07, 0.03, 0.03, "#2b211c", 0.05 * sx, 0.07, 0);
+        lash.rotation.z = -0.4 * sx;
+      }
+    }
+    return g;
+  };
+  const pEyeL = mkPEye(-1);
+  const pEyeR = mkPEye(1);
+  // 腮紅（依臉型大小不同）
+  const blushSize =
+    FACE === "blush" ? 0.17 : FACE === "happy" || FACE === "catmouth" ? 0.14 : 0.11;
+  const blushCol = FACE === "blush" ? "#f28ca8" : "#f4a7b9";
+  box(pHead, blushSize, 0.07, 0.02, blushCol, -0.22, 0.14, 0.27);
+  box(pHead, blushSize, 0.07, 0.02, blushCol, 0.22, 0.14, 0.27);
+  if (FACE === "freckles") {
+    for (const [fx, fy] of [
+      [-0.2, 0.18], [-0.13, 0.15], [-0.06, 0.18], [0.06, 0.18],
+      [0.13, 0.15], [0.2, 0.18], [-0.16, 0.11], [0.16, 0.11],
+    ] )
+      box(pHead, 0.028, 0.028, 0.02, "#c98a5a", fx, fy, 0.272);
+  }
+  box(pHead, 0.05, 0.07, 0.03, "#f0b98f", 0, 0.18, 0.27); // 鼻子
+  // 嘴巴（依臉型）
+  if (FACE === "happy" || FACE === "star") {
+    box(pHead, 0.16, 0.11, 0.02, "#8a3a3a", 0, 0.06, 0.27); // 張嘴笑
+    box(pHead, 0.1, 0.05, 0.022, "#f28ca8", 0, 0.03, 0.27);
+    box(pHead, 0.16, 0.035, 0.022, "#ffffff", 0, 0.105, 0.27);
+  } else if (FACE === "catmouth") {
+    // 貓嘴 ω
+    box(pHead, 0.07, 0.035, 0.02, "#b85c5c", -0.045, 0.07, 0.27);
+    box(pHead, 0.07, 0.035, 0.02, "#b85c5c", 0.045, 0.07, 0.27);
+    box(pHead, 0.035, 0.05, 0.02, "#b85c5c", -0.085, 0.09, 0.27);
+    box(pHead, 0.035, 0.05, 0.02, "#b85c5c", 0.085, 0.09, 0.27);
+    box(pHead, 0.035, 0.05, 0.02, "#b85c5c", 0, 0.095, 0.27);
+  } else if (FACE === "sleepy") {
+    box(pHead, 0.07, 0.08, 0.02, "#b85c5c", 0, 0.06, 0.27); // 小 o 嘴
+    box(pHead, 0.04, 0.05, 0.022, "#8a3a3a", 0, 0.06, 0.27);
+  } else if (FACE === "freckles") {
+    box(pHead, 0.18, 0.07, 0.02, "#ffffff", 0, 0.07, 0.27); // 露齒笑
+    box(pHead, 0.02, 0.07, 0.022, "#d8cfc2", 0, 0.07, 0.27);
+    box(pHead, 0.18, 0.03, 0.02, "#b85c5c", 0, 0.115, 0.27);
+  } else if (FACE === "wink") {
+    const smirk = box(pHead, 0.13, 0.04, 0.02, "#b85c5c", 0.02, 0.07, 0.27);
+    smirk.rotation.z = 0.18;
+    box(pHead, 0.04, 0.05, 0.02, "#b85c5c", 0.09, 0.09, 0.27);
+  } else {
+    box(pHead, 0.14, 0.04, 0.02, "#b85c5c", 0, 0.08, 0.27);
+    box(pHead, 0.04, 0.05, 0.02, "#b85c5c", -0.08, 0.1, 0.27);
+    box(pHead, 0.04, 0.05, 0.02, "#b85c5c", 0.08, 0.1, 0.27);
+  }
+
+  // 帽子
+  if (hat === "cap") {
+    const g = new THREE.Group();
+    g.position.set(0, 0.6, 0.02);
+    g.rotation.x = -0.06;
+    pHead.add(g);
+    box(g, 0.62, 0.16, 0.58, "#5d8ac9", 0, 0.06, -0.02);
+    box(g, 0.5, 0.14, 0.46, "#4a74ad", 0, 0.18, -0.04);
+    box(g, 0.14, 0.08, 0.14, "#f2c94c", 0, 0.28, -0.04);
+    box(g, 0.52, 0.06, 0.34, "#4a74ad", 0, 0.0, 0.42); // 帽簷
+    box(g, 0.2, 0.1, 0.03, "#ffffff", 0, 0.08, 0.28);
+  } else if (hat === "beanie") {
+    const g = new THREE.Group();
+    g.position.set(0, 0.58, -0.02);
+    pHead.add(g);
+    box(g, 0.66, 0.16, 0.6, "#e2728a", 0, 0.02, 0);
+    box(g, 0.6, 0.2, 0.54, "#ef8ba3", 0, 0.18, 0);
+    box(g, 0.44, 0.16, 0.4, "#e2728a", 0, 0.34, 0);
+    box(g, 0.2, 0.18, 0.2, "#ffffff", 0, 0.5, 0); // 毛球
+    box(g, 0.14, 0.12, 0.14, "#f6e3d3", 0.08, 0.44, 0.06);
+  } else if (hat === "crown") {
+    const g = new THREE.Group();
+    g.position.set(0, 0.66, -0.02);
+    g.rotation.z = 0.08;
+    pHead.add(g);
+    box(g, 0.52, 0.16, 0.5, "#f2c94c", 0, 0.06, 0);
+    for (const [cx, cz] of [[-0.2, -0.19], [0.2, -0.19], [-0.2, 0.19], [0.2, 0.19], [0, 0.2], [0, -0.2]] )
+      box(g, 0.12, 0.22, 0.12, "#ffd94d", cx, 0.24, cz);
+    box(g, 0.1, 0.1, 0.04, "#e2728a", 0, 0.06, 0.26);
+    box(g, 0.08, 0.08, 0.04, "#5d8ac9", -0.17, 0.06, 0.26);
+    box(g, 0.08, 0.08, 0.04, "#5da85f", 0.17, 0.06, 0.26);
+  } else if (hat === "catears") {
+    const g = new THREE.Group();
+    g.position.set(0, 0.6, 0.04);
+    pHead.add(g);
+    box(g, 0.56, 0.07, 0.3, "#4a3a2a", 0, 0, 0);
+    for (const sx of [-1, 1]) {
+      const e = new THREE.Group();
+      e.position.set(0.2 * sx, 0.02, 0);
+      e.rotation.z = -0.16 * sx;
+      g.add(e);
+      box(e, 0.18, 0.14, 0.08, "#4a3a2a", 0, 0.07, 0);
+      box(e, 0.12, 0.14, 0.07, "#4a3a2a", 0.02 * sx, 0.2, 0);
+      box(e, 0.08, 0.1, 0.03, PINK, 0.01 * sx, 0.12, 0.04);
+    }
+  }
+  // 眼鏡
+  if (glasses === "round") {
+    const g = new THREE.Group();
+    g.position.set(0, 0.27, 0.3);
+    pHead.add(g);
+    for (const sx of [-1, 1]) {
+      box(g, 0.2, 0.04, 0.03, "#4a3a2a", 0.15 * sx, 0.1, 0);
+      box(g, 0.2, 0.04, 0.03, "#4a3a2a", 0.15 * sx, -0.1, 0);
+      box(g, 0.04, 0.24, 0.03, "#4a3a2a", 0.15 * sx - 0.1, 0, 0);
+      box(g, 0.04, 0.24, 0.03, "#4a3a2a", 0.15 * sx + 0.1, 0, 0);
+      box(g, 0.04, 0.04, 0.3, "#4a3a2a", 0.27 * sx, 0.06, -0.14);
+    }
+    box(g, 0.12, 0.04, 0.03, "#4a3a2a", 0, 0.05, 0);
+  } else if (glasses === "sun") {
+    const g = new THREE.Group();
+    g.position.set(0, 0.27, 0.3);
+    pHead.add(g);
+    for (const sx of [-1, 1]) {
+      box(g, 0.22, 0.17, 0.04, "#22222a", 0.15 * sx, 0, 0);
+      box(g, 0.07, 0.05, 0.045, "#8ec9ee", 0.11 * sx, 0.04, 0.004);
+      box(g, 0.04, 0.04, 0.3, "#22222a", 0.28 * sx, 0.05, -0.14);
+    }
+    box(g, 0.14, 0.05, 0.04, "#22222a", 0, 0.05, 0);
+  } else if (glasses === "heart") {
+    const g = new THREE.Group();
+    g.position.set(0, 0.27, 0.3);
+    pHead.add(g);
+    for (const sx of [-1, 1]) {
+      box(g, 0.09, 0.09, 0.035, "#f27d9b", 0.15 * sx - 0.055, 0.06, 0);
+      box(g, 0.09, 0.09, 0.035, "#f27d9b", 0.15 * sx + 0.055, 0.06, 0);
+      box(g, 0.2, 0.1, 0.035, "#f27d9b", 0.15 * sx, -0.01, 0);
+      box(g, 0.1, 0.09, 0.035, "#f27d9b", 0.15 * sx, -0.1, 0);
+      box(g, 0.04, 0.04, 0.3, "#f27d9b", 0.28 * sx, 0.06, -0.14);
+    }
+    box(g, 0.12, 0.04, 0.035, "#f27d9b", 0, 0.05, 0);
+  }
+
+  pet.traverse((o) => (o.userData.who = "pet"));
+  person.traverse((o) => (o.userData.who = "person"));
+
+  // 愛心粒子
+  const heartTex = pixelTex(32, (g) => {
+    g.fillStyle = "#f27d9b";
+    const rows = [
+      "01100110", "11111111", "11111111",
+      "01111110", "00111100", "00011000",
+    ];
+    rows.forEach((row, y) => {
+      [...row].forEach((ch, x) => {
+        if (ch === "1") g.fillRect(x * 4, y * 4 + 4, 4, 4);
+      });
+    });
+  });
+  const hearts = [];
+  const spawnHearts = (pos, n) => {
+    for (let i = 0; i < n; i++) {
+      const s = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: heartTex,
+          transparent: true,
+          depthWrite: false,
+        }),
+      );
+      const sc = rand(0.14, 0.24);
+      s.scale.set(sc, sc, 1);
+      s.position.copy(pos).add(
+        new THREE.Vector3(rand(-0.25, 0.25), rand(0, 0.2), rand(-0.1, 0.2)),
+      );
+      scene.add(s);
+      hearts.push({ s, life: 0, vx: rand(-0.15, 0.15) });
+    }
+  };
+
+  // ── 家具互動點 ──
+  const usePoints = [
+    { kind: "tree", label: "貓跳台", x: -1.55, z: -1.25, face: Math.atan2(-2.83 + 1.55, -2.33 + 1.25), msg: `${PET.name}跳上跳台，居高臨下看著大家。` },
+    { kind: "drink", label: "飲水機", x: 2.45, z: 0.15, face: Math.PI / 2, msg: `${PET.name}在飲水機前小口小口喝水。` },
+    { kind: "eat", label: "飼料盆", x: 2.7, z: 1.95, face: Math.PI, msg: `${PET.name}低頭吃飼料，吃得津津有味。` },
+    { kind: "scratch", label: "抓柱", x: -2.45, z: -0.55, face: -Math.PI / 2, msg: `${PET.name}伸出爪子抓抓柱，磨磨指甲。` },
+    { kind: "bed", label: "寵物窩", x: -2.8, z: 1.85, face: 0.4, msg: `${PET.name}窩進小窩裡，準備睡一下。` },
+    { kind: "watch", label: "電視", x: 2.15, z: -0.75, face: Math.atan2(3.18 - 2.15, -1.35 + 0.75), msg: `${PET.name}坐好盯著電視裡的像素魚。` },
+    { kind: "play", label: "毛線球", x: 1.15, z: 1.85, face: Math.PI / 2, msg: `${PET.name}用爪子撥弄毛線球，玩得不亦樂乎。` },
+    { kind: "tunnel", label: "隧道", x: -1.95, z: 2.4, face: Math.PI / 2, msg: `${PET.name}鑽進隧道，從另一頭探出頭來。` },
+  ];
+
+  // ── 行為狀態 ──
+  const C = {
+    mode: "idle" ,
+    yaw: posStore.pet.yaw,
+    target: { x: pet.position.x, z: pet.position.z },
+    timer: 2.5,
+    gait: 0,
+    sitAmt: 0,
+    lieAmt: 0,
+    headPitch: 0,
+    pawAmt: 0,
+    wagBoost: 0,
+    tailUp: 0,
+    baseY: 0,
+    jumpT: -1,
+    jumpDur: 0.62,
+    jumpFrom: new THREE.Vector3(),
+    jumpTo: new THREE.Vector3(),
+    afterJump: null,
+    blinkT: rand(1.5, 3.5),
+    blink: 0,
+    earT: rand(2, 5),
+    earTwitch: 0,
+    happy: 0,
+    use: null ,
+    useT: 0,
+  };
+  const P = {
+    mode: "idle" ,
+    yaw: posStore.person.yaw,
+    target: { x: person.position.x, z: person.position.z },
+    timer: 5,
+    gait: 0,
+    waveT: 0,
+    crouch: 0,
+    petT: 0,
+    blinkT: rand(2, 4),
+    blink: 0,
+    afterWalk: null,
+  };
+  let busy = false;
+
+  const petWalkTo = (x, z) => {
+    C.target = { x, z };
+    C.mode = "walk";
+    C.use = null;
+  };
+  const personWalkTo = (x, z, after) => {
+    P.target = { x, z };
+    P.mode = "walk";
+    P.afterWalk = after ?? null;
+  };
+  const startJump = (to, after) => {
+    C.jumpFrom.copy(pet.position);
+    C.jumpTo.copy(to);
+    const dist = C.jumpFrom.distanceTo(to);
+    C.jumpDur = clamp(0.45 + dist * 0.22, 0.5, 0.95);
+    C.jumpT = 0;
+    C.mode = "jump";
+    C.afterJump = after ?? null;
+  };
+  const goUse = (u) => {
+    if (C.baseY > 0.1) {
+      // 先跳下跳台再去
+      startJump(new THREE.Vector3(-1.55, 0, -1.25), () => goUse(u));
+      return;
+    }
+    C.use = u;
+    C.target = { x: u.x, z: u.z };
+    C.mode = "goUse";
+    setStatus(`${PET.name}往${u.label}走過去……`);
+  };
+  const arriveUse = () => {
+    const u = C.use;
+    if (!u) {
+      C.mode = "idle";
+      C.timer = rand(2.5, 5);
+      return;
+    }
+    if (u.kind === "tree") {
+      startJump(new THREE.Vector3(-2.83, 1.25, -2.33), () => {
+        C.mode = "use";
+        C.useT = 0;
+        C.yaw = 0.65;
+        setStatus(u.msg);
+        showBubble(`${PET.sound}～高處的風景真好。`, 3000);
+      });
+      return;
+    }
+    if (u.kind === "tunnel") {
+      C.mode = "tunnel";
+      C.target = { x: 0.3, z: 2.4 };
+      setStatus(u.msg);
+      return;
+    }
+    C.mode = "use";
+    C.useT = 0;
+    setStatus(u.msg);
+    if (u.kind === "bed") showBubble(`${PET.sound}……（打哈欠）`, 3200);
+    if (u.kind === "play") showBubble(`${PET.sound}！抓到你了！`, 2600);
+    if (u.kind === "watch") showBubble("（盯——）", 2600);
+  };
+  const endUse = () => {
+    const u = C.use;
+    C.use = null;
+    if (u?.kind === "tree" && C.baseY > 0.1) {
+      startJump(new THREE.Vector3(-1.55, 0, -1.25), () => {
+        C.mode = "idle";
+        C.timer = rand(2.5, 5);
+        setStatus(`${PET.name}從跳台跳下來了。`);
+      });
+      return;
+    }
+    C.mode = Math.random() < 0.4 ? "sit" : "idle";
+    C.timer = rand(2.5, 5.5);
+  };
+
+  const startPet = () => {
+    if (busy) return;
+    if (C.baseY > 0.1 || C.mode === "jump") {
+      // 在跳台上先跳下來
+      if (C.mode !== "jump") {
+        setStatus(`${PET.name}從跳台跳下來找${PERSON.name}。`);
+        C.use = null;
+        startJump(new THREE.Vector3(-1.55, 0, -1.25), () => startPet());
+      }
+      return;
+    }
+    busy = true;
+    C.use = null;
+    setStatus(`${PERSON.name}走過去，蹲下來摸摸${PET.name}……`);
+    const side = Math.atan2(
+      person.position.x - pet.position.x,
+      person.position.z - pet.position.z,
+    );
+    const px = clamp(pet.position.x + Math.sin(side) * 0.95, -2.8, 2.8);
+    const pz = clamp(pet.position.z + Math.cos(side) * 0.95, -2.2, 2.45);
+    C.mode = "sit";
+    P.mode = "toPet";
+    P.target = { x: px, z: pz };
+    P.afterWalk = () => {
+      P.mode = "pet";
+      P.petT = 0;
+      C.mode = "pet";
+      showBubble(`${PET.sound}～～（閉上眼睛蹭蹭）`, 4200);
+      setStatus(`${PET.name}閉著眼睛往手裡蹭，尾巴搖呀搖。`);
+      spawnHearts(petHead.getWorldPosition(new THREE.Vector3()), 5);
+    };
+  };
+
+  const api = {
+    petWalk: () => {
+      if (busy || C.mode === "jump") return;
+      if (C.baseY > 0.1) {
+        C.use = null;
+        startJump(new THREE.Vector3(-1.55, 0, -1.25), () => {
+          const p = freePoint();
+          petWalkTo(p.x, p.z);
+        });
+        return;
+      }
+      const p = freePoint();
+      petWalkTo(p.x, p.z);
+      setStatus(`${PET.name}邁著小短腿去散步了。`);
+    },
+    petJump: () => {
+      if (busy || C.mode === "jump") return;
+      C.use = null;
+      const a = rand(0, Math.PI * 2);
+      const to = new THREE.Vector3(
+        clamp(pet.position.x + Math.sin(a) * rand(0.7, 1.1), -2.8, 2.8),
+        0,
+        clamp(pet.position.z + Math.cos(a) * rand(0.7, 1.1), -2.2, 2.45),
+      );
+      startJump(to, () => {
+        C.mode = "idle";
+        C.timer = rand(2, 4.5);
+        setStatus(`落地！${PET.name}若無其事地舔舔腳。`);
+      });
+      setStatus(`跳！${PET.name}騰空了。`);
+      showBubble(`${PET.sound}！`, 1400);
+    },
+    petSit: () => {
+      if (busy || C.mode === "jump") return;
+      if (C.mode === "sit" || C.mode === "use") {
+        if (C.baseY > 0.1) {
+          endUse();
+          return;
+        }
+        C.use = null;
+        C.mode = "idle";
+        C.timer = rand(3, 6);
+        setStatus(`${PET.name}站起來了。`);
+      } else {
+        C.use = null;
+        C.mode = "sit";
+        setStatus(`${PET.name}坐好了，乖乖看著你。`);
+      }
+    },
+    petWag: () => {
+      if (busy) return;
+      C.wagBoost = 1;
+      if (C.mode === "walk" || C.mode === "goUse") {
+        C.mode = "idle";
+        C.use = null;
+        C.timer = rand(2.5, 5);
+      }
+      showBubble(pick(PET.lines));
+      setStatus(`${PET.name}開心地搖尾巴跟你打招呼。`);
+      spawnHearts(petHead.getWorldPosition(new THREE.Vector3()), 2);
+    },
+    petPlay: () => {
+      if (busy || C.mode === "jump") return;
+      goUse(pick(usePoints));
+    },
+    personWave: () => {
+      if (busy) return;
+      P.mode = "wave";
+      P.waveT = 0;
+      showBubble(pick(PERSON.lines));
+      setStatus(`${PERSON.name}揮揮手跟你打招呼。`);
+    },
+    personWalk: () => {
+      if (busy) return;
+      const p = freePoint();
+      personWalkTo(p.x, p.z);
+      setStatus(`${PERSON.name}在小屋裡走走逛逛。`);
+    },
+    petPet: startPet,
+    together: () => {
+      if (busy || C.mode === "jump") return;
+      const begin = () => {
+        busy = true;
+        C.use = null;
+        setStatus("兩個一起走到小屋中間……");
+        petWalkTo(-0.45, 0.95);
+        personWalkTo(0.55, 0.8, () => {
+          P.mode = "wave";
+          P.waveT = 0;
+          C.mode = "sit";
+          C.wagBoost = 1;
+          showBubble(`${PET.sound}～我們是像素好朋友！`, 4000);
+          setStatus(`一起看鏡頭：${PERSON.name}揮手，${PET.name}坐好搖尾巴。`);
+          spawnHearts(petHead.getWorldPosition(new THREE.Vector3()), 4);
+          window.setTimeout(() => {
+            busy = false;
+            C.timer = rand(3, 5);
+            P.timer = rand(5, 8);
+          }, 3600);
+        });
+      };
+      if (C.baseY > 0.1) {
+        C.use = null;
+        startJump(new THREE.Vector3(-1.55, 0, -1.25), begin);
+      } else begin();
+    },
+    resetView: () => {
+      cam.yaw = 0.52;
+      cam.pitch = 0.4;
+      cam.dist = fitDist();
+    },
+  };
+
+  // ── 相機操作＋點選 ──
+  const el = renderer.domElement;
+  const pointers = new Map();
+  let downAt = 0;
+  let downPos = { x: 0, y: 0 };
+  let pinchDist = 0;
+  const onDown = (e) => {
+    el.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      downAt = performance.now();
+      downPos = { x: e.clientX, y: e.clientY };
+    }
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      if (a && b) pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+    }
+  };
+  const onMove = (e) => {
+    const prev = pointers.get(e.pointerId);
+    if (!prev) return;
+    const dx = e.clientX - prev.x;
+    const dy = e.clientY - prev.y;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      cam.yaw -= dx * 0.005;
+      cam.pitch = clamp(cam.pitch + dy * 0.004, 0.12, 1.15);
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      if (a && b) {
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinchDist > 0)
+          cam.dist = clamp(cam.dist * (pinchDist / d), 4.2, 13);
+        pinchDist = d;
+      }
+    }
+  };
+  const raycaster = new THREE.Raycaster();
+  const onUp = (e) => {
+    const wasTap =
+      pointers.size === 1 &&
+      performance.now() - downAt < 350 &&
+      Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) < 8;
+    pointers.delete(e.pointerId);
+    if (!wasTap) return;
+    const rect = el.getBoundingClientRect();
+    const ndc = new THREE.Vector2(
+      ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      -((e.clientY - rect.top) / rect.height) * 2 + 1,
+    );
+    raycaster.setFromCamera(ndc, camera);
+    const hits = raycaster.intersectObjects([pet, person], true);
+    const who = hits[0]?.object.userData.who ;
+    if (who === "pet" && !busy && C.mode !== "jump") {
+      C.wagBoost = 1;
+      if (C.baseY <= 0.1) {
+        C.use = null;
+        C.mode = "sit";
+      }
+      showBubble(pick(PET.lines));
+      setStatus(`點到${PET.name}了，坐好搖尾巴看你。`);
+      spawnHearts(petHead.getWorldPosition(new THREE.Vector3()), 3);
+    } else if (who === "person" && !busy) {
+      P.mode = "wave";
+      P.waveT = 0;
+      showBubble(pick(PERSON.lines));
+      setStatus(`點到${PERSON.name}，揮手跟你打招呼。`);
+    }
+  };
+  const onWheel = (e) => {
+    e.preventDefault();
+    cam.dist = clamp(cam.dist * (e.deltaY > 0 ? 1.08 : 0.93), 4.2, 13);
+  };
+  el.addEventListener("pointerdown", onDown);
+  el.addEventListener("pointermove", onMove);
+  el.addEventListener("pointerup", onUp);
+  el.addEventListener("pointercancel", onUp);
+  el.addEventListener("wheel", onWheel, { passive: false });
+
+  const fitDist = () => {
+    const w = mount.clientWidth || 1;
+    const h = mount.clientHeight || 1;
+    const a = w / h;
+    // 滿版直式（按鈕收起時）拉遠一點，房間兩側不要被裁太多
+    return a < 0.55 ? 10.8 : a < 0.8 ? 10.0 : a < 1.2 ? 9.2 : 8.0;
+  };
+  let lastFit = fitDist();
+  cam.dist = lastFit;
+  const resize = () => {
+    const w = mount.clientWidth || 1;
+    const h = mount.clientHeight || 1;
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    // 收起/展開按鈕會改變場景比例：距離等比調整，保留使用者自己的縮放
+    const f = fitDist();
+    if (f !== lastFit) {
+      cam.dist = clamp(cam.dist * (f / lastFit), 4.2, 14);
+      lastFit = f;
+    }
+  };
+  resize();
+  const ro = new ResizeObserver(resize);
+  ro.observe(mount);
+
+  // ── 動畫 ──
+  const clock = new THREE.Clock();
+  let raf = 0;
+  let disposed = false;
+  let heartT = 0;
+
+  const moveToward = (
+    obj,
+    target,
+    speed,
+    dt,
+    curYaw,
+    avoid = true,
+  ) => {
+    const dx = target.x - obj.position.x;
+    const dz = target.z - obj.position.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist < 0.1) return { yaw: curYaw, arrived: true, moving: 0 };
+    const want = Math.atan2(dx, dz);
+    const yaw = lerpAngle(curYaw, want, clamp(dt * 7, 0, 1));
+    let vx = Math.sin(yaw);
+    let vz = Math.cos(yaw);
+    if (avoid) {
+      for (const o of obstacles) {
+        // 目標就在障礙旁邊（家具站位）時不要把自己推開
+        if (Math.hypot(target.x - o.x, target.z - o.z) < o.r + 0.35) continue;
+        const ox = obj.position.x + vx * 0.55 - o.x;
+        const oz = obj.position.z + vz * 0.55 - o.z;
+        const od = Math.hypot(ox, oz);
+        if (od < o.r) {
+          const push = (o.r - od) * 2.2;
+          vx += (ox / (od || 1)) * push;
+          vz += (oz / (od || 1)) * push;
+        }
+      }
+    }
+    const vl = Math.hypot(vx, vz) || 1;
+    const step = Math.min(speed * dt, dist);
+    obj.position.x = clamp(obj.position.x + (vx / vl) * step, -3.05, 3.05);
+    obj.position.z = clamp(obj.position.z + (vz / vl) * step, -2.55, 2.7);
+    return { yaw, arrived: false, moving: 1 };
+  };
+
+  const animate = () => {
+    if (disposed) return;
+    raf = requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+
+    // ── 寵物行為 ──
+    let petMoving = 0;
+    if (C.mode === "walk" || C.mode === "goUse") {
+      const speed = PET.id === "rabbit" ? 1.15 : PET.id === "hamster" ? 0.8 : 0.95;
+      const r = moveToward(pet, C.target, speed, dt, C.yaw);
+      C.yaw = r.yaw;
+      petMoving = r.moving;
+      if (r.arrived) {
+        if (C.mode === "goUse") arriveUse();
+        else {
+          C.mode = Math.random() < 0.45 ? "sit" : "idle";
+          C.timer = rand(2.5, 5.5);
+        }
+      }
+    } else if (C.mode === "tunnel") {
+      const r = moveToward(pet, C.target, 0.85, dt, C.yaw, false);
+      C.yaw = r.yaw;
+      petMoving = r.moving;
+      if (r.arrived) {
+        C.use = null;
+        C.mode = "sit";
+        C.timer = rand(2.5, 5);
+        showBubble(`${PET.sound}！鑽出來了。`, 2400);
+        setStatus(`${PET.name}從隧道另一頭探出頭，坐好搖尾巴。`);
+      }
+    } else if (C.mode === "jump" && C.jumpT >= 0) {
+      C.jumpT += dt / C.jumpDur;
+      const k = clamp(C.jumpT, 0, 1);
+      pet.position.lerpVectors(C.jumpFrom, C.jumpTo, k);
+      pet.position.y =
+        lerp(C.jumpFrom.y, C.jumpTo.y, k) + Math.sin(k * Math.PI) * 0.55;
+      if (Math.hypot(C.jumpTo.x - C.jumpFrom.x, C.jumpTo.z - C.jumpFrom.z) > 0.05)
+        C.yaw = lerpAngle(
+          C.yaw,
+          Math.atan2(C.jumpTo.x - C.jumpFrom.x, C.jumpTo.z - C.jumpFrom.z),
+          clamp(dt * 10, 0, 1),
+        );
+      if (k >= 1) {
+        pet.position.y = C.jumpTo.y;
+        C.baseY = C.jumpTo.y;
+        C.jumpT = -1;
+        const after = C.afterJump;
+        C.afterJump = null;
+        if (after) after();
+        else {
+          C.mode = "idle";
+          C.timer = rand(2, 4.5);
+        }
+      }
+    } else if (C.mode === "use") {
+      C.useT += dt;
+      if (C.use) C.yaw = lerpAngle(C.yaw, C.use.face, clamp(dt * 5, 0, 1));
+      const dur = C.use?.kind === "bed" ? 7 : C.use?.kind === "tree" ? 8 : 5;
+      if (C.useT > dur && !busy) endUse();
+    } else if (!busy && (C.mode === "idle" || C.mode === "sit")) {
+      C.timer -= dt;
+      if (C.timer <= 0) {
+        const roll = Math.random();
+        if (roll < 0.34) {
+          goUse(pick(usePoints));
+        } else if (roll < 0.68) {
+          const p = freePoint();
+          petWalkTo(p.x, p.z);
+        } else if (roll < 0.84) {
+          C.mode = C.mode === "sit" ? "idle" : "sit";
+          C.timer = rand(3, 6);
+        } else if (roll < 0.93) {
+          api.petJump();
+        } else {
+          C.wagBoost = 1;
+          C.timer = rand(2.5, 5);
+        }
+      }
+    }
+    C.wagBoost = Math.max(0, C.wagBoost - dt * 0.35);
+
+    // 姿勢目標（依模式/家具）
+    let sitT = 0;
+    let lieT = 0;
+    let headPitchT = 0;
+    let pawT = 0;
+    let happyT = 0;
+    if (C.mode === "sit" || C.mode === "pet") sitT = 1;
+    if (C.mode === "pet") happyT = 1;
+    if (C.mode === "use" && C.use) {
+      switch (C.use.kind) {
+        case "drink":
+        case "eat":
+          headPitchT = 0.62 + Math.sin(t * 5) * 0.07;
+          break;
+        case "scratch":
+          pawT = 0.8 + Math.sin(t * 9) * 0.35;
+          headPitchT = -0.12;
+          break;
+        case "bed":
+          lieT = 1;
+          happyT = 0.85;
+          headPitchT = 0.3;
+          break;
+        case "watch":
+          sitT = 1;
+          headPitchT = -0.08;
+          break;
+        case "play":
+          pawT = 0.7 + Math.sin(t * 8) * 0.4;
+          headPitchT = 0.35;
+          break;
+        case "tree":
+          sitT = 1;
+          break;
+        default:
+          break;
+      }
+    }
+    const blend = clamp(dt * 5, 0, 1);
+    C.sitAmt = lerp(C.sitAmt, sitT, blend);
+    C.lieAmt = lerp(C.lieAmt, lieT, blend);
+    C.headPitch = lerp(C.headPitch, headPitchT, blend);
+    C.pawAmt = lerp(C.pawAmt, pawT, clamp(dt * 10, 0, 1));
+    C.happy = lerp(C.happy, happyT, blend);
+    const tailUpTarget =
+      C.mode === "pet" ? 1 : petMoving ? 0.55 : C.wagBoost * 0.7;
+    C.tailUp = lerp(C.tailUp, tailUpTarget, clamp(dt * 4, 0, 1));
+
+    // 寵物姿勢
+    const hop = PET.id === "rabbit" ? 1.9 : 1;
+    C.gait += dt * (petMoving ? 11 * hop : 0);
+    const sw = Math.sin(C.gait) * 0.65 * petMoving;
+    const jumpPose =
+      C.mode === "jump" ? Math.sin(clamp(C.jumpT, 0, 1) * Math.PI) : 0;
+    const tunnelSquash = C.mode === "tunnel" ? 0.55 : 0;
+    legFL.rotation.x =
+      sw - jumpPose * 0.7 + C.sitAmt * 0.4 + C.lieAmt * 1.25 - C.pawAmt * 0.55;
+    legBR.rotation.x = sw + jumpPose * 0.5 - C.sitAmt * 1.15 + C.lieAmt * 1.1;
+    legFR.rotation.x =
+      -sw - jumpPose * 0.7 + C.sitAmt * 0.4 + C.lieAmt * 1.25 - C.pawAmt * 1.15;
+    legBL.rotation.x = -sw + jumpPose * 0.5 - C.sitAmt * 1.15 + C.lieAmt * 1.1;
+    const sitDrop = 0.1 * clamp(PET.legLen / 0.32, 0.5, 1.1);
+    petBody.position.y =
+      Math.abs(Math.sin(C.gait)) * 0.035 * hop * petMoving -
+      C.sitAmt * sitDrop -
+      C.lieAmt * (PET.legLen * 0.72) -
+      tunnelSquash * 0.12 +
+      Math.sin(t * 2.2) * 0.006;
+    petBody.scale.y = 1 - tunnelSquash * 0.22;
+    petBody.rotation.x =
+      -C.sitAmt * 0.38 + jumpPose * -0.18 - C.pawAmt * 0.08;
+    petBody.rotation.z = Math.sin(C.gait) * 0.045 * petMoving;
+    pet.rotation.y = C.yaw;
+    if (C.mode !== "jump") pet.position.y = C.baseY;
+    const headLook =
+      C.mode === "pet"
+        ? Math.sin(t * 3.2) * 0.16
+        : C.mode === "sit" || (C.mode === "use" && C.use?.kind === "tree")
+          ? Math.sin(t * 0.7) * 0.3
+          : Math.sin(t * 0.9) * 0.1;
+    petHead.rotation.y = lerp(petHead.rotation.y, headLook, clamp(dt * 6, 0, 1));
+    petHead.rotation.x =
+      C.sitAmt * 0.42 +
+      C.headPitch +
+      (C.mode === "pet" ? 0.22 + Math.sin(t * 3.2) * 0.1 : 0) +
+      Math.sin(C.gait * 2) * 0.03 * petMoving;
+    petHead.rotation.z =
+      C.mode === "sit" || (C.mode === "use" && C.use?.kind === "watch")
+        ? Math.sin(t * 0.5) * 0.09
+        : 0;
+    // 耳朵抖（兔子耳朵跟著跳動晃）
+    C.earT -= dt;
+    if (C.earT <= 0) {
+      C.earT = rand(2, 6);
+      C.earTwitch = 1;
+    }
+    C.earTwitch = Math.max(0, C.earTwitch - dt * 5);
+    const earFlop =
+      PET.ear === "long"
+        ? Math.sin(C.gait) * 0.22 * petMoving + C.lieAmt * 0.5
+        : 0;
+    earL.rotation.x = Math.sin(C.earTwitch * Math.PI) * -0.35 - earFlop;
+    earR.rotation.x = Math.sin(C.earTwitch * Math.PI * 0.8) * -0.2 - earFlop * 0.85;
+    // 眨眼
+    C.blinkT -= dt;
+    if (C.blinkT <= 0) {
+      C.blinkT = rand(1.8, 4.2);
+      C.blink = 1;
+    }
+    C.blink = Math.max(0, C.blink - dt * 6);
+    const eyeScale = Math.max(
+      0.08,
+      1 - Math.sin(C.blink * Math.PI) * 0.92 - C.happy * 0.9,
+    );
+    petEyeL.scale.y = eyeScale;
+    petEyeR.scale.y = eyeScale;
+    // 尾巴
+    const wagAmp = 0.22 + C.wagBoost * 0.5 + C.happy * 0.35;
+    const wagSpeed = 3 + C.wagBoost * 5 + C.happy * 4;
+    tailSegs.forEach((seg, i) => {
+      seg.rotation.y =
+        Math.sin(t * wagSpeed - i * 0.85) * wagAmp * (0.4 + i * 0.28);
+      if (PET.tail === "curl") {
+        seg.rotation.x = -0.85 + Math.sin(t * wagSpeed - i) * 0.06;
+      } else if (PET.tail === "nub" || PET.tail === "round") {
+        seg.rotation.x = lerp(0.15, -0.3, C.tailUp);
+      } else {
+        seg.rotation.x =
+          lerp(0.3, -0.33, C.tailUp) + i * lerp(0.1, -0.06, C.tailUp);
+      }
+    });
+
+    // ── 人物行為 ──
+    let pMoving = 0;
+    if (P.mode === "walk" || P.mode === "toPet") {
+      const r = moveToward(person, P.target, 1.25, dt, P.yaw);
+      P.yaw = r.yaw;
+      pMoving = r.moving;
+      if (r.arrived) {
+        const after = P.afterWalk;
+        P.afterWalk = null;
+        if (after) after();
+        else {
+          P.mode = "idle";
+          P.timer = rand(4, 8);
+        }
+      }
+    } else if (P.mode === "wave") {
+      P.waveT += dt;
+      P.yaw = lerpAngle(P.yaw, cam.yaw, clamp(dt * 5, 0, 1));
+      if (P.waveT > 2.6) {
+        P.mode = "idle";
+        P.timer = rand(4, 8);
+      }
+    } else if (P.mode === "pet") {
+      P.petT += dt;
+      const want = Math.atan2(
+        pet.position.x - person.position.x,
+        pet.position.z - person.position.z,
+      );
+      P.yaw = lerpAngle(P.yaw, want, clamp(dt * 6, 0, 1));
+      C.yaw = lerpAngle(C.yaw, want + Math.PI, clamp(dt * 6, 0, 1));
+      heartT -= dt;
+      if (heartT <= 0) {
+        heartT = 0.9;
+        spawnHearts(petHead.getWorldPosition(new THREE.Vector3()), 2);
+      }
+      if (P.petT > 5.2) {
+        P.mode = "idle";
+        P.timer = rand(5, 9);
+        C.mode = "sit";
+        C.timer = rand(3, 5);
+        busy = false;
+        showBubble(`${PET.sound}～（意猶未盡）`, 3000);
+        setStatus(`摸完了，${PET.name}還坐在原地回味。`);
+      }
+    } else if (!busy && P.mode === "idle") {
+      P.timer -= dt;
+      if (P.timer <= 0) {
+        const roll = Math.random();
+        if (roll < 0.55) {
+          const p = freePoint();
+          personWalkTo(p.x, p.z);
+        } else if (roll < 0.78) {
+          P.mode = "wave";
+          P.waveT = 0;
+        } else if (C.baseY <= 0.1 && C.mode !== "jump") {
+          startPet();
+        } else {
+          P.timer = rand(3, 6);
+        }
+      }
+    }
+    const crouchTarget = P.mode === "pet" ? 1 : 0;
+    P.crouch = lerp(P.crouch, crouchTarget, clamp(dt * 4.5, 0, 1));
+
+    // 人物姿勢
+    P.gait += dt * (pMoving ? 9.5 : 0);
+    const psw = Math.sin(P.gait) * 0.6 * pMoving;
+    pLegL.rotation.x = psw - P.crouch * 1.75;
+    pLegR.rotation.x = -psw - P.crouch * 1.3;
+    pBody.position.y =
+      Math.abs(Math.sin(P.gait)) * 0.045 * pMoving -
+      P.crouch * 0.3 +
+      Math.sin(t * 1.9) * 0.008;
+    pBody.rotation.x = P.crouch * 0.22;
+    person.rotation.y = P.yaw;
+    const waving =
+      P.mode === "wave"
+        ? clamp(Math.sin(clamp(P.waveT / 0.35, 0, 1) * Math.PI * 0.5), 0, 1)
+        : 0;
+    armL.rotation.x = -psw * 0.8 - P.crouch * 0.55;
+    armL.rotation.z = -0.1 - P.crouch * 0.15;
+    if (P.mode === "pet" || P.crouch > 0.02) {
+      armR.rotation.x = lerp(
+        -psw * 0.8,
+        -0.88 + Math.sin(t * 3.2) * 0.14,
+        P.crouch,
+      );
+      armR.rotation.z = lerp(0.1, -0.12, P.crouch);
+    } else {
+      armR.rotation.x = psw * 0.8 - waving * 0.25;
+      armR.rotation.z = 0.1 + waving * (2.55 + Math.sin(t * 9) * 0.38);
+    }
+    pHead.rotation.y =
+      P.mode === "pet"
+        ? Math.sin(t * 1.4) * 0.08
+        : Math.sin(t * 0.6) * 0.14 * (1 - pMoving);
+    pHead.rotation.x =
+      P.crouch * 0.16 + Math.sin(P.gait * 2) * 0.02 * pMoving;
+    pHead.rotation.z = P.mode === "wave" ? Math.sin(t * 2.4) * 0.06 : 0;
+    P.blinkT -= dt;
+    if (P.blinkT <= 0) {
+      P.blinkT = rand(2, 4.5);
+      P.blink = 1;
+    }
+    P.blink = Math.max(0, P.blink - dt * 6);
+    const pEyeScale = Math.max(
+      0.1,
+      1 - Math.sin(P.blink * Math.PI) * 0.9 - P.crouch * 0.55,
+    );
+    pEyeL.scale.y = pEyeScale;
+    pEyeR.scale.y = pEyeScale;
+
+    // 愛心上飄
+    for (let i = hearts.length - 1; i >= 0; i--) {
+      const h = hearts[i];
+      h.life += dt;
+      h.s.position.y += dt * 0.55;
+      h.s.position.x += h.vx * dt + Math.sin(t * 4 + i) * dt * 0.08;
+      h.s.material.opacity = clamp(
+        1.6 - h.life,
+        0,
+        1,
+      );
+      if (h.life > 1.7) {
+        scene.remove(h.s);
+        h.s.material.dispose();
+        hearts.splice(i, 1);
+      }
+    }
+
+
+    // 記住位置（換寵物/人物/配件時不瞬移）
+    posStore.pet =
+      C.baseY > 0.1
+        ? { x: -1.55, z: -1.25, yaw: C.yaw }
+        : { x: pet.position.x, z: pet.position.z, yaw: C.yaw };
+    posStore.person = {
+      x: person.position.x,
+      z: person.position.z,
+      yaw: P.yaw,
+    };
+
+    applyCam();
+    renderer.render(scene, camera);
+  };
+  raf = requestAnimationFrame(animate);
+
+  const dispose = () => {
+    disposed = true;
+    cancelAnimationFrame(raf);
+    ro.disconnect();
+    el.removeEventListener("pointerdown", onDown);
+    el.removeEventListener("pointermove", onMove);
+    el.removeEventListener("pointerup", onUp);
+    el.removeEventListener("pointercancel", onUp);
+    el.removeEventListener("wheel", onWheel);
+    renderer.dispose();
+    mount.removeChild(renderer.domElement);
+  };
+  return { api: api, dispose: dispose };
+}
+
+var house3d = { open:false, look:null, sig:"", scene:null, bubbleTimer:null,
+  pos:{ pet:{ x:-0.75, z:0.85, yaw:0.5 }, person:{ x:0.95, z:0.35, yaw:-0.35 } } };
+function houseSay(text, ms){
   var b = $("house-bubble"); if (!b) return;
-  b.textContent = text; b.classList.add("on");
+  b.textContent = text;
+  b.classList.add("on");
   clearTimeout(house3d.bubbleTimer);
-  house3d.bubbleTimer = setTimeout(function(){ b.classList.remove("on"); }, 2600);
+  house3d.bubbleTimer = setTimeout(function(){ b.classList.remove("on"); }, ms || 3200);
+}
+function houseStatus(text){
+  var h = $("house-status"); if (h) h.textContent = text;
+}
+function disposeHouseScene(){
+  if (house3d.scene) { house3d.scene.dispose(); house3d.scene = null; }
+  house3d.sig = "";
+}
+function syncHouseLook(){
+  if (!house3d.open || !house3d.look) return;
+  var sig = JSON.stringify(house3d.look);
+  if (house3d.scene && sig === house3d.sig) return;
+  disposeHouseScene();
+  house3d.sig = sig;
+  house3d.scene = buildPixelHouseScene($("house-stage"), px3Cfg(house3d.look),
+    house3d.pos, { bubble:houseSay, status:houseStatus });
+  var petName = (pxItem("pet", house3d.look.pet) || {}).name || "寵物";
+  $("house-act-petwalk").textContent = petName + "散步";
+  $("house-act-crouch").textContent = "蹲下摸摸" + petName;
 }
 function openHouse(usePreview){
   house3d.look = (usePreview && pxPreviewLook) ? pxPreviewLook : pxLook;
   $("house-look-name").textContent = pxLookName(house3d.look) +
-    ((usePreview && pxPreviewLook) ? "（試看中）" : "");
+    (usePreview && pxPreviewLook ? "（試看中）" : "");
   $("house-overlay").classList.add("on");
-  document.body.style.overflow = "hidden";
   house3d.open = true;
   if (typeof THREE === "undefined") {
     $("house-fallback").classList.add("on"); return;
   }
-  if (!house3d.ready) initHouse3d();
+  $("house-fallback").classList.remove("on");
+  houseStatus("拖曳旋轉・雙指縮放・點人物或寵物互動");
   syncHouseLook();
-  resizeHouse();
-  house3d.last = performance.now();
-  cancelAnimationFrame(house3d.raf);
-  house3d.raf = requestAnimationFrame(houseLoop);
-  var petName = (pxItem("pet", house3d.look.pet) || {}).name || "寵物";
-  $("house-act-petwalk").textContent = petName + "散步";
-  $("house-act-crouch").textContent = "蹲下摸摸" + petName;
-  houseSay("拖曳旋轉、雙指縮放，點人物或" + petName + "互動");
 }
 function closeHouse(){
   house3d.open = false;
   $("house-overlay").classList.remove("on");
-  document.body.style.overflow = "";
-  cancelAnimationFrame(house3d.raf);
+  disposeHouseScene();
 }
-function syncHouseLook(){
-  if (!house3d.ready || !house3d.look) return;
-  var sig = JSON.stringify(house3d.look);
-  if (sig === house3d.sig) return;
-  house3d.sig = sig;
-  buildHouseCharacters(house3d.look);
-}
-
-function initHouse3d(){
-  var wrap = $("house-stage");
-  var renderer = new THREE.WebGLRenderer({ antialias:true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
-  wrap.appendChild(renderer.domElement);
-  var scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xbfe3ea);
-  scene.fog = new THREE.Fog(0xbfe3ea, 18, 34);
-  var camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
-  scene.add(new THREE.HemisphereLight(0xfff4e0, 0x8a6a4a, 0.95));
-  var sun = new THREE.DirectionalLight(0xffe3b3, 2.0);
-  sun.position.set(4.5, 7, 3.5); sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.left = -6; sun.shadow.camera.right = 6;
-  sun.shadow.camera.top = 6; sun.shadow.camera.bottom = -6;
-  scene.add(sun);
-  var fill = new THREE.DirectionalLight(0xdfeaff, 0.45);
-  fill.position.set(-5, 4, 6); scene.add(fill);
-
-  house3d.renderer = renderer; house3d.scene = scene; house3d.camera = camera;
-  house3d.matCache = {};
-  house3d.boxGeo = new THREE.BoxGeometry(1, 1, 1);
-  buildHouseRoom();
-  house3d.ready = true;
-  bindHousePointer(renderer.domElement);
-  window.addEventListener("resize", function(){ if (house3d.open) resizeHouse(); });
-}
-function hMat(color){
-  if (!house3d.matCache[color])
-    house3d.matCache[color] = new THREE.MeshLambertMaterial({ color:new THREE.Color(color) });
-  return house3d.matCache[color];
-}
-function hBox(parent, w, h, d, x, y, z, color, opts){
-  opts = opts || {};
-  var m = new THREE.Mesh(house3d.boxGeo, opts.mat || hMat(color));
-  m.scale.set(w, h, d); m.position.set(x, y, z);
-  if (opts.rx) m.rotation.x = opts.rx;
-  if (opts.ry) m.rotation.y = opts.ry;
-  if (opts.rz) m.rotation.z = opts.rz;
-  m.castShadow = opts.cast !== false; m.receiveShadow = true;
-  if (opts.tag) m.userData.tag = opts.tag;
-  parent.add(m); return m;
-}
-function woodTexture(base, dark, light, planks, vertical){
-  var c = document.createElement("canvas"); c.width = c.height = 256;
-  var g = c.getContext("2d");
-  g.fillStyle = base; g.fillRect(0, 0, 256, 256);
-  var step = 256 / planks, i, j;
-  for (i = 0; i < planks; i++) {
-    g.fillStyle = (i % 2) ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.05)";
-    if (vertical) g.fillRect(i * step, 0, step, 256); else g.fillRect(0, i * step, 256, step);
-    g.fillStyle = dark;
-    if (vertical) g.fillRect(i * step, 0, 3, 256); else g.fillRect(0, i * step, 256, 3);
-    g.fillStyle = "rgba(90,55,25,.35)";
-    for (j = 0; j < 7; j++) {
-      var a = ((i * 37 + j * 53) % 220) + 10, b = i * step + 6 + ((j * 29 + i * 11) % (step - 12));
-      if (vertical) g.fillRect(b, a, 2, 26); else g.fillRect(a, b, 26, 2);
-    }
-    g.fillStyle = light;
-    var kx = ((i * 83) % 200) + 24, ky = i * step + step / 2;
-    if (vertical) { g.beginPath(); g.arc(ky, kx, 4, 0, 7); g.fill(); }
-    else { g.beginPath(); g.arc(kx, ky, 4, 0, 7); g.fill(); }
-  }
-  var t = new THREE.CanvasTexture(c);
-  t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  return t;
-}
-function texMat(tex, rx, ry){
-  var t = tex.clone(); t.needsUpdate = true; t.repeat.set(rx, ry);
-  return new THREE.MeshLambertMaterial({ map:t });
-}
-function buildHouseRoom(){
-  var scene = house3d.scene;
-  var room = new THREE.Group(); scene.add(room);
-  var floorTex = woodTexture("#b57e46", "#7c4f27", "#8a5a33", 6, false);
-  var wallTex = woodTexture("#c99a63", "#96683a", "#a97c4c", 7, false);
-  var floor = new THREE.Mesh(new THREE.BoxGeometry(7.4, 0.24, 6),
-    texMat(floorTex, 2.2, 1.8));
-  floor.position.set(0, -0.12, 0); floor.receiveShadow = true; room.add(floor);
-  /* 地台邊 */
-  hBox(room, 7.7, 0.18, 6.3, 0, -0.3, 0, "#7c4f27", { cast:false });
-  var back = new THREE.Mesh(new THREE.BoxGeometry(7.4, 3.6, 0.24),
-    texMat(wallTex, 2.4, 1.2));
-  back.position.set(0, 1.8, -3.05); back.receiveShadow = true; room.add(back);
-  var left = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.6, 6),
-    texMat(wallTex, 2, 1.2));
-  left.position.set(-3.8, 1.8, 0); left.receiveShadow = true; room.add(left);
-  /* 踢腳板＋樑 */
-  hBox(room, 7.4, 0.22, 0.1, 0, 0.11, -2.9, "#7c4f27", { cast:false });
-  hBox(room, 0.1, 0.22, 6, -3.65, 0.11, 0, "#7c4f27", { cast:false });
-  hBox(room, 7.4, 0.24, 0.3, 0, 3.55, -2.95, "#8a5a33");
-  hBox(room, 0.3, 0.24, 6, -3.7, 3.55, 0, "#8a5a33");
-  hBox(room, 0.26, 3.6, 0.26, -3.62, 1.8, -2.9, "#8a5a33");
-  /* 窗戶（後牆右側） */
-  var win = new THREE.Group(); win.position.set(1.5, 2.05, -2.9); room.add(win);
-  var skyC = document.createElement("canvas"); skyC.width = skyC.height = 128;
-  var sg = skyC.getContext("2d");
-  sg.fillStyle = "#aee2ff"; sg.fillRect(0, 0, 128, 128);
-  sg.fillStyle = "#ffd34d"; sg.fillRect(14, 14, 22, 22);
-  sg.fillStyle = "#ffffff";
-  sg.fillRect(66, 22, 34, 12); sg.fillRect(76, 14, 18, 10); sg.fillRect(24, 52, 28, 10);
-  sg.fillStyle = "#7dd87d"; sg.fillRect(0, 96, 128, 32);
-  sg.fillStyle = "#5cb85c"; sg.fillRect(0, 96, 52, 14); sg.fillRect(78, 102, 50, 12);
-  var skyTex = new THREE.CanvasTexture(skyC);
-  skyTex.magFilter = THREE.NearestFilter; skyTex.colorSpace = THREE.SRGBColorSpace;
-  var sky = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5),
-    new THREE.MeshBasicMaterial({ map:skyTex }));
-  sky.position.z = 0.02; win.add(sky);
-  hBox(win, 1.7, 0.12, 0.12, 0, 0.81, 0.06, "#6b4423");
-  hBox(win, 1.7, 0.12, 0.12, 0, -0.81, 0.06, "#6b4423");
-  hBox(win, 0.12, 1.74, 0.12, -0.81, 0, 0.06, "#6b4423");
-  hBox(win, 0.12, 1.74, 0.12, 0.81, 0, 0.06, "#6b4423");
-  hBox(win, 0.08, 1.5, 0.08, 0, 0, 0.07, "#6b4423");
-  hBox(win, 1.5, 0.08, 0.08, 0, 0, 0.07, "#6b4423");
-  hBox(win, 1.9, 0.1, 0.3, 0, -0.92, 0.14, "#8a5a33");
-  /* 左牆小窗 */
-  var win2 = new THREE.Group(); win2.position.set(-3.66, 2.15, 0.9);
-  win2.rotation.y = Math.PI / 2; room.add(win2);
-  var sky2 = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1),
-    new THREE.MeshBasicMaterial({ map:skyTex }));
-  sky2.position.z = 0.02; win2.add(sky2);
-  hBox(win2, 1.3, 0.1, 0.1, 0, 0.6, 0.05, "#6b4423");
-  hBox(win2, 1.3, 0.1, 0.1, 0, -0.6, 0.05, "#6b4423");
-  hBox(win2, 0.1, 1.3, 0.1, -0.6, 0, 0.05, "#6b4423");
-  hBox(win2, 0.1, 1.3, 0.1, 0.6, 0, 0.05, "#6b4423");
-  hBox(win2, 0.07, 1.1, 0.07, 0, 0, 0.06, "#6b4423");
-  hBox(win2, 1.1, 0.07, 0.07, 0, 0, 0.06, "#6b4423");
-  /* 水盆＋飼料盆（初始小屋只有這兩個） */
-  house3d.bowls = {};
-  [["water", -1.85, 1.3], ["food", 2.0, 1.45]].forEach(function(cfg){
-    var kind = cfg[0], grp = new THREE.Group();
-    grp.position.set(cfg[1], 0, cfg[2]); room.add(grp);
-    var col = kind === "water" ? "#3a7bd9" : "#b3543f";
-    var dark = kind === "water" ? "#2b5ea8" : "#8e3b2c";
-    hBox(grp, 0.62, 0.1, 0.62, 0, 0.05, 0, dark, { tag:"bowl:" + kind });
-    hBox(grp, 0.72, 0.12, 0.72, 0, 0.15, 0, col, { tag:"bowl:" + kind });
-    if (kind === "water") {
-      hBox(grp, 0.6, 0.05, 0.6, 0, 0.22, 0, "#a8dcff", { tag:"bowl:water" });
-      hBox(grp, 0.24, 0.02, 0.1, -0.12, 0.25, 0.08, "#ffffff", { cast:false });
-    } else {
-      hBox(grp, 0.6, 0.06, 0.6, 0, 0.22, 0, "#8a5a33", { tag:"bowl:food" });
-      [[-0.18,-0.1],[0.02,0.14],[0.18,-0.16],[-0.05,-0.02],[0.14,0.08],[-0.2,0.16]]
-        .forEach(function(p){ hBox(grp, 0.11, 0.07, 0.11, p[0], 0.27, p[1], "#c98a4b"); });
-    }
-    house3d.bowls[kind] = grp;
-  });
-  /* 愛心貼圖 */
-  var hc = document.createElement("canvas"); hc.width = hc.height = 64;
-  var hg = hc.getContext("2d"); hg.fillStyle = "#f26d9d";
-  hg.fillRect(10, 16, 18, 18); hg.fillRect(36, 16, 18, 18);
-  hg.fillRect(10, 26, 44, 14); hg.fillRect(18, 40, 28, 10); hg.fillRect(26, 50, 12, 8);
-  house3d.heartTex = new THREE.CanvasTexture(hc);
-  house3d.heartTex.magFilter = THREE.NearestFilter;
-}
-function spawnHearts(pos, n){
-  for (var i = 0; i < (n || 5); i++) {
-    var s = new THREE.Sprite(new THREE.SpriteMaterial({
-      map:house3d.heartTex, transparent:true, depthWrite:false }));
-    s.scale.set(0.22, 0.22, 1);
-    s.position.set(pos.x + (Math.random() - 0.5) * 0.7,
-      pos.y + Math.random() * 0.3, pos.z + (Math.random() - 0.5) * 0.7);
-    house3d.scene.add(s);
-    house3d.hearts.push({ s:s, t:0, vx:(Math.random() - 0.5) * 0.3 });
-  }
-}
-
-/* ----- 人物 ----- */
-var OUTFIT3D = {
-  outfit_casual:{ main:"#3aa7a3", pants:"#3b5bdb", shoes:"#f4f6f8", sleeve:"#3aa7a3" },
-  outfit_sport:{ main:"#2ee6a8", pants:"#263238", shoes:"#ff9d2e", sleeve:null },
-  outfit_pajama:{ main:"#a8c8ec", pants:"#c4daf5", shoes:"#f28bb4", sleeve:"#a8c8ec" },
-  outfit_dress:{ main:"#f28bb4", pants:null, shoes:"#d94f6a", sleeve:null },
-  outfit_suit:{ main:"#2f3542", pants:"#2f3542", shoes:"#15181f", sleeve:"#2f3542" },
-  outfit_cathoodie:{ main:"#f6c453", pants:"#6b7280", shoes:"#f4f6f8", sleeve:"#f6c453" },
-  outfit_christmas:{ main:"#d94040", pants:"#2e7d4f", shoes:"#15181f", sleeve:"#d94040" },
-  outfit_champion:{ main:"#f2b93c", pants:"#f7f3e8", shoes:"#b8860b", sleeve:"#f2b93c" }
-};
-function faceTexture(look, skin){
-  var c = document.createElement("canvas"); c.width = c.height = 128;
-  var g = c.getContext("2d");
-  g.fillStyle = skin; g.fillRect(0, 0, 128, 128);
-  var ink = "#2b2118", face = look.face;
-  function eye(x){ g.fillStyle = ink; g.fillRect(x, 56, 11, 17);
-    g.fillStyle = "#fff"; g.fillRect(x + 2, 58, 4, 5); }
-  function smile(){ g.fillStyle = "#b3543f";
-    g.fillRect(46, 88, 9, 7); g.fillRect(55, 94, 18, 7); g.fillRect(73, 88, 9, 7); }
-  function openMouth(){ g.fillStyle = "#8e3b2c"; g.fillRect(54, 88, 20, 15);
-    g.fillStyle = "#f28b8b"; g.fillRect(54, 97, 20, 6); }
-  if (face === "face_happy") {
-    g.fillStyle = ink;
-    [[30,64],[40,56],[50,64],[70,64],[80,56],[90,64]].forEach(function(p){ g.fillRect(p[0], p[1], 9, 7); });
-    openMouth();
-  } else if (face === "face_star") {
-    g.fillStyle = "#e8a93c";
-    [36, 82].forEach(function(x){ g.fillRect(x, 50, 10, 30); g.fillRect(x - 10, 60, 30, 10); });
-    openMouth();
-  } else if (face === "face_sleepy") {
-    g.fillStyle = ink; g.fillRect(28, 64, 20, 6); g.fillRect(80, 64, 20, 6);
-    g.fillStyle = "#b3543f"; g.fillRect(59, 90, 11, 11);
-    g.fillStyle = "rgba(242,139,180,.65)"; g.fillRect(14, 82, 18, 10); g.fillRect(96, 82, 18, 10);
-  } else if (face === "face_wink") {
-    eye(32); g.fillStyle = ink; g.fillRect(80, 64, 20, 6); smile();
-  } else if (face === "face_cat") {
-    eye(32); eye(85); g.fillStyle = "#b3543f";
-    g.fillRect(44, 89, 9, 7); g.fillRect(53, 95, 9, 7);
-    g.fillRect(66, 89, 9, 7); g.fillRect(75, 95, 9, 7);
-  } else {
-    eye(32); eye(85); smile();
-    if (face === "face_blush") {
-      g.fillStyle = "rgba(242,139,180,.8)"; g.fillRect(12, 82, 20, 11); g.fillRect(96, 82, 20, 11);
-    }
-    if (face === "face_freckles") {
-      g.fillStyle = "#c98a5a";
-      [[24,82],[36,88],[48,82],[74,82],[86,88],[98,82]].forEach(function(p){ g.fillRect(p[0], p[1], 6, 6); });
-    }
-  }
-  var t = new THREE.CanvasTexture(c);
-  t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-function buildPerson3d(look){
-  var person = pxItem("person", look.person) || { skin:"#f2c79b", h:1 };
-  var skin = person.skin;
-  var hc = (pxItem("haircolor", look.haircolor) || {}).color || "#2b2118";
-  var O = OUTFIT3D[look.outfit] || OUTFIT3D.outfit_casual;
-  var root = new THREE.Group();
-  var body = new THREE.Group(); root.add(body);
-  body.scale.setScalar(person.h || 1);
-  function tag(m){ m.userData.tag = "person"; return m; }
-  /* 腿（髖部樞軸） */
-  function leg(side){
-    var pivot = new THREE.Group(); pivot.position.set(0.14 * side, 0.68, 0); body.add(pivot);
-    if (look.outfit === "outfit_dress") {
-      tag(hBox(pivot, 0.17, 0.56, 0.19, 0, -0.34, 0, skin));
-    } else {
-      tag(hBox(pivot, 0.19, 0.56, 0.21, 0, -0.32, 0, O.pants));
-    }
-    tag(hBox(pivot, 0.21, 0.12, 0.3, 0, -0.62, 0.04, O.shoes));
-    return pivot;
-  }
-  var legL = leg(-1), legR = leg(1);
-  /* 軀幹 */
-  if (look.outfit === "outfit_champion")
-    tag(hBox(body, 0.56, 0.95, 0.07, 0, 0.92, -0.24, "#c0392b", { rx:0.1 }));
-  if (look.outfit === "outfit_dress") {
-    tag(hBox(body, 0.52, 0.34, 0.32, 0, 1.18, 0, O.main));
-    tag(hBox(body, 0.72, 0.3, 0.5, 0, 0.88, 0, O.main));
-    tag(hBox(body, 0.86, 0.26, 0.62, 0, 0.62, 0, O.main));
-    tag(hBox(body, 0.88, 0.08, 0.64, 0, 0.5, 0, "#ffffff"));
-    tag(hBox(body, 0.2, 0.1, 0.05, 0, 1.32, 0.17, "#ffffff"));
-  } else {
-    tag(hBox(body, 0.56, 0.66, 0.34, 0, 1.0, 0, O.main));
-    if (look.outfit === "outfit_sport") {
-      tag(hBox(body, 0.1, 0.5, 0.04, 0, 1.05, 0.18, "#ffffff"));
-      tag(hBox(body, 0.57, 0.1, 0.35, 0, 0.72, 0, "#0b3d2c"));
-    }
-    if (look.outfit === "outfit_suit") {
-      tag(hBox(body, 0.24, 0.56, 0.04, 0, 1.04, 0.18, "#ffffff"));
-      tag(hBox(body, 0.09, 0.42, 0.05, 0, 1.06, 0.19, "#c0392b"));
-    }
-    if (look.outfit === "outfit_pajama")
-      [[-0.16,1.16],[0.14,1.02],[-0.05,0.86],[0.18,1.22]].forEach(function(p){
-        tag(hBox(body, 0.08, 0.08, 0.04, p[0], p[1], 0.18, "#ffffff")); });
-    if (look.outfit === "outfit_cathoodie")
-      tag(hBox(body, 0.34, 0.2, 0.05, 0, 0.82, 0.18, "#e0a83c"));
-    if (look.outfit === "outfit_christmas") {
-      tag(hBox(body, 0.12, 0.66, 0.04, 0, 1.0, 0.18, "#ffffff"));
-      tag(hBox(body, 0.57, 0.13, 0.35, 0, 0.8, 0, "#15181f"));
-      tag(hBox(body, 0.16, 0.11, 0.05, 0, 0.8, 0.19, "#ffd34d"));
-    }
-    if (look.outfit === "outfit_champion") {
-      tag(hBox(body, 0.57, 0.12, 0.35, 0, 1.28, 0, "#ffffff"));
-      tag(hBox(body, 0.08, 0.24, 0.04, 0, 1.12, 0.18, "#c0392b"));
-      tag(hBox(body, 0.2, 0.2, 0.06, 0, 0.94, 0.19, "#ffd34d"));
-    }
-  }
-  /* 手臂（肩部樞軸） */
-  function arm(side){
-    var pivot = new THREE.Group(); pivot.position.set(0.36 * side, 1.28, 0); body.add(pivot);
-    if (O.sleeve) tag(hBox(pivot, 0.17, 0.34, 0.19, 0, -0.16, 0, O.sleeve));
-    else tag(hBox(pivot, 0.17, 0.16, 0.19, 0, -0.07, 0, O.main));
-    tag(hBox(pivot, 0.16, 0.34, 0.18, 0, -0.46, 0, skin));
-    return pivot;
-  }
-  var armL = arm(-1), armR = arm(1);
-  /* 頭 */
-  var headG = new THREE.Group(); headG.position.set(0, 1.62, 0); body.add(headG);
-  if (look.outfit === "outfit_cathoodie") {
-    tag(hBox(headG, 0.62, 0.62, 0.2, 0, 0.02, -0.24, "#f6c453"));
-    tag(hBox(headG, 0.18, 0.2, 0.14, -0.24, 0.42, -0.1, "#f6c453", { rz:0.5 }));
-    tag(hBox(headG, 0.18, 0.2, 0.14, 0.24, 0.42, -0.1, "#f6c453", { rz:-0.5 }));
-  }
-  var faceMat = new THREE.MeshLambertMaterial({ map:faceTexture(look, skin) });
-  var skinMat = hMat(skin);
-  var head = new THREE.Mesh(house3d.boxGeo,
-    [skinMat, skinMat, skinMat, skinMat, faceMat, skinMat]);
-  head.scale.set(0.54, 0.54, 0.5); head.castShadow = true;
-  head.userData.tag = "person"; headG.add(head);
-  tag(hBox(headG, 0.08, 0.16, 0.1, -0.3, -0.02, 0, skin));
-  tag(hBox(headG, 0.08, 0.16, 0.1, 0.3, -0.02, 0, skin));
-  /* 髮型 */
-  var hair = look.hair;
-  tag(hBox(headG, 0.58, 0.16, 0.54, 0, 0.32, 0, hc));           /* 頭頂 */
-  tag(hBox(headG, 0.58, 0.34, 0.12, 0, 0.14, -0.24, hc));       /* 後腦 */
-  if (hair === "hair_long") {
-    tag(hBox(headG, 0.14, 0.85, 0.44, -0.32, -0.18, -0.04, hc));
-    tag(hBox(headG, 0.14, 0.85, 0.44, 0.32, -0.18, -0.04, hc));
-    tag(hBox(headG, 0.58, 0.8, 0.12, 0, -0.2, -0.26, hc));
-    tag(hBox(headG, 0.16, 0.12, 0.06, -0.18, 0.24, 0.26, hc));
-    tag(hBox(headG, 0.16, 0.12, 0.06, 0.18, 0.24, 0.26, hc));
-  } else if (hair === "hair_ponytail") {
-    tag(hBox(headG, 0.18, 0.75, 0.18, 0.16, -0.18, -0.38, hc, { rx:0.16 }));
-    tag(hBox(headG, 0.2, 0.14, 0.2, 0.14, 0.24, -0.3, "#f28bb4"));
-    tag(hBox(headG, 0.58, 0.14, 0.06, 0, 0.24, 0.26, hc));
-  } else if (hair === "hair_curly") {
-    [[-0.22,0.44],[0,0.5],[0.22,0.44],[-0.32,0.28],[0.32,0.28]].forEach(function(p){
-      tag(hBox(headG, 0.24, 0.24, 0.4, p[0], p[1], 0, hc)); });
-    tag(hBox(headG, 0.14, 0.36, 0.36, -0.33, 0.02, 0, hc));
-    tag(hBox(headG, 0.14, 0.36, 0.36, 0.33, 0.02, 0, hc));
-  } else if (hair === "hair_twin") {
-    tag(hBox(headG, 0.18, 0.7, 0.2, -0.42, -0.14, -0.02, hc, { rz:0.1 }));
-    tag(hBox(headG, 0.18, 0.7, 0.2, 0.42, -0.14, -0.02, hc, { rz:-0.1 }));
-    tag(hBox(headG, 0.16, 0.14, 0.16, -0.36, 0.26, 0, "#f28bb4"));
-    tag(hBox(headG, 0.16, 0.14, 0.16, 0.36, 0.26, 0, "#f28bb4"));
-    tag(hBox(headG, 0.58, 0.14, 0.06, 0, 0.24, 0.26, hc));
-  } else if (hair === "hair_bun") {
-    tag(hBox(headG, 0.3, 0.28, 0.3, 0, 0.56, -0.05, hc));
-    tag(hBox(headG, 0.58, 0.14, 0.06, 0, 0.24, 0.26, hc));
-  } else if (hair === "hair_bob") {
-    tag(hBox(headG, 0.62, 0.2, 0.58, 0, 0.3, 0, hc));
-    tag(hBox(headG, 0.14, 0.55, 0.5, -0.32, -0.02, 0, hc));
-    tag(hBox(headG, 0.14, 0.55, 0.5, 0.32, -0.02, 0, hc));
-    tag(hBox(headG, 0.58, 0.16, 0.06, 0, 0.2, 0.27, hc));
-  } else if (hair === "hair_buzz") {
-    /* 只有薄薄一層 */
-  } else { /* 短髮 */
-    tag(hBox(headG, 0.12, 0.3, 0.44, -0.3, 0.12, 0, hc));
-    tag(hBox(headG, 0.12, 0.3, 0.44, 0.3, 0.12, 0, hc));
-    tag(hBox(headG, 0.2, 0.12, 0.06, -0.14, 0.24, 0.26, hc));
-    tag(hBox(headG, 0.2, 0.12, 0.06, 0.16, 0.24, 0.26, hc));
-  }
-  /* 眼鏡 */
-  if (look.glasses === "glasses_round") {
-    [-0.14, 0.14].forEach(function(x){
-      tag(hBox(headG, 0.2, 0.04, 0.04, x, 0.1, 0.27, "#33424d"));
-      tag(hBox(headG, 0.2, 0.04, 0.04, x, -0.08, 0.27, "#33424d"));
-      tag(hBox(headG, 0.04, 0.2, 0.04, x - 0.09, 0.01, 0.27, "#33424d"));
-      tag(hBox(headG, 0.04, 0.2, 0.04, x + 0.09, 0.01, 0.27, "#33424d"));
-    });
-    tag(hBox(headG, 0.1, 0.04, 0.04, 0, 0.06, 0.27, "#33424d"));
-  } else if (look.glasses === "glasses_sun") {
-    tag(hBox(headG, 0.22, 0.16, 0.05, -0.14, 0.02, 0.27, "#1c2128"));
-    tag(hBox(headG, 0.22, 0.16, 0.05, 0.14, 0.02, 0.27, "#1c2128"));
-    tag(hBox(headG, 0.08, 0.05, 0.05, 0, 0.06, 0.27, "#1c2128"));
-  } else if (look.glasses === "glasses_heart") {
-    [-0.15, 0.15].forEach(function(x){
-      tag(hBox(headG, 0.1, 0.12, 0.05, x - 0.06, 0.07, 0.27, "#f26d9d"));
-      tag(hBox(headG, 0.1, 0.12, 0.05, x + 0.06, 0.07, 0.27, "#f26d9d"));
-      tag(hBox(headG, 0.18, 0.1, 0.05, x, -0.03, 0.27, "#f26d9d"));
-      tag(hBox(headG, 0.08, 0.08, 0.05, x, -0.12, 0.27, "#f26d9d"));
-    });
-  }
-  /* 帽子 */
-  if (look.hat === "hat_cap") {
-    tag(hBox(headG, 0.6, 0.18, 0.56, 0, 0.42, 0, "#d94f4f"));
-    tag(hBox(headG, 0.56, 0.06, 0.3, 0, 0.34, 0.4, "#b83a3a"));
-  } else if (look.hat === "hat_beanie") {
-    tag(hBox(headG, 0.62, 0.26, 0.58, 0, 0.42, 0, "#4a90d9"));
-    tag(hBox(headG, 0.64, 0.12, 0.6, 0, 0.28, 0, "#3570ad"));
-    tag(hBox(headG, 0.2, 0.2, 0.2, 0, 0.64, 0, "#ffffff"));
-  } else if (look.hat === "hat_catears") {
-    tag(hBox(headG, 0.6, 0.08, 0.1, 0, 0.38, 0.18, "#f28bb4"));
-    tag(hBox(headG, 0.18, 0.24, 0.08, -0.22, 0.56, 0.12, "#f28bb4", { rz:0.35 }));
-    tag(hBox(headG, 0.18, 0.24, 0.08, 0.22, 0.56, 0.12, "#f28bb4", { rz:-0.35 }));
-    tag(hBox(headG, 0.09, 0.13, 0.09, -0.22, 0.55, 0.13, "#ffd3e4", { rz:0.35 }));
-    tag(hBox(headG, 0.09, 0.13, 0.09, 0.22, 0.55, 0.13, "#ffd3e4", { rz:-0.35 }));
-  } else if (look.hat === "hat_crown") {
-    tag(hBox(headG, 0.46, 0.2, 0.46, 0, 0.5, 0, "#ffd34d"));
-    [[-0.17,-0.17],[0.17,-0.17],[-0.17,0.17],[0.17,0.17],[0,0]].forEach(function(p){
-      tag(hBox(headG, 0.12, 0.18, 0.12, p[0], 0.68, p[1], "#ffd34d")); });
-    tag(hBox(headG, 0.09, 0.09, 0.05, 0, 0.5, 0.24, "#d94f6a"));
-  }
-  return { root:root, body:body, headG:headG, armL:armL, armR:armR, legL:legL, legR:legR };
-}
-
-/* ----- 寵物 ----- */
-function petFaceTexture(S){
-  var c = document.createElement("canvas"); c.width = c.height = 128;
-  var g = c.getContext("2d");
-  g.fillStyle = S.head; g.fillRect(0, 0, 128, 128);
-  if (S.patchA) { g.fillStyle = S.patchA; g.fillRect(0, 0, 48, 44);
-    g.fillStyle = S.patchB; g.fillRect(88, 0, 40, 36); }
-  if (S.stripe) { g.fillStyle = S.stripe;
-    g.fillRect(56, 0, 16, 20); g.fillRect(20, 8, 12, 18); g.fillRect(96, 8, 12, 18); }
-  if (S.mask) { g.fillStyle = S.mask; g.fillRect(18, 34, 92, 66); }
-  if (S.panda) { g.fillStyle = "#26262b";
-    g.fillRect(16, 38, 34, 44); g.fillRect(78, 38, 34, 44); }
-  if (S.muzzle && (!S.mask || S.muzzle !== S.mask)) {
-    g.fillStyle = S.muzzle; g.fillRect(38, 76, 52, 36); }
-  g.fillStyle = S.eye; g.fillRect(34, 54, 13, 19); g.fillRect(81, 54, 13, 19);
-  g.fillStyle = "#fff"; g.fillRect(37, 57, 5, 6); g.fillRect(84, 57, 5, 6);
-  g.fillStyle = S.nose; g.fillRect(57, 86, 15, 10);
-  if (S.teeth) { g.fillStyle = "#fff"; g.fillRect(56, 98, 17, 16);
-    g.fillStyle = "#c9ced6"; g.fillRect(63, 98, 3, 16); }
-  else { g.fillStyle = S.mask ? "#e8dcc8" : "#8a5a48";
-    g.fillRect(48, 100, 10, 6); g.fillRect(59, 105, 10, 6); g.fillRect(70, 100, 10, 6); }
-  if (S.whisker) { g.fillStyle = "rgba(120,90,70,.55)";
-    g.fillRect(0, 84, 26, 4); g.fillRect(0, 96, 26, 4);
-    g.fillRect(102, 84, 26, 4); g.fillRect(102, 96, 26, 4); }
-  var t = new THREE.CanvasTexture(c);
-  t.magFilter = THREE.NearestFilter; t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-function buildPet3d(look){
-  var S = PET_STYLE[look.pet] || PET_STYLE.pet_ragdoll;
-  var root = new THREE.Group();
-  var body = new THREE.Group(); root.add(body);
-  body.scale.setScalar(S.size ? 0.82 : 1);
-  function tag(m){ m.userData.tag = "pet"; return m; }
-  /* 身體（朝 +z） */
-  tag(hBox(body, 0.5, 0.42, 0.72, 0, 0.42, -0.05, S.body));
-  if (S.chest) tag(hBox(body, 0.36, 0.34, 0.08, 0, 0.4, 0.32, S.chest));
-  if (S.patchA) { tag(hBox(body, 0.52, 0.2, 0.3, 0, 0.56, -0.22, S.patchB));
-    tag(hBox(body, 0.2, 0.3, 0.3, 0.18, 0.42, 0.08, S.patchA)); }
-  if (S.stripe) [-0.28, -0.05, 0.16].forEach(function(z){
-    tag(hBox(body, 0.52, 0.1, 0.1, 0, 0.6, z, S.stripe)); });
-  if (S.panda) { tag(hBox(body, 0.14, 0.4, 0.4, -0.3, 0.42, 0.05, "#26262b"));
-    tag(hBox(body, 0.14, 0.4, 0.4, 0.3, 0.42, 0.05, "#26262b")); }
-  if (look.petacc === "petacc_sweater") {
-    tag(hBox(body, 0.56, 0.46, 0.6, 0, 0.42, -0.08, "#3aa7a3"));
-    tag(hBox(body, 0.57, 0.1, 0.61, 0, 0.34, -0.08, "#ffd34d"));
-  }
-  if (look.petacc === "petacc_cape" || look.petacc === "petacc_champcape") {
-    var capeCol = look.petacc === "petacc_champcape" ? "#c0392b" : "#7a4a9e";
-    tag(hBox(body, 0.54, 0.62, 0.07, 0, 0.42, -0.48, capeCol, { rx:0.22 }));
-    tag(hBox(body, 0.54, 0.1, 0.08, 0, 0.68, -0.42,
-      look.petacc === "petacc_champcape" ? "#e8b93c" : "#5d3780"));
-  }
-  /* 腿 */
-  var legs = [];
-  [[-0.16,0.2],[0.16,0.2],[-0.16,-0.3],[0.16,-0.3]].forEach(function(p){
-    var pivot = new THREE.Group(); pivot.position.set(p[0], 0.26, p[1]); body.add(pivot);
-    tag(hBox(pivot, 0.15, 0.26, 0.16, 0, -0.13, 0, S.paw));
-    legs.push(pivot);
-  });
-  /* 尾巴 */
-  var tail = null;
-  if (S.tail) {
-    tail = new THREE.Group(); tail.position.set(0, 0.52, -0.4); body.add(tail);
-    var isDog = S.earType === "dog" || S.earType === "bigdog";
-    if (isDog) {
-      tag(hBox(tail, 0.15, 0.15, 0.4, 0, 0.1, -0.16, S.tail, { rx:-0.55 }));
-      tag(hBox(tail, 0.16, 0.16, 0.18, 0, 0.28, -0.3, S.muzzle || S.tail));
-    } else {
-      tag(hBox(tail, 0.15, 0.52, 0.15, 0, 0.22, -0.1, S.tail, { rx:0.38 }));
-      tag(hBox(tail, 0.16, 0.16, 0.16, 0, 0.48, -0.2, S.tail));
-    }
-  }
-  /* 頭 */
-  var headG = new THREE.Group(); headG.position.set(0, 0.66, 0.38); body.add(headG);
-  var faceMat = new THREE.MeshLambertMaterial({ map:petFaceTexture(S) });
-  var headMat = hMat(S.head);
-  var head = new THREE.Mesh(house3d.boxGeo,
-    [headMat, headMat, headMat, headMat, faceMat, headMat]);
-  head.scale.set(0.52, 0.48, 0.46); head.castShadow = true;
-  head.userData.tag = "pet"; headG.add(head);
-  /* 耳朵 */
-  function ear(side){
-    var x = 0.19 * side;
-    if (S.earType === "rabbit") {
-      tag(hBox(headG, 0.15, 0.55, 0.08, x, 0.52, -0.02, S.ear, { rz:-0.08 * side }));
-      tag(hBox(headG, 0.08, 0.4, 0.09, x, 0.5, -0.01, S.inner, { rz:-0.08 * side }));
-    } else if (S.earType === "round") {
-      tag(hBox(headG, 0.2, 0.2, 0.12, 0.24 * side, 0.28, 0, S.ear));
-      if (!S.panda) tag(hBox(headG, 0.11, 0.11, 0.13, 0.24 * side, 0.28, 0.01, S.inner));
-    } else if (S.earType === "bigdog") {
-      tag(hBox(headG, 0.2, 0.42, 0.1, x, 0.42, -0.02, S.ear, { rz:-0.14 * side }));
-      tag(hBox(headG, 0.11, 0.3, 0.11, x, 0.4, -0.01, S.inner, { rz:-0.14 * side }));
-    } else if (S.earType === "dog") {
-      tag(hBox(headG, 0.18, 0.3, 0.1, x, 0.36, -0.02, S.ear, { rz:-0.2 * side }));
-      tag(hBox(headG, 0.1, 0.18, 0.11, x, 0.34, -0.01, S.inner, { rz:-0.2 * side }));
-    } else {
-      tag(hBox(headG, 0.17, 0.22, 0.1, x, 0.33, -0.02, S.ear, { rz:-0.38 * side }));
-      tag(hBox(headG, 0.09, 0.13, 0.11, x, 0.32, -0.01, S.inner, { rz:-0.38 * side }));
-    }
-  }
-  ear(-1); ear(1);
-  /* 配件 */
-  var acc = look.petacc;
-  if (acc === "petacc_bow") {
-    tag(hBox(headG, 0.16, 0.14, 0.08, 0.14, 0.34, 0.16, "#f26d9d", { rz:0.4 }));
-    tag(hBox(headG, 0.16, 0.14, 0.08, 0.36, 0.34, 0.16, "#f26d9d", { rz:-0.4 }));
-    tag(hBox(headG, 0.1, 0.1, 0.09, 0.25, 0.34, 0.17, "#d94f7e"));
-  } else if (acc === "petacc_scarf") {
-    tag(hBox(body, 0.56, 0.16, 0.56, 0, 0.52, 0.3, "#d94f4f"));
-    tag(hBox(body, 0.16, 0.34, 0.06, 0.18, 0.3, 0.56, "#d94f4f"));
-    tag(hBox(body, 0.16, 0.07, 0.07, 0.18, 0.16, 0.56, "#ffd34d"));
-  } else if (acc === "petacc_sunglasses") {
-    tag(hBox(headG, 0.2, 0.14, 0.05, -0.13, 0.05, 0.25, "#1c2128"));
-    tag(hBox(headG, 0.2, 0.14, 0.05, 0.13, 0.05, 0.25, "#1c2128"));
-    tag(hBox(headG, 0.08, 0.05, 0.05, 0, 0.09, 0.25, "#1c2128"));
-  } else if (acc === "petacc_crown") {
-    tag(hBox(headG, 0.32, 0.15, 0.32, 0, 0.36, 0, "#ffd34d"));
-    [[-0.11,-0.11],[0.11,-0.11],[-0.11,0.11],[0.11,0.11]].forEach(function(p){
-      tag(hBox(headG, 0.09, 0.14, 0.09, p[0], 0.5, p[1], "#ffd34d")); });
-    tag(hBox(headG, 0.09, 0.09, 0.05, 0, 0.36, 0.17, "#d94f6a"));
-  }
-  if (acc === "petacc_champcape") {
-    tag(hBox(body, 0.07, 0.16, 0.05, 0, 0.46, 0.38, "#c0392b"));
-    tag(hBox(body, 0.17, 0.17, 0.06, 0, 0.3, 0.38, "#ffd34d"));
-  }
-  return { root:root, body:body, headG:headG, legs:legs, tail:tail };
-}
-
-function buildHouseCharacters(look){
-  var scene = house3d.scene;
-  var pPos = house3d.person ? house3d.person.root.position.clone()
-    : new THREE.Vector3(-0.9, 0, 0.3);
-  var pRot = house3d.person ? house3d.person.root.rotation.y : 0.5;
-  var tPos = house3d.pet ? house3d.pet.root.position.clone()
-    : new THREE.Vector3(0.95, 0, 0.75);
-  var tRot = house3d.pet ? house3d.pet.root.rotation.y : -0.6;
-  if (house3d.person) scene.remove(house3d.person.root);
-  if (house3d.pet) scene.remove(house3d.pet.root);
-  house3d.person = buildPerson3d(look);
-  house3d.person.root.position.copy(pPos);
-  house3d.person.root.rotation.y = pRot;
-  house3d.person.mode = "idle"; house3d.person.timer = 2.2;
-  house3d.person.phase = 0; house3d.person.target = null;
-  house3d.person.afterWalk = null; house3d.person.actT = 0;
-  scene.add(house3d.person.root);
-  house3d.pet = buildPet3d(look);
-  house3d.pet.root.position.copy(tPos);
-  house3d.pet.root.rotation.y = tRot;
-  house3d.pet.mode = "idle"; house3d.pet.timer = 1.4;
-  house3d.pet.phase = 0; house3d.pet.target = null;
-  house3d.pet.afterWalk = null; house3d.pet.actT = 0; house3d.pet.sit = false;
-  scene.add(house3d.pet.root);
-}
-function petSound(){
-  var k = house3d.look ? house3d.look.pet : "pet_ragdoll";
-  if (k === "pet_shiba" || k === "pet_corgi") return "汪！";
-  if (k === "pet_rabbit") return "（開心蹦蹦）";
-  if (k === "pet_hamster") return "吱吱！";
-  if (k === "pet_panda") return "（慢慢揮爪）";
-  return "喵～";
-}
-function petNameNow(){
-  return (pxItem("pet", house3d.look.pet) || {}).name || "寵物";
-}
-function personNameNow(){
-  return (pxItem("person", house3d.look.person) || {}).name || "人物";
-}
-function randSpot(){
-  return new THREE.Vector3(-2.7 + Math.random() * 5.4, 0, -2.1 + Math.random() * 4.2);
-}
-function walkTo(actor, target, after){
-  actor.target = target; actor.afterWalk = after || null;
-  actor.mode = "walk"; actor.sit = false;
-}
-function petJump(){
-  var pet = house3d.pet; if (!pet || pet.mode === "jump") return;
-  pet.mode = "jump"; pet.actT = 0; pet.sit = false;
-  houseSay(petSound());
-  spawnHearts(new THREE.Vector3(pet.root.position.x, 0.9, pet.root.position.z), 4);
-}
-function personWave(){
-  var p = house3d.person; if (!p) return;
-  p.mode = "wave"; p.actT = 0;
-  p.root.rotation.y = Math.atan2(
-    house3d.camera.position.x - p.root.position.x,
-    house3d.camera.position.z - p.root.position.z);
-  houseSay(personNameNow() + "：嗨！今天也一起動起來");
-}
-function crouchPet(){
-  var p = house3d.person, pet = house3d.pet;
-  if (!p || !pet) return;
-  pet.mode = "idle"; pet.timer = 6; pet.sit = true;
-  var to = pet.root.position.clone();
-  var dir = to.clone().sub(p.root.position); dir.y = 0;
-  if (dir.length() < 0.01) dir.set(1, 0, 0);
-  dir.normalize();
-  var spot = to.clone().sub(dir.multiplyScalar(0.85));
-  spot.x = Math.max(-3, Math.min(3, spot.x));
-  spot.z = Math.max(-2.3, Math.min(2.4, spot.z));
-  walkTo(p, spot, function(){
-    p.mode = "crouch"; p.actT = 0;
-    p.root.rotation.y = Math.atan2(to.x - p.root.position.x, to.z - p.root.position.z);
-    pet.root.rotation.y = Math.atan2(p.root.position.x - to.x, p.root.position.z - to.z);
-    houseSay("摸摸" + petNameNow() + "，辛苦了");
-    spawnHearts(new THREE.Vector3(to.x, 0.95, to.z), 7);
-  });
-}
-function petToBowl(kind){
-  var pet = house3d.pet, bowl = house3d.bowls[kind];
-  if (!pet || !bowl) return;
-  var spot = bowl.position.clone(); spot.z -= 0.75;
-  walkTo(pet, spot, function(){
-    pet.mode = "eat"; pet.actT = 0;
-    pet.root.rotation.y = Math.atan2(bowl.position.x - pet.root.position.x,
-      bowl.position.z - pet.root.position.z);
-    houseSay(kind === "water" ? petNameNow() + "喝水，補充水分"
-      : petNameNow() + "吃飯，吃飽才有力氣走");
-  });
-}
-
-/* ----- 動畫 ----- */
-function turnToward(actor, target, dt){
-  var want = Math.atan2(target.x - actor.root.position.x,
-    target.z - actor.root.position.z);
-  var cur = actor.root.rotation.y;
-  var diff = want - cur;
-  while (diff > Math.PI) diff -= Math.PI * 2;
-  while (diff < -Math.PI) diff += Math.PI * 2;
-  actor.root.rotation.y = cur + diff * Math.min(1, dt * 7);
-  return Math.abs(diff);
-}
-function moveActor(actor, dt, speed){
-  var pos = actor.root.position, t = actor.target;
-  var dx = t.x - pos.x, dz = t.z - pos.z;
-  var dist = Math.hypot(dx, dz);
-  turnToward(actor, t, dt);
-  if (dist < 0.09) {
-    actor.mode = "idle"; actor.timer = 1.6 + Math.random() * 2.6;
-    var after = actor.afterWalk; actor.afterWalk = null; actor.target = null;
-    if (after) after();
-    return true;
-  }
-  var step = Math.min(dist, speed * dt);
-  pos.x += dx / dist * step; pos.z += dz / dist * step;
-  actor.phase += dt * speed * 5.2;
-  return false;
-}
-function houseLoop(now){
-  if (!house3d.open) return;
-  house3d.raf = requestAnimationFrame(houseLoop);
-  var dt = Math.min(0.05, (now - house3d.last) / 1000 || 0.016);
-  house3d.last = now;
-  var t = now / 1000;
-  var p = house3d.person, pet = house3d.pet;
-  if (p && pet) {
-    /* 人物 */
-    if (p.mode === "walk") {
-      moveActor(p, dt, 1.15);
-      var sw = Math.sin(p.phase) * 0.62;
-      p.legL.rotation.x = sw; p.legR.rotation.x = -sw;
-      p.armL.rotation.x = -sw * 0.8; p.armR.rotation.x = sw * 0.8;
-      p.armR.rotation.z = 0;
-      p.body.position.y = Math.abs(Math.sin(p.phase)) * 0.05;
-      p.body.rotation.x = 0.05;
-    } else if (p.mode === "wave") {
-      p.actT += dt;
-      p.legL.rotation.x *= 0.8; p.legR.rotation.x *= 0.8;
-      p.armL.rotation.x *= 0.8;
-      p.armR.rotation.z = -2.55 + Math.sin(t * 9) * 0.45;
-      p.armR.rotation.x = 0;
-      p.body.position.y = Math.abs(Math.sin(t * 5)) * 0.04;
-      p.body.rotation.x = 0;
-      if (p.actT > 2.1) { p.mode = "idle"; p.timer = 2.4; p.armR.rotation.z = 0; }
-    } else if (p.mode === "crouch") {
-      p.actT += dt;
-      var k = Math.min(1, p.actT * 3.2);
-      if (p.actT > 2.5) k = Math.max(0, 1 - (p.actT - 2.5) * 3.2);
-      p.body.position.y = -0.42 * k;
-      p.body.rotation.x = 0.5 * k;
-      p.legL.rotation.x = -1.5 * k; p.legR.rotation.x = -1.5 * k;
-      p.armR.rotation.x = (-1.05 + Math.sin(t * 6.5) * 0.28) * k;
-      p.armR.rotation.z = 0;
-      p.armL.rotation.x = -0.5 * k;
-      if (p.actT > 0.6 && p.actT < 2.5 && Math.random() < dt * 2.2)
-        spawnHearts(new THREE.Vector3(pet.root.position.x, 0.95, pet.root.position.z), 1);
-      if (p.actT > 2.9) {
-        p.mode = "idle"; p.timer = 2.6;
-        p.body.position.y = 0; p.body.rotation.x = 0;
-        p.legL.rotation.x = p.legR.rotation.x = 0;
-        p.armL.rotation.x = p.armR.rotation.x = 0;
-        petJump();
-      }
-    } else {
-      p.legL.rotation.x *= 0.85; p.legR.rotation.x *= 0.85;
-      p.armL.rotation.x = Math.sin(t * 1.7) * 0.07;
-      p.armR.rotation.x = -Math.sin(t * 1.7) * 0.07;
-      p.armR.rotation.z = 0;
-      p.body.position.y = Math.sin(t * 2) * 0.015;
-      p.body.rotation.x = 0;
-      p.headG.rotation.y = Math.sin(t * 0.6) * 0.22;
-      p.timer -= dt;
-      if (p.timer <= 0) {
-        var r = Math.random();
-        if (r < 0.62) walkTo(p, randSpot());
-        else if (r < 0.78) personWave();
-        else if (r < 0.9) crouchPet();
-        else p.timer = 2 + Math.random() * 2;
-      }
-    }
-    if (p.mode !== "idle") p.headG.rotation.y *= 0.9;
-    /* 寵物 */
-    var wag = Math.sin(t * (pet.mode === "walk" ? 11 : 6)) * 0.5;
-    if (pet.tail) pet.tail.rotation.y = wag;
-    if (pet.mode === "walk") {
-      moveActor(pet, dt, 1.35);
-      pet.legs.forEach(function(l, i){
-        l.rotation.x = Math.sin(pet.phase + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.65;
-      });
-      pet.body.position.y = Math.abs(Math.sin(pet.phase)) * 0.045;
-      pet.body.rotation.x = 0;
-      pet.headG.rotation.x = Math.sin(pet.phase * 2) * 0.06;
-    } else if (pet.mode === "jump") {
-      pet.actT += dt;
-      var jt = pet.actT / 0.62;
-      if (jt >= 1) {
-        pet.mode = "idle"; pet.timer = 1.8 + Math.random() * 2;
-        pet.body.position.y = 0; pet.body.rotation.x = 0;
-      } else {
-        pet.body.position.y = Math.sin(jt * Math.PI) * 0.42;
-        pet.body.rotation.x = -Math.sin(jt * Math.PI) * 0.28;
-        pet.legs.forEach(function(l){ l.rotation.x = -0.5; });
-      }
-    } else if (pet.mode === "eat") {
-      pet.actT += dt;
-      pet.headG.rotation.x = 0.55 + Math.sin(t * 7) * 0.16;
-      pet.legs.forEach(function(l){ l.rotation.x *= 0.85; });
-      pet.body.position.y = 0;
-      if (pet.actT > 2.6) {
-        pet.mode = "idle"; pet.timer = 2;
-        pet.headG.rotation.x = 0;
-        houseSay(petSound() + "（滿足）");
-      }
-    } else {
-      pet.legs.forEach(function(l){ l.rotation.x *= 0.85; });
-      if (pet.sit) {
-        pet.body.rotation.x = -0.52;
-        pet.body.position.y = -0.1;
-        pet.headG.rotation.x = 0.3 + Math.sin(t * 1.8) * 0.05;
-      } else {
-        pet.body.rotation.x *= 0.85;
-        pet.body.position.y = Math.sin(t * 2.4) * 0.012;
-        pet.headG.rotation.x = Math.sin(t * 1.3) * 0.07;
-        pet.headG.rotation.y = Math.sin(t * 0.8) * 0.3;
-      }
-      pet.timer -= dt;
-      if (pet.timer <= 0) {
-        var r2 = Math.random();
-        if (pet.sit && r2 < 0.55) { pet.sit = false; pet.timer = 1.2; }
-        else if (r2 < 0.5) walkTo(pet, randSpot());
-        else if (r2 < 0.64) petJump();
-        else if (r2 < 0.78) { pet.sit = true; pet.timer = 2.6 + Math.random() * 2;
-          houseSay(petNameNow() + "坐下來休息"); }
-        else if (r2 < 0.89) petToBowl(Math.random() < 0.5 ? "water" : "food");
-        else pet.timer = 2;
-      }
-    }
-  }
-  /* 愛心 */
-  for (var i = house3d.hearts.length - 1; i >= 0; i--) {
-    var h = house3d.hearts[i]; h.t += dt;
-    h.s.position.y += dt * 0.55; h.s.position.x += h.vx * dt;
-    h.s.material.opacity = Math.max(0, 1 - h.t / 1.5);
-    if (h.t > 1.5) { house3d.scene.remove(h.s); house3d.hearts.splice(i, 1); }
-  }
-  /* 相機 */
-  var cam = house3d.camera;
-  var sp = Math.sin(house3d.pol), cp = Math.cos(house3d.pol);
-  cam.position.set(
-    Math.sin(house3d.az) * sp * house3d.dist,
-    0.85 + cp * house3d.dist,
-    Math.cos(house3d.az) * sp * house3d.dist);
-  cam.lookAt(0, 0.85, -0.25);
-  house3d.renderer.render(house3d.scene, cam);
-}
-function resizeHouse(){
-  if (!house3d.ready) return;
-  var wrap = $("house-stage");
-  var w = wrap.clientWidth || window.innerWidth;
-  var h = wrap.clientHeight || window.innerHeight;
-  house3d.renderer.setSize(w, h);
-  house3d.camera.aspect = w / h;
-  house3d.camera.updateProjectionMatrix();
-}
-function resetHouseCam(){
-  house3d.az = 0.34; house3d.pol = 1.16;
-  var a = window.innerWidth / Math.max(1, window.innerHeight);
-  house3d.dist = a < 0.6 ? 12.8 : (a < 0.9 ? 11.4 : (a < 1.3 ? 9.6 : 8.6));
-}
-function bindHousePointer(canvas){
-  var pointers = {}, lastPinch = 0, downAt = 0, downX = 0, downY = 0, moved = 0;
-  canvas.style.touchAction = "none";
-  canvas.addEventListener("pointerdown", function(e){
-    pointers[e.pointerId] = { x:e.clientX, y:e.clientY };
-    if (Object.keys(pointers).length === 1) {
-      downAt = performance.now(); downX = e.clientX; downY = e.clientY; moved = 0;
-    }
-    canvas.setPointerCapture(e.pointerId);
-  });
-  canvas.addEventListener("pointermove", function(e){
-    var prev = pointers[e.pointerId];
-    if (!prev) return;
-    var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
-    pointers[e.pointerId] = { x:e.clientX, y:e.clientY };
-    var ids = Object.keys(pointers);
-    if (ids.length === 2) {
-      var a = pointers[ids[0]], b = pointers[ids[1]];
-      var d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (lastPinch > 0)
-        house3d.dist = Math.max(4.5, Math.min(17, house3d.dist * lastPinch / d));
-      lastPinch = d; moved += 10;
-    } else if (ids.length === 1) {
-      moved += Math.abs(dx) + Math.abs(dy);
-      house3d.az -= dx * 0.006;
-      house3d.az = Math.max(-1.15, Math.min(1.25, house3d.az));
-      house3d.pol = Math.max(0.45, Math.min(1.32, house3d.pol - dy * 0.005));
-    }
-  });
-  function up(e){
-    var wasTap = Object.keys(pointers).length === 1 &&
-      performance.now() - downAt < 350 && moved < 8;
-    delete pointers[e.pointerId];
-    if (Object.keys(pointers).length < 2) lastPinch = 0;
-    if (wasTap) houseTap(e.clientX, e.clientY);
-  }
-  canvas.addEventListener("pointerup", up);
-  canvas.addEventListener("pointercancel", function(e){
-    delete pointers[e.pointerId]; lastPinch = 0;
-  });
-  canvas.addEventListener("wheel", function(e){
-    e.preventDefault();
-    house3d.dist = Math.max(4.5, Math.min(17, house3d.dist + e.deltaY * 0.01));
-  }, { passive:false });
-}
-function houseTap(clientX, clientY){
-  var rect = house3d.renderer.domElement.getBoundingClientRect();
-  var ndc = new THREE.Vector2(
-    ((clientX - rect.left) / rect.width) * 2 - 1,
-    -((clientY - rect.top) / rect.height) * 2 + 1);
-  var ray = new THREE.Raycaster();
-  ray.setFromCamera(ndc, house3d.camera);
-  var hits = ray.intersectObjects(house3d.scene.children, true);
-  for (var i = 0; i < hits.length; i++) {
-    var tag = hits[i].object.userData.tag;
-    if (!tag) continue;
-    if (tag === "pet") {
-      house3d.pet.root.rotation.y = Math.atan2(
-        house3d.camera.position.x - house3d.pet.root.position.x,
-        house3d.camera.position.z - house3d.pet.root.position.z);
-      petJump(); return;
-    }
-    if (tag === "person") { personWave(); return; }
-    if (tag.indexOf("bowl:") === 0) { petToBowl(tag.slice(5)); return; }
-  }
-}
-/* 小屋按鈕 */
-$("house-enter-home").addEventListener("click", function(){ resetHouseCam(); openHouse(false); });
-$("house-enter-shop").addEventListener("click", function(){ resetHouseCam(); openHouse(true); });
+function houseApi(){ return house3d.scene ? house3d.scene.api : null; }
+$("house-enter-home").addEventListener("click", function(){ openHouse(false); });
+$("house-enter-shop").addEventListener("click", function(){ openHouse(true); });
 $("house-close").addEventListener("click", closeHouse);
-$("house-act-petwalk").addEventListener("click", function(){
-  if (house3d.pet) { walkTo(house3d.pet, randSpot()); houseSay(petNameNow() + "散步去"); }
-});
-$("house-act-jump").addEventListener("click", petJump);
-$("house-act-sit").addEventListener("click", function(){
-  var pet = house3d.pet; if (!pet) return;
-  pet.mode = "idle"; pet.sit = !pet.sit; pet.timer = 4;
-  houseSay(pet.sit ? petNameNow() + "坐下" : petNameNow() + "站起來");
-});
-$("house-act-wave").addEventListener("click", personWave);
-$("house-act-crouch").addEventListener("click", crouchPet);
-$("house-act-cam").addEventListener("click", function(){ resetHouseCam(); houseSay("視角重置"); });
+$("house-act-petwalk").addEventListener("click", function(){ var a=houseApi(); if(a) a.petWalk(); });
+$("house-act-jump").addEventListener("click", function(){ var a=houseApi(); if(a) a.petJump(); });
+$("house-act-sit").addEventListener("click", function(){ var a=houseApi(); if(a) a.petSit(); });
+$("house-act-wave").addEventListener("click", function(){ var a=houseApi(); if(a) a.personWave(); });
+$("house-act-crouch").addEventListener("click", function(){ var a=houseApi(); if(a) a.petPet(); });
+$("house-act-together").addEventListener("click", function(){ var a=houseApi(); if(a) a.together(); });
+$("house-act-cam").addEventListener("click", function(){ var a=houseApi(); if(a) a.resetView(); });
 $("house-act-shop").addEventListener("click", function(){ closeHouse(); goto("shop"); });
 $("house-toggle").addEventListener("click", function(){
   var panel = $("house-controls");
