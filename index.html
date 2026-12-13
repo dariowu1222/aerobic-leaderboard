@@ -911,6 +911,19 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
   border:2px solid #fff;border-radius:999px;padding:8px 20px;font-size:19px;color:#43301e;
   box-shadow:0 6px 16px rgba(90,60,20,.16)}
 .px-sec p{color:#7a5c3d;font-size:14.5px;font-weight:600;margin:8px 4px 0}
+/* 商店子分類 tab 列：標題膠囊排一列，超出寬度左右滑 */
+.px-subtabs{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;margin-top:18px;
+  padding:2px 2px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  overscroll-behavior-x:contain}
+.px-subtabs::-webkit-scrollbar{display:none}
+.px-subtab{flex:0 0 auto;white-space:nowrap;background:rgba(255,252,244,.95);
+  border:2px solid #fff;border-radius:999px;padding:10px 22px;min-height:50px;
+  font-size:18px;font-weight:900;color:#9a7a55;
+  box-shadow:0 6px 16px rgba(90,60,20,.16)}
+.px-subtab.on{background:linear-gradient(165deg,#ffd34d,#ffb84d);color:#4a2c00;
+  box-shadow:0 6px 16px rgba(200,120,20,.35),inset 0 -3px 0 rgba(217,140,30,.55)}
+.px-subpanel{display:none}.px-subpanel.on{display:block}
+.px-panel .px-grid,.px-panel .shop-grid{margin-top:2px}
 .cycle-head{margin-top:24px}
 .cycle-head svg{width:48px;height:48px;padding:11px;border-radius:50%;background:rgba(255,252,244,.95);
   border:2px solid #fff;color:#0b7a55;box-shadow:0 6px 16px rgba(90,60,20,.16)}
@@ -1284,13 +1297,12 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
 
   <!-- ===== 商店 ===== -->
   <section class="view" id="view-shop">
-    <div class="top"><div class="page-head"><span class="page-ic green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1.4 12.2a1.8 1.8 0 0 1-1.8 1.6H7.2a1.8 1.8 0 0 1-1.8-1.6L4 7Z"/><path d="M8.5 10V6a3.5 3.5 0 0 1 7 0v4"/></svg></span><div><h1>金幣商店</h1><p class="page-sub">點商品先試看，喜歡再買</p></div></div>
+    <div class="top"><div class="page-head"><span class="page-ic green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1.4 12.2a1.8 1.8 0 0 1-1.8 1.6H7.2a1.8 1.8 0 0 1-1.8-1.6L4 7Z"/><path d="M8.5 10V6a3.5 3.5 0 0 1 7 0v4"/></svg></span><div><h1>金幣商店</h1></div></div>
       <button class="refresh" id="shop-refresh">重新整理</button></div>
 
     <div class="coin-hero">
       <div class="k">我的金幣</div>
       <div class="v"><svg class="coin-ic" style="width:40px;height:40px;vertical-align:-6px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffb84d" stroke="#b8860b" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#b8860b" stroke-width="1.4"/><text x="12" y="15.6" text-anchor="middle" font-size="8.5" font-weight="900" fill="#7a5200">金</text></svg> <span id="shop-coins">--</span></div>
-      <p class="rule info-src">每日前五名、每週前五名自動發金幣，不用按領取。<br>基本造型免費選；金幣可以買進階造型、寵物、家具玩具、頭像框和稱號牌。小屋基本就有水碗、飼料碗、玩具和睡床，家具買了會擺進小屋。<br>當週第一名自動擁有皇冠框＋冠軍稱號，冠軍金裝和寵物披風也直接穿好，不用領。</p>
     </div>
 
     <div class="card hidden" id="shop-join-hint">
@@ -1313,7 +1325,6 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
           <span class="t" id="trybar-text">試看中</span>
           <button id="trybar-reset" type="button">回到我的造型</button>
         </div>
-        <p class="sub info-src" style="margin-top:10px">點商品先試看，再按上面「進小屋看實景」確認樣子，喜歡再按「選用」或「購買」。基本款免費，選了會記住。</p>
       </div>
 
       <div class="seg px-seg" role="tablist" aria-label="商店分類">
@@ -1328,17 +1339,12 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
       <div class="px-panel" id="panel-furn"><div id="px-furn"></div></div>
 
       <div class="px-panel" id="panel-frame">
-      <div class="cycle-head">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3.2"/><path d="M5.5 19c1.4-2.4 3.8-3.6 6.5-3.6s5.1 1.2 6.5 3.6"/></svg>
-        <div><h3>頭像框</h3><p>套在排行榜頭像外圈。皇冠框是當週第一名專屬，自動戴上，不用買。</p></div>
+      <div class="px-subtabs" role="tablist" aria-label="頭像框與稱號子分類">
+        <button class="px-subtab on" type="button" role="tab" aria-selected="true" data-subtab="frame:frame">頭像框</button>
+        <button class="px-subtab" type="button" role="tab" aria-selected="false" data-subtab="frame:title">稱號牌</button>
       </div>
-      <div class="shop-grid" id="shop-frames"></div>
-
-      <div class="cycle-head">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><path d="m12 9.2 1 2 2.2.3-1.6 1.6.4 2.2-2-1-2 1 .4-2.2-1.6-1.6 2.2-.3 1-2Z"/></svg>
-        <div><h3>稱號牌</h3><p>掛在排行榜名字旁邊。冠軍稱號是當週第一名專屬，自動掛上，不用買。</p></div>
-      </div>
-      <div class="shop-grid" id="shop-titles"></div>
+      <div class="px-subpanel on" id="subpanel-frame"><div class="shop-grid" id="shop-frames"></div></div>
+      <div class="px-subpanel" id="subpanel-title"><div class="shop-grid" id="shop-titles"></div></div>
       </div><!-- /panel-frame -->
 
       <div class="msg" id="shop-msg"></div>
@@ -1346,7 +1352,6 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
       <div class="card">
         <h3><span class="sec-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg></span>最近的金幣紀錄</h3>
         <div class="ledger" id="shop-ledger"><div class="empty">載入中…</div></div>
-        <p class="note info-src">每日獎勵隔天入帳、每週獎勵下週入帳，打開排行榜或商店就會自動結算。單日走一萬步、累計十萬步，各送 100 金幣。</p>
       </div>
     </div>
   </section>
@@ -7684,25 +7689,43 @@ function furnCardHtml(item, sd){
     '<div class="desc">' + esc(item.desc) + "</div>" + price +
     '<div class="act">' + action + "</div></div>";
 }
+/* 商店子分類 tab：每個大分類一列可左右滑的標題膠囊，
+   點哪個只顯示哪個的商品，不用一直往下滑。 */
+var shopSub = { human:"hairdo", pet:"pet", furn:"tree", frame:"frame" };
+function pxSubtabsHtml(cat, tabs){
+  return '<div class="px-subtabs" role="tablist" aria-label="子分類">' +
+    tabs.map(function(t){
+      var on = shopSub[cat] === t.id;
+      return '<button type="button" role="tab" aria-selected="' + on +
+        '" class="px-subtab' + (on ? " on" : "") + '" data-subtab="' +
+        cat + ":" + t.id + '">' + esc(t.title) + "</button>";
+    }).join("") + "</div>";
+}
+/* 把選中的 tab 捲到列中央（只捲 tab 列本身，不捲頁面） */
+function pxCenterSubtab(box){
+  var bar = box.querySelector(".px-subtabs");
+  var on = bar && bar.querySelector(".px-subtab.on");
+  if (!bar || !on) return;
+  bar.scrollLeft += on.getBoundingClientRect().left -
+    bar.getBoundingClientRect().left - (bar.clientWidth - on.clientWidth) / 2;
+}
 function renderFurnCatalog(){
   var box = $("px-furn");
   if (!box) return;
   var sd = shopData();
   var groups = [
-    { title:"貓跳台", sub:"貓專屬，逐層跳上去玩；同時只擺一座。", keys:["furn_cat_tree_s","furn_cat_tree_m","furn_cat_tree_l","furn_cat_tree_lux"] },
-    { title:"貓玩具", sub:"貓的玩具，狗的小屋不會出現。", keys:["furn_cat_yarn","furn_cat_tunnel"] },
-    { title:"狗玩具", sub:"狗的玩具，貓的小屋不會出現。", keys:["furn_dog_ball","furn_dog_rope","furn_dog_bone"] },
-    { title:"共用家具", sub:"貓狗都能用。", keys:["furn_water_fountain"] }
+    { id:"tree", title:"貓跳台", keys:["furn_cat_tree_s","furn_cat_tree_m","furn_cat_tree_l","furn_cat_tree_lux"] },
+    { id:"cattoy", title:"貓玩具", keys:["furn_cat_yarn","furn_cat_tunnel"] },
+    { id:"dogtoy", title:"狗玩具", keys:["furn_dog_ball","furn_dog_rope","furn_dog_bone"] },
+    { id:"shared", title:"共用家具", keys:["furn_water_fountain"] }
   ];
-  box.innerHTML =
-    '<p class="sub info-src" style="margin:14px 2px 0">小屋基本就有水碗、飼料碗、一種玩具和貓狗各自的睡床，人的床也在。點商品先試看，進小屋看實景，喜歡再買；買了會擺進小屋，可以隨時收起來。</p>' +
-    groups.map(function(g){
-      return '<div class="px-sec"><h3>' + esc(g.title) + "</h3>" +
-        '<p class="sub">' + esc(g.sub) + "</p>" +
-        '<div class="px-grid">' +
-        g.keys.map(function(k){ return furnCardHtml(furnItem(k), sd); }).join("") +
-        "</div></div>";
-    }).join("");
+  var active = groups.filter(function(g){ return g.id === shopSub.furn; })[0] || groups[0];
+  shopSub.furn = active.id;
+  box.innerHTML = pxSubtabsHtml("furn", groups) +
+    '<div class="px-grid">' +
+    active.keys.map(function(k){ return furnCardHtml(furnItem(k), sd); }).join("") +
+    "</div>";
+  pxCenterSubtab(box);
   pxPrevRegisterAll();
 }
 function furnShopClick(ev){
@@ -8413,6 +8436,11 @@ function pxItemsDedup(sec){
   });
   return out;
 }
+/* 子分類順序：人類 頭髮/臉/配件/衣服/髮色；寵物 寵物/寵物配件 */
+var PX_SUBTABS = {
+  human: ["hairdo", "face", "glasses", "outfit", "haircolor"],
+  pet: ["pet", "petacc"]
+};
 var pxCatalogDirty = false;
 function renderPxCatalog(){
   if (typeof house3d !== "undefined" && house3d.open) {
@@ -8424,13 +8452,16 @@ function renderPxCatalog(){
   ["human", "pet"].forEach(function(cat){
     var box = $("px-" + cat);
     if (!box) return;
-    box.innerHTML = PX_SECTIONS.filter(function(s){ return s.cat === cat; })
-      .map(function(sec){
-        return '<div class="px-sec"><h3>' + esc(sec.title) + "</h3>" +
-          '<div class="px-grid">' +
-          pxItemsDedup(sec).map(function(it){ return pxItemHtml(sec, it, sd); }).join("") +
-          "</div></div>";
-      }).join("");
+    var secs = PX_SUBTABS[cat].map(pxSection).filter(function(s){ return !!s; });
+    var active = secs.filter(function(s){ return s.group === shopSub[cat]; })[0] || secs[0];
+    shopSub[cat] = active.group;
+    box.innerHTML = pxSubtabsHtml(cat, secs.map(function(s){
+        return { id: s.group, title: s.title };
+      })) +
+      '<div class="px-grid">' +
+      pxItemsDedup(active).map(function(it){ return pxItemHtml(active, it, sd); }).join("") +
+      "</div>";
+    pxCenterSubtab(box);
   });
   pxPrevRegisterAll();
 }
@@ -8443,6 +8474,29 @@ function renderPxCatalog(){
     });
     setTimeout(function(){ pxPrevRegisterAll(true); }, 60);
   });
+});
+/* 子分類 tab 切換（頭像框/稱號是靜態面板，其餘重畫該分類） */
+function applyFrameSubtab(){
+  ["frame", "title"].forEach(function(id){
+    $("subpanel-" + id).classList.toggle("on", shopSub.frame === id);
+  });
+  document.querySelectorAll("#panel-frame [data-subtab]").forEach(function(b){
+    var on = b.getAttribute("data-subtab") === "frame:" + shopSub.frame;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-selected", on);
+  });
+}
+$("shop-body").addEventListener("click", function(ev){
+  var btn = ev.target.closest ? ev.target.closest("[data-subtab]") : null;
+  if (!btn) return;
+  var parts = btn.getAttribute("data-subtab").split(":");
+  var cat = parts[0], id = parts[1];
+  if (shopSub[cat] === id) return;
+  shopSub[cat] = id;
+  if (cat === "furn") renderFurnCatalog();
+  else if (cat === "frame") applyFrameSubtab();
+  else renderPxCatalog();
+  setTimeout(function(){ pxPrevRegisterAll(true); }, 60);
 });
 /* 換像素造型同步後端 equip（kind: hair_color/face/outfit/hat/glasses/
    pet/pet_accessory）；基本款不在商店表，傳 null 清掉該 kind 的裝備。
