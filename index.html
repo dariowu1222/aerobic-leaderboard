@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.13-4 -->
+<!-- app-version: 2026.12.13-5 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -968,6 +968,9 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
   border:3px solid #fff;box-shadow:0 10px 24px rgba(200,110,30,.35),inset 0 -4px 0 rgba(160,80,20,.4)}
 #me-name{font-size:25px;margin:0;color:#43301e}
 #me-sub{margin-top:3px}
+.me-fold{margin-top:16px;border-top:2px dashed #f0e2c8;padding-top:4px}
+.me-fold>summary{font-size:16.5px;color:#8a5a33}
+.me-fold .note{margin-top:6px}
 #me-leave{color:#c0392b;border-color:#f2b8b8;background:#fff5f5}
 
 /* 加入卡（大廳）標題圖示 */
@@ -1499,11 +1502,15 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
         </div>
       </div>
       <div id="me-detail" class="hidden">
-        <label class="f">專屬上傳網址</label>
-        <div class="copybox"><code id="me-url"></code><button class="copy-btn" data-copy="me-url">複製</button></div>
-        <label class="f">我的 token（保管好，不要外傳）</label>
-        <div class="copybox"><code id="me-token"></code><button class="copy-btn" data-copy="me-token">複製</button></div>
-        <p class="note info-src">token 只存在這台手機的瀏覽器裡。換手機或清除瀏覽資料後會不見，需要重新向 Dario 拿邀請碼加入（會變成新玩家）。</p>
+        <details class="fold me-fold" id="me-cred-fold">
+          <summary>進階上傳資料（平常不用看）<span class="chev">展開 ▾</span></summary>
+          <p class="note">平常不用看這裡，步數會自動上傳。只有重新安裝捷徑、或自己手動拼捷徑時才需要。</p>
+          <label class="f">專屬上傳網址</label>
+          <div class="copybox"><code id="me-url"></code><button class="copy-btn" data-copy="me-url">複製</button></div>
+          <label class="f">我的 token（保管好，不要外傳）</label>
+          <div class="copybox"><code id="me-token"></code><button class="copy-btn" data-copy="me-token">複製</button></div>
+          <p class="note info-src">token 只存在這台手機的瀏覽器裡。換手機或清除瀏覽資料後會不見，需要重新向 Dario 拿邀請碼加入（會變成新玩家）。</p>
+        </details>
       </div>
     </div>
     <div class="card">
@@ -1513,7 +1520,7 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.13-4</p>
+    <p class="app-ver">版本 2026.12.13-5</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -6491,6 +6498,7 @@ function goto(tab){
     }
     if (tab === "home") loadToday();
     if (tab === "shortcut") { renderShortcut(); loadToday(); }
+    if (tab === "me") { var mf = $("me-cred-fold"); if (mf) mf.open = false; }
   }
   window.scrollTo(0,0);
 }
@@ -6606,6 +6614,11 @@ $("sc-collapse").addEventListener("click", function(){
   renderShortcut();
   window.scrollTo(0, 0);
 });
+var meCredFold = $("me-cred-fold");
+if (meCredFold) meCredFold.addEventListener("toggle", function(){
+  var chev = meCredFold.querySelector(".chev");
+  if (chev) chev.textContent = meCredFold.open ? "收起 ▴" : "展開 ▾";
+});
 $("me-sc-setup").addEventListener("click", function(){
   if (scInstalled()) scShowSetup = true;
   goto("shortcut");
@@ -6639,7 +6652,7 @@ function renderPlayer(){
     $("sc-apikey").textContent = APIKEY;
     $("me-name").textContent = p.nickname;
     $("me-ava").textContent = String(p.nickname || "玩").trim().charAt(0).toUpperCase() || "玩";
-    $("me-sub").textContent = "已加入排行榜。下面是你的專屬上傳資料，捷徑教學在「捷徑」分頁。";
+    $("me-sub").textContent = "已加入排行榜，步數會自動上傳。捷徑教學在「捷徑」分頁。";
     $("me-url").textContent = BASE + "/upload";
     $("me-token").textContent = p.token;
   } else {
