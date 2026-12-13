@@ -305,22 +305,22 @@ details.fold[open]>summary{margin-bottom:4px}
 
     <div class="card">
       <h3>一鍵安裝（推薦）</h3>
-      <p class="sub">捷徑已經幫你拼好了，不用自己一個一個加動作。安裝時它會問你 token，把加入後拿到的 token 貼上就好。</p>
+      <p class="sub">捷徑已經幫你拼好了，不用自己一個一個加動作。安裝時它會問你填「Bearer 空格加你的 token」（例如 Bearer abc123），不是只貼 token。先複製下面那串，安裝時整串貼上就好。</p>
       <div id="install-token-row">
-        <label class="f">先複製你的 token（安裝時貼這個）</label>
+        <label class="f">先複製這串（安裝時整串貼上，含 Bearer）</label>
         <div class="copybox"><code id="sc-token"></code><button class="copy-btn" data-copy="sc-token">複製</button></div>
       </div>
       <div id="install-join-hint" class="hidden">
         <p class="sub" style="margin-top:10px">還沒加入的話，先回大廳取暱稱、輸入邀請碼，加入後這裡會出現你的 token。</p>
         <button class="btn btn-ghost btn-block" data-goto="home">回大廳加入</button>
       </div>
-      <a class="btn btn-mint install-btn" href="https://www.icloud.com/shortcuts/bf24823e049f4298921149f3f94b210e" target="_blank" rel="noopener">
+      <a class="btn btn-mint install-btn" href="https://www.icloud.com/shortcuts/da9294b1c2304167bc9fa346d73c1ee8" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6.5 10.5 12 16l5.5-5.5"/><path d="M4 20h16"/></svg>
         一鍵安裝捷徑
       </a>
       <ol class="steps">
         <li>點上面的按鈕，跳到捷徑 App 後按「<b>加入捷徑</b>」。</li>
-        <li>安裝時會跳出問題「<b>貼上你的上傳 token</b>」，把剛剛複製的 token 貼上。</li>
+        <li>安裝時會跳出問題「<b>貼上 Bearer 空格加你的 token</b>」，把剛剛複製的那串整串貼上（例如 Bearer abc123），不要只貼 token，也不要漏掉中間的空格。</li>
         <li>裝好後先<b>手動跑一次</b>「有氧排行榜上傳」，跳出健康權限時按<b>允許</b>（步數、步行＋跑步距離都要開）。</li>
         <li>回來這裡看排行榜有沒有你的成績，通了再照下面設每天 23:59 自動執行。</li>
       </ol>
@@ -565,7 +565,7 @@ function renderPlayer(){
     $("top-pill").innerHTML = "玩家 <b>" + esc(p.nickname) + "</b>";
     $("hero-title").textContent = "今天動起來，" + p.nickname;
     $("hero-sub").textContent = "步數靠捷徑自動上傳，騎車用 GPS 記錄。本週拚到第幾名？";
-    $("sc-token").textContent = p.token;
+    $("sc-token").textContent = "Bearer " + p.token;
     $("sc-url").textContent = BASE + "/upload";
     $("sc-auth").textContent = "Bearer " + p.token;
     $("sc-apikey").textContent = APIKEY;
