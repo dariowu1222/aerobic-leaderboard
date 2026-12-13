@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -695,6 +695,270 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
   .dock-btn{transition:none}
 }
 
+
+/* ===== 全站明亮遊戲風（依大廳封面：天空藍→奶油黃、木屋棕、圓鈕大字） =====
+   只改外觀：排行榜/商店/捷徑/我的/手動上傳/加入與大廳同一套。
+   小屋 3D 與衣櫃維持原本木屋深棕，不受影響。 */
+:root{
+  --bg:#fff3d9; --bg2:#ffffff; --card:#fffaf0; --card2:#ffffff;
+  --mint:#17b982; --mint-d:#0b7a55; --ink:#4a3220; --mut:#7a5c3d; --dim:#9a7a55;
+  --amber:#ffb84d; --red:#e05a4e; --line:#ecd9b8;
+}
+body,body.lobby-on{
+  background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 30%,#fff3d9 68%,#ffe9c4 100%) fixed,#fff3d9;
+  color:var(--ink);
+}
+.wrap{padding-top:18px}
+.view{color:var(--ink)}
+
+/* 頁面標題：圓形圖示徽章＋大標＋一句話 */
+.top{align-items:center;margin:4px 0 14px}
+.page-head{display:flex;align-items:center;gap:12px;min-width:0}
+.page-ic{flex:none;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:#fff;border:3px solid rgba(255,255,255,.95);box-shadow:0 8px 20px rgba(90,60,20,.28),inset 0 -4px 0 rgba(0,0,0,.14)}
+.page-ic svg{width:30px;height:30px}
+.page-ic.amber{background:radial-gradient(circle at 50% 30%,#ffe98a,#ffb84d 78%);color:#7a4a00}
+.page-ic.green{background:radial-gradient(circle at 50% 30%,#5ff0bc,#17b982 78%);color:#04382a}
+.page-ic.blue{background:radial-gradient(circle at 50% 30%,#9fdcff,#3a8ac9 78%)}
+.page-ic.red{background:radial-gradient(circle at 50% 30%,#ffb3a3,#e05a4e 78%)}
+.page-ic.brown{background:radial-gradient(circle at 50% 30%,#c98d54,#8a5a33 78%)}
+.top h1{font-size:27px;line-height:1.15;color:#43301e}
+.top h1 .dot{color:#e08a10}
+.page-sub{margin:2px 0 0;color:#7a5c3d;font-size:14.5px;font-weight:700;line-height:1.45}
+.refresh{flex:none;background:rgba(255,252,244,.95);border:2px solid #fff;color:#0b7a55;
+  font-size:15px;font-weight:900;padding:10px 16px;border-radius:999px;min-height:46px;
+  box-shadow:0 6px 16px rgba(90,60,20,.18),inset 0 -3px 0 rgba(230,180,90,.4)}
+.refresh:active{transform:scale(.96)}
+
+/* 卡片與基本元件 */
+.card{background:rgba(255,252,244,.97);border:2px solid rgba(255,255,255,.95);color:var(--ink);
+  border-radius:26px;padding:18px;box-shadow:0 10px 26px rgba(90,60,20,.16)}
+.card h3{font-size:19.5px;color:#43301e}
+.card .sub{color:#7a5c3d;font-size:15px;line-height:1.7}
+.sec-ic{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;
+  background:#e2f8ee;color:#0b7a55;vertical-align:-11px;margin-right:8px;border:2px solid #fff;
+  box-shadow:0 4px 10px rgba(20,110,80,.18)}
+.sec-ic svg{width:20px;height:20px}
+.sec-ic.amber{background:#fff3d9;color:#c9761a}
+label.f{color:#8a5a33;font-size:15px;font-weight:900;margin:14px 0 7px}
+input,textarea{background:#fff;border:2px solid #ecd9b8;color:#4a3220;font-size:17px;
+  padding:14px 16px;border-radius:16px}
+input:focus,textarea:focus{border-color:#ffb84d;box-shadow:0 0 0 3px rgba(255,184,77,.3)}
+.btn{font-size:17px;font-weight:900;min-height:54px;padding:14px 22px;border-radius:999px}
+.btn:active{transform:scale(.97)}
+.btn-mint{background:linear-gradient(165deg,#3fe0a8,#17b982);color:#04382a;
+  box-shadow:0 8px 20px rgba(23,185,130,.35),inset 0 -4px 0 rgba(6,110,78,.45)}
+.btn-ghost{background:#fff8ec;color:#6b4423;border:2px solid #ecd9b8;
+  box-shadow:inset 0 -3px 0 rgba(230,180,90,.35)}
+.btn-amber{background:linear-gradient(165deg,#ffd34d,#ffb84d);color:#4a2c00;
+  box-shadow:0 8px 20px rgba(200,120,20,.35),inset 0 -4px 0 rgba(217,140,30,.55)}
+.btn-confirm{background:linear-gradient(165deg,#ff9d8a,#e05a4e);color:#fff;
+  box-shadow:0 8px 20px rgba(200,70,50,.3),inset 0 -4px 0 rgba(150,40,30,.45)}
+.btn-block{margin-top:16px}
+.msg{font-size:15.5px;border-radius:16px;padding:13px 16px;font-weight:700}
+.msg.err{background:#ffe3e3;color:#a33333;border:2px solid #f2b8b8}
+.msg.ok{background:#dcf7e9;color:#0b6b4a;border:2px solid #9fe3c6}
+.pill{background:#fff3d9;border:2px solid #ffd98a;color:#a8640f;font-size:14px;font-weight:900;padding:7px 14px}
+.pill b{color:#4a3220}
+.note{color:#9a7a55;font-size:13.5px;line-height:1.75;font-weight:600}
+.empty{color:#7a5c3d;font-size:16px;font-weight:700;padding:30px 12px}
+.callout{border:2px solid #ffd98a;background:#fff8e6;color:#7a5210;border-radius:18px;
+  font-size:14.5px;line-height:1.7;font-weight:700}
+.kbd{background:#fff;border:2px solid #ecd9b8;color:#6b4423;border-radius:8px;font-weight:900}
+.copybox code,.copybox pre{background:#fff;border:2px solid #ecd9b8;color:#4a3220;border-radius:14px;font-size:14px}
+.copy-btn{background:linear-gradient(165deg,#ffd34d,#ffb84d);border:0;color:#4a2c00;font-weight:900;
+  border-radius:999px;padding:10px 18px;min-height:46px;box-shadow:inset 0 -3px 0 rgba(217,140,30,.55)}
+.copy-btn:active{transform:scale(.96)}
+.toast{background:#4a3220;color:#fff7e8;font-size:16.5px;padding:14px 24px;
+  box-shadow:0 12px 30px rgba(60,35,10,.4)}
+
+/* 分段切換：奶油膠囊＋金黃選中（同衣櫃） */
+.seg{background:rgba(255,252,244,.92);border:2px solid rgba(255,255,255,.95);padding:5px;gap:5px;
+  box-shadow:0 8px 20px rgba(90,60,20,.16)}
+.seg button{color:#9a7a55;font-size:17px;font-weight:900;padding:12px 0;min-height:50px;border-radius:999px}
+.seg button.on{background:linear-gradient(165deg,#ffd34d,#ffb84d);color:#4a2c00;
+  box-shadow:0 6px 16px rgba(200,120,20,.35),inset 0 -3px 0 rgba(217,140,30,.55)}
+
+/* 步驟清單：任務編號圓圈 */
+ol.steps{list-style:none;counter-reset:step;padding-left:2px;font-size:15.5px;line-height:1.75;color:#5d4630}
+ol.steps li{counter-increment:step;position:relative;padding-left:44px;margin:13px 0;min-height:32px}
+ol.steps li::before{content:counter(step);position:absolute;left:0;top:1px;width:32px;height:32px;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(165deg,#ffd34d,#ffb84d);color:#4a2c00;font-weight:900;font-size:16px;
+  border:2px solid #fff;box-shadow:0 4px 10px rgba(200,120,20,.35)}
+ol.steps b{color:#0b7a55}
+details.fold>summary{font-size:18px;color:#43301e;min-height:48px}
+details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;background:#e2f8ee;
+  border-radius:999px;padding:6px 14px}
+
+/* 頭像與稱號牌（排行榜/商店共用） */
+.ava .face{background:linear-gradient(150deg,#ffe3ae,#ffb84d);color:#6b3d00;border:2px solid #fff}
+.ava .rk{background:#fff8ec;color:#8a5a33;border:2px solid #ecd9b8}
+.plate{font-size:13px;font-weight:900;padding:3px 11px}
+.plate.title_walker{background:#dcf7e9;color:#0b6b4a;border:1.5px solid #7fd8b4}
+.plate.title_vitality{background:#ffe9d6;color:#b45a10;border:1.5px solid #ffb37a}
+.plate.title_champion{background:linear-gradient(120deg,#ffd34d,#ffb84d);color:#4a2c00;border:1.5px solid #e8a020}
+.me-tag{background:#17b982;color:#fff;font-size:12px;padding:3px 10px}
+
+/* ===== 排行榜：頒獎台＋名次列 ===== */
+.lb-head h3{font-size:20px}
+.podium{margin-top:14px;border-radius:24px;padding:22px 10px 0;overflow:hidden;
+  background:linear-gradient(180deg,#bfe9f7 0%,#e6f7ee 62%,#fdf3d8 100%);
+  border:2px solid rgba(255,255,255,.95);box-shadow:inset 0 -18px 30px rgba(120,190,90,.25)}
+.podium-in{display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:6px;align-items:end;max-width:480px;margin:0 auto}
+.podium-in.n1{grid-template-columns:minmax(0,200px);justify-content:center}
+.podium-in.n2{grid-template-columns:1fr 1.18fr;max-width:340px}
+.pod{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.pod .ava{width:62px;height:62px;margin-bottom:6px}
+.pod .ava .face{font-size:25px}
+.pod.pod1 .ava{width:84px;height:84px}
+.pod.pod1 .ava .face{font-size:34px}
+.pod .ava .crown{width:34px;height:34px;top:-17px}
+.pod .ava .rk{min-width:26px;height:26px;font-size:14px}
+.pod .pname{font-weight:900;font-size:17px;line-height:1.35;color:#43301e;overflow-wrap:anywhere;max-width:100%}
+.pod.pod1 .pname{font-size:20px}
+.pod .pplate{margin-top:3px}
+.pod .pplate .plate{margin-left:0}
+.pod .ppts{margin-top:5px;font-weight:900;font-size:21px;color:#0b7a55;font-variant-numeric:tabular-nums;line-height:1.15}
+.pod.pod1 .ppts{font-size:27px;color:#c9761a}
+.pod .ppts .u{font-size:13px;color:#9a7a55;margin-left:2px}
+.pod .pmeta{margin-top:2px;font-size:12.5px;font-weight:700;color:#7a5c3d;line-height:1.5}
+.pod .ped{width:100%;margin-top:10px;border-radius:16px 16px 0 0;display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-start;padding-top:8px;color:#fff;
+  border:2px solid rgba(255,255,255,.85);border-bottom:0}
+.pod .ped .no{font-size:32px;font-weight:900;line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.pod .ped .no-lab{font-size:12.5px;font-weight:900;opacity:.92;margin-top:2px}
+.pod.pod1 .ped{height:98px;background:linear-gradient(180deg,#ffd34d,#f0a832)}
+.pod.pod2 .ped{height:70px;background:linear-gradient(180deg,#cfdde6,#9db4c2)}
+.pod.pod3 .ped{height:54px;background:linear-gradient(180deg,#eda97a,#cf7f4a)}
+.pod.me .pname{color:#0b6b4a}
+.rows{margin-top:6px}
+.row{background:#fff;border:2px solid #f3e5cb;border-radius:20px;padding:12px 14px;margin-top:10px;
+  border-bottom:2px solid #f3e5cb;box-shadow:0 5px 14px rgba(90,60,20,.08)}
+.row:last-child{border-bottom:2px solid #f3e5cb}
+.row .ava{width:54px;height:54px}
+.row .name{font-size:17.5px;color:#43301e}
+.row .meta{color:#9a7a55;font-size:13.5px;font-weight:600}
+.row .pts .n{font-size:24px;color:#0b7a55}
+.row .pts .u{color:#9a7a55;font-size:12.5px;font-weight:700}
+.row.me{background:#e2f8ee;border-color:#7fd8b4;box-shadow:0 5px 16px rgba(23,185,130,.22)}
+.score-table{font-size:15.5px}
+.score-table td{padding:11px 2px;border-bottom:2px dashed #f0e2c8;color:#5d4630;font-weight:700}
+.score-table td:last-child{color:#0b7a55;font-weight:900}
+
+/* ===== 商店：金幣橫幅＋商品卡（3D 旋轉預覽不變） ===== */
+.coin-hero{background:radial-gradient(circle at 50% -20%,#ffe98a 0%,#ffd34d 45%,#ffb84d 100%);
+  border:3px solid rgba(255,255,255,.95);border-radius:28px;color:#4a2c00;
+  box-shadow:0 14px 32px rgba(200,120,20,.35),inset 0 -6px 0 rgba(217,140,30,.45)}
+.coin-hero .k{color:#8a5a10;font-size:16px;font-weight:900}
+.coin-hero .v{color:#4a2c00}
+.coin-hero .rule{color:#6b4423;font-size:15px;font-weight:700}
+.house-enter{border-radius:22px;border:2px solid rgba(255,211,77,.7);
+  box-shadow:0 10px 24px rgba(90,50,15,.35),inset 0 -5px 0 rgba(0,0,0,.25)}
+.house-enter .go{box-shadow:inset 0 -3px 0 rgba(217,140,30,.55)}
+.trybar{background:#fff3d9;border:2px solid #ffd98a;color:#6b4423;font-weight:800;border-radius:18px}
+.px-seg{margin-top:16px}
+.px-sec{margin-top:24px}
+.px-sec h3{display:inline-flex;align-items:center;background:rgba(255,252,244,.95);
+  border:2px solid #fff;border-radius:999px;padding:8px 20px;font-size:19px;color:#43301e;
+  box-shadow:0 6px 16px rgba(90,60,20,.16)}
+.px-sec p{color:#7a5c3d;font-size:14.5px;font-weight:600;margin:8px 4px 0}
+.cycle-head{margin-top:24px}
+.cycle-head svg{width:48px;height:48px;padding:11px;border-radius:50%;background:rgba(255,252,244,.95);
+  border:2px solid #fff;color:#0b7a55;box-shadow:0 6px 16px rgba(90,60,20,.16)}
+.cycle-head h3{font-size:20px;color:#43301e}
+.cycle-head p{color:#7a5c3d;font-size:14.5px;font-weight:600}
+.px-item,.shop-item{background:rgba(255,253,248,.98);border:2px solid #f3e5cb;border-radius:24px;
+  box-shadow:0 8px 20px rgba(90,60,20,.13)}
+.px-item canvas{border-radius:16px;border:2px solid rgba(255,255,255,.9);
+  background:linear-gradient(180deg,#bfe9f7 0%,#dff5e9 68%,#a8dd8f 68.5%,#8fd06f 100%)}
+.shop-item .prev{background:linear-gradient(180deg,#bfe9f7,#e6f7ee);border-radius:16px;
+  width:100%;min-height:86px;border:2px solid rgba(255,255,255,.9)}
+.px-item .nm,.shop-item .nm{font-size:18.5px;color:#43301e}
+.px-item .pr,.shop-item .pr{color:#c9761a;font-size:16.5px}
+.px-item .pr.free{color:#0b7a55}
+.px-item .pr.lack,.shop-item .pr.lack{color:#c0392b}
+.px-item .badge{font-size:12.5px;font-weight:900;padding:4px 11px}
+.badge.free{background:#17b982;color:#fff}
+.badge.soon{background:#fff3d9;color:#a8640f;border:1.5px solid #ffd98a}
+.rar-tag{font-size:12.5px}
+.rar-common{border-color:#d8dee4}
+.rar-common .rar-tag{background:#eef1f4;color:#6b7a88;border:1.5px solid #d8dee4}
+.rar-rare{border-color:#7db3ec;box-shadow:0 8px 20px rgba(74,144,217,.28)}
+.rar-rare .rar-tag{background:#e3f0ff;color:#2f6fb8;border:1.5px solid #a9cdf2}
+.rar-epic{border-color:#b98df0;box-shadow:0 8px 22px rgba(155,109,214,.32)}
+.rar-epic .rar-tag{background:#f1e6ff;color:#7a4fc0;border:1.5px solid #cdb2f5}
+.rar-legend{border-color:#ffb84d}
+.px-item.sel{border-color:#17b982;box-shadow:0 0 0 2px #17b982,0 10px 24px rgba(23,185,130,.3)}
+.shop-item.equipped{border-color:#ffb84d;box-shadow:0 0 0 2px rgba(255,184,77,.6),0 8px 20px rgba(200,120,20,.22)}
+.shop-item .unequip{color:#9a7a55;font-size:14.5px;font-weight:800}
+.ledger .li{border-bottom:2px dashed #f0e2c8;font-size:15.5px;font-weight:700;color:#5d4630;padding:12px 2px}
+.ledger .why .when{color:#9a7a55;font-size:12.5px}
+.ledger .amt.plus{color:#c9761a}
+.ledger .amt.minus{color:#9a7a55}
+
+/* ===== 捷徑頁 ===== */
+#view-shortcut .sc-done{padding:30px 20px 22px}
+.sc-check{width:84px;height:84px;background:radial-gradient(circle at 50% 30%,#5ff0bc,#17b982 78%);
+  border:3px solid #fff;color:#fff;box-shadow:0 12px 28px rgba(23,185,130,.4),inset 0 -5px 0 rgba(6,110,78,.4)}
+.sc-check svg{width:44px;height:44px}
+.sc-done h3{font-size:27px;color:#43301e}
+.sc-done .sub{font-size:16px}
+.sc-run,.install-btn{border-radius:20px;font-size:19.5px;padding:18px 22px;min-height:62px}
+.sc-small-link{color:#8a5a33;font-size:15px;font-weight:900;min-height:44px}
+.sc-confirm{border-color:#ffd98a;background:linear-gradient(165deg,#fffdf4,#fff3d9)}
+.sc-confirm h3{font-size:21px}
+#sc-confirm-btn{border-radius:20px!important}
+
+/* ===== 手動上傳 / 騎車 ===== */
+#view-upload input{font-size:19px;padding:16px}
+#view-upload .grid3 input{text-align:center;font-size:23px;font-weight:900;padding:16px 6px}
+#view-upload .grid3 label.f{text-align:center;font-size:15.5px}
+#up-btn{font-size:19px;min-height:60px;border-radius:20px}
+#view-home .start-btn{border:4px solid rgba(255,255,255,.9)}
+#view-home .stat .v{font-size:21px}
+
+/* ===== 我的 ===== */
+.me-head{display:flex;align-items:center;gap:14px}
+.me-ava{flex:none;width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 30%,#ffcf87,#ff9d5c 78%);color:#fff;font-size:30px;font-weight:900;
+  border:3px solid #fff;box-shadow:0 10px 24px rgba(200,110,30,.35),inset 0 -4px 0 rgba(160,80,20,.4)}
+#me-name{font-size:25px;margin:0;color:#43301e}
+#me-sub{margin-top:3px}
+#me-leave{color:#c0392b;border-color:#f2b8b8;background:#fff5f5}
+
+/* 加入卡（大廳）標題圖示 */
+#join-card h3{font-size:21px}
+
+/* 購買確認彈窗：奶油卡 */
+.pay-card{background:linear-gradient(165deg,#fffdf6,#fff3d9);border:3px solid #fff;color:#4a3220;
+  box-shadow:0 24px 60px rgba(60,35,10,.45)}
+#pay-modal.lack .pay-card{border-color:#f2b8b8}
+.pay-card p{color:#6b4423}
+.pay-card p b{color:#c9761a}
+.pay-card p .no{color:#c0392b}
+.pay-rows{background:#fff;border:2px solid #f0e2c8}
+.pay-rows .r{border-bottom:2px dashed #f0e2c8;color:#5d4630;font-weight:700}
+.pay-rows .r .amber{color:#c9761a}
+#pay-cancel{background:#fff8ec;color:#6b4423;border:2px solid #ecd9b8}
+#pay-ok{background:linear-gradient(165deg,#ffd34d,#ffb84d);color:#4a2c00;
+  box-shadow:inset 0 -4px 0 rgba(217,140,30,.55)}
+
+@media (max-width:380px){
+  .top h1{font-size:24px}
+  .page-ic{width:50px;height:50px}
+  .page-ic svg{width:26px;height:26px}
+  .pod .ava{width:54px;height:54px}
+  .pod.pod1 .ava{width:72px;height:72px}
+  .pod .pname{font-size:15.5px}
+  .pod.pod1 .pname{font-size:18px}
+  .pod .ppts{font-size:18px}
+  .pod.pod1 .ppts{font-size:23px}
+}
+@media (prefers-reduced-motion:reduce){
+  .refresh,.copy-btn{transition:none}
+}
+
 </style>
 </head>
 <body class="lobby-on">
@@ -757,7 +1021,7 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
 
     <!-- 未加入 -->
     <div class="card" id="join-card">
-      <h3>加入排行榜</h3>
+      <h3><span class="sec-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg></span>加入排行榜</h3>
       <p class="sub">取個暱稱、輸入 Dario 給你的邀請碼就完成，不用註冊帳號。加入後會拿到你專屬的上傳 token，之後每天自動上榜。</p>
       <label class="f" for="join-nick">暱稱</label>
       <input id="join-nick" maxlength="20" placeholder="例如：阿哲" autocomplete="off">
@@ -826,7 +1090,7 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
 
   <!-- ===== 排行榜 ===== -->
   <section class="view" id="view-board">
-    <div class="top"><h1>排行榜<span class="dot">.</span></h1>
+    <div class="top"><div class="page-head"><span class="page-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg></span><div><h1>排行榜</h1><p class="page-sub">走越多、騎越多，名次越前面</p></div></div>
       <button class="refresh" id="lb-refresh">重新整理</button></div>
     <div class="seg" role="tablist" aria-label="排行榜範圍">
       <button id="seg-week" class="on">本週（近 7 天）</button>
@@ -837,7 +1101,7 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
       <div class="rows" id="lb-rows"><div class="empty">載入中…</div></div>
     </div>
     <div class="card">
-      <h3>積分怎麼算</h3>
+      <h3><span class="sec-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8L12 3Z"/></svg></span>積分怎麼算</h3>
       <table class="score-table">
         <tr><td>走路</td><td>1 km = 10 分</td></tr>
         <tr><td>騎車</td><td>1 km = 4 分</td></tr>
@@ -854,7 +1118,7 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
 
   <!-- ===== 商店 ===== -->
   <section class="view" id="view-shop">
-    <div class="top"><h1>金幣商店<span class="dot">.</span></h1>
+    <div class="top"><div class="page-head"><span class="page-ic green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-1.4 12.2a1.8 1.8 0 0 1-1.8 1.6H7.2a1.8 1.8 0 0 1-1.8-1.6L4 7Z"/><path d="M8.5 10V6a3.5 3.5 0 0 1 7 0v4"/></svg></span><div><h1>金幣商店</h1><p class="page-sub">點商品先試看，喜歡再買</p></div></div>
       <button class="refresh" id="shop-refresh">重新整理</button></div>
 
     <div class="coin-hero">
@@ -912,7 +1176,7 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
       <div class="msg" id="shop-msg"></div>
 
       <div class="card">
-        <h3>最近的金幣紀錄</h3>
+        <h3><span class="sec-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg></span>最近的金幣紀錄</h3>
         <div class="ledger" id="shop-ledger"><div class="empty">載入中…</div></div>
         <p class="note">每日獎勵隔天入帳、每週獎勵下週入帳，打開排行榜或商店就會自動結算。單日走一萬步、累計十萬步，各送 100 金幣。</p>
       </div>
@@ -921,9 +1185,9 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
 
   <!-- ===== 手動上傳 ===== -->
   <section class="view" id="view-upload">
-    <div class="top"><h1>手動上傳<span class="dot">.</span></h1></div>
+    <div class="top"><div class="page-head"><span class="page-ic blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><div><h1>手動上傳</h1><p class="page-sub">把今天的步數填進來就好</p></div></div><button class="refresh" data-goto="home" type="button">回大廳</button></div>
     <div class="card" id="upload-card">
-      <h3>今日成績</h3>
+      <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg></span>今日成績</h3>
       <p class="sub">打開 iPhone「健康」App 看今日步數與距離，填進來就好。手動上傳積分打七折；步數平常靠捷徑自動上傳就好，騎車想拿全分就用大廳的 GPS 騎車記錄。</p>
       <label class="f" for="up-date">日期</label>
       <input type="date" id="up-date">
@@ -945,7 +1209,7 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
 
   <!-- ===== 捷徑教學 ===== -->
   <section class="view" id="view-shortcut">
-    <div class="top"><h1>iPhone 捷徑自動上傳<span class="dot">.</span></h1></div>
+    <div class="top"><div class="page-head"><span class="page-ic red" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg></span><div><h1>捷徑自動上傳</h1><p class="page-sub">設定一次，每天自動上榜</p></div></div></div>
 
     <!-- 已安裝：只顯示完成狀態＋立即上傳，教學收起來 -->
     <div class="card sc-done hidden" id="sc-done">
@@ -969,7 +1233,7 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
     <p class="sub" style="color:var(--mut);line-height:1.7;margin:0">設定一次，之後每天 23:59 手機自動讀 Apple 健康的步數與步行距離送上排行榜，你完全不用動手。網頁讀不到 HealthKit，所以由你手機本機的捷徑讀完再送出。</p>
 
     <div class="card">
-      <h3>一鍵安裝（推薦）</h3>
+      <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6.5 10.5 12 16l5.5-5.5"/><path d="M4 20h16"/></svg></span>一鍵安裝（推薦）</h3>
       <p class="sub">捷徑已經幫你拼好了，不用自己一個一個加動作。安裝時它會問你填「Bearer 空格加你的 token」（例如 Bearer abc123），不是只貼 token。先複製下面那串，安裝時整串貼上就好。</p>
       <div id="install-token-row">
         <label class="f">先複製這串（安裝時整串貼上，含 Bearer）</label>
@@ -994,7 +1258,7 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
     </div>
 
     <div class="card">
-      <h3>設定每天 23:59 自動執行</h3>
+      <h3><span class="sec-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>設定每天 23:59 自動執行</h3>
       <ol class="steps">
         <li>捷徑 App 下方「<b>自動化</b>」→ <span class="kbd">＋</span> →「<b>特定時間</b>」。</li>
         <li>時間設 <b>23:59</b>、重複「每天」，選「<b>立即執行</b>」（不要選「執行前詢問」，不然每天要按確認）。</li>
@@ -1004,7 +1268,7 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
     </div>
 
     <div class="card">
-      <h3>你的專屬上傳資料</h3>
+      <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M17 6l3 3M14 9l2.5 2.5"/></svg></span>你的專屬上傳資料</h3>
       <div id="sc-joined">
         <label class="f">上傳網址（POST）</label>
         <div class="copybox"><code id="sc-url"></code><button class="copy-btn" data-copy="sc-url">複製</button></div>
@@ -1047,7 +1311,7 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
     </details>
 
     <div class="card sc-confirm">
-      <h3>都裝好了嗎？</h3>
+      <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>都裝好了嗎？</h3>
       <p class="sub">捷徑裝好、也手動跑過一次、23:59 自動化也設好了，按下面確認。之後這頁只會顯示「已設定完成」和立即上傳，安裝教學會收起來，不會再跳出來要你下載。</p>
       <button class="btn btn-mint btn-block" id="sc-confirm-btn" type="button" style="padding:16px 22px;font-size:18px;border-radius:18px">✓ 我已安裝完成</button>
       <div class="sc-small-row hidden" id="sc-collapse-row">
@@ -1059,10 +1323,15 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
 
   <!-- ===== 我的 ===== -->
   <section class="view" id="view-me">
-    <div class="top"><h1>我的<span class="dot">.</span></h1></div>
+    <div class="top"><div class="page-head"><span class="page-ic brown" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span><div><h1>我的</h1><p class="page-sub">你的玩家資料與設定</p></div></div></div>
     <div class="card" id="me-card">
-      <h3 id="me-name">尚未加入</h3>
-      <p class="sub" id="me-sub">回大廳取暱稱、輸入邀請碼加入排行榜。</p>
+      <div class="me-head">
+        <span class="me-ava" id="me-ava" aria-hidden="true">玩</span>
+        <div>
+          <h3 id="me-name">尚未加入</h3>
+          <p class="sub" id="me-sub">回大廳取暱稱、輸入邀請碼加入排行榜。</p>
+        </div>
+      </div>
       <div id="me-detail" class="hidden">
         <label class="f">專屬上傳網址</label>
         <div class="copybox"><code id="me-url"></code><button class="copy-btn" data-copy="me-url">複製</button></div>
@@ -1072,7 +1341,7 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
       </div>
     </div>
     <div class="card">
-      <h3>卡路里計算</h3>
+      <h3><span class="sec-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3-2 4.5-2 7a4 4 0 0 0 8 0c0-1.5-.5-2.5-1.5-4C18 7.5 19 9.5 19 12a7 7 0 0 1-14 0c0-4 4-6 7-9Z"/></svg></span>卡路里計算</h3>
       <p class="sub">騎車 GPS 記錄即時估算消耗，用 2024 Compendium 的 MET 分段。體重只存在這台手機、不上傳、不上榜。</p>
       <label class="f" for="me-weight">體重 kg（本機）</label>
       <input type="number" id="me-weight" inputmode="decimal" min="30" max="200" step="0.1" placeholder="70">
@@ -1080,14 +1349,14 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
       <div class="msg" id="me-msg"></div>
     </div>
     <div class="card">
-      <h3>設定</h3>
+      <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></span>設定</h3>
       <p class="sub" id="me-sc-status">捷徑自動上傳還沒設定好，去「捷徑」分頁照教學裝一次就好。</p>
       <div class="sc-small-row" style="justify-content:flex-start;margin-top:6px">
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
     <div class="card hidden" id="me-leave-card">
-      <h3>重新加入</h3>
+      <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
       <button class="btn btn-ghost btn-block" id="me-leave">清除本機加入資料</button>
     </div>
@@ -6158,6 +6427,7 @@ function renderPlayer(){
     $("sc-auth").textContent = "Bearer " + p.token;
     $("sc-apikey").textContent = APIKEY;
     $("me-name").textContent = p.nickname;
+    $("me-ava").textContent = String(p.nickname || "玩").trim().charAt(0).toUpperCase() || "玩";
     $("me-sub").textContent = "已加入排行榜。下面是你的專屬上傳資料，捷徑教學在「捷徑」分頁。";
     $("me-url").textContent = BASE + "/upload";
     $("me-token").textContent = p.token;
@@ -6166,6 +6436,7 @@ function renderPlayer(){
     $("hero-title").textContent = "今天動起來";
     $("hero-sub").textContent = "步數以健康 App 為準，捷徑每天自動上傳。跟朋友比積分，不比體重。";
     $("me-name").textContent = "尚未加入";
+    $("me-ava").textContent = "玩";
     $("me-sub").textContent = "回大廳取暱稱、輸入邀請碼加入排行榜。";
   }
   renderShortcut();
@@ -6289,20 +6560,48 @@ function loadBoard(){
       return;
     }
     var me = getPlayer();
-    box.innerHTML = rows.map(function(r, i){
+    function champOf(r){
+      return !!(weekLeaderKnown && weekLeaderNick &&
+                r.nickname === weekLeaderNick);
+    }
+    function metaOf(r){
+      return "走 " + Number(r.walk_km).toFixed(1) + " km · 騎 " +
+        Number(r.cycle_km).toFixed(1) + " km · " +
+        Number(r.steps).toLocaleString() + " 步 · 活躍 " + r.active_days + " 天";
+    }
+    /* 前三名站上頒獎台（2、1、3 排列），第四名起維持名次列。
+       皇冠框＋冠軍稱號只給當週第一名，邏輯不變。 */
+    var topN = Math.min(3, rows.length);
+    var order = topN === 3 ? [1, 0, 2] : topN === 2 ? [1, 0] : [0];
+    var podium = '<div class="podium"><div class="podium-in n' + topN + '">' +
+      order.map(function(i){
+        var r = rows[i], champ = champOf(r);
+        var isMe = me && r.nickname === me.nickname;
+        var plate = plateHtml(champ ? "title_champion" : r.title);
+        return '<div class="pod pod' + (i + 1) + (isMe ? " me" : "") + '">' +
+          avatarHtml(r.nickname, champ ? "frame_crown" : r.frame, i) +
+          '<div class="pname">' + esc(r.nickname) +
+            (isMe ? '<span class="me-tag">我</span>' : "") + "</div>" +
+          (plate ? '<div class="pplate">' + plate + "</div>" : "") +
+          '<div class="ppts">' + r.points + '<span class="u">分</span></div>' +
+          '<div class="pmeta">' + Number(r.steps).toLocaleString() + " 步<br>走 " +
+            Number(r.walk_km).toFixed(1) + " · 騎 " +
+            Number(r.cycle_km).toFixed(1) + " km</div>" +
+          '<div class="ped"><span class="no">' + (i + 1) + '</span>' +
+          '<span class="no-lab">第 ' + (i + 1) + ' 名</span></div></div>';
+      }).join("") + "</div></div>";
+    var rest = rows.slice(topN).map(function(r, j){
+      var i = j + topN, champ = champOf(r);
       var isMe = me && r.nickname === me.nickname;
-      var champ = weekLeaderKnown && weekLeaderNick &&
-                  r.nickname === weekLeaderNick;
       return '<div class="row' + (isMe ? " me" : "") + '">' +
         avatarHtml(r.nickname, champ ? "frame_crown" : r.frame, i) +
         '<div class="who"><div class="name">' + esc(r.nickname) +
           plateHtml(champ ? "title_champion" : r.title) +
           (isMe ? '<span class="me-tag">我</span>' : "") + "</div>" +
-        '<div class="meta">走 ' + Number(r.walk_km).toFixed(1) + " km · 騎 " +
-          Number(r.cycle_km).toFixed(1) + " km · " +
-          Number(r.steps).toLocaleString() + " 步 · 活躍 " + r.active_days + " 天</div></div>" +
+        '<div class="meta">' + metaOf(r) + "</div></div>" +
         '<div class="pts"><div class="n">' + r.points + '</div><div class="u">分</div></div></div>';
     }).join("");
+    box.innerHTML = podium + rest;
   }).catch(function(e){
     box.innerHTML = '<div class="empty">' + esc(e.message) + "</div>";
   });
@@ -7284,8 +7583,8 @@ $("trybar-reset").addEventListener("click", function(){
 function pxPreviewDraw(canvas, group, key){
   var g = canvas.getContext("2d"), W = 144, H = 108;
   g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
-  g.fillStyle = "#0e2f3d"; g.fillRect(0, 0, W, H);
-  g.fillStyle = "#0a2531"; g.fillRect(0, H - 16, W, 16);
+  g.fillStyle = "#bfe9f7"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#a8dd8f"; g.fillRect(0, H - 16, W, 16);
   var look = pxEffectiveLook();
   pxSetLookPart(look, group, key);
   if (group === "pet") {
@@ -7348,7 +7647,7 @@ function pxPrevInit(){
     scene.add(back);
     var ground = new THREE.Mesh(
       new THREE.CircleGeometry(1, 40),
-      new THREE.MeshBasicMaterial({ color: 0x1e5c7a }));
+      new THREE.MeshBasicMaterial({ color: 0x7cc45e }));
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = 0.001;
     scene.add(ground);
@@ -7410,8 +7709,10 @@ function pxPrevDraw(entry, t){
   pxPrev.renderer.render(scene, pxPrev.camera);
   var g = entry.ctx, W = entry.canvas.width, H = entry.canvas.height;
   var grad = g.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, "#17506e");
-  grad.addColorStop(1, "#0d3049");
+  grad.addColorStop(0, "#a8ddf2");
+  grad.addColorStop(0.68, "#dff5e9");
+  grad.addColorStop(0.685, "#a8dd8f");
+  grad.addColorStop(1, "#8fd06f");
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.fillStyle = grad;
   g.fillRect(0, 0, W, H);
