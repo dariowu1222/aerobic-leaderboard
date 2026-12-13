@@ -6392,12 +6392,33 @@ var ERR_ZH = {
   equip_failed: "換裝失敗，稍後再試一次。",
   bad_action: "操作不正確，重新整理商店再試。"
 };
+/* GET 快取＋合併重複請求：大廳/排行榜/商店/開衣櫃常在短時間內
+   重複讀同一份資料（leaderboard、shop），15~20 秒內直接用快取，
+   同一時間的相同請求只發一次。POST 只失效同路徑，買完/上傳完
+   下一次讀取就是新的。手動「重新整理」帶 force 繞過快取。 */
+var apiCache = {}, apiInflight = {};
 function api(path, opts){
   opts = opts || {};
+  var method = opts.method || "GET";
+  var cacheKey = null;
+  if (method === "GET" && !opts.force) {
+    cacheKey = path + "|" + (opts.token ? "t" : "-");
+    var hit = apiCache[cacheKey];
+    var ttl = path.indexOf("/leaderboard") === 0 ? 20000 : 15000;
+    if (hit && Date.now() - hit.at < ttl)
+      return Promise.resolve(hit.data);
+    if (apiInflight[cacheKey]) return apiInflight[cacheKey];
+  }
+  if (method !== "GET") {
+    var basePath = path.split("?")[0];
+    Object.keys(apiCache).forEach(function(k){
+      if (k.indexOf(basePath) === 0) delete apiCache[k];
+    });
+  }
   var headers = { "apikey": APIKEY };
   if (opts.body) headers["Content-Type"] = "application/json";
   if (opts.token) headers["Authorization"] = "Bearer " + opts.token;
-  return fetch(BASE + path, {
+  var req = fetch(BASE + path, {
     method: opts.method || "GET",
     headers: headers,
     body: opts.body ? JSON.stringify(opts.body) : undefined
@@ -6408,11 +6429,18 @@ function api(path, opts){
         e.code = data.error || "";
         throw e;
       }
+      if (cacheKey) apiCache[cacheKey] = { at: Date.now(), data: data };
       return data;
     });
   }, function(){
     throw new Error("連不上伺服器，檢查網路後再試一次。");
   });
+  if (cacheKey) {
+    apiInflight[cacheKey] = req;
+    req.then(function(){ delete apiInflight[cacheKey]; },
+             function(){ delete apiInflight[cacheKey]; });
+  }
+  return req;
 }
 
 
@@ -6900,12 +6928,12 @@ function setRange(r){
 }
 $("seg-week").addEventListener("click", function(){ setRange("week"); });
 $("seg-today").addEventListener("click", function(){ setRange("today"); });
-$("lb-refresh").addEventListener("click", loadBoard);
+$("lb-refresh").addEventListener("click", function(){ loadBoard(true); });
 
-function loadBoard(){
+function loadBoard(force){
   var box = $("lb-rows");
   var range = lbRange;
-  api("/leaderboard?range=" + range).then(function(data){
+  api("/leaderboard?range=" + range, { force: !!force }).then(function(data){
     var rows = data.rows || [];
     maybeMarkScFromRows(rows);
     if (range === "week")
@@ -7162,7 +7190,7 @@ function renderShop(){
     ? "還沒有金幣紀錄。每日前五名、每週前五名自動發金幣，明天打開就入帳。"
     : "加入排行榜後，這裡會顯示你的金幣紀錄。") + "</div>";
 }
-function loadShop(){
+function loadShop(force){
   var p = getPlayer();
   hideMsg("shop-msg");
   refreshWeekLeader();
@@ -7175,13 +7203,13 @@ function loadShop(){
   }
   $("shop-join-hint").classList.add("hidden");
   renderShop();
-  api("/shop", { token: p.token }).then(function(data){
+  api("/shop", { token: p.token, force: !!force }).then(function(data){
     setShopState(data); renderShop();
   }).catch(function(e){
     showMsg("shop-msg", e.message);
   });
 }
-$("shop-refresh").addEventListener("click", loadShop);
+$("shop-refresh").addEventListener("click", function(){ loadShop(true); });
 
 function shopPost(body){
   var p = getPlayer();
@@ -7950,7 +7978,7 @@ function pxPrevModel(group, key){
     groundR = Math.max(0.55, Math.hypot(size.x, size.z) / 2 * 0.95);
   }
   var entry = { obj: obj, cy: cy, fitH: fitH, groundR: groundR, upper: upper };
-  if (pxPrev.cache.size > 90) {
+  if (pxPrev.cache.size > 48) {
     var first = pxPrev.cache.keys().next().value;
     pxPrev.cache.delete(first);
   }
@@ -8007,15 +8035,13 @@ function pxPrevLoop(t){
   pxPrev.raf = 0;
   if (!pxPrev.visible.size) return;
   var houseOpen = typeof house3d !== "undefined" && house3d.open;
+  /* 小屋開著時商店預覽完全暫停，不跟小屋搶 GPU；關小屋時再 kick */
+  if (houseOpen) return;
   if (!document.hidden && t - pxPrev.lastDraw >= 33) {
     pxPrev.lastDraw = t;
     pxPrev.visible.forEach(function(entry){
       if (!entry.canvas.isConnected) return;
-      if (houseOpen) {
-        /* 小屋裡：只有衣櫃小卡，畫一次真 3D 快照就好，不跟場景搶效能 */
-        if (!entry.drawn && entry.canvas.closest &&
-            entry.canvas.closest("#wardrobe")) pxPrevDraw(entry, t);
-      } else if (!pxPrev.reduced || !entry.drawn) pxPrevDraw(entry, t);
+      if (!pxPrev.reduced || !entry.drawn) pxPrevDraw(entry, t);
     });
   }
   if (!pxPrev.reduced || pxPrev.visible.size)
@@ -8147,7 +8173,13 @@ function pxItemsDedup(sec){
   });
   return out;
 }
+var pxCatalogDirty = false;
 function renderPxCatalog(){
+  if (typeof house3d !== "undefined" && house3d.open) {
+    pxCatalogDirty = true; /* 離開小屋再補畫，換裝當下不重建商店 */
+    return;
+  }
+  pxCatalogDirty = false;
   var sd = shopData();
   ["human", "pet"].forEach(function(cat){
     var box = $("px-" + cat);
@@ -8192,6 +8224,9 @@ function pxSyncEquip(group, key){
   var item = pxItem(group, key);
   if (item && item.tier === "weekly") return; /* 週限定不寫後端裝備 */
   var itemKey = (item && item.tier === "basic") ? null : pxBackendKey(key);
+  /* 快速連點換裝只同步最後一件，減少請求；本機造型即時換，不等網路 */
+  clearTimeout(pxEquipTimers[kind]);
+  pxEquipTimers[kind] = setTimeout(function(){
   shopPost({ action: "equip", kind: kind, item_key: itemKey })
     .then(function(data){
       if (data && data.ok && shopState) {
@@ -8201,7 +8236,9 @@ function pxSyncEquip(group, key){
       }
     })
     .catch(function(){ /* 後端同步失敗，本機造型照樣換 */ });
+  }, 600);
 }
+var pxEquipTimers = {};
 function pxSelect(group, key){
   var item0 = pxItem(group, key);
   if (!item0 || item0.tier === "weekly") return; /* 冠軍裝自動穿，不用選 */
@@ -9770,8 +9807,12 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   const petAcc = cfg.petAcc;
   const showBubble = hooks.bubble;
   const setStatus = hooks.status;
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  /* 重用同一個 renderer：每次換裝新建 WebGL context 又沒徹底釋放，
+     iPhone Safari context 數量有限，換幾次就被系統回收閃退回主頁。
+     現在整個小屋 session 只建一個，換裝只重建場景模型。 */
+  const renderer = hooks.renderer ||
+    new THREE.WebGLRenderer({ antialias: true, powerPreference: "default" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -9820,7 +9861,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   );
   sun.position.set(4.5, 7, 4);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.left = -6;
   sun.shadow.camera.right = 6;
   sun.shadow.camera.top = 6;
@@ -10598,6 +10639,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     if (disposed) return;
     raf = requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), 0.05);
+    if (document.hidden) return; /* 背景不渲染，省電省記憶體 */
     const t = clock.elapsedTime;
 
     // ── 寵物行為 ──
@@ -11013,7 +11055,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   };
   raf = requestAnimationFrame(animate);
 
-  const dispose = () => {
+  const dispose = (release) => {
     disposed = true;
     cancelAnimationFrame(raf);
     ro.disconnect();
@@ -11022,13 +11064,28 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     el.removeEventListener("pointerup", onUp);
     el.removeEventListener("pointercancel", onUp);
     el.removeEventListener("wheel", onWheel);
-    renderer.dispose();
-    mount.removeChild(renderer.domElement);
+    /* 徹底釋放這次場景的幾何/材質/貼圖，換裝不累積 GPU 記憶體 */
+    scene.traverse((o) => {
+      if (o.isLight && o.shadow && o.shadow.map) {
+        o.shadow.map.dispose(); o.shadow.map = null;
+      }
+      if (o.geometry) o.geometry.dispose();
+      const ms = Array.isArray(o.material) ? o.material
+        : (o.material ? [o.material] : []);
+      ms.forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); });
+    });
+    if (renderer.domElement.parentNode === mount)
+      mount.removeChild(renderer.domElement);
+    if (release) { /* 離開小屋才釋放 context，給大廳/商店預覽 */
+      renderer.dispose();
+      if (renderer.forceContextLoss) renderer.forceContextLoss();
+    }
   };
-  return { api: api, dispose: dispose };
+  return { api: api, dispose: dispose, renderer: renderer };
 }
 
-var house3d = { open:false, look:null, sig:"", scene:null, bubbleTimer:null,
+var house3d = { open:false, look:null, sig:"", scene:null, renderer:null,
+  ctxLostAt:0, bubbleTimer:null,
   pos:{ pet:{ x:-0.75, z:0.85, yaw:0.5 }, person:{ x:0.95, z:0.35, yaw:-0.35 },
         cam:null, focus:null } };
 function houseSay(text, ms){
@@ -11041,18 +11098,44 @@ function houseSay(text, ms){
 function houseStatus(text){
   var h = $("house-status"); if (h) h.textContent = text;
 }
-function disposeHouseScene(){
-  if (house3d.scene) { house3d.scene.dispose(); house3d.scene = null; }
+function disposeHouseScene(release){
+  if (house3d.scene) { house3d.scene.dispose(!!release); house3d.scene = null; }
+  if (release) house3d.renderer = null;
   house3d.sig = "";
 }
 function syncHouseLook(){
   if (!house3d.open || !house3d.look) return;
   var sig = JSON.stringify(house3d.look);
   if (house3d.scene && sig === house3d.sig) return;
-  disposeHouseScene();
+  disposeHouseScene(false); /* 換裝重用 renderer，只換場景模型 */
+  try {
+    house3d.scene = buildPixelHouseScene($("house-stage"), px3Cfg(house3d.look),
+      house3d.pos, { bubble:houseSay, status:houseStatus,
+                     renderer:house3d.renderer });
+  } catch (e) {
+    /* 建場景失敗留在小屋裡提示，不閃退回主頁；下次換裝會再試 */
+    house3d.scene = null; house3d.renderer = null; house3d.sig = "";
+    houseStatus("小屋 3D 載入失敗，再點一次換裝試試");
+    return;
+  }
   house3d.sig = sig;
-  house3d.scene = buildPixelHouseScene($("house-stage"), px3Cfg(house3d.look),
-    house3d.pos, { bubble:houseSay, status:houseStatus });
+  if (house3d.renderer !== house3d.scene.renderer) {
+    house3d.renderer = house3d.scene.renderer;
+    house3d.renderer.domElement.addEventListener("webglcontextlost",
+      function(ev){
+        ev.preventDefault();
+        if (!house3d.open) return;
+        houseStatus("小屋重新載入中…");
+        /* context 被系統回收時原地重建，不跳回主頁；節流避免連環重建 */
+        if (Date.now() - house3d.ctxLostAt < 4000) return;
+        house3d.ctxLostAt = Date.now();
+        setTimeout(function(){
+          if (!house3d.open) return;
+          disposeHouseScene(true);
+          syncHouseLook();
+        }, 350);
+      });
+  }
   var petName = (pxItem("pet", house3d.look.pet) || {}).name || "寵物";
   $("house-act-petwalk").setAttribute("aria-label", petName + "散步");
   $("house-act-crouch").setAttribute("aria-label", "蹲下摸摸" + petName);
@@ -11090,8 +11173,10 @@ function closeHouse(){
   house3d.pos.cam = null;
   $("house-close").textContent = "← 返回";
   $("house-overlay").classList.remove("on", "wardrobe-open");
-  disposeHouseScene();
+  disposeHouseScene(true);
+  if (pxCatalogDirty) renderPxCatalog();
   drawScenes();
+  if (typeof pxPrevKick === "function") pxPrevKick();
 }
 function houseApi(){ return house3d.scene ? house3d.scene.api : null; }
 $("house-enter-home").addEventListener("click", function(){ lobbyEnter(); });
@@ -11167,7 +11252,7 @@ function lobbyInit(){
     renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
   } catch(e) { lobby.failed = true; return; }
   lobby.ready = true;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -11183,7 +11268,7 @@ function lobbyInit(){
   var sun = new THREE.DirectionalLight(0xffe8c4, 2.2);
   sun.position.set(5, 9, 6);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.left = -8; sun.shadow.camera.right = 8;
   sun.shadow.camera.top = 8; sun.shadow.camera.bottom = -8;
   sun.shadow.camera.far = 30; sun.shadow.bias = -0.0004;
