@@ -379,10 +379,8 @@ a.qa{text-decoration:none}
 #house-overlay.wardrobe-open #wardrobe{transform:translateY(0);visibility:visible;
   transition:transform .42s cubic-bezier(.32,.9,.3,1)}
 .ward-grip{width:44px;height:5px;border-radius:99px;background:rgba(255,247,232,.4);
-  margin:2px auto 6px;flex:none}
-.ward-head{display:flex;align-items:center;gap:10px;flex:none}
-.ward-head h3{margin:0;font-size:20px;font-weight:900;letter-spacing:.04em}
-.ward-head .sub{font-size:12.5px;color:#e8cfae;font-weight:700}
+  margin:2px auto 8px;flex:none}
+.ward-bar{display:flex;align-items:center;gap:8px;flex:none}
 .ward-coins{margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex:none;
   background:rgba(255,184,77,.16);border:1px solid rgba(255,184,77,.55);color:#ffd98a;
   border-radius:999px;padding:8px 14px;font-weight:900;font-size:16px;min-height:42px;
@@ -390,111 +388,83 @@ a.qa{text-decoration:none}
 .ward-coins .coin-ic{width:20px;height:20px;vertical-align:0}
 .ward-close{flex:none;width:42px;height:42px;border-radius:50%;background:rgba(255,247,232,.14);
   color:#fff7e8;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center}
-.ward-seg{display:flex;background:rgba(255,247,232,.12);border:1px solid rgba(255,231,196,.25);
-  border-radius:999px;padding:4px;gap:4px;margin-top:9px;flex:none}
+.ward-seg{display:flex;flex:1;background:rgba(255,247,232,.12);border:1px solid rgba(255,231,196,.25);
+  border-radius:999px;padding:4px;gap:4px;min-width:0}
 .ward-seg button{flex:1;border-radius:999px;padding:9px 0;font-weight:900;font-size:17px;
   color:#e8cfae;min-height:44px;transition:.18s}
 .ward-seg button.on{background:#ffd34d;color:#4a2c00;box-shadow:0 4px 14px rgba(255,184,77,.35)}
-/* 部位箭頭：疊在人物/寵物身體兩側，各部位高度一組左右箭頭 */
-#ward-arrows{position:absolute;top:calc(76px + env(safe-area-inset-top,0px));
-  bottom:calc(238px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  left:50%;transform:translateX(-50%);width:100%;max-width:620px;z-index:7;
+/* 部位箭頭：貼畫面最左右邊緣的簡單半透明圓箭頭，不帶標籤、不擋主體。
+   列高對齊身體：頭髮/臉/配件/衣服/人物（寵物：物種/配件）。 */
+#ward-arrows{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));
+  bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  left:0;right:0;z-index:7;
   pointer-events:none;opacity:0;visibility:hidden;
   transition:opacity .25s,visibility 0s .25s}
 #house-overlay.wardrobe-open #ward-arrows{opacity:1;visibility:visible;
   transition:opacity .3s .06s}
 .ward-row{position:absolute;left:0;right:0;transform:translateY(-50%);
-  display:flex;align-items:center;justify-content:space-between;padding:0 10px}
+  display:flex;align-items:center;justify-content:space-between;padding:0 6px}
 #ward-arrows.enter .ward-row{animation:wardRowIn .45s cubic-bezier(.3,1.3,.4,1) both;
   animation-delay:calc(var(--i) * 45ms)}
 @keyframes wardRowIn{from{opacity:0;transform:translateY(-50%) scale(.8)}
   to{opacity:1;transform:translateY(-50%) scale(1)}}
-.ward-side{display:flex;align-items:center;gap:7px;min-width:0}
-.ward-part{flex:none;width:64px;text-align:center;box-sizing:border-box;background:rgba(38,26,16,.62);color:#ffe9c4;
-  border:1px solid rgba(255,211,77,.5);border-radius:999px;padding:7px 11px;
-  font-size:14.5px;font-weight:900;letter-spacing:.06em;white-space:nowrap;
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  box-shadow:0 4px 14px rgba(60,40,20,.3);transition:.18s}
-.ward-row.focus .ward-part{background:rgba(255,211,77,.94);color:#4a2c00;
-  border-color:#fff3d6;box-shadow:0 6px 18px rgba(255,184,77,.45)}
-.ward-arrow{pointer-events:auto;flex:none;width:56px;height:56px;border-radius:50%;
-  background:linear-gradient(160deg,rgba(255,248,238,.94),rgba(255,231,196,.8));
-  border:2px solid rgba(255,184,77,.9);color:#7a4a00;
+.ward-arrow{pointer-events:auto;flex:none;width:48px;height:48px;border-radius:50%;
+  background:rgba(30,22,16,.38);border:1.5px solid rgba(255,247,232,.55);color:#fff7e8;
   display:flex;align-items:center;justify-content:center;
-  box-shadow:0 8px 20px rgba(60,40,20,.38),inset 0 1px 0 #fff;
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  transition:transform .12s,box-shadow .15s,background .15s;touch-action:manipulation}
-.ward-arrow svg{width:29px;height:29px}
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  box-shadow:0 4px 14px rgba(60,40,20,.28);
+  transition:transform .12s,background .15s,border-color .15s;touch-action:manipulation}
+.ward-arrow svg{width:24px;height:24px}
 .ward-arrow:active{transform:scale(.88)}
-.ward-row.focus .ward-arrow{background:linear-gradient(160deg,#ffe08a,#ffb84d);
-  color:#4a2c00;border-color:#fff3d6;
-  box-shadow:0 8px 22px rgba(255,170,40,.55),inset 0 1px 0 #fff}
-.ward-row.try .ward-arrow{border-color:#ffb84d;
-  box-shadow:0 0 0 2px rgba(255,184,77,.55),0 8px 20px rgba(60,40,20,.38)}
-.ward-item{flex:none;width:92px;text-align:center;box-sizing:border-box;background:rgba(38,26,16,.62);color:#fff7e8;
-  border:1.5px solid rgba(255,231,196,.45);border-radius:999px;padding:7px 11px;
-  font-size:14.5px;font-weight:900;white-space:nowrap;overflow:hidden;
-  text-overflow:ellipsis;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  box-shadow:0 4px 14px rgba(60,40,20,.3)}
-.ward-item.rar-rare{border-color:rgba(96,165,250,.9)}
-.ward-item.rar-epic{border-color:rgba(183,139,246,.95)}
-.ward-item.rar-legend{border-color:rgba(255,184,77,.95);
-  box-shadow:0 0 14px rgba(255,170,40,.5)}
-.ward-row.try .ward-item{background:rgba(122,74,0,.78);border-color:#ffd34d;color:#ffe9c4}
-.ward-item.swap-r{animation:wardItemR .34s cubic-bezier(.3,1.3,.4,1)}
-.ward-item.swap-l{animation:wardItemL .34s cubic-bezier(.3,1.3,.4,1)}
-@keyframes wardItemR{from{opacity:0;transform:translateX(30px) scale(.82)}to{opacity:1;transform:none}}
-@keyframes wardItemL{from{opacity:0;transform:translateX(-30px) scale(.82)}to{opacity:1;transform:none}}
-.ward-row.out-r .ward-item{animation:wardItemOutR .13s ease-in both}
-.ward-row.out-l .ward-item{animation:wardItemOutL .13s ease-in both}
-@keyframes wardItemOutR{to{opacity:0;transform:translateX(-26px) scale(.85)}}
-@keyframes wardItemOutL{to{opacity:0;transform:translateX(26px) scale(.85)}}
+.ward-row.focus .ward-arrow{background:rgba(255,184,77,.82);color:#4a2c00;
+  border-color:rgba(255,243,214,.95)}
+.ward-row.try .ward-arrow{border-color:#ffd34d;
+  box-shadow:0 0 0 2px rgba(255,184,77,.6),0 4px 14px rgba(60,40,20,.28)}
 .ward-spark{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:2px;
   background:#ffd34d;pointer-events:none;z-index:2;
   box-shadow:0 0 10px rgba(255,200,60,.9);
   animation:wardSpark .55s ease-out both}
 @keyframes wardSpark{from{opacity:1;transform:translate(-50%,-50%) rotate(0) scale(1)}
   to{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(160deg) scale(.25)}}
-/* 底部狀態列：目前部位、款式、價格/使用中、購買 */
-#ward-status{display:flex;align-items:center;gap:10px;margin-top:10px;flex:none;
-  background:rgba(255,247,232,.1);border:1px solid rgba(255,231,196,.3);
-  border-radius:18px;padding:9px 12px;min-height:68px}
-.ws-main{flex:1;min-width:0}
-.ws-top{display:flex;align-items:center;gap:7px}
-.ws-part{font-size:13.5px;font-weight:900;color:#e8cfae;letter-spacing:.08em}
-.ws-rar{font-size:11.5px;font-weight:900;border-radius:999px;padding:1px 8px;
-  border:1px solid rgba(190,200,212,.7);color:#dfe6ee}
-.ws-rar.rar-rare{border-color:rgba(96,165,250,.9);color:#a9ccff}
-.ws-rar.rar-epic{border-color:rgba(183,139,246,.95);color:#d3b8ff}
-.ws-rar.rar-legend{border-color:rgba(255,184,77,.95);color:#ffd98a}
-.ws-count{font-size:12.5px;font-weight:800;color:#cbb493;
-  font-variant-numeric:tabular-nums}
-.ws-line{margin-top:1px}
-.ws-name{display:block;font-size:21px;font-weight:900;line-height:1.3;white-space:nowrap}
-.ws-name.swap-r{animation:wardItemR .34s cubic-bezier(.3,1.3,.4,1)}
-.ws-name.swap-l{animation:wardItemL .34s cubic-bezier(.3,1.3,.4,1)}
-.ws-state{display:block;font-size:14.5px;font-weight:700;color:#f3e3cb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ws-state .pr{color:#ffd98a;font-weight:900}
-.ws-state .pr.lack{color:#ff9d9d}
-.ws-state .ok{color:#7df0c6;font-weight:900}
+/* 髮色色票：衣櫃下方一排點選，不佔左右箭頭列 */
+#ward-colors{display:none;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+  margin-top:12px;flex:none}
+#ward-colors.on{display:flex}
+.ward-swatch{position:relative;flex:none;width:34px;height:34px;border-radius:50%;
+  border:2px solid rgba(255,247,232,.45);padding:0;
+  box-shadow:inset 0 -4px 8px rgba(0,0,0,.25),0 3px 10px rgba(60,40,20,.35);
+  transition:transform .12s,border-color .15s;touch-action:manipulation}
+.ward-swatch:active{transform:scale(.88)}
+.ward-swatch.sel{border-color:#fff;box-shadow:0 0 0 2.5px #ffd34d,
+  inset 0 -4px 8px rgba(0,0,0,.25)}
+.ward-swatch.try{border-color:#ffd34d;box-shadow:0 0 0 2.5px rgba(255,184,77,.65),
+  inset 0 -4px 8px rgba(0,0,0,.25)}
+.ward-swatch .lock{position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;
+  border-radius:50%;background:#ffb84d;color:#4a2c00;font-size:9.5px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;
+  border:1.5px solid rgba(255,243,214,.9)}
+/* 試穿小列：只有試穿未擁有款式時出現（價格＋還原＋購買） */
+#ward-trybar{display:none;align-items:center;gap:10px;margin-top:10px;flex:none}
+#ward-trybar.on{display:flex}
+#ws-state{flex:1;min-width:0;font-size:15px;font-weight:800;color:#f3e3cb;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ws-state .pr{color:#ffd98a;font-weight:900}
+#ws-state .pr.lack{color:#ff9d9d}
 #ward-try-buy{flex:none;background:var(--amber);color:#3a2400;font-weight:900;
-  font-size:17px;border-radius:999px;padding:13px 22px;min-height:52px;
+  font-size:16px;border-radius:999px;padding:12px 22px;min-height:48px;
   box-shadow:0 6px 18px rgba(255,184,77,.4)}
 #ward-try-buy:active{transform:scale(.96)}
 #ward-try-reset{flex:none;background:rgba(255,247,232,.14);color:#fff7e8;
-  font-weight:900;font-size:15px;border-radius:999px;padding:12px 16px;min-height:52px}
+  font-weight:900;font-size:15px;border-radius:999px;padding:11px 16px;min-height:48px}
 @media (max-width:380px){
-  .ward-arrow{width:52px;height:52px}.ward-arrow svg{width:26px;height:26px}
-  .ward-part{width:58px;font-size:13.5px;padding:6px 4px}
-  .ward-item{width:80px;font-size:13.5px;padding:6px 4px}
-  .ward-row{padding:0 7px}.ward-side{gap:5px}}
+  .ward-arrow{width:44px;height:44px}.ward-arrow svg{width:22px;height:22px}
+  .ward-row{padding:0 4px}}
 @media (max-height:700px){
   .house-rail button{width:54px;min-height:58px;font-size:11.5px}
   .house-rail button svg{width:22px;height:22px}
   .house-rail button.gold{width:58px;min-height:64px}
-  .ward-arrow{width:50px;height:50px}
-  #ward-arrows{bottom:calc(224px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  #ward-status{min-height:60px}}
+  .ward-arrow{width:44px;height:44px}
+  #ward-arrows{bottom:calc(152px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
 /* 購買確認／金幣不足通知 */
 #pay-modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
   padding:20px;background:rgba(4,14,19,.62);backdrop-filter:blur(6px);
@@ -529,9 +499,7 @@ a.qa{text-decoration:none}
 @media (prefers-reduced-motion:reduce){
   .pay-card,#pay-modal.lack .pay-card{animation:none}
   #wardrobe,#ward-arrows{transition:none}
-  #ward-arrows.enter .ward-row,.ward-item.swap-r,.ward-item.swap-l,
-  .ward-row.out-r .ward-item,.ward-row.out-l .ward-item,
-  .ws-name.swap-r,.ws-name.swap-l,.ward-spark{animation:none}}
+  #ward-arrows.enter .ward-row,.ward-spark{animation:none}}
 #house-fallback{position:absolute;inset:0;z-index:4;display:none;align-items:center;
   justify-content:center;text-align:center;padding:24px;color:#4a3220;font-size:16px;
   line-height:1.8;background:#f3e3cb}
@@ -961,39 +929,28 @@ a.qa{text-decoration:none}
     </div>
   </div>
 
-  <!-- 衣櫃部位箭頭：疊在人物/寵物身體兩側，點箭頭切換該部位 -->
+  <!-- 衣櫃部位箭頭：貼畫面左右邊緣，點箭頭切換該部位 -->
   <div id="ward-arrows" aria-label="部位切換"></div>
 
-  <!-- 衣櫃：底部只留人物/寵物切換與狀態列 -->
+  <!-- 衣櫃：底部只留人物/寵物切換與試穿購買小列 -->
   <div id="wardrobe" role="dialog" aria-label="衣櫃">
     <div class="ward-grip"></div>
-    <div class="ward-head">
-      <h3>衣櫃</h3>
-      <span class="sub">點身體兩邊的箭頭換部位</span>
+    <div class="ward-bar">
+      <div class="ward-seg" role="tablist" aria-label="衣櫃對象">
+        <button id="ward-cat-human" class="on" type="button">人物</button>
+        <button id="ward-cat-pet" type="button">寵物</button>
+      </div>
       <button class="ward-coins" id="ward-coins-btn" type="button" aria-label="我的金幣，去商店">
         <svg class="coin-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffb84d" stroke="#b8860b" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#b8860b" stroke-width="1.4"/><text x="12" y="15.6" text-anchor="middle" font-size="8.5" font-weight="900" fill="#7a5200">金</text></svg>
         <span id="ward-coins">--</span>
       </button>
       <button class="ward-close" id="ward-close" type="button" aria-label="關閉衣櫃">✕</button>
     </div>
-    <div class="ward-seg" role="tablist" aria-label="衣櫃對象">
-      <button id="ward-cat-human" class="on" type="button">人物</button>
-      <button id="ward-cat-pet" type="button">寵物</button>
-    </div>
-    <div id="ward-status" aria-live="polite">
-      <div class="ws-main">
-        <div class="ws-top">
-          <span class="ws-part" id="ws-part"></span>
-          <span class="ws-rar" id="ws-rar"></span>
-          <span class="ws-count" id="ws-count"></span>
-        </div>
-        <div class="ws-line">
-          <span class="ws-name" id="ws-name"></span>
-          <span class="ws-state" id="ws-state"></span>
-        </div>
-      </div>
-      <button id="ward-try-reset" type="button" style="display:none">還原</button>
-      <button id="ward-try-buy" type="button" style="display:none">購買</button>
+    <div id="ward-colors" role="group" aria-label="髮色"></div>
+    <div id="ward-trybar" aria-live="polite">
+      <span id="ws-state"></span>
+      <button id="ward-try-reset" type="button">還原</button>
+      <button id="ward-try-buy" type="button">購買</button>
     </div>
   </div>
 </div>
@@ -6487,7 +6444,7 @@ document.querySelectorAll("#shop-frames, #shop-titles, #px-human, #px-pet").forE
 /* ---------- pixel catalog（設計：PIXEL-SHOP-DESIGN，Dario 核准） ---------- */
 /* tier: basic=免費選 / shop=金幣買（已上架，走 shop API buy）/ weekly=週第一限定不賣 */
 var PX_SECTIONS = [
-  { cat:"human", group:"person", title:"人物", sub:"6 個基本人物，免費選。", items:[
+  { cat:"part", group:"person", title:"人物", sub:"6 個基本人物，免費選。", items:[
     { key:"person_azhe", name:"阿哲", tier:"basic", skin:"#f2c79b", h:1 },
     { key:"person_xiaokui", name:"小葵", tier:"basic", skin:"#ffd9b8", h:0.98 },
     { key:"person_xiaoqing", name:"小晴", tier:"basic", skin:"#f7cfa5", h:0.98 },
@@ -6495,7 +6452,7 @@ var PX_SECTIONS = [
     { key:"person_meimei", name:"莓莓", tier:"basic", skin:"#ffe0c2", h:0.92 },
     { key:"person_ama", name:"阿嬤", tier:"basic", skin:"#eec39a", h:0.94 }
   ]},
-  { cat:"human", group:"hair", title:"髮型", sub:"8 種髮型，全部免費。", items:[
+  { cat:"part", group:"hair", title:"髮型", sub:"8 種髮型，全部免費。", items:[
     { key:"hair_short", name:"短髮", tier:"basic" },
     { key:"hair_long", name:"長髮", tier:"basic" },
     { key:"hair_ponytail", name:"馬尾", tier:"basic" },
@@ -6505,7 +6462,7 @@ var PX_SECTIONS = [
     { key:"hair_bob", name:"妹妹頭", tier:"basic" },
     { key:"hair_buzz", name:"刺蝟頭", tier:"basic" }
   ]},
-  { cat:"human", group:"haircolor", title:"髮色", sub:"黑、棕、深棕免費；亮色髮色用金幣買。", items:[
+  { cat:"part", group:"haircolor", title:"髮色", sub:"黑、棕、深棕免費；亮色髮色用金幣買。", items:[
     { key:"haircolor_black", name:"黑色", tier:"basic", color:"#2b2118" },
     { key:"haircolor_brown", name:"棕色", tier:"basic", color:"#7a4a21" },
     { key:"haircolor_darkbrown", name:"深棕", tier:"basic", color:"#402818" },
@@ -6514,6 +6471,22 @@ var PX_SECTIONS = [
     { key:"haircolor_purple", name:"紫色", tier:"shop", price:100, color:"#9b6dd6" },
     { key:"haircolor_gold", name:"金色", tier:"shop", price:100, color:"#e8b93c" },
     { key:"haircolor_silver", name:"銀白", tier:"shop", price:100, color:"#d9dee6" }
+  ]},
+  { cat:"human", group:"hairdo", title:"頭髮", sub:"髮型＋帽子一組造型，一起換；髮色在小屋衣櫃下方色票換。基本造型免費，進階造型用金幣買。", items:[
+    { key:"hairdo_short", name:"短髮", tier:"basic", hair:"hair_short", hat:"hat_none" },
+    { key:"hairdo_long", name:"長髮", tier:"basic", hair:"hair_long", hat:"hat_none" },
+    { key:"hairdo_pony_cap", name:"馬尾＋棒球帽", tier:"basic", hair:"hair_ponytail", hat:"hat_cap" },
+    { key:"hairdo_curly", name:"捲髮", tier:"basic", hair:"hair_curly", hat:"hat_none" },
+    { key:"hairdo_twin", name:"雙馬尾", tier:"basic", hair:"hair_twin", hat:"hat_none" },
+    { key:"hairdo_bun", name:"丸子頭", tier:"basic", hair:"hair_bun", hat:"hat_none" },
+    { key:"hairdo_bob", name:"妹妹頭", tier:"basic", hair:"hair_bob", hat:"hat_none" },
+    { key:"hairdo_buzz_cap", name:"刺蝟頭＋棒球帽", tier:"basic", hair:"hair_buzz", hat:"hat_cap" },
+    { key:"hairdo_pony_beanie", name:"馬尾＋毛帽", tier:"shop", price:150, hair:"hair_ponytail", hat:"hat_beanie" },
+    { key:"hairdo_buzz_beanie", name:"刺蝟頭＋毛帽", tier:"shop", price:150, hair:"hair_buzz", hat:"hat_beanie" },
+    { key:"hairdo_bun_beanie", name:"丸子頭＋毛帽", tier:"shop", price:150, hair:"hair_bun", hat:"hat_beanie" },
+    { key:"hairdo_twin_ears", name:"雙馬尾＋貓耳髮箍", tier:"shop", price:200, hair:"hair_twin", hat:"hat_catears" },
+    { key:"hairdo_curly_ears", name:"捲髮＋貓耳髮箍", tier:"shop", price:200, hair:"hair_curly", hat:"hat_catears" },
+    { key:"hairdo_long_crown", name:"長髮＋皇冠", tier:"shop", price:800, hair:"hair_long", hat:"hat_crown" }
   ]},
   { cat:"human", group:"face", title:"臉", sub:"4 種基本臉免費，特別的臉用金幣買。", items:[
     { key:"face_smile", name:"微笑", tier:"basic" },
@@ -6525,6 +6498,19 @@ var PX_SECTIONS = [
     { key:"face_star", name:"星星眼", tier:"shop", price:80 },
     { key:"face_sleepy", name:"想睡", tier:"shop", price:80 }
   ]},
+  { cat:"part", group:"hat", title:"帽子", sub:"棒球帽免費。", items:[
+    { key:"hat_none", name:"不戴帽子", tier:"basic" },
+    { key:"hat_cap", name:"棒球帽", tier:"basic" },
+    { key:"hat_beanie", name:"毛帽", tier:"shop", price:150 },
+    { key:"hat_catears", name:"貓耳髮箍", tier:"shop", price:200 },
+    { key:"hat_crown", name:"皇冠", tier:"shop", price:800 }
+  ]},
+  { cat:"human", group:"glasses", title:"配件", sub:"眼鏡配件：圓框眼鏡免費，墨鏡、愛心眼鏡用金幣買。", items:[
+    { key:"glasses_none", name:"不戴眼鏡", tier:"basic" },
+    { key:"glasses_round", name:"圓框眼鏡", tier:"basic" },
+    { key:"glasses_sun", name:"墨鏡", tier:"shop", price:200 },
+    { key:"glasses_heart", name:"愛心眼鏡", tier:"shop", price:250 }
+  ]},
   { cat:"human", group:"outfit", title:"衣服", sub:"日常、運動免費；冠軍金裝不販售，當週第一名自動穿上，不用領。", items:[
     { key:"outfit_casual", name:"日常休閒", tier:"basic" },
     { key:"outfit_sport", name:"運動健身服", tier:"basic" },
@@ -6534,19 +6520,6 @@ var PX_SECTIONS = [
     { key:"outfit_cathoodie", name:"貓咪連帽衣", tier:"shop", price:400 },
     { key:"outfit_christmas", name:"聖誕裝", tier:"shop", price:500 },
     { key:"outfit_champion", name:"冠軍金裝", tier:"weekly" }
-  ]},
-  { cat:"human", group:"hat", title:"帽子", sub:"棒球帽免費。", items:[
-    { key:"hat_none", name:"不戴帽子", tier:"basic" },
-    { key:"hat_cap", name:"棒球帽", tier:"basic" },
-    { key:"hat_beanie", name:"毛帽", tier:"shop", price:150 },
-    { key:"hat_catears", name:"貓耳髮箍", tier:"shop", price:200 },
-    { key:"hat_crown", name:"皇冠", tier:"shop", price:800 }
-  ]},
-  { cat:"human", group:"glasses", title:"眼鏡", sub:"圓框眼鏡免費。", items:[
-    { key:"glasses_none", name:"不戴眼鏡", tier:"basic" },
-    { key:"glasses_round", name:"圓框眼鏡", tier:"basic" },
-    { key:"glasses_sun", name:"墨鏡", tier:"shop", price:200 },
-    { key:"glasses_heart", name:"愛心眼鏡", tier:"shop", price:250 }
   ]},
   { cat:"pet", group:"pet", title:"寵物", sub:"布偶貓、橘貓、柴犬免費陪你；其他寵物用金幣買。", items:[
     { key:"pet_ragdoll", name:"布偶貓", tier:"basic" },
@@ -6573,7 +6546,8 @@ var PX_SECTIONS = [
   ]}
 ];
 var PX_DEFAULT_LOOK = {
-  person:"person_azhe", hair:"hair_short", haircolor:"haircolor_black",
+  person:"person_azhe", hairdo:"hairdo_short",
+  hair:"hair_short", haircolor:"haircolor_black",
   face:"face_smile", outfit:"outfit_casual", hat:"hat_none",
   glasses:"glasses_none", pet:"pet_ragdoll", petacc:"petacc_none"
 };
@@ -6606,6 +6580,48 @@ function pxOwned(sd, key){
   return sd.owned.indexOf(pxBackendKey(key)) >= 0 ||
          sd.owned.indexOf(key) >= 0;
 }
+/* 頭髮造型是組合商品：髮型＋帽子一起換、一起買；髮色獨立，
+   在衣櫃下方一排色票點選。後端目前賣的是零件（帽子/髮色），
+   買造型＝買齊還沒擁有的零件，價格只算缺的零件。 */
+function pxHairdoMatch(look){
+  var sec = pxSection("hairdo");
+  if (!sec) return null;
+  for (var i = 0; i < sec.items.length; i++) {
+    var it = sec.items[i];
+    if (it.hair === look.hair && it.hat === look.hat) return it.key;
+  }
+  return null;
+}
+function pxHairdoParts(item){
+  return [ ["hair", item.hair], ["hat", item.hat] ].map(function(pr){
+    return { group: pr[0], item: pxItem(pr[0], pr[1]) };
+  }).filter(function(pr){ return !!pr.item; });
+}
+function pxItemOwned(sd, group, item){
+  if (group === "hairdo")
+    return pxHairdoParts(item).every(function(pr){
+      return pr.item.tier === "basic" || pxOwned(sd, pr.item.key);
+    });
+  return pxOwned(sd, item.key);
+}
+/* 還要付多少：造型只算還沒擁有的零件 */
+function pxItemPrice(sd, group, item){
+  if (group === "hairdo")
+    return pxHairdoParts(item).reduce(function(sum, pr){
+      return sum + ((pr.item.tier === "shop" && !pxOwned(sd, pr.item.key))
+        ? (pr.item.price || 0) : 0);
+    }, 0);
+  return item.price || 0;
+}
+/* 把某部位套到造型物件上；頭髮造型同時寫髮型/帽子兩個欄位（髮色不動） */
+function pxSetLookPart(look, group, key){
+  look[group] = key;
+  if (group === "hairdo") {
+    var it = pxItem("hairdo", key);
+    if (it) { look.hair = it.hair; look.hat = it.hat; }
+  }
+  return look;
+}
 function pxNameByKey(key){
   for (var i = 0; i < PX_SECTIONS.length; i++) {
     var items = PX_SECTIONS[i].items;
@@ -6621,6 +6637,9 @@ function pxLoadLook(){
   Object.keys(PX_DEFAULT_LOOK).forEach(function(g){
     look[g] = (saved && pxItem(g, saved[g])) ? saved[g] : PX_DEFAULT_LOOK[g];
   });
+  /* 頭髮造型由髮型＋帽子推回；舊存檔的自由搭配對不到造型時先留空，
+     實際頭髮維持原樣，下次切換頭髮才套用新造型。 */
+  look.hairdo = pxHairdoMatch(look);
   return look;
 }
 var pxLook = pxLoadLook();
@@ -6947,7 +6966,7 @@ function pxPreviewDraw(canvas, group, key){
   g.fillStyle = "#0e2f3d"; g.fillRect(0, 0, W, H);
   g.fillStyle = "#0a2531"; g.fillRect(0, H - 16, W, 16);
   var look = pxEffectiveLook();
-  look[group] = key;
+  pxSetLookPart(look, group, key);
   if (group === "pet") {
     drawPet(g, W / 2, H - 8, 4.4, key, look.petacc);
   } else if (group === "petacc") {
@@ -7023,7 +7042,7 @@ function pxPrevInit(){
 }
 function pxPrevModel(group, key){
   var look = pxEffectiveLook();
-  look[group] = key;
+  pxSetLookPart(look, group, key);
   var isPet = group === "pet" || group === "petacc";
   var upper = !isPet && group !== "person" && group !== "outfit";
   var sig = isPet
@@ -7150,12 +7169,13 @@ function pxRarity(price, tier){
   return { cls: "rar-common", name: "一般" };
 }
 function pxItemHtml(sec, item, sd){
-  var owned = pxOwned(sd, item.key);
+  var owned = pxItemOwned(sd, sec.group, item);
   var backendItem = null;
-  sd.items.forEach(function(it){
+  if (sec.group !== "hairdo") sd.items.forEach(function(it){
     if (it.item_key === pxBackendKey(item.key)) backendItem = it;
   });
-  var priceVal = backendItem ? Number(backendItem.price) : item.price;
+  var priceVal = backendItem ? Number(backendItem.price)
+                             : pxItemPrice(sd, sec.group, item);
   var selected = pxEffectiveLook()[sec.group] === item.key;
   var badge, price, action;
   if (item.tier === "basic") {
@@ -7221,6 +7241,11 @@ var PX_EQUIP_KIND = {
   glasses: "glasses", pet: "pet", petacc: "pet_accessory"
 };
 function pxSyncEquip(group, key){
+  if (group === "hairdo") {
+    var hd = pxItem("hairdo", key);
+    if (hd) pxSyncEquip("hat", hd.hat);
+    return;
+  }
   var kind = PX_EQUIP_KIND[group];
   if (!kind) return;
   var p = getPlayer();
@@ -7240,7 +7265,7 @@ function pxSyncEquip(group, key){
 function pxSelect(group, key){
   var item0 = pxItem(group, key);
   if (item0 && item0.tier === "weekly") return; /* 冠軍裝自動穿，不用選 */
-  pxLook[group] = key;
+  pxSetLookPart(pxLook, group, key);
   pxSyncEquip(group, key);
   pxSaveLook();
   pxPreviewLook = null;
@@ -7256,7 +7281,19 @@ function pxSelect(group, key){
 function pxBuy(group, key){
   var item = pxItem(group, key);
   if (!item) return;
-  requestBuy({ key: key, label: item.name, price: item.price || 0, group: group, kind: null });
+  var sd = shopData();
+  var o = { key: key, label: item.name,
+            price: pxItemPrice(sd, group, item), group: group, kind: null };
+  if (group === "hairdo") {
+    /* 組合商品：買齊還沒擁有的零件（帽子） */
+    o.components = pxHairdoParts(item).filter(function(pr){
+      return pr.item.tier === "shop" && !pxOwned(sd, pr.item.key);
+    }).map(function(pr){
+      return { key: pr.item.key, buyKey: pxBackendKey(pr.item.key),
+               price: pr.item.price || 0 };
+    });
+  }
+  requestBuy(o);
 }
 function pxShopClick(ev){
   var card = ev.target.closest ? ev.target.closest("[data-px-card]") : null;
@@ -7275,7 +7312,7 @@ function pxShopClick(ev){
     pxPreviewLook = null; drawScenes(); return true;
   }
   pxPreviewLook = pxEffectiveLook();
-  pxPreviewLook[group] = key;
+  pxSetLookPart(pxPreviewLook, group, key);
   pxPreviewName = pxNameByKey(key) || "";
   drawScenes();
   $("trybar").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -7369,11 +7406,22 @@ function requestBuy(o){
     return;
   }
   var sd = shopData();
-  /* 像素商品換成後端 item_key 再買，價格以 後端 items 為準 */
-  o.buyKey = o.group ? pxBackendKey(o.key) : o.key;
-  sd.items.forEach(function(it){
-    if (it.item_key === o.buyKey) o.price = Number(it.price) || o.price;
-  });
+  if (o.components && o.components.length) {
+    /* 組合商品：每個零件價格以後端 items 為準，總價是缺的零件加總 */
+    o.price = 0;
+    o.components.forEach(function(c){
+      sd.items.forEach(function(it){
+        if (it.item_key === c.buyKey) c.price = Number(it.price) || c.price;
+      });
+      o.price += c.price;
+    });
+  } else {
+    /* 像素商品換成後端 item_key 再買，價格以 後端 items 為準 */
+    o.buyKey = o.group ? pxBackendKey(o.key) : o.key;
+    sd.items.forEach(function(it){
+      if (it.item_key === o.buyKey) o.price = Number(it.price) || o.price;
+    });
+  }
   if (sd.coins < o.price) { showPayLack(o, sd.coins); return; }
   showPay({
     title: "確認購買",
@@ -7388,6 +7436,7 @@ function requestBuy(o){
 function doBuy(o){
   var okBtn = $("pay-ok");
   okBtn.disabled = true; okBtn.textContent = "購買中…";
+  if (o.components && o.components.length) { doBuyParts(o, 0); return; }
   shopPost({ action: "buy", item_key: o.buyKey || o.key }).then(function(data){
     if (data && data.ok) {
       closePay();
@@ -7414,6 +7463,33 @@ function doBuy(o){
     }
   }).catch(function(e){ buyFailed(o, e.code, e.message); });
 }
+/* 組合商品逐件買零件；中途失敗就停，已買到的零件留著，
+   下次價格只算剩下的。全部買齊才換上造型。 */
+function doBuyParts(o, idx){
+  if (idx >= o.components.length) {
+    closePay();
+    wardrobeState.tryGroup = null; wardrobeState.tryKey = null;
+    pxSelect(o.group, o.key);
+    if (wardrobeState.open) {
+      wardFx = { group: o.group, dir: 1 };
+      renderWardrobe();
+    }
+    loadShop();
+    return;
+  }
+  var c = o.components[idx];
+  shopPost({ action: "buy", item_key: c.buyKey }).then(function(data){
+    if (data && data.ok) {
+      if (shopState) {
+        if (shopState.owned && shopState.owned.indexOf(c.buyKey) < 0)
+          shopState.owned.push(c.buyKey);
+        shopState.coins = Math.max(0, (Number(shopState.coins) || 0) - c.price);
+        setCoins(shopState.coins);
+      }
+      doBuyParts(o, idx + 1);
+    } else buyFailed(o, data && data.error);
+  }).catch(function(e){ buyFailed(o, e.code, e.message); });
+}
 function buyFailed(o, code, msg){
   if (code === "not_enough") {
     var p = getPlayer();
@@ -7438,30 +7514,28 @@ function buyFailed(o, code, msg){
 }
 
 /* ---------- 衣櫃（部位箭頭切換） ----------
-   人物/寵物站在中央，身體兩側各部位高度一組左右箭頭＋部位標籤：
-   帽子/髮型/髮色/眼鏡/臉在頭部一帶、衣服在身體、人物在腳邊；
-   寵物模式是物種＋配件兩列。點箭頭循環切換該部位全部款式：
-   基本款/已擁有直接換上，未擁有先試穿、底部狀態列顯示價格與購買鈕，
-   週第一限定只能試看。切換有切出（滑出轉身）→切入（滑入小跳轉身）動畫。
-   底部只留人物/寵物切換＋目前部位狀態列，沒有商品列表格。 */
+   人物/寵物站在中央，畫面最左右邊緣各部位高度一組簡單箭頭，
+   不顯示標題與商品名稱。人物四個部位：頭髮（髮型＋髮色＋帽子
+   一組造型，髮色在下方色票）、臉、配件、衣服，外加人物切換一列；
+   寵物是物種＋配件兩列。點箭頭循環切換該部位全部款式：
+   基本款/已擁有直接換上，未擁有先試穿、底部小列顯示價格與購買鈕，
+   週第一限定只能試看。切換有切出（滑出轉身）→切入（滑入小跳轉身）動畫。 */
 var WARD_GROUPS = {
-  human: ["person", "hair", "haircolor", "face", "outfit", "hat", "glasses"],
+  human: ["person", "hairdo", "face", "glasses", "outfit"],
   pet: ["pet", "petacc"]
 };
 /* 箭頭列位置（% of 箭頭區高度，由上而下對齊身體部位） */
 var WARD_ROWS = {
   human: [
-    { group: "hat",       top: 11 },
-    { group: "hair",      top: 20.5 },
-    { group: "glasses",   top: 30 },
-    { group: "face",      top: 39.5 },
-    { group: "haircolor", top: 49 },
-    { group: "outfit",    top: 64 },
-    { group: "person",    top: 82 }
+    { group: "hairdo",  top: 22, label: "頭髮" },
+    { group: "face",    top: 36, label: "臉" },
+    { group: "glasses", top: 49, label: "配件" },
+    { group: "outfit",  top: 64, label: "衣服" },
+    { group: "person",  top: 80, label: "人物" }
   ],
   pet: [
-    { group: "pet",    top: 34, label: "寵物" },
-    { group: "petacc", top: 56, label: "配件" }
+    { group: "pet",    top: 38, label: "寵物" },
+    { group: "petacc", top: 60, label: "配件" }
   ]
 };
 var WARD_CHEV_L = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 4.5-7.5 7.5 7.5 7.5"/></svg>';
@@ -7496,49 +7570,34 @@ function wardDisplayedKey(group){
     return wardrobeState.tryKey;
   if (isWeekLeader() && (group === "outfit" || group === "petacc"))
     return pxLook[group];
-  return pxEffectiveLook()[group];
+  var key = pxEffectiveLook()[group];
+  if (!key && group === "hairdo") {
+    var sec = pxSection("hairdo");
+    return sec && sec.items.length ? sec.items[0].key : key;
+  }
+  return key;
 }
-function wardStateHtml(group, item, sd){
-  var trying = wardrobeState.tryGroup === group &&
-               wardrobeState.tryKey === item.key;
-  if (trying && item.tier === "weekly")
+function wardTryHtml(group, item, sd){
+  if (item.tier === "weekly")
     return '試看中・<span class="pr">週第一限定，不販售</span>';
-  if (trying) {
-    var lack = sd.coins < item.price;
-    return '試穿中・<span class="pr' + (lack ? " lack" : "") + '">' +
-      item.price.toLocaleString() + " 金幣</span>" +
-      (lack ? "・差 " + (item.price - sd.coins).toLocaleString() : "");
-  }
-  if (isWeekLeader() && (group === "outfit" || group === "petacc")) {
-    if (item.tier === "weekly")
-      return '<span class="ok">使用中</span>・第一名自動穿上';
-    return "冠軍裝穿著中・已記住這件";
-  }
-  var tag = item.tier === "basic" ? "基本免費" : "已擁有";
-  return '<span class="ok">✓ 使用中</span>・' + tag;
+  var price = pxItemPrice(sd, group, item);
+  var lack = sd.coins < price;
+  return '試穿中・<span class="pr' + (lack ? " lack" : "") + '">' +
+    price.toLocaleString() + " 金幣</span>" +
+    (lack ? "・差 " + (price - sd.coins).toLocaleString() : "");
 }
 function wardRowHtml(row, i, sd){
-  var sec = pxSection(row.group);
-  if (!sec) return "";
-  var item = pxItem(row.group, wardDisplayedKey(row.group)) || sec.items[0];
-  var rar = pxRarity(item.price || 0, item.tier);
-  var label = row.label || sec.title;
+  var label = row.label || row.group;
   var trying = wardrobeState.tryGroup === row.group;
-  var swapCls = (wardFx && wardFx.group === row.group)
-    ? (wardFx.dir > 0 ? " swap-r" : " swap-l") : "";
   return '<div class="ward-row' +
     (row.group === wardrobeState.group ? " focus" : "") +
     (trying ? " try" : "") +
     '" data-ward-row="' + row.group + '" style="top:' + row.top +
     '%;--i:' + i + '">' +
-    '<div class="ward-side"><span class="ward-part">' + esc(label) + "</span>" +
     '<button type="button" class="ward-arrow" data-ward-step="' + row.group +
-    ':-1" aria-label="上一個' + esc(label) + '">' + WARD_CHEV_L + "</button></div>" +
-    '<div class="ward-side">' +
+    ':-1" aria-label="上一個' + esc(label) + '">' + WARD_CHEV_L + "</button>" +
     '<button type="button" class="ward-arrow" data-ward-step="' + row.group +
-    ':1" aria-label="下一個' + esc(label) + '">' + WARD_CHEV_R + "</button>" +
-    '<span class="ward-item ' + rar.cls + swapCls + '">' + esc(item.name) +
-    "</span></div></div>";
+    ':1" aria-label="下一個' + esc(label) + '">' + WARD_CHEV_R + "</button></div>";
 }
 function renderWardrobe(enter){
   if (!wardrobeState.open) return;
@@ -7571,33 +7630,36 @@ function renderWardrobe(enter){
       });
     }
   }
-  /* 底部狀態列：目前部位 */
-  var group = wardrobeState.group;
-  var sec = pxSection(group);
-  var item = sec
-    ? (pxItem(group, wardDisplayedKey(group)) || sec.items[0]) : null;
-  if (sec && item) {
-    var rar = pxRarity(item.price || 0, item.tier);
-    var rowCfg = WARD_ROWS[wardrobeState.cat].filter(function(r){
-      return r.group === group;
-    })[0];
-    $("ws-part").textContent = (rowCfg && rowCfg.label) || sec.title;
-    var rarEl = $("ws-rar");
-    rarEl.textContent = rar.name;
-    rarEl.className = "ws-rar " + rar.cls;
-    $("ws-count").textContent =
-      (sec.items.indexOf(item) + 1) + " / " + sec.items.length;
-    var nameEl = $("ws-name");
-    nameEl.textContent = item.name;
-    nameEl.className = "ws-name" + ((wardFx && wardFx.group === group)
-      ? (wardFx.dir > 0 ? " swap-r" : " swap-l") : "");
-    $("ws-state").innerHTML = wardStateHtml(group, item, sd);
-    var trying = wardrobeState.tryGroup === group &&
-                 wardrobeState.tryKey === item.key;
-    $("ward-try-reset").style.display = trying ? "" : "none";
+  /* 髮色色票（人物模式才顯示）：基本色免費、特殊色試看/購買 */
+  var colors = $("ward-colors");
+  if (wardrobeState.cat === "human") {
+    colors.classList.add("on");
+    var curColor = (wardrobeState.tryGroup === "haircolor" &&
+                    wardrobeState.tryKey)
+      ? wardrobeState.tryKey : pxEffectiveLook().haircolor;
+    colors.innerHTML = pxSection("haircolor").items.map(function(it){
+      var ownedC = it.tier === "basic" || pxOwned(sd, it.key);
+      var cls = "ward-swatch" +
+        (it.key === curColor
+          ? (wardrobeState.tryGroup === "haircolor" ? " try" : " sel") : "");
+      return '<button type="button" class="' + cls +
+        '" data-ward-color="' + it.key + '" style="background:' + it.color +
+        '" aria-label="髮色' + esc(it.name) +
+        (ownedC ? "" : "，" + (it.price || 0) + " 金幣") + '">' +
+        (ownedC ? "" : '<span class="lock">金</span>') + "</button>";
+    }).join("");
+  } else colors.classList.remove("on");
+  /* 試穿小列：只有試穿未擁有款式時出現 */
+  var tryItem = wardrobeState.tryKey
+    ? pxItem(wardrobeState.tryGroup, wardrobeState.tryKey) : null;
+  var bar = $("ward-trybar");
+  if (tryItem) {
+    bar.classList.add("on");
+    $("ws-state").innerHTML =
+      wardTryHtml(wardrobeState.tryGroup, tryItem, sd);
     $("ward-try-buy").style.display =
-      (trying && item.tier === "shop") ? "" : "none";
-  }
+      tryItem.tier === "shop" ? "" : "none";
+  } else bar.classList.remove("on");
   wardFx = null;
 }
 function openWardrobe(){
@@ -7642,7 +7704,7 @@ function wardSwitchCat(cat){
    未擁有/週限定先試穿。模型重建時帶切入動畫。 */
 function wardApply(group, item, dir){
   var sd = shopData();
-  var owned = pxOwned(sd, item.key);
+  var owned = pxItemOwned(sd, group, item);
   if (typeof house3d !== "undefined" && house3d.pos)
     house3d.pos.swapIn = wardReduced()
       ? null : { who: wardWho(group), dir: dir };
@@ -7651,13 +7713,14 @@ function wardApply(group, item, dir){
     if (wardrobeState.tryGroup === group) {
       wardrobeState.tryGroup = null; wardrobeState.tryKey = null;
     }
-    pxLook[group] = item.key;
+    pxSetLookPart(pxLook, group, item.key);
     pxSyncEquip(group, item.key);
     pxSaveLook();
     renderPxCatalog();
     if (wardrobeState.tryGroup && wardrobeState.tryKey) {
       pxPreviewLook = pxEffectiveLook();
-      pxPreviewLook[wardrobeState.tryGroup] = wardrobeState.tryKey;
+      pxSetLookPart(pxPreviewLook, wardrobeState.tryGroup,
+                    wardrobeState.tryKey);
       var ti = pxItem(wardrobeState.tryGroup, wardrobeState.tryKey);
       pxPreviewName = ti ? ti.name : "";
     } else pxPreviewLook = null;
@@ -7665,7 +7728,7 @@ function wardApply(group, item, dir){
   } else {
     wardrobeState.tryGroup = group; wardrobeState.tryKey = item.key;
     pxPreviewLook = pxEffectiveLook();
-    pxPreviewLook[group] = item.key;
+    pxSetLookPart(pxPreviewLook, group, item.key);
     pxPreviewName = item.name;
     drawScenes();
   }
@@ -7691,9 +7754,7 @@ function wardDoStep(group, dir){
     if (a && a.swapFx) a.swapFx(wardWho(group), dir);
     var rowEl = $("ward-arrows").querySelector(
       '[data-ward-row="' + group + '"]');
-    if (rowEl) {
-      rowEl.classList.add("focus", dir > 0 ? "out-r" : "out-l");
-    }
+    if (rowEl) rowEl.classList.add("focus");
   }
   setTimeout(function(){
     if (token !== wardToken || !wardrobeState.open) return;
@@ -7726,6 +7787,39 @@ $("ward-arrows").addEventListener("click", function(ev){
   var parts = btn.getAttribute("data-ward-step").split(":");
   wardStep(parts[0], Number(parts[1]) || 1);
 });
+$("ward-colors").addEventListener("click", function(ev){
+  var btn = ev.target.closest ? ev.target.closest("[data-ward-color]") : null;
+  if (!btn || !wardrobeState.open) return;
+  var key = btn.getAttribute("data-ward-color");
+  var item = pxItem("haircolor", key);
+  if (!item) return;
+  wardResetQueue();
+  wardrobeState.group = "hairdo";
+  var sd = shopData();
+  if (item.tier === "basic" || pxOwned(sd, key)) {
+    if (wardrobeState.tryGroup === "haircolor") {
+      wardrobeState.tryGroup = null; wardrobeState.tryKey = null;
+      pxPreviewLook = null;
+    }
+    pxLook.haircolor = key;
+    pxSyncEquip("haircolor", key);
+    pxSaveLook();
+    renderPxCatalog();
+    if (wardrobeState.tryGroup && wardrobeState.tryKey) {
+      pxPreviewLook = pxEffectiveLook();
+      pxSetLookPart(pxPreviewLook, wardrobeState.tryGroup,
+                    wardrobeState.tryKey);
+    }
+    drawScenes();
+  } else {
+    wardrobeState.tryGroup = "haircolor"; wardrobeState.tryKey = key;
+    pxPreviewLook = pxEffectiveLook();
+    pxPreviewLook.haircolor = key;
+    pxPreviewName = item.name + "髮色";
+    drawScenes();
+  }
+  renderWardrobe();
+});
 $("ward-try-reset").addEventListener("click", function(){
   wardResetQueue();
   wardClearTry(true);
@@ -7735,8 +7829,7 @@ $("ward-try-buy").addEventListener("click", function(){
   var item = wardrobeState.tryKey
     ? pxItem(wardrobeState.tryGroup, wardrobeState.tryKey) : null;
   if (!item || item.tier === "weekly") return;
-  requestBuy({ key: item.key, label: item.name, price: item.price || 0,
-               group: wardrobeState.tryGroup, kind: null });
+  pxBuy(wardrobeState.tryGroup, wardrobeState.tryKey);
 });
 
 /* ---------- 實景 3D 像素小屋 ----------
