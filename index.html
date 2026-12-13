@@ -160,6 +160,22 @@ details.fold>summary{font-size:16px;font-weight:900;cursor:pointer;list-style:no
 details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary .chev{color:var(--mint);font-size:13px;font-weight:700;flex:none}
 details.fold[open]>summary{margin-bottom:4px}
+/* 捷徑已安裝狀態 */
+.sc-done{text-align:center;padding:26px 18px 20px}
+.sc-check{width:72px;height:72px;margin:2px auto 12px;border-radius:50%;
+  background:rgba(46,230,168,.14);border:2px solid var(--mint);color:var(--mint);
+  display:flex;align-items:center;justify-content:center}
+.sc-check svg{width:38px;height:38px}
+.sc-done h3{font-size:24px;margin:0 0 8px}
+.sc-done .sub{font-size:15px}
+.sc-run{width:100%;margin-top:18px;padding:17px 22px;font-size:19px;border-radius:18px}
+.sc-run svg{width:24px;height:24px;flex:none}
+.sc-small-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin-top:16px}
+.sc-small-link{color:var(--dim);font-size:13.5px;font-weight:700;text-decoration:underline;
+  text-underline-offset:3px;padding:8px 4px;min-height:38px;display:inline-flex;align-items:center}
+.sc-confirm{border-color:rgba(46,230,168,.45);text-align:center}
+.sc-confirm h3{font-size:19px}
+a.qa{text-decoration:none}
 /* avatar + frames + title plates */
 .ava{position:relative;width:48px;height:48px;flex:none}
 .ava .face{position:absolute;inset:3px;border-radius:50%;background:linear-gradient(150deg,#1b4a5e,#0e2a36);
@@ -510,7 +526,7 @@ details.fold[open]>summary{margin-bottom:4px}
       <div class="today-steps"><span id="today-steps">--</span><span class="unit">步</span></div>
       <p class="today-meta" id="today-meta">加入後設定捷徑，每天 23:59 自動把健康 App 的步數送上排行榜，完全不用動手。</p>
       <div class="today-actions">
-        <button class="btn btn-mint" data-goto="shortcut">捷徑自動上傳</button>
+        <a class="btn btn-mint" id="home-sc-btn" href="#">捷徑自動上傳</a>
         <button class="btn btn-ghost" data-goto="upload">手動填步數</button>
       </div>
     </div>
@@ -565,10 +581,10 @@ details.fold[open]>summary{margin-bottom:4px}
         <svg class="c-mint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         手動上傳
       </button>
-      <button class="qa" data-goto="shortcut">
+      <a class="qa" id="quick-sc-btn" href="#">
         <svg class="c-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg>
-        捷徑自動
-      </button>
+        <span id="quick-sc-label">捷徑自動</span>
+      </a>
       <button class="qa" data-goto="board">
         <svg class="c-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg>
         排行榜
@@ -702,6 +718,26 @@ details.fold[open]>summary{margin-bottom:4px}
   <!-- ===== 捷徑教學 ===== -->
   <section class="view" id="view-shortcut">
     <div class="top"><h1>iPhone 捷徑自動上傳<span class="dot">.</span></h1></div>
+
+    <!-- 已安裝：只顯示完成狀態＋立即上傳，教學收起來 -->
+    <div class="card sc-done hidden" id="sc-done">
+      <div class="sc-check" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>
+      </div>
+      <h3>已設定完成</h3>
+      <p class="sub">捷徑每天 <b style="color:var(--mint)">23:59</b> 會自動把健康 App 的步數與步行距離送上排行榜，你不用動手。<br>想現在就更新今日步數，按下面直接啟動捷徑。</p>
+      <a class="btn btn-mint sc-run" href="shortcuts://run-shortcut?name=%E6%9C%89%E6%B0%A7%E6%8E%92%E8%A1%8C%E6%A6%9C%E4%B8%8A%E5%82%B3">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg>
+        立即上傳步數
+      </a>
+      <p class="note">按了會跳去捷徑 App 執行「有氧排行榜上傳」，跑完回來看排行榜就會更新。</p>
+      <div class="sc-small-row">
+        <a class="sc-small-link" href="shortcuts://">打不開？開啟捷徑 App</a>
+        <button class="sc-small-link" id="sc-reinstall" type="button">重新安裝捷徑</button>
+      </div>
+    </div>
+
+    <div id="sc-setup">
     <p class="sub" style="color:var(--mut);line-height:1.7;margin:0">設定一次，之後每天 23:59 手機自動讀 Apple 健康的步數與步行距離送上排行榜，你完全不用動手。網頁讀不到 HealthKit，所以由你手機本機的捷徑讀完再送出。</p>
 
     <div class="card">
@@ -781,6 +817,16 @@ details.fold[open]>summary{margin-bottom:4px}
       <p class="note">欄位說明：date 是日期變數（yyyy-MM-dd）、steps 是步數總和、walk_km 是步行距離總和（公里）、cycle_km 固定填數字 0（捷徑不讀騎車距離，騎車用 GPS 腳踏車模式記錄）、source 固定填 shortcut。</p>
       <div class="callout">iPhone 和 Apple Watch 會同時記錄步數，直接加總會重複計算。尋找健康樣本時加篩選「來源」只選一個裝置（有戴 Watch 就選 Watch，沒有就選 iPhone）。</div>
     </details>
+
+    <div class="card sc-confirm">
+      <h3>都裝好了嗎？</h3>
+      <p class="sub">捷徑裝好、也手動跑過一次、23:59 自動化也設好了，按下面確認。之後這頁只會顯示「已設定完成」和立即上傳，安裝教學會收起來，不會再跳出來要你下載。</p>
+      <button class="btn btn-mint btn-block" id="sc-confirm-btn" type="button" style="padding:16px 22px;font-size:18px;border-radius:18px">✓ 我已安裝完成</button>
+      <div class="sc-small-row hidden" id="sc-collapse-row">
+        <button class="sc-small-link" id="sc-collapse" type="button">收起教學</button>
+      </div>
+    </div>
+    </div><!-- /sc-setup -->
   </section>
 
   <!-- ===== 我的 ===== -->
@@ -804,6 +850,13 @@ details.fold[open]>summary{margin-bottom:4px}
       <input type="number" id="me-weight" inputmode="decimal" min="30" max="200" step="0.1" placeholder="70">
       <button class="btn btn-ghost btn-block" id="me-weight-btn">儲存體重</button>
       <div class="msg" id="me-msg"></div>
+    </div>
+    <div class="card">
+      <h3>設定</h3>
+      <p class="sub" id="me-sc-status">捷徑自動上傳還沒設定好，去「捷徑」分頁照教學裝一次就好。</p>
+      <div class="sc-small-row" style="justify-content:flex-start;margin-top:6px">
+        <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
+      </div>
     </div>
     <div class="card hidden" id="me-leave-card">
       <h3>重新加入</h3>
@@ -5608,6 +5661,8 @@ three/build/three.module.js:
 var BASE = "https://bdhxxoefsscfngvozodl.supabase.co/functions/v1";
 var APIKEY = "sb_publishable_KyAGYLk425xRirqrXdB44Q_rZAsL2xp";
 var LS_PLAYER = "aerobic_player_v1", LS_WEIGHT = "aerobic_weight_kg";
+var LS_SHORTCUT = "aerobic_shortcut_installed_v1";
+var SC_RUN_URL = "shortcuts://run-shortcut?name=" + encodeURIComponent("有氧排行榜上傳");
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -5634,7 +5689,7 @@ function getPlayer(){
   catch(e){ return null; }
 }
 function setPlayer(p){ localStorage.setItem(LS_PLAYER, JSON.stringify(p)); }
-function clearPlayer(){ localStorage.removeItem(LS_PLAYER); }
+function clearPlayer(){ localStorage.removeItem(LS_PLAYER); localStorage.removeItem(LS_SHORTCUT); }
 function getWeight(){
   var w = parseFloat(localStorage.getItem(LS_WEIGHT) || "70");
   return (isFinite(w) && w >= 30 && w <= 200) ? w : 70;
@@ -5698,6 +5753,7 @@ function goto(tab){
     if (tab === "board") loadBoard();
     if (tab === "shop") loadShop();
     if (tab === "home") loadToday();
+    if (tab === "shortcut") renderShortcut();
   }
   window.scrollTo(0,0);
 }
@@ -5726,6 +5782,88 @@ document.querySelectorAll("[data-copy]").forEach(function(b){
       document.body.removeChild(ta);
     }
   });
+});
+
+/* ---------- 捷徑已安裝狀態 ---------- */
+var scShowSetup = false; // 已安裝時點「重新安裝」才展開教學
+function scInstalled(){
+  var p = getPlayer();
+  if (!p || !p.token) return false;
+  try {
+    var v = JSON.parse(localStorage.getItem(LS_SHORTCUT) || "null");
+    return !!(v && (v.player_id === p.player_id || v.nickname === p.nickname));
+  } catch(e){ return false; }
+}
+function markScInstalled(){
+  var p = getPlayer();
+  if (!p || !p.token) return;
+  try { localStorage.setItem(LS_SHORTCUT,
+    JSON.stringify({ player_id: p.player_id, nickname: p.nickname, at: Date.now() })); } catch(e){}
+  scShowSetup = false;
+  renderShortcut();
+}
+/* 已上傳過步數的玩家預設視為已安裝（捷徑早就跑過了） */
+function maybeMarkScFromRows(rows){
+  if (scInstalled()) return;
+  var p = getPlayer();
+  if (!p || !p.token || !rows) return;
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i].nickname === p.nickname && Number(rows[i].steps) > 0) {
+      markScInstalled();
+      return;
+    }
+  }
+}
+function renderShortcut(){
+  var done = scInstalled();
+  var showSetup = !done || scShowSetup;
+  $("sc-done").classList.toggle("hidden", !done);
+  $("sc-setup").classList.toggle("hidden", !showSetup);
+  $("sc-collapse-row").classList.toggle("hidden", !done);
+  $("me-sc-status").textContent = done
+    ? "捷徑已設定完成，每天 23:59 自動上傳步數。要重裝或換手機再點下面。"
+    : "捷徑自動上傳還沒設定好，去「捷徑」分頁照教學裝一次就好。";
+  /* 大廳按鈕：未安裝去教學，已安裝直接啟動捷徑 */
+  var home = $("home-sc-btn"), quick = $("quick-sc-btn");
+  if (done) {
+    home.textContent = "立即上傳步數";
+    home.setAttribute("href", SC_RUN_URL);
+    quick.setAttribute("href", SC_RUN_URL);
+    $("quick-sc-label").textContent = "立即上傳";
+  } else {
+    home.textContent = "捷徑自動上傳";
+    home.setAttribute("href", "#");
+    quick.setAttribute("href", "#");
+    $("quick-sc-label").textContent = "捷徑自動";
+  }
+}
+["home-sc-btn", "quick-sc-btn"].forEach(function(id){
+  $(id).addEventListener("click", function(ev){
+    if (!scInstalled()) { ev.preventDefault(); goto("shortcut"); }
+    /* 已安裝：href 是 shortcuts://run-shortcut，交給系統啟動捷徑 */
+  });
+});
+$("sc-confirm-btn").addEventListener("click", function(){
+  var p = getPlayer();
+  if (!p || !p.token) { toast("先回大廳加入，才能確認安裝"); goto("home"); return; }
+  markScInstalled();
+  toast("已設定完成，每天 23:59 自動上傳");
+  window.scrollTo(0, 0);
+});
+$("sc-reinstall").addEventListener("click", function(){
+  scShowSetup = true;
+  renderShortcut();
+  $("sc-setup").scrollIntoView({ behavior:"smooth", block:"start" });
+});
+$("sc-collapse").addEventListener("click", function(){
+  scShowSetup = false;
+  renderShortcut();
+  window.scrollTo(0, 0);
+});
+$("me-sc-setup").addEventListener("click", function(){
+  if (scInstalled()) scShowSetup = true;
+  goto("shortcut");
+  if (scInstalled()) $("sc-setup").scrollIntoView({ behavior:"smooth", block:"start" });
 });
 
 /* ---------- render player ---------- */
@@ -5762,6 +5900,7 @@ function renderPlayer(){
     $("me-name").textContent = "尚未加入";
     $("me-sub").textContent = "回大廳取暱稱、輸入邀請碼加入排行榜。";
   }
+  renderShortcut();
 }
 
 /* ---------- join ---------- */
@@ -5776,6 +5915,7 @@ $("join-btn").addEventListener("click", function(){
   btn.disabled = true; btn.textContent = "加入中…";
   api("/join", { method:"POST", body:{ invite_code: code, nickname: nick } })
     .then(function(data){
+      localStorage.removeItem(LS_SHORTCUT); scShowSetup = false;
       setPlayer({ player_id: data.player_id, nickname: data.nickname, token: data.upload_token });
       renderPlayer(); loadToday();
       toast("歡迎加入，" + data.nickname + "！");
@@ -5835,6 +5975,7 @@ function loadBoard(){
   var box = $("lb-rows");
   api("/leaderboard?range=" + lbRange).then(function(data){
     var rows = data.rows || [];
+    maybeMarkScFromRows(rows);
     $("lb-range").textContent = data.from === data.to ? data.to : (data.from + " ～ " + data.to);
     if (!rows.length) {
       box.innerHTML = '<div class="empty"><span class="big">🏁</span>' +
@@ -5871,6 +6012,7 @@ function loadToday(){
   loadCoins();
   api("/leaderboard?range=today").then(function(data){
     var rows = data.rows || [], idx = -1;
+    maybeMarkScFromRows(rows);
     for (var i = 0; i < rows.length; i++) if (rows[i].nickname === p.nickname) { idx = i; break; }
     if (idx < 0) {
       $("today-steps").textContent = "0";
