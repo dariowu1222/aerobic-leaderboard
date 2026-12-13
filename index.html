@@ -6212,7 +6212,8 @@ function shopData(){
     items: (d.items && d.items.length) ? d.items : FALLBACK_ITEMS,
     recent: d.recent || [],
     equipped_frame: d.equipped_frame || null,
-    equipped_title: d.equipped_title || null
+    equipped_title: d.equipped_title || null,
+    equipped_pixel: d.equipped_pixel || {}
   };
 }
 function setCoins(n){
@@ -6359,7 +6360,7 @@ document.querySelectorAll("#shop-frames, #shop-titles, #px-human, #px-pet").forE
 });
 
 /* ---------- pixel catalog（設計：PIXEL-SHOP-DESIGN，Dario 核准） ---------- */
-/* tier: basic=免費選 / shop=金幣買（走既有 shop API，後端未上架顯示即將上架）/ weekly=週第一限定不賣 */
+/* tier: basic=免費選 / shop=金幣買（已上架，走 shop API buy）/ weekly=週第一限定不賣 */
 var PX_SECTIONS = [
   { cat:"human", group:"person", title:"人物", sub:"6 個基本人物，免費選。", items:[
     { key:"person_azhe", name:"阿哲", tier:"basic", skin:"#f2c79b", h:1 },
@@ -6464,11 +6465,28 @@ function pxItem(group, key){
     if (sec.items[i].key === key) return sec.items[i];
   return null;
 }
+/* 後端 shop_items 的 item_key 與前端造型 key 有幾件不同名，購買／換裝／
+   已擁有判斷都要先換成後端 key，不然會買不到、顯示不出已擁有。 */
+var PX_BACKEND_KEY = {
+  haircolor_pink: "hair_pink", haircolor_blue: "hair_blue",
+  haircolor_purple: "hair_purple", haircolor_gold: "hair_blond",
+  haircolor_silver: "hair_silver",
+  outfit_cathoodie: "outfit_cat_hoodie",
+  hat_catears: "hat_cat_ears",
+  glasses_sun: "glasses_sunglasses",
+  pet_blackcat: "pet_black_cat"
+};
+function pxBackendKey(key){ return PX_BACKEND_KEY[key] || key; }
+function pxOwned(sd, key){
+  return sd.owned.indexOf(pxBackendKey(key)) >= 0 ||
+         sd.owned.indexOf(key) >= 0;
+}
 function pxNameByKey(key){
   for (var i = 0; i < PX_SECTIONS.length; i++) {
     var items = PX_SECTIONS[i].items;
     for (var j = 0; j < items.length; j++)
-      if (items[j].key === key) return items[j].name;
+      if (items[j].key === key || pxBackendKey(items[j].key) === key)
+        return items[j].name;
   }
   return null;
 }
@@ -6992,8 +7010,12 @@ function pxRarity(price, tier){
   return { cls: "rar-common", name: "一般" };
 }
 function pxItemHtml(sec, item, sd){
-  var owned = sd.owned.indexOf(item.key) >= 0;
-  var backendHas = sd.items.some(function(it){ return it.item_key === item.key; });
+  var owned = pxOwned(sd, item.key);
+  var backendItem = null;
+  sd.items.forEach(function(it){
+    if (it.item_key === pxBackendKey(item.key)) backendItem = it;
+  });
+  var priceVal = backendItem ? Number(backendItem.price) : item.price;
   var selected = pxLook[sec.group] === item.key;
   var badge, price, action;
   if (item.tier === "basic") {
@@ -7003,10 +7025,9 @@ function pxItemHtml(sec, item, sd){
     badge = '<span class="badge weekly">週第一限定</span>';
     price = '<div class="pr">不販售・當週第一名領</div>';
   } else {
-    badge = owned ? '<span class="badge free">已擁有</span>'
-      : backendHas ? "" : '<span class="badge soon">即將上架</span>';
-    price = '<div class="pr' + (!owned && sd.coins < item.price ? " lack" : "") + '">' +
-      COIN_SVG + " " + item.price.toLocaleString() + " 金幣</div>";
+    badge = owned ? '<span class="badge free">已擁有</span>' : "";
+    price = '<div class="pr' + (!owned && sd.coins < priceVal ? " lack" : "") + '">' +
+      COIN_SVG + " " + priceVal.toLocaleString() + " 金幣</div>";
   }
   if (selected) {
     action = '<button class="btn btn-ghost" disabled>使用中 ✓</button>';
@@ -7050,8 +7071,33 @@ function renderPxCatalog(){
     });
   });
 });
+/* 換像素造型同步後端 equip（kind: hair_color/face/outfit/hat/glasses/
+   pet/pet_accessory）；基本款不在商店表，傳 null 清掉該 kind 的裝備。
+   同步失敗不擋本機造型，person/hair 是純基本款不用同步。 */
+var PX_EQUIP_KIND = {
+  haircolor: "hair_color", face: "face", outfit: "outfit", hat: "hat",
+  glasses: "glasses", pet: "pet", petacc: "pet_accessory"
+};
+function pxSyncEquip(group, key){
+  var kind = PX_EQUIP_KIND[group];
+  if (!kind) return;
+  var p = getPlayer();
+  if (!p || !p.token) return;
+  var item = pxItem(group, key);
+  var itemKey = (item && item.tier === "basic") ? null : pxBackendKey(key);
+  shopPost({ action: "equip", kind: kind, item_key: itemKey })
+    .then(function(data){
+      if (data && data.ok && shopState) {
+        if (!shopState.equipped_pixel) shopState.equipped_pixel = {};
+        if (itemKey) shopState.equipped_pixel[kind] = itemKey;
+        else delete shopState.equipped_pixel[kind];
+      }
+    })
+    .catch(function(){ /* 後端同步失敗，本機造型照樣換 */ });
+}
 function pxSelect(group, key){
   pxLook[group] = key;
+  pxSyncEquip(group, key);
   pxSaveLook();
   pxPreviewLook = null;
   renderPxCatalog();
@@ -7146,7 +7192,7 @@ function showPayLack(o, coins){
     }
   });
 }
-/* 統一購買入口：未加入／即將上架／金幣不足都先擋下通知，不扣幣；
+/* 統一購買入口：未加入／金幣不足都先擋下通知，不扣幣；
    金幣夠才跳確認，確認後才呼叫後端。o = {key,label,price,group,kind} */
 function requestBuy(o){
   var p = getPlayer();
@@ -7168,13 +7214,11 @@ function requestBuy(o){
     return;
   }
   var sd = shopData();
-  var backendHas = sd.items.some(function(it){ return it.item_key === o.key; });
-  if (!backendHas) {
-    showPayInfo("即將上架",
-      "「<b>" + esc(o.label) + "</b>」還在準備中，開放後就能用金幣買。" +
-      "<br><span class=\"no\">現在不能支付，金幣沒有被扣。</span>可以先試穿看造型。");
-    return;
-  }
+  /* 像素商品換成後端 item_key 再買，價格以 後端 items 為準 */
+  o.buyKey = o.group ? pxBackendKey(o.key) : o.key;
+  sd.items.forEach(function(it){
+    if (it.item_key === o.buyKey) o.price = Number(it.price) || o.price;
+  });
   if (sd.coins < o.price) { showPayLack(o, sd.coins); return; }
   showPay({
     title: "確認購買",
@@ -7189,13 +7233,14 @@ function requestBuy(o){
 function doBuy(o){
   var okBtn = $("pay-ok");
   okBtn.disabled = true; okBtn.textContent = "購買中…";
-  shopPost({ action: "buy", item_key: o.key }).then(function(data){
+  shopPost({ action: "buy", item_key: o.buyKey || o.key }).then(function(data){
     if (data && data.ok) {
       closePay();
       if (o.group) {
         if (shopState) {
-          if (shopState.owned && shopState.owned.indexOf(o.key) < 0)
-            shopState.owned.push(o.key);
+          if (shopState.owned &&
+              shopState.owned.indexOf(o.buyKey || o.key) < 0)
+            shopState.owned.push(o.buyKey || o.key);
           shopState.coins = Math.max(0, (Number(shopState.coins) || 0) - o.price);
           setCoins(shopState.coins);
         }
@@ -7224,8 +7269,8 @@ function buyFailed(o, code, msg){
     return;
   }
   if (code === "no_item") {
-    showPayInfo("即將上架",
-      "「<b>" + esc(o.label) + "</b>」還在準備中，開放後就能買。" +
+    showPayInfo("目前買不到",
+      "「<b>" + esc(o.label) + "</b>」後端找不到這件商品，稍後再試一次。" +
       "<br><span class=\"no\">金幣沒有被扣。</span>");
     loadShop();
     return;
@@ -7261,7 +7306,7 @@ function wardClearTry(revert){
   }
 }
 function wardCardHtml(sec, item, sd){
-  var owned = sd.owned.indexOf(item.key) >= 0;
+  var owned = pxOwned(sd, item.key);
   var selected = pxLook[sec.group] === item.key;
   var trying = wardrobeState.tryKey === item.key && wardrobeState.tryGroup === sec.group;
   var rar = pxRarity(item.price || 0, item.tier);
@@ -7372,7 +7417,7 @@ $("ward-grid").addEventListener("click", function(ev){
   var item = pxItem(group, key);
   if (!item) return;
   var sd = shopData();
-  var owned = sd.owned.indexOf(key) >= 0;
+  var owned = pxOwned(sd, key);
   if (pxLook[group] === key) {
     wardClearTry(true); renderWardrobe(); return;
   }
