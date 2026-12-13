@@ -978,14 +978,22 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 .ledger .amt.plus{color:#c9761a}
 .ledger .amt.minus{color:#9a7a55}
 
-/* ===== 捷徑頁 ===== */
-#view-shortcut .sc-done{padding:30px 20px 22px}
-.sc-check{width:84px;height:84px;background:radial-gradient(circle at 50% 30%,#5ff0bc,#17b982 78%);
-  border:3px solid #fff;color:#fff;box-shadow:0 12px 28px rgba(23,185,130,.4),inset 0 -5px 0 rgba(6,110,78,.4)}
-.sc-check svg{width:44px;height:44px}
-.sc-done h3{font-size:27px;color:#43301e}
-.sc-done .sub{font-size:16px}
-.sc-run,.install-btn{border-radius:20px;font-size:19.5px;padding:18px 22px;min-height:62px}
+/* ===== 捷徑頁（今日步數＋已設定合併一卡） ===== */
+.sc-done-line{display:flex;align-items:center;gap:11px;margin-top:14px;
+  background:rgba(255,255,255,.78);border:2px solid #bfeeda;border-radius:18px;padding:11px 14px}
+.sc-check-mini{flex:none;width:38px;height:38px;border-radius:50%;
+  background:radial-gradient(circle at 50% 30%,#5ff0bc,#17b982 78%);
+  border:2.5px solid #fff;color:#fff;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 18px rgba(23,185,130,.35),inset 0 -3px 0 rgba(6,110,78,.4)}
+.sc-check-mini svg{width:21px;height:21px}
+.sc-done-line p{margin:0;font-size:15.5px;line-height:1.55;font-weight:700;color:#41604e}
+.sc-done-line p b{color:#23402f;font-size:16.5px}
+.sc-done-line p b.sc-time{color:#0b7a55}
+.sc-merged .today-actions .btn{min-height:58px;border-radius:18px;
+  font-size:clamp(15.5px,4.6vw,17.5px);padding:14px 6px;white-space:nowrap}
+.sc-merged .today-actions .btn svg{width:21px;height:21px;flex:none}
+.sc-merged .sc-small-row{margin-top:6px}
+.install-btn{border-radius:20px;font-size:19.5px;padding:18px 22px;min-height:62px}
 .sc-small-link{color:#8a5a33;font-size:15px;font-weight:900;min-height:44px}
 .sc-confirm{border-color:#ffd98a;background:linear-gradient(165deg,#fffdf4,#fff3d9)}
 .sc-confirm h3{font-size:21px}
@@ -1465,31 +1473,26 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
   <section class="view" id="view-shortcut">
     <div class="top"><div class="page-head"><span class="page-ic red" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg></span><div><h1>捷徑自動上傳</h1><p class="page-sub">設定一次，每天自動上榜</p></div></div></div>
 
-    <!-- 今日步數（與捷徑同步顯示） -->
-    <div class="today-card">
+    <!-- 今日步數＋捷徑狀態合併一卡：已設定、立即上傳（只一個）、手動填、重新安裝 -->
+    <div class="today-card sc-merged">
       <div class="today-top"><span class="lab">今日步數（健康 App）</span><span class="pill" id="today-rank">尚未上榜</span></div>
       <div class="today-steps"><span id="today-steps">--</span><span class="unit">步</span></div>
       <p class="today-meta" id="today-meta">捷徑每天 23:59 自動更新。</p>
+      <div class="sc-done-line hidden" id="sc-done">
+        <span class="sc-check-mini" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>
+        </span>
+        <p><b>已設定完成</b>，每天 <b class="sc-time">23:59</b> 自動上傳，你不用動手。</p>
+      </div>
       <div class="today-actions">
-        <a class="btn btn-mint sc-run-link" id="home-sc-btn" href="shortcuts://run-shortcut?name=%E6%AF%8F%E6%97%A5%E5%81%A5%E5%BA%B7%E6%95%B8%E6%93%9A%E8%87%AA%E5%8B%95%E4%B8%8A%E5%82%B3%202">捷徑自動上傳</a>
+        <a class="btn btn-mint sc-run-link" id="home-sc-btn" href="shortcuts://run-shortcut?name=%E6%AF%8F%E6%97%A5%E5%81%A5%E5%BA%B7%E6%95%B8%E6%93%9A%E8%87%AA%E5%8B%95%E4%B8%8A%E5%82%B3%202">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg>
+          <span id="home-sc-label">捷徑自動上傳</span>
+        </a>
         <button class="btn btn-ghost" data-goto="upload">手動填步數</button>
       </div>
-      <p class="sc-hint info-src" id="home-sc-hint">按「立即上傳步數」會跳去捷徑 App 執行「每日健康數據自動上傳 2」。按了沒反應的話，檢查捷徑名稱是不是叫這個（不一樣就改名成「每日健康數據自動上傳 2」），或<a href="shortcuts://">開啟捷徑 App</a>手動跑一次。</p>
-    </div>
-
-    <!-- 已安裝：只顯示完成狀態＋立即上傳，教學收起來 -->
-    <div class="card sc-done hidden" id="sc-done">
-      <div class="sc-check" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>
-      </div>
-      <h3>已設定完成</h3>
-      <p class="sub">每天 <b style="color:#0b7a55">23:59</b> 自動上傳，你不用動手。</p>
-      <a class="btn btn-mint sc-run sc-run-link" href="shortcuts://run-shortcut?name=%E6%AF%8F%E6%97%A5%E5%81%A5%E5%BA%B7%E6%95%B8%E6%93%9A%E8%87%AA%E5%8B%95%E4%B8%8A%E5%82%B3%202">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg>
-        立即上傳步數
-      </a>
-      <p class="note info-src">按了會跳去捷徑 App 執行「每日健康數據自動上傳 2」，跑完回來看排行榜就會更新。按了沒反應的話，檢查捷徑名稱是不是叫這個（不一樣就改名成「每日健康數據自動上傳 2」），或點下面開啟捷徑 App 手動跑一次。</p>
-      <div class="sc-small-row">
+      <p class="sc-hint info-src" id="home-sc-hint">按「立即上傳步數」會跳去捷徑 App 執行「每日健康數據自動上傳 2」，跑完回來看排行榜就會更新。按了沒反應的話，檢查捷徑名稱是不是叫這個（不一樣就改名成「每日健康數據自動上傳 2」），或<a href="shortcuts://">開啟捷徑 App</a>手動跑一次。</p>
+      <div class="sc-small-row hidden" id="sc-small-row">
         <a class="sc-small-link" href="shortcuts://">打不開？開啟捷徑 App</a>
         <button class="sc-small-link" id="sc-reinstall" type="button">重新安裝捷徑</button>
       </div>
@@ -1576,7 +1579,7 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
 
     <div class="card sc-confirm">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>都裝好了嗎？</h3>
-      <p class="sub info-src">捷徑裝好、也手動跑過一次、23:59 自動化也設好了，按下面確認。之後這頁只會顯示「已設定完成」和立即上傳，安裝教學會收起來，不會再跳出來要你下載。</p>
+      <p class="sub info-src">捷徑裝好、也手動跑過一次、23:59 自動化也設好了，按下面確認。之後上面那張卡會顯示「已設定完成」，立即上傳也在同一張卡，安裝教學會收起來，不會再跳出來要你下載。</p>
       <button class="btn btn-mint btn-block" id="sc-confirm-btn" type="button" style="padding:16px 22px;font-size:18px;border-radius:18px">✓ 我已安裝完成</button>
       <div class="sc-small-row hidden" id="sc-collapse-row">
         <button class="sc-small-link" id="sc-collapse" type="button">收起教學</button>
@@ -1615,7 +1618,7 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.14-1</p>
+    <p class="app-ver">版本 2026.12.14-2</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -6712,18 +6715,19 @@ function renderShortcut(){
   var done = scInstalled();
   var showSetup = !done || scShowSetup;
   $("sc-done").classList.toggle("hidden", !done);
+  $("sc-small-row").classList.toggle("hidden", !done);
   $("sc-setup").classList.toggle("hidden", !showSetup);
   $("sc-collapse-row").classList.toggle("hidden", !done);
   $("me-sc-status").textContent = done
     ? "捷徑已設定完成，每天 23:59 自動上傳步數。要重裝或換手機再點下面。"
     : "捷徑自動上傳還沒設定好，去「捷徑」分頁照教學裝一次就好。";
-  /* 步數卡按鈕（捷徑頁）：未安裝去教學，已安裝直接啟動捷徑 */
+  /* 合併卡唯一的立即上傳鈕：未安裝捲去教學，已安裝直接啟動捷徑 */
   var home = $("home-sc-btn");
   if (done) {
-    home.textContent = "立即上傳步數";
+    $("home-sc-label").textContent = "立即上傳步數";
     home.setAttribute("href", SC_RUN_URL);
   } else {
-    home.textContent = "捷徑自動上傳";
+    $("home-sc-label").textContent = "捷徑自動上傳";
     home.setAttribute("href", "#");
   }
 }
@@ -6740,11 +6744,12 @@ function scRunFeedback(el, labelEl){
   }, 2600);
 }
 $("home-sc-btn").addEventListener("click", function(ev){
-  if (!scInstalled()) { ev.preventDefault(); goto("shortcut"); return; }
-  scRunFeedback(this, this);
-});
-document.querySelectorAll(".sc-run").forEach(function(el){
-  el.addEventListener("click", function(){ scRunFeedback(el, null); });
+  if (!scInstalled()) {
+    ev.preventDefault();
+    $("sc-setup").scrollIntoView({ behavior:"smooth", block:"start" });
+    return;
+  }
+  scRunFeedback(this, $("home-sc-label"));
 });
 $("sc-confirm-btn").addEventListener("click", function(){
   var p = getPlayer();
