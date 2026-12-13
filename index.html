@@ -247,6 +247,12 @@ a.qa{text-decoration:none}
 .px-sec h3{margin:0;font-size:18px;font-weight:900}
 .px-sec p{margin:3px 0 0;color:var(--mut);font-size:13.5px;line-height:1.55}
 .px-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.px-set-head{margin:22px 2px 0;padding:14px 16px;border-radius:20px;color:#fff8ec;
+  background:linear-gradient(150deg,var(--sh1,#5b2a4a),var(--sh2,#2e1a33));
+  border:1.5px solid rgba(255,211,77,.55);box-shadow:0 8px 22px rgba(60,30,60,.28)}
+.px-set-head .t{font-size:20px;font-weight:900;letter-spacing:.02em}
+.px-set-head .t .tot{float:right;font-size:14.5px;color:#ffd34d;font-weight:900;margin-top:3px}
+.px-set-head .d{font-size:13.5px;line-height:1.55;color:rgba(255,248,236,.88);margin-top:4px}
 .px-item{position:relative;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);
   border-radius:20px;padding:14px 10px 12px;text-align:center;cursor:pointer;overflow:hidden}
 .px-item.sel{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint)}
@@ -7332,7 +7338,13 @@ var PX_SECTIONS = [
     { key:"hairdo_bun_beanie", name:"丸子頭＋毛帽", tier:"shop", price:150, hair:"hair_bun", hat:"hat_beanie" },
     { key:"hairdo_twin_ears", name:"雙馬尾＋貓耳髮箍", tier:"shop", price:200, hair:"hair_twin", hat:"hat_catears" },
     { key:"hairdo_curly_ears", name:"捲髮＋貓耳髮箍", tier:"shop", price:200, hair:"hair_curly", hat:"hat_catears" },
-    { key:"hairdo_long_crown", name:"長髮＋皇冠", tier:"shop", price:800, hair:"hair_long", hat:"hat_crown" }
+    { key:"hairdo_long_crown", name:"長髮＋皇冠", tier:"shop", price:800, hair:"hair_long", hat:"hat_crown" },
+    { key:"set_noble_head", name:"古歐洲貴族套裝-頭", tier:"shop", price:600, hair:"hair_long", hat:"set_noble_head" },
+    { key:"set_greek_head", name:"希臘套裝-頭", tier:"shop", price:500, hair:"hair_bun", hat:"set_greek_head" },
+    { key:"set_gentle_head", name:"紳士套裝-頭", tier:"shop", price:400, hair:"hair_short", hat:"set_gentle_head" },
+    { key:"set_lady_head", name:"淑女套裝-頭", tier:"shop", price:400, hair:"hair_long", hat:"set_lady_head" },
+    { key:"set_napo_head", name:"拿破崙套裝-頭", tier:"shop", price:800, hair:"hair_short", hat:"set_napo_head" },
+    { key:"set_armor_head", name:"盔甲套裝-頭", tier:"shop", price:800, hair:"hair_buzz", hat:"set_armor_head" }
   ]},
   { cat:"human", group:"face", title:"臉", sub:"4 種基本臉免費，特別的臉用金幣買。", items:[
     { key:"face_smile", name:"微笑", tier:"basic" },
@@ -7349,13 +7361,25 @@ var PX_SECTIONS = [
     { key:"hat_cap", name:"棒球帽", tier:"basic" },
     { key:"hat_beanie", name:"毛帽", tier:"shop", price:150 },
     { key:"hat_catears", name:"貓耳髮箍", tier:"shop", price:200 },
-    { key:"hat_crown", name:"皇冠", tier:"shop", price:800 }
+    { key:"hat_crown", name:"皇冠", tier:"shop", price:800 },
+    { key:"set_noble_head", name:"古歐洲貴族套裝-頭", tier:"shop", price:600 },
+    { key:"set_greek_head", name:"希臘套裝-頭", tier:"shop", price:500 },
+    { key:"set_gentle_head", name:"紳士套裝-頭", tier:"shop", price:400 },
+    { key:"set_lady_head", name:"淑女套裝-頭", tier:"shop", price:400 },
+    { key:"set_napo_head", name:"拿破崙套裝-頭", tier:"shop", price:800 },
+    { key:"set_armor_head", name:"盔甲套裝-頭", tier:"shop", price:800 }
   ]},
   { cat:"human", group:"glasses", title:"配件", sub:"眼鏡配件：圓框眼鏡免費，墨鏡、愛心眼鏡用金幣買。", items:[
     { key:"glasses_none", name:"不戴眼鏡", tier:"basic" },
     { key:"glasses_round", name:"圓框眼鏡", tier:"basic" },
     { key:"glasses_sun", name:"墨鏡", tier:"shop", price:200 },
-    { key:"glasses_heart", name:"愛心眼鏡", tier:"shop", price:250 }
+    { key:"glasses_heart", name:"愛心眼鏡", tier:"shop", price:250 },
+    { key:"set_noble_acc", name:"古歐洲貴族套裝-配件", tier:"shop", price:500 },
+    { key:"set_greek_acc", name:"希臘套裝-配件", tier:"shop", price:400 },
+    { key:"set_gentle_acc", name:"紳士套裝-配件", tier:"shop", price:300 },
+    { key:"set_lady_acc", name:"淑女套裝-配件", tier:"shop", price:300 },
+    { key:"set_napo_acc", name:"拿破崙套裝-配件", tier:"shop", price:600 },
+    { key:"set_armor_acc", name:"盔甲套裝-配件", tier:"shop", price:600 }
   ]},
   { cat:"human", group:"outfit", title:"衣服", sub:"日常、運動免費；冠軍金裝不販售，當週第一名自動穿上，不用領。", items:[
     { key:"outfit_casual", name:"日常休閒", tier:"basic" },
@@ -7365,8 +7389,15 @@ var PX_SECTIONS = [
     { key:"outfit_suit", name:"西裝", tier:"shop", price:300 },
     { key:"outfit_cathoodie", name:"貓咪連帽衣", tier:"shop", price:400 },
     { key:"outfit_christmas", name:"聖誕裝", tier:"shop", price:500 },
-    { key:"outfit_champion", name:"冠軍金裝", tier:"weekly" }
+    { key:"outfit_champion", name:"冠軍金裝", tier:"weekly" },
+    { key:"set_noble_body", name:"古歐洲貴族套裝-身體", tier:"shop", price:900 },
+    { key:"set_greek_body", name:"希臘套裝-身體", tier:"shop", price:800 },
+    { key:"set_gentle_body", name:"紳士套裝-身體", tier:"shop", price:700 },
+    { key:"set_lady_body", name:"淑女套裝-身體", tier:"shop", price:700 },
+    { key:"set_napo_body", name:"拿破崙套裝-身體", tier:"shop", price:1200 },
+    { key:"set_armor_body", name:"盔甲套裝-身體", tier:"shop", price:1200 }
   ]},
+  { cat:"human", group:"set", title:"套裝", sub:"六套三件套，頭／身體／配件分開買、自由混搭。", items:[] },
   { cat:"pet", group:"pet", title:"寵物", sub:"布偶貓、橘貓、柴犬免費陪你；其他寵物用金幣買。", items:[
     { key:"pet_ragdoll", name:"布偶貓", tier:"basic" },
     { key:"pet_orange", name:"橘貓", tier:"basic" },
@@ -7390,6 +7421,22 @@ var PX_SECTIONS = [
     { key:"petacc_crown", name:"小皇冠", tier:"shop", price:600 },
     { key:"petacc_champcape", name:"冠軍披風", tier:"weekly" }
   ]}
+];
+/* 六套三件套：頭走頭髮造型（髮型＋帽子）、身體走衣服、配件走配件，
+   三件分開賣也能混搭；套裝分頁把同一套三件排在一起看。 */
+var PX_SETS = [
+  { id:"noble",  name:"古歐洲貴族套裝", total:2000, c1:"#6d1f3c", c2:"#2e1024",
+    desc:"銀白捲髮假髮配紅寶石小冠，酒紅絲絨禮服滾金邊、白蕾絲領巾，紅寶石項鍊收尾。" },
+  { id:"greek",  name:"希臘套裝", total:1700, c1:"#1f6f78", c2:"#123a4a",
+    desc:"金月桂冠、單肩白袍斜披湖水綠腰帶，金色月桂墜飾，像從神殿壁畫走出來。" },
+  { id:"gentle", name:"紳士套裝", total:1400, c1:"#3a3f4a", c2:"#191c22",
+    desc:"高禮帽、燕尾服配灰馬甲與金懷錶鏈，單片眼鏡是最後的禮貌。" },
+  { id:"lady",   name:"淑女套裝", total:1400, c1:"#b85c74", c2:"#5d2a44",
+    desc:"寬簷花帽、玫瑰粉層次長裙配蕾絲領，珍珠項鍊與蝴蝶結胸針。" },
+  { id:"napo",   name:"拿破崙套裝", total:2600, c1:"#24365e", c2:"#101a30",
+    desc:"雙角帽金邊飾章，深藍軍禮服紅領金肩章、白交叉肩帶，勳章在胸前發亮。" },
+  { id:"armor",  name:"盔甲套裝", total:2600, c1:"#5d6a7a", c2:"#232a33",
+    desc:"紅羽鋼盔、金邊胸甲與肩甲，紅披風扣環與盾形胸針，騎士本人。" }
 ];
 var PX_DEFAULT_LOOK = {
   person:"person_male", hairdo:"hairdo_short",
@@ -7793,16 +7840,50 @@ function drawPerson(g, cx, gy, u, look){
     outfit_suit:      { main:"#2f3542", pants:"#2f3542", shoes:"#15181f", sleeve:"#2f3542" },
     outfit_cathoodie: { main:"#f6c453", pants:"#6b7280", shoes:"#f4f6f8", sleeve:"#f6c453" },
     outfit_christmas: { main:"#d94040", pants:"#2e7d4f", shoes:"#15181f", sleeve:"#d94040" },
-    outfit_champion:  { main:"#f2b93c", pants:"#f7f3e8", shoes:"#b8860b", sleeve:"#f2b93c" }
+    outfit_champion:  { main:"#f2b93c", pants:"#f7f3e8", shoes:"#b8860b", sleeve:"#f2b93c" },
+    set_noble_body:   { main:"#6d1f3c", pants:"#f0e3cc", shoes:"#2b2118", sleeve:"#6d1f3c" },
+    set_greek_body:   { main:"#f7f2e4", pants:null, shoes:"#c9962e", sleeve:null },
+    set_gentle_body:  { main:"#2e323b", pants:"#454b57", shoes:"#15181f", sleeve:"#2e323b" },
+    set_lady_body:    { main:"#e8a7b8", pants:null, shoes:"#b85c74", sleeve:"#e8a7b8" },
+    set_napo_body:    { main:"#24365e", pants:"#f4f1e6", shoes:"#15181f", sleeve:"#24365e" },
+    set_armor_body:   { main:"#aeb9c6", pants:"#8d99a8", shoes:"#5d6a7a", sleeve:"#aeb9c6" }
   }[outfit] || { main:"#3aa7a3", pants:"#3b5bdb", shoes:"#f4f6f8", sleeve:"#3aa7a3" };
 
   if (outfit === "outfit_champion") {           /* 披風 */
     r(-10, 13, 20, 20, "#c0392b"); r(-10, 13, 20, 2, "#e8b93c");
   }
-  if (outfit === "outfit_dress") {              /* 洋裝：腿＋裙襬 */
+  if (outfit === "set_armor_body") {            /* 騎士紅披風 */
+    r(-10, 13, 20, 21, "#a8232e"); r(-10, 13, 20, 2, "#d9a92e"); r(-10, 32, 20, 2, "#7d1620");
+  }
+  if (outfit === "set_noble_body") {            /* 絲絨禮服後擺 */
+    r(-9.4, 14, 18.8, 19, "#571830"); r(-9.4, 31, 18.8, 2, "#d9a92e");
+  }
+  if (outfit === "set_gentle_body") {           /* 燕尾 */
+    r(-7.4, 22, 5.4, 12, "#23272f"); r(2, 22, 5.4, 12, "#23272f");
+  }
+  if (outfit === "outfit_dress" || outfit === "set_greek_body" ||
+      outfit === "set_lady_body") {             /* 裙裝：腿＋裙襬 */
     r(-4, 29, 3, 5, skin); r(1, 29, 3, 5, skin);
     r(-6, 16, 12, 5, O.main); r(-7, 21, 14, 4, O.main); r(-8, 25, 16, 5, O.main);
-    r(-2, 16, 4, 2, "#ffffff"); r(-8, 28.6, 16, 1.4, "#ffffff");
+    if (outfit === "outfit_dress") {
+      r(-2, 16, 4, 2, "#ffffff"); r(-8, 28.6, 16, 1.4, "#ffffff");
+    } else if (outfit === "set_greek_body") {
+      /* 單肩白袍：斜披湖水綠帶＋金腰帶＋裙褶 */
+      r(-6, 16, 5, 3, skin);
+      for (var gi = 0; gi < 5; gi++) r(-5.4 + gi * 1.7, 17.4 + gi * 1.15, 3.4, 1.7, "#1f8a94");
+      r(-6.4, 21.6, 12.8, 1.8, "#d9a92e");
+      r(-6, 24, 1.2, 6, "#e3dac4"); r(-2.4, 24, 1.2, 6, "#e3dac4");
+      r(1.2, 24, 1.2, 6, "#e3dac4"); r(4.8, 24, 1.2, 6, "#e3dac4");
+      r(-8, 28.8, 16, 1.2, "#d9a92e");
+      r(-3.4, 17, 1.6, 1.6, "#d9a92e");
+    } else { /* 淑女：蕾絲領＋玫瑰腰帶蝴蝶結＋裙層蕾絲 */
+      r(-4.4, 15.8, 8.8, 1.8, "#ffffff");
+      r(-6.4, 20.8, 12.8, 1.9, "#b85c74");
+      r(-2.8, 20.2, 2.4, 2.6, "#d94f7e"); r(0.4, 20.2, 2.4, 2.6, "#d94f7e");
+      r(-0.8, 20.7, 1.6, 1.6, "#ffd34d");
+      r(-7, 24.2, 14, 1.3, "#ffffff"); r(-8, 28.4, 16, 1.6, "#ffffff");
+      r(-3, 17.8, 1.2, 1.2, "#ffffff"); r(1.8, 17.8, 1.2, 1.2, "#ffffff");
+    }
   } else {
     r(-5, 26, 4, 8, O.pants); r(1, 26, 4, 8, O.pants);
     r(-6, 16, 12, 10, O.main);
@@ -7823,12 +7904,65 @@ function drawPerson(g, cx, gy, u, look){
       r(-6, 16, 12, 2, "#ffffff"); r(-0.7, 18, 1.4, 3.4, "#c0392b");
       r(-1.6, 21.2, 3.2, 3.2, "#ffd34d"); r(-0.8, 22, 1.6, 1.6, "#ffb84d");
     }
+    if (outfit === "set_noble_body") {
+      /* 金滾邊門襟＋白蕾絲領巾＋金鈕扣＋腰封 */
+      r(-2.2, 16, 4.4, 3.4, "#ffffff"); r(-1.4, 19, 2.8, 2.4, "#f4ead2");
+      r(-6, 16, 1.4, 10, "#d9a92e"); r(4.6, 16, 1.4, 10, "#d9a92e");
+      r(-3.6, 20, 1.3, 1.3, "#ffd34d"); r(2.3, 20, 1.3, 1.3, "#ffd34d");
+      r(-3.6, 22.6, 1.3, 1.3, "#ffd34d"); r(2.3, 22.6, 1.3, 1.3, "#ffd34d");
+      r(-6, 24.6, 12, 1.6, "#d9a92e");
+    }
+    if (outfit === "set_gentle_body") {
+      /* 灰馬甲＋白襯衫＋黑領結＋金懷錶鏈 */
+      r(-3.4, 16, 6.8, 9, "#8d99a8"); r(-1.7, 16, 3.4, 9, "#ffffff");
+      r(-2.4, 16.2, 2, 1.7, "#15181f"); r(0.4, 16.2, 2, 1.7, "#15181f");
+      r(-0.7, 16.4, 1.4, 1.3, "#2e323b");
+      r(-0.5, 18.4, 1, 1, "#454b57"); r(-0.5, 20.4, 1, 1, "#454b57");
+      r(2.2, 20.8, 1.1, 1.1, "#ffd34d"); r(3.2, 22, 1.1, 1.1, "#ffd34d");
+      r(3.6, 23.2, 1.8, 1.8, "#f2c94c");
+      r(-6, 16, 2.2, 7, "#23272f"); r(3.8, 16, 2.2, 7, "#23272f");
+    }
+    if (outfit === "set_napo_body") {
+      /* 紅領＋金肩章＋白交叉肩帶＋雙排金鈕 */
+      r(-4.6, 15.6, 9.2, 2, "#c0392b");
+      r(-7.6, 15.4, 3.6, 2.2, "#f2c94c"); r(4, 15.4, 3.6, 2.2, "#f2c94c");
+      for (var ni = 0; ni < 6; ni++) r(-4.6 + ni * 1.35, 17.6 + ni * 1.25, 3, 1.9, "#f7f3e8");
+      r(-3.8, 19.4, 1.2, 1.2, "#ffd34d"); r(2.6, 19.4, 1.2, 1.2, "#ffd34d");
+      r(-3.8, 22, 1.2, 1.2, "#ffd34d"); r(2.6, 22, 1.2, 1.2, "#ffd34d");
+      r(-6, 24.8, 12, 1.7, "#15181f"); r(-1.1, 24.9, 2.2, 1.5, "#ffd34d");
+      r(-5, 30, 4, 4, "#15181f"); r(1, 30, 4, 4, "#15181f"); /* 長靴 */
+    }
+    if (outfit === "set_armor_body") {
+      /* 金邊胸甲＋中央稜線＋紅寶石＋腰帶＋裙甲 */
+      r(-6, 16, 12, 1.5, "#d9a92e"); r(-6, 16, 1.4, 9, "#d9a92e"); r(4.6, 16, 1.4, 9, "#d9a92e");
+      r(-0.7, 17.5, 1.4, 7, "#7d8a99");
+      r(-1.5, 18.6, 3, 3, "#d94f6a"); r(-0.7, 19.4, 1.4, 1.4, "#ff8fab");
+      r(-4.6, 21.8, 3, 1.1, "#7d8a99"); r(1.6, 21.8, 3, 1.1, "#7d8a99");
+      r(-6.4, 24.6, 12.8, 2, "#6b4a2f"); r(-1.1, 24.7, 2.2, 1.8, "#ffd34d");
+      r(-6.8, 26.4, 13.6, 3.4, "#8d99a8");
+      r(-4.4, 26.4, 1.1, 3.4, "#5d6a7a"); r(-0.55, 26.4, 1.1, 3.4, "#5d6a7a"); r(3.3, 26.4, 1.1, 3.4, "#5d6a7a");
+    }
   }
   r(-5.6, 34, 5.2, 2, O.shoes); r(0.4, 34, 5.2, 2, O.shoes);
   /* 手臂 */
   if (O.sleeve) { r(-9, 16, 3, 6, O.sleeve); r(6, 16, 3, 6, O.sleeve); }
   else { r(-9, 16, 3, 3, O.main); r(6, 16, 3, 3, O.main); }
   r(-9, 21, 3, 4.4, skin); r(6, 21, 3, 4.4, skin);
+  if (outfit === "set_noble_body" || outfit === "set_lady_body") {
+    r(-9.4, 20.2, 3.8, 1.9, "#ffffff"); r(5.6, 20.2, 3.8, 1.9, "#ffffff");
+  }
+  if (outfit === "set_napo_body") {
+    r(-9.4, 19.8, 3.8, 2.4, "#c0392b"); r(5.6, 19.8, 3.8, 2.4, "#c0392b");
+    r(-9.4, 19.8, 3.8, 0.9, "#f2c94c"); r(5.6, 19.8, 3.8, 0.9, "#f2c94c");
+  }
+  if (outfit === "set_armor_body") {            /* 肩甲 */
+    r(-10, 14.8, 4.6, 3.4, "#c3cdd8"); r(5.4, 14.8, 4.6, 3.4, "#c3cdd8");
+    r(-10, 14.8, 4.6, 1.1, "#d9a92e"); r(5.4, 14.8, 4.6, 1.1, "#d9a92e");
+    r(-9.4, 20.4, 3.8, 1.7, "#7d8a99"); r(5.6, 20.4, 3.8, 1.7, "#7d8a99");
+  }
+  if (outfit === "set_greek_body") {            /* 金臂環 */
+    r(-9.2, 19.6, 3.4, 1.3, "#d9a92e"); r(5.8, 19.6, 3.4, 1.3, "#d9a92e");
+  }
   /* 貓咪連帽衣的帽子（在頭後面） */
   if (outfit === "outfit_cathoodie") {
     r(-8, 0.6, 16, 14.4, "#f6c453");
@@ -7926,6 +8060,37 @@ function drawPerson(g, cx, gy, u, look){
     });
     r(-1, 8, 2, 0.7, "#f26d9d");
   }
+  /* 套裝配件（配件槽）：項鍊、胸針、勳章、單片眼鏡 */
+  if (look.glasses === "set_noble_acc") {
+    r(-3.8, 13.6, 1.2, 1.2, "#ffd34d"); r(-2.4, 14.6, 1.2, 1.2, "#ffd34d");
+    r(1.2, 14.6, 1.2, 1.2, "#ffd34d"); r(2.6, 13.6, 1.2, 1.2, "#ffd34d");
+    r(-1.3, 15.2, 2.6, 3, "#c0392b"); r(-0.6, 15.9, 1.2, 1.2, "#ff8fab");
+    r(-7.6, 10.6, 1.3, 2.4, "#ffd34d"); r(6.3, 10.6, 1.3, 2.4, "#ffd34d");
+  } else if (look.glasses === "set_greek_acc") {
+    r(-4, 13.4, 8, 1.5, "#d9a92e"); r(-4, 13.4, 1.4, 2.6, "#c9962e"); r(2.6, 13.4, 1.4, 2.6, "#c9962e");
+    r(-1.6, 15, 3.2, 2.2, "#d9a92e"); r(-0.7, 15.5, 1.4, 1.2, "#1f8a94");
+    r(-3.4, 16.8, 1.4, 1.4, "#7fae4c"); r(2, 16.8, 1.4, 1.4, "#7fae4c");
+  } else if (look.glasses === "set_gentle_acc") {
+    g.strokeStyle = "#c9962e"; g.lineWidth = Math.max(1.4, u * 0.5);
+    g.strokeRect(cx + 1.6 * u, top + 6.8 * u, 3.6 * u, 3.6 * u);
+    r(4.6, 10.4, 0.7, 3.4, "#c9962e"); r(3.9, 13.6, 1.4, 1.4, "#ffd34d");
+    r(-2.6, 14.8, 2.2, 1.9, "#15181f"); r(0.4, 14.8, 2.2, 1.9, "#15181f");
+    r(-0.7, 15.1, 1.4, 1.3, "#2e323b");
+  } else if (look.glasses === "set_lady_acc") {
+    [[-3.6,13.6],[-2.2,14.4],[-0.7,14.8],[0.9,14.4],[2.4,13.6]].forEach(function(p){
+      r(p[0], p[1], 1.4, 1.4, "#ffffff"); r(p[0] + 0.35, p[1] + 0.3, 0.6, 0.6, "#f6d9e2");
+    });
+    r(-3.2, 16.6, 2.6, 2.2, "#d94f7e"); r(0.6, 16.6, 2.6, 2.2, "#d94f7e");
+    r(-0.8, 17.1, 1.6, 1.4, "#ffd34d");
+  } else if (look.glasses === "set_napo_acc") {
+    r(-1.9, 13.8, 1.7, 3.2, "#c0392b"); r(-0.2, 13.8, 1.7, 3.2, "#2e5aa8");
+    r(-1.8, 16.8, 3.6, 3.6, "#ffd34d"); r(-0.9, 17.7, 1.8, 1.8, "#ffffff");
+    r(-0.45, 18.15, 0.9, 0.9, "#c0392b");
+  } else if (look.glasses === "set_armor_acc") {
+    r(-4.2, 13.4, 8.4, 2, "#a8232e"); r(-4.2, 13.4, 8.4, 0.8, "#d9a92e");
+    r(-1.9, 15.2, 3.8, 3, "#d9a92e"); r(-1.2, 15.9, 2.4, 2.4, "#a8232e");
+    r(-0.5, 18, 1, 1.6, "#d9a92e");
+  }
   /* 帽子 */
   if (look.hat === "hat_cap") {
     r(-6.2, -0.6, 12.4, 3.6, "#d94f4f"); r(-7.4, 2.8, 14.8, 1.3, "#b83a3a");
@@ -7941,6 +8106,49 @@ function drawPerson(g, cx, gy, u, look){
     r(-4.4, -3.4, 8.8, 3.8, "#ffd34d");
     r(-4.4, -5.6, 2.2, 2.4, "#ffd34d"); r(-1.1, -6.2, 2.2, 3, "#ffd34d"); r(2.2, -5.6, 2.2, 2.4, "#ffd34d");
     r(-3.2, -2.2, 1.4, 1.4, "#d94f6a"); r(-0.7, -2.2, 1.4, 1.4, "#4a90d9"); r(1.8, -2.2, 1.4, 1.4, "#2ee6a8");
+  } else if (look.hat === "set_noble_head") {
+    /* 銀白捲髮假髮＋紅寶石小冠 */
+    r(-7.4, -1.6, 14.8, 5.4, "#e8e2d4");
+    r(-8.6, 2.6, 3.4, 9, "#e8e2d4"); r(5.2, 2.6, 3.4, 9, "#e8e2d4");
+    r(-8.6, 5.4, 3.4, 1.6, "#cfc4ae"); r(5.2, 5.4, 3.4, 1.6, "#cfc4ae");
+    r(-8.6, 9.4, 3.4, 1.6, "#cfc4ae"); r(5.2, 9.4, 3.4, 1.6, "#cfc4ae");
+    r(-4.6, -4.2, 9.2, 2.8, "#f2c94c");
+    r(-4.6, -6, 2, 2, "#f2c94c"); r(-1, -6.6, 2, 2.6, "#f2c94c"); r(2.6, -6, 2, 2, "#f2c94c");
+    r(-0.9, -3.4, 1.8, 1.8, "#c0392b");
+  } else if (look.hat === "set_greek_head") {
+    /* 金月桂冠 */
+    r(-6.8, 0.2, 13.6, 1.7, "#c9962e");
+    [[-7,-1.8],[-5,-3],[-2.6,-3.8],[0.4,-3.8],[3.2,-3],[5.2,-1.8]].forEach(function(p){
+      r(p[0], p[1], 2.2, 2.6, "#7fae4c"); r(p[0] + 0.6, p[1] - 0.8, 1.2, 1.4, "#a8cc72");
+    });
+    r(-0.9, -0.4, 1.8, 1.8, "#ffd34d");
+  } else if (look.hat === "set_gentle_head") {
+    /* 高禮帽 */
+    r(-8.6, 2.2, 17.2, 1.7, "#15181f");
+    r(-5.4, -7.6, 10.8, 10, "#23272f"); r(-5.4, -7.6, 10.8, 1.6, "#3a3f4a");
+    r(-5.4, 0.2, 10.8, 2.2, "#8d99a8"); r(2.8, 0.2, 1.8, 2.2, "#ffd34d");
+  } else if (look.hat === "set_lady_head") {
+    /* 寬簷花帽 */
+    r(-11, 1.6, 22, 2.2, "#f6e3d3"); r(-11, 3.2, 22, 1, "#e8cdb4");
+    r(-5.6, -3.4, 11.2, 5.4, "#fdf3e3");
+    r(-5.6, 0.4, 11.2, 1.9, "#d94f7e");
+    r(3.4, -1.6, 2.6, 2.6, "#f28bb4"); r(5.6, -0.6, 2.2, 2.2, "#ffd34d");
+    r(4.2, -0.8, 1.2, 1.2, "#ffffff");
+  } else if (look.hat === "set_napo_head") {
+    /* 雙角帽：左右尖角＋金邊＋徽章 */
+    r(-10.6, -3.4, 6.4, 5.6, "#1c2c4e"); r(4.2, -3.4, 6.4, 5.6, "#1c2c4e");
+    r(-11.4, -4.6, 3.4, 2.4, "#1c2c4e"); r(8, -4.6, 3.4, 2.4, "#1c2c4e");
+    r(-6.4, -5.2, 12.8, 7.4, "#24365e");
+    r(-10.6, 1.4, 21.2, 1.5, "#f2c94c");
+    r(-1.6, -3.6, 3.2, 3.2, "#f2c94c"); r(-0.8, -2.8, 1.6, 1.6, "#c0392b");
+    r(6.8, -1.8, 2.2, 2.2, "#c0392b"); r(7.4, -1.2, 1, 1, "#ffffff");
+  } else if (look.hat === "set_armor_head") {
+    /* 鋼盔＋紅羽飾＋護頰 */
+    r(-7, -2.2, 14, 5.6, "#aeb9c6"); r(-7, 2.6, 14, 1.5, "#d9a92e");
+    r(-7.6, 3.4, 2.6, 7.4, "#8d99a8"); r(5, 3.4, 2.6, 7.4, "#8d99a8");
+    r(-1.4, -7.8, 2.8, 5.8, "#c0392b"); r(-3.4, -6.4, 2.2, 4.4, "#a8232e");
+    r(1.2, -6.4, 2.2, 4.4, "#a8232e");
+    r(-0.8, -1.4, 1.6, 1.6, "#ffd34d");
   }
 }
 
@@ -8235,6 +8443,11 @@ function pxPrevModel(group, key){
   var cy, fitH, groundR;
   if (upper) {          /* 髮型/髮色/臉/帽子/眼鏡：上半身，臉看得清楚 */
     cy = 1.45; fitH = 1.35; groundR = 0.8;
+    /* 高帽類（禮帽/雙角帽/盔甲羽飾/貴族小冠）拉遠取景，帽頂不被裁掉 */
+    if (["set_gentle_head", "set_napo_head", "set_armor_head",
+         "set_noble_head"].indexOf(look.hat) >= 0) {
+      cy = 1.74; fitH = 2.05;
+    }
   } else {
     cy = center.y;
     fitH = Math.max(size.y, Math.hypot(size.x, size.z) / (288 / 216)) * 1.05 + 0.03;
@@ -8438,7 +8651,7 @@ function pxItemsDedup(sec){
 }
 /* 子分類順序：人類 頭髮/臉/配件/衣服/髮色；寵物 寵物/寵物配件 */
 var PX_SUBTABS = {
-  human: ["hairdo", "face", "glasses", "outfit", "haircolor"],
+  human: ["hairdo", "face", "glasses", "outfit", "set", "haircolor"],
   pet: ["pet", "petacc"]
 };
 var pxCatalogDirty = false;
@@ -8455,12 +8668,31 @@ function renderPxCatalog(){
     var secs = PX_SUBTABS[cat].map(pxSection).filter(function(s){ return !!s; });
     var active = secs.filter(function(s){ return s.group === shopSub[cat]; })[0] || secs[0];
     shopSub[cat] = active.group;
+    var gridHtml;
+    if (active.group === "set") {
+      /* 套裝分頁：一套一組，頭／身體／配件三張卡排在一起，
+         點卡試看、購買與混搭都走各部位原本的邏輯。 */
+      gridHtml = PX_SETS.map(function(st){
+        var cards = [["hairdo", "set_" + st.id + "_head"],
+                     ["outfit", "set_" + st.id + "_body"],
+                     ["glasses", "set_" + st.id + "_acc"]].map(function(pr){
+          var sec2 = pxSection(pr[0]), it2 = pxItem(pr[0], pr[1]);
+          return (sec2 && it2) ? pxItemHtml(sec2, it2, sd) : "";
+        }).join("");
+        return '<div class="px-set-head" style="--sh1:' + st.c1 +
+          ";--sh2:" + st.c2 + '"><div class="t">' + esc(st.name) +
+          '<span class="tot">整套 ' + st.total.toLocaleString() +
+          ' 金幣</span></div><div class="d">' + esc(st.desc) +
+          '</div></div><div class="px-grid">' + cards + "</div>";
+      }).join("");
+    } else {
+      gridHtml = '<div class="px-grid">' +
+        pxItemsDedup(active).map(function(it){ return pxItemHtml(active, it, sd); }).join("") +
+        "</div>";
+    }
     box.innerHTML = pxSubtabsHtml(cat, secs.map(function(s){
         return { id: s.group, title: s.title };
-      })) +
-      '<div class="px-grid">' +
-      pxItemsDedup(active).map(function(it){ return pxItemHtml(active, it, sd); }).join("") +
-      "</div>";
+      })) + gridHtml;
     pxCenterSubtab(box);
   });
   pxPrevRegisterAll();
@@ -9361,7 +9593,10 @@ function px3Cfg(look){
   var outfitMap = { outfit_casual:"daily", outfit_sport:"sport",
     outfit_pajama:"pajama", outfit_dress:"dress", outfit_suit:"suit",
     outfit_cathoodie:"cat", outfit_christmas:"christmas",
-    outfit_champion:"champion" };
+    outfit_champion:"champion",
+    set_noble_body:"noble", set_greek_body:"greek",
+    set_gentle_body:"gentle", set_lady_body:"lady",
+    set_napo_body:"napo", set_armor_body:"armor" };
   function strip(k){ return String(k||"").replace(/^(hat|glasses|petacc)_/, ""); }
   return {
     pet: px3Find(PX3_PETS, petMap[look.pet] || "ragdoll"),
@@ -9681,6 +9916,18 @@ function px3BuildModels(cfg, box){
         return { top: "#c93a3a", topDark: "#a82e2e", bottom: "#2e4a3a", shoes: "#2b211c", skirt: false, sleeve: "long" };
       case "champion":
         return { top: "#f2c94c", topDark: "#d9a92e", bottom: "#8a5f1e", shoes: "#ffd94d", skirt: false, sleeve: "long" };
+      case "noble":
+        return { top: "#6d1f3c", topDark: "#571830", bottom: "#f0e3cc", shoes: "#2b211c", skirt: false, sleeve: "puff" };
+      case "greek":
+        return { top: "#f7f2e4", topDark: "#e3dac4", bottom: "#f7f2e4", shoes: "#c9962e", skirt: true, sleeve: "none" };
+      case "gentle":
+        return { top: "#2e323b", topDark: "#23272f", bottom: "#454b57", shoes: "#15181f", skirt: false, sleeve: "long" };
+      case "lady":
+        return { top: "#e8a7b8", topDark: "#d98aa0", bottom: "#f2c4d0", shoes: "#b85c74", skirt: true, sleeve: "puff" };
+      case "napo":
+        return { top: "#24365e", topDark: "#1c2c4e", bottom: "#f4f1e6", shoes: "#15181f", skirt: false, sleeve: "long" };
+      case "armor":
+        return { top: "#aeb9c6", topDark: "#8d99a8", bottom: "#8d99a8", shoes: "#5d6a7a", skirt: false, sleeve: "long" };
       default:
         return { top: PERSON.top, topDark: PERSON.topDark, bottom: PERSON.bottom, shoes: PERSON.shoes, skirt: !!PERSON.skirt, sleeve: "long" };
     }
@@ -9700,6 +9947,17 @@ function px3BuildModels(cfg, box){
       box(g, FEMALE ? 0.17 : 0.2, 0.52, 0.21, OUT.bottom, 0, -0.27, 0);
       if (OUTFIT === "pajama")
         box(g, 0.2, 0.08, 0.22, "#ffffff", 0, -0.5, 0);
+      if (OUTFIT === "napo") {
+        box(g, 0.22, 0.3, 0.23, "#15181f", 0, -0.42, 0); // 長靴筒
+        box(g, 0.23, 0.06, 0.24, "#f2c94c", 0, -0.28, 0);
+      }
+      if (OUTFIT === "armor") {
+        box(g, 0.22, 0.34, 0.23, "#aeb9c6", 0, -0.4, 0); // 鋼護脛
+        box(g, 0.23, 0.06, 0.24, "#d9a92e", 0, -0.25, 0);
+        box(g, 0.05, 0.3, 0.03, "#7d8a99", 0, -0.4, 0.12);
+      }
+      if (OUTFIT === "noble")
+        box(g, 0.21, 0.1, 0.22, "#ffffff", 0, -0.5, 0); // 白長襪
     }
     box(g, 0.2, 0.11, 0.3, "#f2f2f2", 0, -0.58, 0.045);
     box(g, 0.2, 0.05, 0.3, OUT.shoes, 0, -0.63, 0.045);
@@ -9712,7 +9970,23 @@ function px3BuildModels(cfg, box){
     box(pBody, 0.56, 0.16, 0.38, OUT.bottom, 0, 0.72, 0);
     box(pBody, 0.66, 0.16, 0.46, OUT.bottom, 0, 0.58, 0);
     box(pBody, 0.7, 0.14, 0.5, OUTFIT === "dress" ? "#f9c9d6" : OUT.bottom, 0, 0.46, 0);
-    box(pBody, 0.72, 0.06, 0.52, "#ffffff", 0, 0.38, 0);
+    box(pBody, 0.72, 0.06, 0.52,
+        OUTFIT === "greek" ? "#d9a92e" : "#ffffff", 0, 0.38, 0);
+    if (OUTFIT === "greek") {
+      // 裙褶豎線＋金腰帶垂帶
+      for (const fx of [-0.24, -0.12, 0, 0.12, 0.24])
+        box(pBody, 0.045, 0.34, 0.03, "#e3dac4", fx, 0.56, 0.26);
+      box(pBody, 0.09, 0.3, 0.04, "#1f8a94", 0.18, 0.58, 0.25);
+      box(pBody, 0.11, 0.08, 0.045, "#d9a92e", 0.18, 0.42, 0.25);
+    }
+    if (OUTFIT === "lady") {
+      // 裙層蕾絲＋玫瑰花苞
+      box(pBody, 0.68, 0.05, 0.48, "#ffffff", 0, 0.52, 0);
+      for (const fx of [-0.22, 0, 0.22]) {
+        box(pBody, 0.09, 0.09, 0.04, "#d94f7e", fx, 0.6, 0.24);
+        box(pBody, 0.05, 0.05, 0.045, "#ffd34d", fx, 0.6, 0.245);
+      }
+    }
   }
   // 冠軍披風（背後）
   if (OUTFIT === "champion") {
@@ -9721,6 +9995,33 @@ function px3BuildModels(cfg, box){
     const cape2 = box(pBody, 0.68, 0.45, 0.07, "#c93a4a", 0, 0.48, -0.32);
     cape2.rotation.x = 0.22;
     box(pBody, 0.68, 0.09, 0.07, "#ffd94d", 0, 0.28, -0.38);
+  }
+  if (OUTFIT === "armor") {
+    const cape1 = box(pBody, 0.64, 0.58, 0.07, "#a8232e", 0, 0.9, -0.25);
+    cape1.rotation.x = 0.13;
+    const cape2 = box(pBody, 0.7, 0.5, 0.07, "#a8232e", 0, 0.44, -0.34);
+    cape2.rotation.x = 0.2;
+    box(pBody, 0.7, 0.09, 0.07, "#d9a92e", 0, 0.22, -0.4);
+  }
+  if (OUTFIT === "noble") {
+    const tail1 = box(pBody, 0.6, 0.62, 0.07, "#571830", 0, 0.72, -0.24);
+    tail1.rotation.x = 0.1;
+    box(pBody, 0.6, 0.08, 0.07, "#d9a92e", 0, 0.42, -0.28);
+  }
+  if (OUTFIT === "gentle") {
+    for (const sx of [-1, 1]) {
+      const tail = box(pBody, 0.24, 0.52, 0.06, "#23272f", 0.15 * sx, 0.52, -0.22);
+      tail.rotation.x = 0.08;
+      tail.rotation.z = 0.05 * sx;
+    }
+  }
+  if (OUTFIT === "armor") {
+    // 裙甲（tassets）：分片鋼片
+    box(pBody, 0.66, 0.16, 0.42, "#8d99a8", 0, 0.6, 0);
+    box(pBody, 0.72, 0.14, 0.46, "#7d8a99", 0, 0.47, 0);
+    for (const fx of [-0.24, -0.08, 0.08, 0.24])
+      box(pBody, 0.04, 0.28, 0.03, "#5d6a7a", fx, 0.54, 0.22);
+    box(pBody, 0.72, 0.05, 0.46, "#d9a92e", 0, 0.4, 0);
   }
   box(pBody, TW, 0.54, 0.32, OUT.top, 0, 0.92, 0);
   box(pBody, TW + 0.02, 0.12, 0.34, OUT.topDark, 0, 0.68, 0);
@@ -9781,6 +10082,88 @@ function px3BuildModels(cfg, box){
     box(pBody, 0.1, 0.1, 0.055, "#f2a93e", 0, 0.86, 0.17);
     box(pBody, 0.08, 0.08, 0.03, "#ffffff", -0.19, 1.0, 0.17);
     box(pBody, 0.08, 0.08, 0.03, "#ffffff", 0.19, 1.0, 0.17);
+  } else if (OUTFIT === "noble") {
+    // 白蕾絲領巾層疊＋金滾邊＋雙排金鈕＋金腰封
+    box(pBody, 0.26, 0.14, 0.05, "#ffffff", 0, 1.12, 0.16);
+    box(pBody, 0.2, 0.14, 0.05, "#f4ead2", 0, 1.0, 0.17);
+    box(pBody, 0.14, 0.12, 0.05, "#ffffff", 0, 0.89, 0.17);
+    for (const sx of [-1, 1]) {
+      box(pBody, 0.05, 0.5, 0.04, "#d9a92e", 0.24 * sx, 0.92, 0.16);
+      box(pBody, 0.07, 0.07, 0.04, "#ffd34d", 0.17 * sx, 1.02, 0.17);
+      box(pBody, 0.07, 0.07, 0.04, "#ffd34d", 0.17 * sx, 0.88, 0.17);
+      box(pBody, 0.07, 0.07, 0.04, "#ffd34d", 0.17 * sx, 0.74, 0.17);
+    }
+    box(pBody, TW + 0.03, 0.09, 0.35, "#d9a92e", 0, 0.68, 0);
+    box(pBody, 0.12, 0.12, 0.05, "#c0392b", 0, 0.68, 0.18);
+  } else if (OUTFIT === "greek") {
+    // 單肩：右肩裸露、左肩金扣＋斜披湖水綠帶＋金腰帶
+    box(pBody, 0.2, 0.16, 0.34, PERSON.skin, 0.2, 1.13, 0);
+    box(pBody, 0.13, 0.13, 0.05, "#d9a92e", -0.19, 1.1, 0.16);
+    box(pBody, 0.07, 0.07, 0.055, "#1f8a94", -0.19, 1.1, 0.16);
+    const sash = box(pBody, 0.16, 0.62, 0.04, "#1f8a94", 0.02, 0.94, 0.17);
+    sash.rotation.z = 0.62;
+    const sashTrim = box(pBody, 0.05, 0.62, 0.045, "#d9a92e", 0.1, 0.94, 0.17);
+    sashTrim.rotation.z = 0.62;
+    box(pBody, TW + 0.03, 0.1, 0.35, "#d9a92e", 0, 0.74, 0);
+    for (const fx of [-0.18, 0, 0.18])
+      box(pBody, 0.06, 0.06, 0.04, "#fff3d6", fx, 0.74, 0.18);
+  } else if (OUTFIT === "gentle") {
+    // 灰馬甲＋白襯衫＋黑領結＋金懷錶鏈
+    box(pBody, 0.34, 0.48, 0.04, "#8d99a8", 0, 0.94, 0.16);
+    box(pBody, 0.18, 0.44, 0.045, "#ffffff", 0, 0.95, 0.16);
+    box(pBody, 0.11, 0.09, 0.05, "#15181f", -0.08, 1.13, 0.17);
+    box(pBody, 0.11, 0.09, 0.05, "#15181f", 0.08, 1.13, 0.17);
+    box(pBody, 0.07, 0.07, 0.055, "#2e323b", 0, 1.13, 0.17);
+    for (let i = 0; i < 3; i++)
+      box(pBody, 0.05, 0.05, 0.05, "#454b57", 0, 1.02 - i * 0.13, 0.175);
+    const chain = box(pBody, 0.04, 0.3, 0.03, "#f2c94c", 0.16, 0.88, 0.17);
+    chain.rotation.z = -0.5;
+    box(pBody, 0.11, 0.11, 0.045, "#f2c94c", 0.22, 0.76, 0.17);
+    box(pBody, 0.06, 0.06, 0.05, "#fff3d6", 0.22, 0.76, 0.17);
+    for (const sx of [-1, 1]) {
+      const lapel = box(pBody, 0.11, 0.36, 0.04, "#23272f", 0.21 * sx, 1.0, 0.16);
+      lapel.rotation.z = -0.22 * sx;
+    }
+  } else if (OUTFIT === "lady") {
+    // 蕾絲領＋珍珠鈕＋玫瑰腰帶大蝴蝶結
+    box(pBody, 0.42, 0.09, 0.04, "#ffffff", 0, 1.15, 0.16);
+    for (let i = 0; i < 3; i++)
+      box(pBody, 0.055, 0.055, 0.04, "#ffffff", 0, 1.05 - i * 0.11, 0.17);
+    box(pBody, TW + 0.03, 0.11, 0.35, "#b85c74", 0, 0.76, 0);
+    const bowL = box(pBody, 0.16, 0.13, 0.05, "#d94f7e", -0.11, 0.76, 0.18);
+    bowL.rotation.z = 0.35;
+    const bowR = box(pBody, 0.16, 0.13, 0.05, "#d94f7e", 0.11, 0.76, 0.18);
+    bowR.rotation.z = -0.35;
+    box(pBody, 0.09, 0.09, 0.06, "#ffd34d", 0, 0.76, 0.18);
+  } else if (OUTFIT === "napo") {
+    // 紅領＋金肩章流蘇＋白交叉肩帶＋雙排金鈕＋黑腰帶
+    box(pBody, 0.44, 0.12, 0.35, "#c0392b", 0, 1.16, 0);
+    box(pBody, 0.44, 0.04, 0.35, "#f2c94c", 0, 1.1, 0);
+    for (const sx of [-1, 1]) {
+      box(pBody, 0.24, 0.08, 0.3, "#f2c94c", (TW / 2 + 0.04) * sx, 1.18, 0);
+      for (let i = 0; i < 3; i++)
+        box(pBody, 0.045, 0.12, 0.045, "#ffd94d",
+            (TW / 2 + 0.13) * sx, 1.08, -0.09 + i * 0.09);
+      box(pBody, 0.07, 0.07, 0.04, "#ffd34d", 0.18 * sx, 1.0, 0.17);
+      box(pBody, 0.07, 0.07, 0.04, "#ffd34d", 0.18 * sx, 0.87, 0.17);
+    }
+    const belt = box(pBody, 0.15, 0.66, 0.04, "#f7f3e8", 0, 0.93, 0.17);
+    belt.rotation.z = 0.6;
+    box(pBody, 0.13, 0.13, 0.05, "#f2c94c", -0.05, 0.97, 0.18);
+    box(pBody, TW + 0.03, 0.1, 0.35, "#15181f", 0, 0.7, 0);
+    box(pBody, 0.14, 0.09, 0.05, "#ffd34d", 0, 0.7, 0.18);
+  } else if (OUTFIT === "armor") {
+    // 金邊胸甲＋中央稜線＋紅寶石＋腹甲橫紋＋皮腰帶
+    box(pBody, TW + 0.02, 0.07, 0.34, "#d9a92e", 0, 1.16, 0);
+    for (const sx of [-1, 1])
+      box(pBody, 0.06, 0.46, 0.04, "#d9a92e", 0.25 * sx, 0.94, 0.16);
+    box(pBody, 0.07, 0.44, 0.045, "#7d8a99", 0, 0.94, 0.165);
+    box(pBody, 0.16, 0.16, 0.05, "#d94f6a", 0, 1.02, 0.17);
+    box(pBody, 0.08, 0.08, 0.055, "#ff8fab", 0, 1.02, 0.17);
+    box(pBody, 0.44, 0.05, 0.04, "#7d8a99", 0, 0.86, 0.17);
+    box(pBody, 0.44, 0.05, 0.04, "#7d8a99", 0, 0.78, 0.17);
+    box(pBody, TW + 0.04, 0.11, 0.36, "#6b4a2f", 0, 0.68, 0);
+    box(pBody, 0.14, 0.1, 0.05, "#ffd34d", 0, 0.68, 0.18);
   }
   const mkArm = (sx) => {
     const g = new THREE.Group();
@@ -9789,15 +10172,35 @@ function px3BuildModels(cfg, box){
     if (OUT.sleeve === "none") {
       box(g, 0.19, 0.16, 0.21, OUT.top, 0.02 * sx, -0.06, 0); // 肩帶
       box(g, 0.15, 0.36, 0.17, PERSON.skin, 0.02 * sx, -0.3, 0);
+      if (OUTFIT === "greek")
+        box(g, 0.18, 0.08, 0.2, "#d9a92e", 0.02 * sx, -0.22, 0); // 金臂環
     } else if (OUT.sleeve === "puff") {
       box(g, 0.23, 0.2, 0.25, OUT.top, 0.03 * sx, -0.08, 0); // 泡泡袖
-      box(g, 0.15, 0.32, 0.17, PERSON.skin, 0.02 * sx, -0.34, 0);
+      if (OUTFIT === "noble") {
+        box(g, 0.17, 0.3, 0.19, OUT.top, 0.02 * sx, -0.3, 0); // 長袖
+        box(g, 0.21, 0.12, 0.23, "#ffffff", 0.02 * sx, -0.46, 0); // 蕾絲袖口
+      } else if (OUTFIT === "lady") {
+        box(g, 0.15, 0.32, 0.17, PERSON.skin, 0.02 * sx, -0.34, 0);
+        box(g, 0.2, 0.07, 0.22, "#ffffff", 0.02 * sx, -0.2, 0); // 蕾絲袖邊
+      } else
+        box(g, 0.15, 0.32, 0.17, PERSON.skin, 0.02 * sx, -0.34, 0);
     } else {
       box(g, 0.17, 0.46, 0.19, OUT.top, 0.02 * sx, -0.2, 0);
       if (OUTFIT === "christmas" || OUTFIT === "champion" || OUTFIT === "pajama")
         box(g, 0.19, 0.1, 0.21, "#ffffff", 0.02 * sx, -0.42, 0); // 袖口
       if (OUTFIT === "cat")
         box(g, 0.19, 0.12, 0.21, "#f6e3d3", 0.02 * sx, -0.42, 0); // 貓爪袖口
+      if (OUTFIT === "napo") {
+        box(g, 0.2, 0.14, 0.22, "#c0392b", 0.02 * sx, -0.4, 0); // 紅袖口
+        box(g, 0.2, 0.05, 0.22, "#f2c94c", 0.02 * sx, -0.34, 0);
+      }
+      if (OUTFIT === "armor") {
+        box(g, 0.26, 0.16, 0.28, "#c3cdd8", 0.03 * sx, -0.02, 0); // 肩甲
+        box(g, 0.27, 0.06, 0.29, "#d9a92e", 0.03 * sx, 0.05, 0);
+        box(g, 0.2, 0.1, 0.22, "#7d8a99", 0.02 * sx, -0.42, 0);
+      }
+      if (OUTFIT === "gentle")
+        box(g, 0.19, 0.08, 0.21, "#ffffff", 0.02 * sx, -0.44, 0); // 白袖口
     }
     box(g, 0.15, 0.16, 0.16, PERSON.skin, 0.02 * sx, -0.5, 0);
     g.rotation.z = 0.1 * sx;
@@ -10052,7 +10455,113 @@ function px3BuildModels(cfg, box){
       box(e, 0.08, 0.1, 0.03, PINK, 0.01 * sx, 0.12, 0.04);
     }
   }
-  // 眼鏡
+  else if (hat === "set_noble_head") {
+    // 銀白捲髮假髮：蓬頂＋兩側垂捲＋紅寶石小冠
+    const g = new THREE.Group();
+    g.position.set(0, 0.58, -0.02);
+    pHead.add(g);
+    box(g, 0.68, 0.22, 0.62, "#e8e2d4", 0, 0.1, 0);
+    box(g, 0.56, 0.16, 0.52, "#f2ecdd", 0, 0.26, 0);
+    for (const sx of [-1, 1]) {
+      box(g, 0.18, 0.52, 0.4, "#e8e2d4", 0.36 * sx, -0.22, 0.02);
+      box(g, 0.2, 0.12, 0.42, "#cfc4ae", 0.36 * sx, -0.14, 0.02);
+      box(g, 0.2, 0.12, 0.42, "#cfc4ae", 0.36 * sx, -0.36, 0.02);
+      box(g, 0.16, 0.14, 0.36, "#e8e2d4", 0.36 * sx, -0.52, 0.02);
+    }
+    box(g, 0.6, 0.5, 0.14, "#e8e2d4", 0, -0.2, -0.3);
+    box(g, 0.44, 0.13, 0.4, "#f2c94c", 0, 0.4, 0);
+    for (const [cx, cz] of [[-0.16, -0.14], [0.16, -0.14], [-0.16, 0.14], [0.16, 0.14], [0, 0.15]] )
+      box(g, 0.1, 0.18, 0.1, "#ffd94d", cx, 0.54, cz);
+    box(g, 0.11, 0.11, 0.04, "#c0392b", 0, 0.4, 0.21);
+  } else if (hat === "set_greek_head") {
+    // 金月桂冠：環帶＋兩側葉片往後收
+    const g = new THREE.Group();
+    g.position.set(0, 0.6, 0);
+    g.rotation.x = -0.1;
+    pHead.add(g);
+    box(g, 0.64, 0.07, 0.1, "#c9962e", 0, 0, 0.26);
+    box(g, 0.64, 0.07, 0.1, "#c9962e", 0, 0, -0.26);
+    for (const sx of [-1, 1]) {
+      box(g, 0.1, 0.07, 0.44, "#c9962e", 0.3 * sx, 0, 0);
+      for (let i = 0; i < 4; i++) {
+        const leaf = box(g, 0.09, 0.2, 0.05, i % 2 ? "#a8cc72" : "#7fae4c",
+            (0.3 - i * 0.055) * sx, 0.12 + i * 0.035, 0.24 - i * 0.15);
+        leaf.rotation.z = -0.5 * sx;
+        leaf.rotation.x = -0.25;
+      }
+      box(g, 0.07, 0.07, 0.07, "#ffd34d", 0.3 * sx, 0.03, 0.18);
+    }
+    box(g, 0.1, 0.1, 0.05, "#ffd34d", 0, 0.02, 0.3);
+  } else if (hat === "set_gentle_head") {
+    // 高禮帽：寬簷＋高筒＋銀灰帽帶
+    const g = new THREE.Group();
+    g.position.set(0, 0.62, 0);
+    g.rotation.z = 0.04;
+    pHead.add(g);
+    box(g, 0.86, 0.06, 0.82, "#15181f", 0, 0, 0);
+    box(g, 0.56, 0.5, 0.54, "#23272f", 0, 0.28, 0);
+    box(g, 0.58, 0.08, 0.56, "#3a3f4a", 0, 0.55, 0);
+    box(g, 0.58, 0.13, 0.56, "#8d99a8", 0, 0.1, 0);
+    box(g, 0.1, 0.1, 0.04, "#f2c94c", 0.2, 0.1, 0.28);
+  } else if (hat === "set_lady_head") {
+    // 寬簷花帽：奶油簷＋玫瑰緞帶＋花朵
+    const g = new THREE.Group();
+    g.position.set(0, 0.62, 0.02);
+    g.rotation.z = -0.05;
+    g.rotation.x = 0.06;
+    pHead.add(g);
+    box(g, 1.02, 0.06, 0.94, "#f6e3d3", 0, 0, 0);
+    box(g, 0.9, 0.05, 0.82, "#e8cdb4", 0, -0.04, 0);
+    box(g, 0.58, 0.26, 0.54, "#fdf3e3", 0, 0.15, 0);
+    box(g, 0.6, 0.12, 0.56, "#d94f7e", 0, 0.06, 0);
+    const bow1 = box(g, 0.16, 0.12, 0.06, "#d94f7e", 0.3, 0.1, 0.2);
+    bow1.rotation.z = 0.4;
+    const bow2 = box(g, 0.16, 0.12, 0.06, "#d94f7e", 0.42, 0.02, 0.2);
+    bow2.rotation.z = -0.4;
+    box(g, 0.13, 0.13, 0.07, "#f28bb4", -0.24, 0.12, 0.24);
+    box(g, 0.07, 0.07, 0.08, "#ffffff", -0.24, 0.12, 0.24);
+    box(g, 0.11, 0.11, 0.07, "#ffd34d", -0.1, 0.08, 0.27);
+    box(g, 0.09, 0.09, 0.05, "#7fae4c", -0.34, 0.06, 0.22);
+  } else if (hat === "set_napo_head") {
+    // 雙角帽：左右尖角上翹＋金邊＋帽徽＋紅白藍徽章
+    const g = new THREE.Group();
+    g.position.set(0, 0.64, 0);
+    pHead.add(g);
+    box(g, 0.62, 0.34, 0.56, "#24365e", 0, 0.12, 0);
+    for (const sx of [-1, 1]) {
+      const wing = box(g, 0.42, 0.3, 0.5, "#1c2c4e", 0.44 * sx, 0.16, 0);
+      wing.rotation.z = 0.32 * sx;
+      const tip = box(g, 0.2, 0.22, 0.44, "#1c2c4e", 0.66 * sx, 0.3, 0);
+      tip.rotation.z = 0.45 * sx;
+      const trim = box(g, 0.44, 0.06, 0.52, "#f2c94c", 0.44 * sx, 0.0, 0);
+      trim.rotation.z = 0.32 * sx;
+    }
+    box(g, 0.64, 0.07, 0.58, "#f2c94c", 0, -0.04, 0);
+    box(g, 0.16, 0.16, 0.05, "#f2c94c", 0, 0.16, 0.29);
+    box(g, 0.09, 0.09, 0.055, "#c0392b", 0, 0.16, 0.29);
+    box(g, 0.13, 0.13, 0.05, "#c0392b", 0.42, 0.2, 0.24);
+    box(g, 0.08, 0.08, 0.055, "#ffffff", 0.42, 0.2, 0.24);
+    box(g, 0.045, 0.045, 0.06, "#2e5aa8", 0.42, 0.2, 0.24);
+  } else if (hat === "set_armor_head") {
+    // 鋼盔：盔頂＋護頰＋紅羽飾＋金邊
+    const g = new THREE.Group();
+    g.position.set(0, 0.6, 0);
+    pHead.add(g);
+    box(g, 0.68, 0.3, 0.62, "#aeb9c6", 0, 0.12, 0);
+    box(g, 0.56, 0.16, 0.52, "#c3cdd8", 0, 0.32, 0);
+    box(g, 0.7, 0.08, 0.64, "#d9a92e", 0, -0.02, 0);
+    for (const sx of [-1, 1]) {
+      box(g, 0.14, 0.42, 0.44, "#8d99a8", 0.33 * sx, -0.24, 0.02);
+      box(g, 0.15, 0.07, 0.45, "#d9a92e", 0.33 * sx, -0.44, 0.02);
+    }
+    box(g, 0.6, 0.4, 0.12, "#8d99a8", 0, -0.2, -0.28);
+    // 紅羽飾（前高後低階梯）
+    box(g, 0.13, 0.34, 0.2, "#c0392b", 0, 0.56, 0.14);
+    box(g, 0.13, 0.4, 0.2, "#c0392b", 0, 0.6, -0.04);
+    box(g, 0.13, 0.32, 0.2, "#a8232e", 0, 0.52, -0.22);
+    box(g, 0.09, 0.09, 0.04, "#ffd34d", 0, 0.14, 0.32);
+  }
+  // 眼鏡／套裝配件
   if (glasses === "round") {
     const g = new THREE.Group();
     g.position.set(0, 0.27, 0.3);
@@ -10087,6 +10596,90 @@ function px3BuildModels(cfg, box){
       box(g, 0.04, 0.04, 0.3, "#f27d9b", 0.28 * sx, 0.06, -0.14);
     }
     box(g, 0.12, 0.04, 0.035, "#f27d9b", 0, 0.05, 0);
+  } else if (glasses === "set_noble_acc") {
+    // 紅寶石項鍊＋金耳墜
+    const g = new THREE.Group();
+    g.position.set(0, 0, 0.24);
+    pHead.add(g);
+    for (const [nx, ny] of [[-0.2, -0.06], [-0.12, -0.13], [0.12, -0.13], [0.2, -0.06]] )
+      box(g, 0.065, 0.065, 0.04, "#ffd34d", nx, ny, 0.02);
+    box(g, 0.15, 0.19, 0.05, "#c0392b", 0, -0.24, 0.03);
+    box(g, 0.08, 0.09, 0.055, "#ff8fab", 0, -0.22, 0.03);
+    box(g, 0.07, 0.07, 0.045, "#f2c94c", 0, -0.12, 0.03);
+    for (const sx of [-1, 1]) {
+      box(g, 0.05, 0.14, 0.04, "#ffd34d", 0.32 * sx, 0.12, -0.06);
+      box(g, 0.07, 0.09, 0.04, "#c0392b", 0.32 * sx, 0.0, -0.06);
+    }
+  } else if (glasses === "set_greek_acc") {
+    // 金頸環＋湖水綠墜飾＋月桂葉
+    const g = new THREE.Group();
+    g.position.set(0, 0, 0.22);
+    pHead.add(g);
+    box(g, 0.44, 0.09, 0.06, "#d9a92e", 0, -0.05, 0.02);
+    box(g, 0.44, 0.04, 0.065, "#fff3d6", 0, -0.02, 0.02);
+    for (const sx of [-1, 1])
+      box(g, 0.08, 0.18, 0.06, "#c9962e", 0.22 * sx, -0.12, 0);
+    box(g, 0.17, 0.15, 0.05, "#d9a92e", 0, -0.2, 0.04);
+    box(g, 0.1, 0.09, 0.055, "#1f8a94", 0, -0.2, 0.04);
+    for (const sx of [-1, 1]) {
+      const leaf = box(g, 0.07, 0.14, 0.04, "#7fae4c", 0.13 * sx, -0.3, 0.03);
+      leaf.rotation.z = 0.6 * sx;
+    }
+  } else if (glasses === "set_gentle_acc") {
+    // 單片眼鏡＋金鏈＋黑領結
+    const g = new THREE.Group();
+    g.position.set(0, 0.27, 0.3);
+    pHead.add(g);
+    box(g, 0.2, 0.04, 0.03, "#c9962e", 0.15, 0.1, 0);
+    box(g, 0.2, 0.04, 0.03, "#c9962e", 0.15, -0.1, 0);
+    box(g, 0.04, 0.24, 0.03, "#c9962e", 0.05, 0, 0);
+    box(g, 0.04, 0.24, 0.03, "#c9962e", 0.25, 0, 0);
+    box(g, 0.16, 0.2, 0.015, "#cfe6f5", 0.15, 0, -0.005);
+    const chain = box(g, 0.03, 0.34, 0.03, "#c9962e", 0.27, -0.26, -0.02);
+    chain.rotation.z = 0.18;
+    box(g, 0.07, 0.07, 0.04, "#ffd34d", 0.24, -0.44, -0.02);
+    box(g, 0.11, 0.09, 0.05, "#15181f", -0.08, -0.42, -0.08);
+    box(g, 0.11, 0.09, 0.05, "#15181f", 0.08, -0.42, -0.08);
+    box(g, 0.07, 0.07, 0.055, "#2e323b", 0, -0.42, -0.08);
+  } else if (glasses === "set_lady_acc") {
+    // 珍珠項鍊＋蝴蝶結胸針
+    const g = new THREE.Group();
+    g.position.set(0, 0, 0.24);
+    pHead.add(g);
+    for (const [nx, ny] of [[-0.2, -0.05], [-0.12, -0.12], [-0.04, -0.15],
+                            [0.04, -0.15], [0.12, -0.12], [0.2, -0.05]] ) {
+      box(g, 0.07, 0.07, 0.045, "#ffffff", nx, ny, 0.02);
+      box(g, 0.03, 0.03, 0.05, "#f6d9e2", nx + 0.015, ny + 0.015, 0.02);
+    }
+    const bowL = box(g, 0.15, 0.12, 0.05, "#d94f7e", -0.1, -0.3, 0.03);
+    bowL.rotation.z = 0.35;
+    const bowR = box(g, 0.15, 0.12, 0.05, "#d94f7e", 0.1, -0.3, 0.03);
+    bowR.rotation.z = -0.35;
+    box(g, 0.08, 0.08, 0.06, "#ffd34d", 0, -0.3, 0.03);
+  } else if (glasses === "set_napo_acc") {
+    // 紅藍緞帶勳章
+    const g = new THREE.Group();
+    g.position.set(0, 0, 0.24);
+    pHead.add(g);
+    box(g, 0.09, 0.2, 0.04, "#c0392b", -0.055, -0.12, 0.02);
+    box(g, 0.09, 0.2, 0.04, "#2e5aa8", 0.055, -0.12, 0.02);
+    box(g, 0.2, 0.2, 0.05, "#ffd34d", 0, -0.3, 0.03);
+    box(g, 0.12, 0.12, 0.055, "#ffffff", 0, -0.3, 0.03);
+    box(g, 0.06, 0.06, 0.06, "#c0392b", 0, -0.3, 0.03);
+    for (const sx of [-1, 1])
+      box(g, 0.05, 0.12, 0.04, "#f2c94c", 0.13 * sx, -0.24, 0.02);
+  } else if (glasses === "set_armor_acc") {
+    // 紅披風扣環＋盾形胸針
+    const g = new THREE.Group();
+    g.position.set(0, 0, 0.22);
+    pHead.add(g);
+    box(g, 0.48, 0.11, 0.07, "#a8232e", 0, -0.06, 0.01);
+    box(g, 0.48, 0.04, 0.075, "#d9a92e", 0, -0.015, 0.01);
+    box(g, 0.2, 0.22, 0.05, "#d9a92e", 0, -0.24, 0.04);
+    box(g, 0.13, 0.15, 0.055, "#a8232e", 0, -0.23, 0.04);
+    box(g, 0.07, 0.1, 0.05, "#d9a92e", 0, -0.4, 0.04);
+    for (const sx of [-1, 1])
+      box(g, 0.08, 0.08, 0.05, "#ffd34d", 0.2 * sx, -0.06, 0.04);
   }
 
   return { pet: pet, person: person, petBody: petBody, petHead: petHead,
