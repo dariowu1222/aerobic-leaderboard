@@ -6753,6 +6753,11 @@ function podLookOf(r, isMe, champ){
   if (champ) {
     look.outfit = "outfit_champion";
     look.petacc = "petacc_champcape";
+  } else {
+    if (look.outfit === "outfit_champion")
+      look.outfit = PX_DEFAULT_LOOK.outfit;
+    if (look.petacc === "petacc_champcape")
+      look.petacc = PX_DEFAULT_LOOK.petacc;
   }
   return look;
 }
@@ -7449,6 +7454,17 @@ function pxEffectiveLook(){
   }
   return look;
 }
+/* 衣櫃裡切到的衣服／寵物配件（只影響衣櫃顯示）：當週第一名平常被
+   冠軍裝覆蓋，若衣櫃也照覆蓋，切到免費基本款畫面還是冠軍裝，
+   看起來就像多了幾件一樣的免費冠軍裝。衣櫃切到哪件就顯示哪件，
+   離開衣櫃自動穿回冠軍裝；記住的衣服仍寫在 pxLook。 */
+var wardShown = {};
+function pxWardrobeLook(){
+  var look = pxEffectiveLook();
+  if (wardShown.outfit) look.outfit = wardShown.outfit;
+  if (wardShown.petacc) look.petacc = wardShown.petacc;
+  return look;
+}
 function pxSaveLook(){ localStorage.setItem(LS_LOOK, JSON.stringify(pxLook)); }
 /* 付費鎖定：只有基本款和後端 owned 裡有的才能真的穿著；
    未擁有的付費款／週限定只能在衣櫃或商店試穿預覽（pxPreviewLook），
@@ -7792,7 +7808,8 @@ function drawScenes(){
     bar.classList.add("on");
   } else bar.classList.remove("on");
   if (house3d.open) {
-    house3d.look = pxPreviewLook || eff;
+    house3d.look = pxPreviewLook ||
+      (wardrobeState.open ? pxWardrobeLook() : eff);
     $("house-look-name").textContent = pxLookName(house3d.look) +
       (pxPreviewLook ? "（試看中）" : "");
     syncHouseLook();
@@ -8105,10 +8122,10 @@ function pxItemHtml(sec, item, sd){
   }
   if (selected) {
     action = '<button class="btn btn-ghost" disabled>使用中 ✓</button>';
-  } else if (item.tier === "basic" || owned) {
-    action = '<button class="btn btn-mint" data-px-select="' + sec.group + ":" + item.key + '">選用</button>';
   } else if (item.tier === "weekly") {
     action = '<button class="btn btn-ghost" disabled>當週第一名專屬</button>';
+  } else if (item.tier === "basic" || owned) {
+    action = '<button class="btn btn-mint" data-px-select="' + sec.group + ":" + item.key + '">選用</button>';
   } else {
     action = '<button class="btn btn-amber" data-px-buy="' + sec.group + ":" + item.key + '">購買</button>';
   }
@@ -8121,6 +8138,15 @@ function pxItemHtml(sec, item, sd){
     '<div class="nm">' + esc(item.name) + "</div>" + price +
     '<div class="act">' + action + "</div></div>";
 }
+/* 目錄去重：同分類同 key 只留一件（冠軍裝等週限定也只出現一次） */
+function pxItemsDedup(sec){
+  var seen = {}, out = [];
+  sec.items.forEach(function(it){
+    if (seen[it.key]) return;
+    seen[it.key] = 1; out.push(it);
+  });
+  return out;
+}
 function renderPxCatalog(){
   var sd = shopData();
   ["human", "pet"].forEach(function(cat){
@@ -8130,7 +8156,7 @@ function renderPxCatalog(){
       .map(function(sec){
         return '<div class="px-sec"><h3>' + esc(sec.title) + "</h3>" +
           '<div class="px-grid">' +
-          sec.items.map(function(it){ return pxItemHtml(sec, it, sd); }).join("") +
+          pxItemsDedup(sec).map(function(it){ return pxItemHtml(sec, it, sd); }).join("") +
           "</div></div>";
       }).join("");
   });
@@ -8164,6 +8190,7 @@ function pxSyncEquip(group, key){
   var p = getPlayer();
   if (!p || !p.token) return;
   var item = pxItem(group, key);
+  if (item && item.tier === "weekly") return; /* 週限定不寫後端裝備 */
   var itemKey = (item && item.tier === "basic") ? null : pxBackendKey(key);
   shopPost({ action: "equip", kind: kind, item_key: itemKey })
     .then(function(data){
@@ -8303,7 +8330,8 @@ function showPayLack(o, coins){
 /* 統一購買入口：未加入／金幣不足都先擋下通知，不扣幣；
    金幣夠才跳確認，確認後才呼叫後端。o = {key,label,price,group,kind} */
 function requestBuy(o){
-  if (o.key === "frame_crown" || o.key === "title_champion") {
+  if (o.key === "frame_crown" || o.key === "title_champion" ||
+      o.key === "outfit_champion" || o.key === "petacc_champcape") {
     showPayInfo("當週第一名專屬",
       "「<b>" + esc(o.label) + "</b>」不用買也不用領，當週排行榜第一名會自動擁有。" +
       (isWeekLeader() ? "<br>你現在就是第一名，已經戴上了。" : ""));
@@ -8625,11 +8653,17 @@ function renderWardrobe(enter){
       wardTryHtml(wardrobeState.tryGroup, tryItem, sd);
     $("ward-try-buy").style.display =
       tryItem.tier === "shop" ? "" : "none";
+  } else if (isWeekLeader() && (wardShown.outfit || wardShown.petacc)) {
+    bar.classList.add("on");
+    $("ws-state").innerHTML =
+      '你是當週第一名，離開衣櫃會自動穿回<span class="pr">冠軍裝</span>，這件先記住';
+    $("ward-try-buy").style.display = "none";
   } else bar.classList.remove("on");
   wardFx = null;
 }
 function openWardrobe(){
   refreshWeekLeader();
+  wardShown = {};
   wardResetQueue();
   pxClearPreview(); /* 商店試看不帶進衣櫃，衣櫃裡重新試穿 */
   drawScenes();
@@ -8651,6 +8685,7 @@ function openWardrobe(){
 function closeWardrobe(){
   if (!wardrobeState.open) return;
   wardrobeState.open = false;
+  wardShown = {}; /* 離開衣櫃，第一名自動穿回冠軍裝 */
   wardResetQueue();
   $("house-overlay").classList.remove("wardrobe-open");
   $("house-close").textContent = "← 返回";
@@ -8681,7 +8716,9 @@ function wardApply(group, item, dir){
     house3d.pos.swapIn = wardReduced()
       ? null : { who: wardWho(group), dir: dir };
   wardFx = { group: group, dir: dir };
-  if (item.tier === "basic" || owned) {
+  if (group === "outfit" || group === "petacc")
+    wardShown[group] = item.key; /* 衣櫃顯示切到的那件，不被冠軍裝蓋住 */
+  if (item.tier !== "weekly" && (item.tier === "basic" || owned)) {
     if (wardrobeState.tryGroup === group) {
       wardrobeState.tryGroup = null; wardrobeState.tryKey = null;
     }
@@ -8690,7 +8727,7 @@ function wardApply(group, item, dir){
     pxSaveLook();
     renderPxCatalog();
     if (wardrobeState.tryGroup && wardrobeState.tryKey) {
-      pxPreviewLook = pxEffectiveLook();
+      pxPreviewLook = pxWardrobeLook();
       pxSetLookPart(pxPreviewLook, wardrobeState.tryGroup,
                     wardrobeState.tryKey);
       var ti = pxItem(wardrobeState.tryGroup, wardrobeState.tryKey);
@@ -8699,7 +8736,7 @@ function wardApply(group, item, dir){
     drawScenes();
   } else {
     wardrobeState.tryGroup = group; wardrobeState.tryKey = item.key;
-    pxPreviewLook = pxEffectiveLook();
+    pxPreviewLook = pxWardrobeLook();
     pxSetLookPart(pxPreviewLook, group, item.key);
     pxPreviewName = item.name;
     drawScenes();
@@ -8714,10 +8751,11 @@ function wardApply(group, item, dir){
 function wardDoStep(group, dir){
   var sec = pxSection(group);
   if (!sec || !sec.items.length) return;
+  var items = pxItemsDedup(sec);
   var cur = wardDisplayedKey(group);
   var idx = 0;
-  sec.items.forEach(function(it, i){ if (it.key === cur) idx = i; });
-  var item = sec.items[(idx + dir + sec.items.length) % sec.items.length];
+  items.forEach(function(it, i){ if (it.key === cur) idx = i; });
+  var item = items[(idx + dir + items.length) % items.length];
   wardrobeState.group = group;
   wardBusy = true;
   var token = wardToken;
@@ -8806,14 +8844,14 @@ $("ward-colors").addEventListener("click", function(ev){
     pxSaveLook();
     renderPxCatalog();
     if (wardrobeState.tryGroup && wardrobeState.tryKey) {
-      pxPreviewLook = pxEffectiveLook();
+      pxPreviewLook = pxWardrobeLook();
       pxSetLookPart(pxPreviewLook, wardrobeState.tryGroup,
                     wardrobeState.tryKey);
     }
     drawScenes();
   } else {
     wardrobeState.tryGroup = "haircolor"; wardrobeState.tryKey = key;
-    pxPreviewLook = pxEffectiveLook();
+    pxPreviewLook = pxWardrobeLook();
     pxPreviewLook.haircolor = key;
     pxPreviewName = item.name + "髮色";
     drawScenes();
@@ -8824,6 +8862,7 @@ $("ward-colors").addEventListener("click", function(ev){
 $("ward-try-reset").addEventListener("click", function(){
   var g = wardrobeState.tryGroup;
   wardResetQueue();
+  wardShown = {};
   wardClearTry(true);
   if (g) wardNameCurrent(g);
   renderWardrobe();
