@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" class="lobby-lock">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.13-2 -->
+<!-- app-version: 2026.12.13-3 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1003,6 +1003,50 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 /* 未加入時場景縮一點，加入卡輸入框不要被底部功能列遮住 */
 body.not-joined .lobby-scene{height:clamp(300px,42dvh,380px)}
 .sc-done .callout.dup-warn{margin:14px 0 4px}
+
+/* ===== 大廳封面固定一屏：不上下捲，場景高度自適應 =====
+   資源列/標題/大圓鈕/底部列全部在一屏內；離開大廳（lobby-on 移除）
+   其他頁照常捲動。場景用 flex 吃掉剩餘高度，矮螢幕自動縮。 */
+html.lobby-lock,html.lobby-lock body{height:100dvh;overflow:hidden;overscroll-behavior:none}
+body.lobby-on{min-height:0}
+body.lobby-on .wrap{height:100dvh;display:flex;flex-direction:column;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 16px
+    calc(var(--tabh) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 6px)}
+#view-home.on{display:flex;flex-direction:column;flex:1;min-height:0}
+#view-home .lobby-res{flex:none}
+.res-player,.res-pill{min-height:46px}
+.res-ava{width:36px;height:36px;font-size:19px}
+#view-home .hero{flex:none;margin:9px 2px 8px}
+#view-home .hero h2{font-size:clamp(23px,6.2vw,30px);line-height:1.15}
+#view-home .hero p{margin-top:2px;font-size:13.5px}
+.lobby-scene-wrap{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:0}
+.lobby-scene,body.not-joined .lobby-scene{flex:1;min-height:0;height:auto}
+.lobby-dock{flex:none;margin-top:calc(-1 * clamp(40px,7dvh,58px))}
+.dock-main{width:clamp(104px,16.5dvh,132px);height:clamp(104px,16.5dvh,132px);
+  font-size:clamp(18px,2.7dvh,21px)}
+.dock-main svg{width:clamp(36px,6dvh,46px);height:clamp(36px,6dvh,46px)}
+.dock-side{width:clamp(72px,11.5dvh,88px);height:clamp(72px,11.5dvh,88px);
+  font-size:clamp(14.5px,2.2dvh,16.5px)}
+.dock-side svg{width:clamp(26px,4.2dvh,32px);height:clamp(26px,4.2dvh,32px)}
+.scene-steps{top:clamp(34px,6dvh,46px)}
+.scene-steps .num{font-size:clamp(42px,min(17.5vw,10.5dvh),86px)}
+/* 未加入：加入卡同樣塞進一屏，場景再縮、卡片變緊湊 */
+#join-card{flex:none;margin-top:10px}
+body.not-joined #join-card{padding:14px 16px}
+body.not-joined #join-card label.f{margin:9px 0 5px}
+body.not-joined #join-card input{padding:11px 14px}
+body.not-joined #join-card .btn{min-height:48px;margin-top:12px}
+body.not-joined .scene-steps .num{font-size:clamp(34px,min(14vw,7dvh),60px)}
+/* 輸入邀請碼跳鍵盤時先收場景與標題，表單不被鍵盤/底部列擋住 */
+#view-home:has(#join-card input:focus) .lobby-scene-wrap,
+#view-home:has(#join-card input:focus) .hero{display:none}
+@media (max-height:700px){
+  #view-home .hero{margin:7px 2px 6px}
+  #view-home .hero h2{font-size:22px}
+  #view-home .hero p{display:none}
+  .lobby-hint,.lobby-look-chip{top:9px;padding:6px 11px;font-size:13px}
+  .scene-steps{top:32px}
+}
 </style>
 </head>
 <body class="lobby-on not-joined">
@@ -1348,7 +1392,7 @@ body.not-joined .lobby-scene{height:clamp(300px,42dvh,380px)}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.13-2</p>
+    <p class="app-ver">版本 2026.12.13-3</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -6308,6 +6352,7 @@ function goto(tab){
         typeof house3d !== "undefined" && house3d) drawScenes();
   }
   document.body.classList.toggle("lobby-on", tab === "home");
+  document.documentElement.classList.toggle("lobby-lock", tab === "home");
   if (tab === "upload") {
     TABS.forEach(function(t){ $("view-"+t).classList.remove("on"); });
     $("view-upload").classList.add("on");
@@ -11294,6 +11339,8 @@ function lobbyInit(){
     camera.updateProjectionMatrix();
   }
   window.addEventListener("resize", resize);
+  /* 大廳一屏 flex 佈局：場景高度會隨加入狀態/鍵盤改變，跟著重算畫布 */
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(resize).observe(mount);
   resize();
   buildModels();
   lobby._resetYard();
