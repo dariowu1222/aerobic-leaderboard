@@ -5983,6 +5983,14 @@ function api(path, opts){
 /* ---------- tabs ---------- */
 var TABS = ["home","board","shop","shortcut","me"];
 function goto(tab){
+  /* 離開商店＝結束試看，未擁有的付費款不能穿著走 */
+  if (tab !== "shop" && typeof pxClearPreview === "function" &&
+      !(typeof house3d !== "undefined" && house3d && house3d.open)) {
+    var hadPreview = !!pxPreviewLook;
+    pxClearPreview();
+    if (hadPreview && typeof drawScenes === "function" &&
+        typeof house3d !== "undefined" && house3d) drawScenes();
+  }
   document.body.classList.toggle("lobby-on", tab === "home");
   if (tab === "upload") {
     TABS.forEach(function(t){ $("view-"+t).classList.remove("on"); });
@@ -6178,6 +6186,7 @@ $("join-btn").addEventListener("click", function(){
     .then(function(data){
       localStorage.removeItem(LS_SHORTCUT); scShowSetup = false;
       setPlayer({ player_id: data.player_id, nickname: data.nickname, token: data.upload_token });
+      shopState = null; pxClearPreview(); pxSanitizeLook(true);
       renderPlayer(); loadToday();
       toast("歡迎加入，" + data.nickname + "！");
       if (pendingGps) {
@@ -6510,6 +6519,11 @@ var FALLBACK_ITEMS = [
   { item_key:"title_vitality", kind:"title", label:"活力滿滿", price:300 },
   { item_key:"title_champion", kind:"title", label:"冠軍", price:800 }
 ];
+/* 後端 shop 資料一回來就先對帳造型：未擁有的付費款換回基本款 */
+function setShopState(data){
+  shopState = data;
+  if (typeof pxSanitizeLook === "function") pxSanitizeLook();
+}
 function shopData(){
   var d = shopState || {};
   return {
@@ -6533,7 +6547,7 @@ function loadCoins(){
   var p = getPlayer();
   if (!p || !p.token) return;
   api("/shop", { token: p.token }).then(function(data){
-    shopState = data; setCoins(data.coins);
+    setShopState(data); setCoins(data.coins);
   }).catch(function(){ /* 大廳金幣讀不到就維持 --，不擋其他功能 */ });
 }
 function reasonZh(reason){
@@ -6626,6 +6640,8 @@ function loadShop(){
   hideMsg("shop-msg");
   refreshWeekLeader();
   if (!p || !p.token) {
+    shopState = null;
+    pxSanitizeLook(true); /* 未加入＝沒買過，付費款只能試看不能穿 */
     $("shop-join-hint").classList.remove("hidden");
     renderShop();
     return;
@@ -6633,7 +6649,7 @@ function loadShop(){
   $("shop-join-hint").classList.add("hidden");
   renderShop();
   api("/shop", { token: p.token }).then(function(data){
-    shopState = data; renderShop();
+    setShopState(data); renderShop();
   }).catch(function(e){
     showMsg("shop-msg", e.message);
   });
@@ -6912,6 +6928,52 @@ function pxEffectiveLook(){
   return look;
 }
 function pxSaveLook(){ localStorage.setItem(LS_LOOK, JSON.stringify(pxLook)); }
+/* 付費鎖定：只有基本款和後端 owned 裡有的才能真的穿著；
+   未擁有的付費款／週限定只能在衣櫃或商店試穿預覽（pxPreviewLook），
+   不能寫進 pxLook。本機舊存檔若穿著未擁有的，換回基本款。
+   已擁有以後端 owned 為準：還沒拿到後端資料（已加入但 shopState
+   還沒回來）先不動，避免把真的買過的造型誤換掉；未加入或
+   forceEmpty（剛加入新帳號／清除玩家）時 owned 視為空，全部換回基本款。 */
+function pxCanWear(sd, group, item){
+  if (!item) return false;
+  if (item.tier === "basic") return true;
+  if (item.tier === "weekly") return false; /* 冠軍裝只靠 pxEffectiveLook 覆蓋 */
+  return pxItemOwned(sd, group, item);
+}
+function pxClearPreview(){
+  pxPreviewLook = null; pxPreviewName = "";
+  if (typeof wardrobeState !== "undefined") {
+    wardrobeState.tryGroup = null; wardrobeState.tryKey = null;
+  }
+}
+function pxSanitizeLook(forceEmpty){
+  var player = (typeof getPlayer === "function") ? getPlayer() : null;
+  var joined = !!(player && player.token);
+  if (joined && !shopState && !forceEmpty) return false;
+  var sd = forceEmpty ? { coins:0, owned:[], items:[] } : shopData();
+  var changed = [], groups = ["person","hair","haircolor","face","hat",
+                              "glasses","outfit","pet","petacc"];
+  groups.forEach(function(g){
+    var item = pxItem(g, pxLook[g]);
+    if (!item || !pxCanWear(sd, g, item)) {
+      if (pxLook[g] !== PX_DEFAULT_LOOK[g]) changed.push(g);
+      pxLook[g] = PX_DEFAULT_LOOK[g];
+    }
+  });
+  /* 頭髮造型由髮型＋帽子推回；帽子被換回基本款後造型跟著變 */
+  var hd = pxHairdoMatch(pxLook);
+  if (hd !== pxLook.hairdo) { pxLook.hairdo = hd; }
+  if (!changed.length) return false;
+  pxSaveLook();
+  /* 後端裝備也清掉未擁有的，免得排行榜那邊還掛著 */
+  if (joined && !forceEmpty)
+    changed.forEach(function(g){ pxSyncEquip(g, pxLook[g]); });
+  if (typeof house3d !== "undefined" && house3d) {
+    renderPxCatalog(); drawScenes();
+    if (wardrobeState.open) renderWardrobe();
+  }
+  return true;
+}
 
 /* ---------- pixel drawing：人物 ---------- */
 function drawPerson(g, cx, gy, u, look){
@@ -7523,7 +7585,16 @@ function pxSyncEquip(group, key){
 }
 function pxSelect(group, key){
   var item0 = pxItem(group, key);
-  if (item0 && item0.tier === "weekly") return; /* 冠軍裝自動穿，不用選 */
+  if (!item0 || item0.tier === "weekly") return; /* 冠軍裝自動穿，不用選 */
+  if (!pxCanWear(shopData(), group, item0)) {
+    /* 未擁有的付費款只能預覽，不能真的穿上 */
+    pxPreviewLook = pxEffectiveLook();
+    pxSetLookPart(pxPreviewLook, group, key);
+    pxPreviewName = item0.name;
+    drawScenes();
+    toast("「" + item0.name + "」還沒買，先試看，買了才能穿");
+    return;
+  }
   pxSetLookPart(pxLook, group, key);
   pxSyncEquip(group, key);
   pxSaveLook();
@@ -7660,7 +7731,7 @@ function requestBuy(o){
   }
   if (!shopState) {
     api("/shop", { token: p.token }).then(function(data){
-      shopState = data; setCoins(data.coins); requestBuy(o);
+      setShopState(data); setCoins(data.coins); requestBuy(o);
     }).catch(function(e){ showPayInfo("連線失敗", esc(e.message)); });
     return;
   }
@@ -7754,7 +7825,7 @@ function buyFailed(o, code, msg){
     var p = getPlayer();
     if (p && p.token) {
       api("/shop", { token: p.token }).then(function(data){
-        shopState = data; setCoins(data.coins);
+        setShopState(data); setCoins(data.coins);
         showPayLack(o, Number(data.coins) || 0);
         if (wardrobeState.open) renderWardrobe();
       }).catch(function(){ showPayLack(o, shopData().coins); });
@@ -7968,6 +8039,8 @@ function renderWardrobe(enter){
 function openWardrobe(){
   refreshWeekLeader();
   wardResetQueue();
+  pxClearPreview(); /* 商店試看不帶進衣櫃，衣櫃裡重新試穿 */
+  drawScenes();
   wardrobeState.open = true;
   wardOpenedAt = Date.now();
   $("house-overlay").classList.add("wardrobe-open");
@@ -7978,7 +8051,7 @@ function openWardrobe(){
   var p = getPlayer();
   if (p && p.token) {
     api("/shop", { token: p.token }).then(function(data){
-      shopState = data; setCoins(data.coins);
+      setShopState(data); setCoins(data.coins);
       renderWardrobe(); renderPxCatalog();
     }).catch(function(){ /* 金幣讀不到先顯示舊的，不擋換裝 */ });
   }
@@ -10362,6 +10435,7 @@ function openHouse(usePreview){
   $("house-close").textContent = "← 返回";
   house3d.pos.focus = null;
   house3d.pos.cam = null;
+  if (!usePreview) pxClearPreview(); /* 一般進小屋只穿已擁有的造型 */
   house3d.look = (usePreview && pxPreviewLook) ? pxPreviewLook
                                                  : pxEffectiveLook();
   $("house-look-name").textContent = pxLookName(house3d.look) +
@@ -10418,6 +10492,7 @@ document.addEventListener("keydown", function(e){
   if (house3d.open) closeHouse();
 });
 
+pxSanitizeLook(); /* 未加入先換回基本款；已加入等後端 owned 回來再對帳 */
 renderPxCatalog();
 drawScenes();
 
@@ -10434,6 +10509,7 @@ $("me-weight-btn").addEventListener("click", function(){
 $("me-leave").addEventListener("click", function(){
   clearPlayer();
   shopState = null;
+  pxClearPreview(); pxSanitizeLook(true);
   renderPlayer(); renderShop(); loadToday();
   toast("已清除，重新加入吧");
   goto("home");
