@@ -558,25 +558,25 @@ a.qa{text-decoration:none}
 :root{--tabh:76px}
 body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 72%,#ffe9c4 100%) fixed,#fff3d9}
 #view-home{color:#4a3220}
-#view-home .lobby-res{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.res-player{display:flex;align-items:center;gap:9px;background:rgba(255,252,244,.92);
-  border:2px solid rgba(255,255,255,.9);border-radius:999px;padding:5px 14px 5px 5px;
-  box-shadow:0 5px 16px rgba(90,60,20,.18);min-height:54px}
-.res-ava{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;
+#view-home .lobby-res{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}
+.res-player{display:flex;align-items:center;gap:7px;background:rgba(255,252,244,.92);
+  border:2px solid rgba(255,255,255,.9);border-radius:999px;padding:4px 12px 4px 4px;
+  box-shadow:0 5px 16px rgba(90,60,20,.18);min-height:50px;flex:1 1 auto;min-width:0}
+.res-ava{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;
   justify-content:center;font-size:21px;font-weight:900;color:#fff;
   background:linear-gradient(150deg,#ffb84d,#f28c4b);border:3px solid #fff;
   box-shadow:0 0 0 2px #ffb84d}
-#view-home #top-pill{background:none;border:0;padding:0;font-size:16.5px;color:#8a5a33;
-  font-weight:700;min-height:0}
-#view-home #top-pill b{color:#4a3220;font-size:18px}
-.res-pill{display:inline-flex;align-items:center;gap:7px;background:rgba(255,252,244,.92);
-  border:2px solid rgba(255,255,255,.9);border-radius:999px;padding:9px 15px;
-  font-size:16px;font-weight:900;color:#4a3220;min-height:54px;
+#view-home #top-pill{background:none;border:0;padding:0;font-size:15px;color:#8a5a33;
+  font-weight:700;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-home #top-pill b{color:#4a3220;font-size:16.5px}
+.res-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,252,244,.92);
+  border:2px solid rgba(255,255,255,.9);border-radius:999px;padding:8px 12px;flex:none;
+  font-size:15.5px;font-weight:900;color:#4a3220;min-height:50px;white-space:nowrap;
   box-shadow:0 5px 16px rgba(90,60,20,.18);font-variant-numeric:tabular-nums}
 .res-pill .k{font-size:13.5px;color:#9a7a55;font-weight:800}
-.res-pill .coin-ic{width:26px;height:26px;vertical-align:0}
-.res-pill svg.ic{width:23px;height:23px;flex:none}
-.res-steps{color:#0b7a55}.res-rank{color:#c9761a}
+.res-pill .coin-ic{width:24px;height:24px;vertical-align:0}
+.res-pill svg.ic{width:21px;height:21px;flex:none}
+.res-rank{color:#c9761a}
 #view-home .hero{margin:14px 2px 10px}
 #view-home .hero h2{font-size:clamp(27px,7.4vw,36px);margin:0;color:#43301e;
   text-shadow:0 2px 0 rgba(255,255,255,.65)}
@@ -595,6 +595,20 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
 .lobby-hint{position:absolute;top:12px;left:12px;z-index:3;pointer-events:none;
   background:rgba(74,50,32,.55);color:#fff7e8;border-radius:999px;padding:8px 14px;
   font-size:14px;font-weight:800}
+/* 今日步數大字：半透明疊在場景上半部（天空/屋頂），不遮房子主體 */
+.scene-steps{position:absolute;top:46px;left:0;right:0;z-index:2;pointer-events:none;
+  text-align:center;color:rgba(255,255,255,.86)}
+.scene-steps .lab{display:block;font-size:14px;font-weight:900;letter-spacing:.35em;
+  text-indent:.35em;color:rgba(255,255,255,.92);
+  text-shadow:0 1px 3px rgba(20,70,50,.75),0 2px 12px rgba(20,70,50,.5)}
+.scene-steps .num{font-size:clamp(58px,17.5vw,86px);font-weight:900;line-height:1.04;
+  font-variant-numeric:tabular-nums;letter-spacing:.01em;
+  text-shadow:0 2px 4px rgba(23,80,58,.38),0 6px 26px rgba(23,80,58,.32)}
+.scene-steps .unit{font-size:clamp(17px,4.6vw,22px);font-weight:900;margin-left:6px;
+  color:rgba(255,255,255,.9);text-shadow:0 1px 3px rgba(23,80,58,.55)}
+.sc-hint{margin:12px 2px 0;font-size:13.5px;line-height:1.7;color:#7a5c3d;font-weight:600}
+.sc-hint a{color:#0b7a55;font-weight:900}
+.sc-pressed{filter:brightness(1.12);transform:scale(.97)}
 .lobby-dock{position:relative;z-index:4;display:flex;align-items:flex-end;justify-content:center;
   gap:clamp(14px,6vw,34px);margin-top:-58px;padding:0 8px;pointer-events:none}
 .dock-btn{pointer-events:auto;border-radius:50%;display:flex;flex-direction:column;
@@ -673,7 +687,9 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
   .dock-main svg{width:40px;height:40px}
   .dock-side{width:78px;height:78px;font-size:15px}
   .lobby-dock{margin-top:-50px}
-  .res-pill{padding:8px 12px;font-size:15px}
+  .res-pill{padding:7px 10px;font-size:14.5px}
+  #view-home #top-pill{font-size:14px}
+  #view-home #top-pill b{font-size:15.5px}
 }
 @media (prefers-reduced-motion:reduce){
   .dock-btn{transition:none}
@@ -696,13 +712,9 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
         <svg class="coin-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffb84d" stroke="#b8860b" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#b8860b" stroke-width="1.4"/><text x="12" y="15.6" text-anchor="middle" font-size="8.5" font-weight="900" fill="#7a5200">金</text></svg>
         <span id="home-coins">--</span>
       </span>
-      <span class="res-pill res-steps" aria-label="今日步數">
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4.5a1.8 1.8 0 1 0 0-.01M10.5 21l1.6-4.2-2.3-2 .8-4.3 3-1.7 2.2 2.2 2.7.8M9.8 21H6.5M13.4 7.8 10 9.6 7.6 8.2 5 9.8"/></svg>
-        <span class="k">今日</span><span id="res-steps">--</span><span class="k">步</span>
-      </span>
       <span class="res-pill res-rank" aria-label="今日名次">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg>
-        <span id="res-rank">尚未上榜</span>
+        <span id="res-rank">未上榜</span>
       </span>
     </div>
 
@@ -716,6 +728,10 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
       <div class="lobby-scene" id="lobby-scene" role="button" tabindex="0"
         aria-label="我的小屋，點一下進屋">
         <div id="lobby-stage"></div>
+        <div class="scene-steps" aria-label="今日步數">
+          <span class="lab">今日步數</span>
+          <span class="num" id="scene-steps">--</span><span class="unit">步</span>
+        </div>
         <span class="lobby-hint">點小屋進去玩</span>
         <span class="lobby-look-chip" id="home-look-name">男生＋布偶貓</span>
       </div>
@@ -757,9 +773,10 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
       <div class="today-steps"><span id="today-steps">--</span><span class="unit">步</span></div>
       <p class="today-meta" id="today-meta">加入後設定捷徑，每天 23:59 自動把健康 App 的步數送上排行榜，完全不用動手。</p>
       <div class="today-actions">
-        <a class="btn btn-mint" id="home-sc-btn" href="#">捷徑自動上傳</a>
+        <a class="btn btn-mint sc-run-link" id="home-sc-btn" href="shortcuts://run-shortcut?name=%E6%9C%89%E6%B0%A7%E6%8E%92%E8%A1%8C%E6%A6%9C%E4%B8%8A%E5%82%B3">捷徑自動上傳</a>
         <button class="btn btn-ghost" data-goto="upload">手動填步數</button>
       </div>
+      <p class="sc-hint hidden" id="home-sc-hint">按「立即上傳步數」會跳去捷徑 App 執行「有氧排行榜上傳」。按了沒反應的話，檢查捷徑名稱是不是叫這個（不一樣就改名成「有氧排行榜上傳」），或<a href="shortcuts://">開啟捷徑 App</a>手動跑一次。</p>
     </div>
 
     <!-- 騎車 GPS -->
@@ -792,7 +809,7 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
         <svg class="c-mint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         手動上傳
       </button>
-      <a class="qa" id="quick-sc-btn" href="#">
+      <a class="qa sc-run-link" id="quick-sc-btn" href="shortcuts://run-shortcut?name=%E6%9C%89%E6%B0%A7%E6%8E%92%E8%A1%8C%E6%A6%9C%E4%B8%8A%E5%82%B3">
         <svg class="c-red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg>
         <span id="quick-sc-label">捷徑自動</span>
       </a>
@@ -937,11 +954,11 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
       </div>
       <h3>已設定完成</h3>
       <p class="sub">捷徑每天 <b style="color:var(--mint)">23:59</b> 會自動把健康 App 的步數與步行距離送上排行榜，你不用動手。<br>想現在就更新今日步數，按下面直接啟動捷徑。</p>
-      <a class="btn btn-mint sc-run" href="shortcuts://run-shortcut?name=%E6%9C%89%E6%B0%A7%E6%8E%92%E8%A1%8C%E6%A6%9C%E4%B8%8A%E5%82%B3">
+      <a class="btn btn-mint sc-run sc-run-link" href="shortcuts://run-shortcut?name=%E6%9C%89%E6%B0%A7%E6%8E%92%E8%A1%8C%E6%A6%9C%E4%B8%8A%E5%82%B3">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg>
         立即上傳步數
       </a>
-      <p class="note">按了會跳去捷徑 App 執行「有氧排行榜上傳」，跑完回來看排行榜就會更新。</p>
+      <p class="note">按了會跳去捷徑 App 執行「有氧排行榜上傳」，跑完回來看排行榜就會更新。按了沒反應的話，檢查捷徑名稱是不是叫這個（不一樣就改名成「有氧排行榜上傳」），或點下面開啟捷徑 App 手動跑一次。</p>
       <div class="sc-small-row">
         <a class="sc-small-link" href="shortcuts://">打不開？開啟捷徑 App</a>
         <button class="sc-small-link" id="sc-reinstall" type="button">重新安裝捷徑</button>
@@ -6052,6 +6069,7 @@ function renderShortcut(){
     : "捷徑自動上傳還沒設定好，去「捷徑」分頁照教學裝一次就好。";
   /* 大廳按鈕：未安裝去教學，已安裝直接啟動捷徑 */
   var home = $("home-sc-btn"), quick = $("quick-sc-btn");
+  $("home-sc-hint").classList.toggle("hidden", !done);
   if (done) {
     home.textContent = "立即上傳步數";
     home.setAttribute("href", SC_RUN_URL);
@@ -6064,11 +6082,26 @@ function renderShortcut(){
     $("quick-sc-label").textContent = "捷徑自動";
   }
 }
+function scRunFeedback(el, labelEl){
+  /* 不 preventDefault：真連結 shortcuts://run-shortcut 交給系統啟動捷徑，
+     同時給看得見的反應，避免按了像沒反應 */
+  el.classList.add("sc-pressed");
+  toast("正在開啟捷徑「有氧排行榜上傳」…");
+  var orig = labelEl ? labelEl.textContent : null;
+  if (labelEl) labelEl.textContent = "開啟捷徑中…";
+  setTimeout(function(){
+    el.classList.remove("sc-pressed");
+    if (labelEl && orig != null) labelEl.textContent = orig;
+  }, 2600);
+}
 ["home-sc-btn", "quick-sc-btn"].forEach(function(id){
   $(id).addEventListener("click", function(ev){
-    if (!scInstalled()) { ev.preventDefault(); goto("shortcut"); }
-    /* 已安裝：href 是 shortcuts://run-shortcut，交給系統啟動捷徑 */
+    if (!scInstalled()) { ev.preventDefault(); goto("shortcut"); return; }
+    scRunFeedback(this, id === "quick-sc-btn" ? $("quick-sc-label") : this);
   });
+});
+document.querySelectorAll(".sc-run").forEach(function(el){
+  el.addEventListener("click", function(){ scRunFeedback(el, null); });
 });
 $("sc-confirm-btn").addEventListener("click", function(){
   var p = getPlayer();
@@ -10415,9 +10448,14 @@ function lobbySync(){
   var p = getPlayer();
   var ava = $("res-ava");
   if (ava) ava.textContent = initialOf(p && p.nickname ? p.nickname : "玩");
-  var rs = $("res-steps"), rr = $("res-rank");
-  if (rs) rs.textContent = $("today-steps").textContent;
-  if (rr) rr.textContent = $("today-rank").textContent;
+  var ss = $("scene-steps"), rr = $("res-rank");
+  if (ss) ss.textContent = $("today-steps").textContent;
+  if (rr) {
+    var t = $("today-rank").textContent, m = t.match(/第\s*(\d+)\s*名/);
+    rr.textContent = m ? "今日" + m[1]
+      : t.indexOf("尚未上傳") >= 0 ? "未上傳"
+      : t.indexOf("尚未加入") >= 0 ? "未加入" : "未上榜";
+  }
 }
 var lobby = { ready:false, failed:false, entering:false, opened:false,
   reduced: !!(window.matchMedia &&
