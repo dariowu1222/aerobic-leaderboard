@@ -6512,17 +6512,23 @@ var ERR_ZH = {
    同一時間的相同請求只發一次。POST 只失效同路徑，買完/上傳完
    下一次讀取就是新的。手動「重新整理」帶 force 繞過快取。 */
 var apiCache = {}, apiInflight = {};
+/* 換玩家（加入/離開）時清快取，避免短時間內讀到上一位玩家的商店資料 */
+function apiCacheClear(){ apiCache = {}; }
 function api(path, opts){
   opts = opts || {};
   var method = opts.method || "GET";
   var cacheKey = null;
-  if (method === "GET" && !opts.force) {
+  if (method === "GET") {
     cacheKey = path + "|" + (opts.token ? "t" : "-");
-    var hit = apiCache[cacheKey];
-    var ttl = path.indexOf("/leaderboard") === 0 ? 20000 : 15000;
-    if (hit && Date.now() - hit.at < ttl)
-      return Promise.resolve(hit.data);
+    /* force（手動重新整理）不讀快取，但同路徑已有請求在飛就共用那支，
+       結果照樣寫回快取，之後的一般讀取不會拿到重新整理前的舊資料 */
     if (apiInflight[cacheKey]) return apiInflight[cacheKey];
+    if (!opts.force) {
+      var hit = apiCache[cacheKey];
+      var ttl = path.indexOf("/leaderboard") === 0 ? 20000 : 15000;
+      if (hit && Date.now() - hit.at < ttl)
+        return Promise.resolve(hit.data);
+    }
   }
   if (method !== "GET") {
     var basePath = path.split("?")[0];
@@ -6643,7 +6649,8 @@ function goto(tab){
       /* 商店 3D 旋轉預覽：切進來就主動啟動，不只靠 IntersectionObserver */
       setTimeout(function(){ if (typeof pxPrevRegisterAll === "function") pxPrevRegisterAll(true); }, 60);
     }
-    if (tab === "home") loadToday();
+    if (tab === "home") { loadToday();
+      if (typeof lobby !== "undefined" && lobby._kick) lobby._kick(); }
     if (tab === "shortcut") { renderShortcut(); loadToday(); }
     if (tab === "me") { var mf = $("me-cred-fold"); if (mf) mf.open = false; }
   }
@@ -6829,6 +6836,7 @@ $("join-btn").addEventListener("click", function(){
     .then(function(data){
       localStorage.removeItem(LS_SHORTCUT); scShowSetup = false;
       setPlayer({ player_id: data.player_id, nickname: data.nickname, token: data.upload_token });
+      apiCacheClear();
       shopState = null; pxClearPreview(); pxSanitizeLook(true);
       renderPlayer(); loadToday();
       toast("歡迎加入，" + data.nickname + "！");
@@ -6985,6 +6993,9 @@ function podFigDraw(canvas, look){
     if (any) g.drawImage(pxPrev.renderer.domElement, 0, 0);
     /* 還原商店預覽共用的 renderer 設定 */
     scene.remove(grp);
+    grp.traverse(function(o){
+      if (o.geometry && o.geometry !== pxPrev.boxGeo) o.geometry.dispose();
+    });
     pxPrev.ground.visible = true;
     pxPrev.renderer.setSize(288, 216);
     pxPrev.camera.aspect = 288 / 216;
@@ -9934,6 +9945,107 @@ function pxPreviewDraw(canvas, group, key){
     drawPerson(g, W / 2, H + 106, 6, look);
   }
 }
+/* ---------- 效能共用：解析度階梯＋靜態幾何合併 ----------
+   pixelRatio 上限 1.5；裝置持續跟不上幀率時自動降到 1.2→1.0
+   （只降不升，避免來回跳），大廳與小屋共用同一階梯。
+   靜態合併：不動的方塊依材質＋陰影設定合成一個 mesh，
+   大廳每幀 draw call 約 592→225、小屋約 200→160；會動的物件（門、雲、
+   煙、玩具、人物寵物）用 keep 清單排除，畫面與功能不變。 */
+var pxPerfTier = 0;
+function pxPixelRatioCap(){ return [1.5, 1.2, 1][pxPerfTier]; }
+function pxMergeStatic(root, keep){
+  if (typeof THREE === "undefined" || !THREE.BufferGeometryUtils ||
+      !THREE.BufferGeometryUtils.mergeGeometries) return;
+  var keepSet = new Set();
+  (keep || []).forEach(function(k){
+    if (k) k.traverse(function(o){ keepSet.add(o); });
+  });
+  root.updateMatrixWorld(true);
+  var invRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  var groups = new Map();
+  root.traverse(function(o){
+    if (!o.isMesh || keepSet.has(o)) return;
+    var g = o.geometry, m = o.material;
+    if (!g || !g.attributes || !g.attributes.position ||
+        !g.attributes.normal || !g.attributes.uv) return;
+    if (!m || Array.isArray(m) || m.transparent) return;
+    var key = m.uuid + "|" + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(o);
+  });
+  groups.forEach(function(list){
+    if (list.length < 2) {
+      list[0].matrixAutoUpdate = false;
+      list[0].updateMatrix();
+      return;
+    }
+    var geos = list.map(function(o){
+      var g = o.geometry.clone();
+      g.applyMatrix4(new THREE.Matrix4()
+        .multiplyMatrices(invRoot, o.matrixWorld));
+      return g;
+    });
+    var merged = null;
+    try { merged = THREE.BufferGeometryUtils.mergeGeometries(geos, false); }
+    catch (e) { merged = null; }
+    if (!merged) return;
+    var mesh = new THREE.Mesh(merged, list[0].material);
+    mesh.castShadow = list[0].castShadow;
+    mesh.receiveShadow = list[0].receiveShadow;
+    mesh.matrixAutoUpdate = false;
+    root.add(mesh);
+    list.forEach(function(o){ if (o.parent) o.parent.remove(o); });
+  });
+}
+
+/* 部位內合併：只合併每個 group 的直接子方塊（相對部位靜止），
+   部位本身照樣能轉/擺；keep 的 mesh（如眼睛眨眼）不合併。
+   人物/寵物模型與商店家具預覽共用。 */
+function pxMergeDirect(root, keep){
+  if (typeof THREE === "undefined" || !THREE.BufferGeometryUtils ||
+      !THREE.BufferGeometryUtils.mergeGeometries) return;
+  var keepSet = new Set(keep || []);
+  var groups = [];
+  root.traverse(function(o){ if (o.isGroup || o === root) groups.push(o); });
+  groups.forEach(function(gr){
+    var byKey = new Map();
+    gr.children.slice().forEach(function(o){
+      if (!o.isMesh || keepSet.has(o)) return;
+      var g = o.geometry, m = o.material;
+      if (!g || !g.attributes || !g.attributes.position ||
+          !g.attributes.normal || !g.attributes.uv) return;
+      if (!m || Array.isArray(m) || m.transparent) return;
+      var key = m.uuid + "|" + (o.castShadow ? 1 : 0) +
+        (o.receiveShadow ? 1 : 0);
+      if (!byKey.has(key)) byKey.set(key, []);
+      byKey.get(key).push(o);
+    });
+    byKey.forEach(function(list){
+      if (list.length < 2) {
+        list[0].matrixAutoUpdate = false;
+        list[0].updateMatrix();
+        return;
+      }
+      var geos = list.map(function(o){
+        o.updateMatrix();
+        var g = o.geometry.clone();
+        g.applyMatrix4(o.matrix);
+        return g;
+      });
+      var merged = null;
+      try { merged = THREE.BufferGeometryUtils.mergeGeometries(geos, false); }
+      catch (e) { merged = null; }
+      if (!merged) return;
+      var mesh = new THREE.Mesh(merged, list[0].material);
+      mesh.castShadow = list[0].castShadow;
+      mesh.receiveShadow = list[0].receiveShadow;
+      mesh.matrixAutoUpdate = false;
+      gr.add(mesh);
+      list.forEach(function(o){ gr.remove(o); });
+    });
+  });
+}
+
 /* ---------- 商店卡 3D 預覽 ----------
    真像素小屋模型（px3BuildModels，與小屋同一份）：每張卡顯示角色目前
    造型套上該商品的樣子，緩慢旋轉；寵物卡顯示該動物套目前配件，
@@ -10041,6 +10153,27 @@ function pxPrevInit(){
     return false;
   }
 }
+/* 模型快取淘汰時釋放專屬材質/貼圖（共用 matCache 的不動），
+   長時間換裝試看不累積 GPU 記憶體 */
+function pxPrevCacheSet(sig, entry){
+  if (pxPrev.cache.size > 48) {
+    var firstKey = pxPrev.cache.keys().next().value;
+    var old = pxPrev.cache.get(firstKey);
+    pxPrev.cache.delete(firstKey);
+    if (old && old.obj && old !== entry) {
+      var shared = new Set(pxPrev.matCache.values());
+      old.obj.traverse(function(o){
+        if (o.geometry && o.geometry !== pxPrev.boxGeo) o.geometry.dispose();
+        var ms = Array.isArray(o.material) ? o.material
+          : (o.material ? [o.material] : []);
+        ms.forEach(function(m){
+          if (!shared.has(m)) { if (m.map) m.map.dispose(); m.dispose(); }
+        });
+      });
+    }
+  }
+  pxPrev.cache.set(sig, entry);
+}
 function pxPrevModel(group, key){
   if (group === "house") {
     var hsig = "house:" + key;
@@ -10058,9 +10191,7 @@ function pxPrevModel(group, key){
       fitH: key === "castle" ? 3.85 : 2.95,
       groundR: 0.8, upper: true, /* 自帶草地，不用綠圓盤 */
       swing: true /* 院子很深，只小幅左右擺看正面，不整圈轉 */ };
-    if (pxPrev.cache.size > 48)
-      pxPrev.cache.delete(pxPrev.cache.keys().next().value);
-    pxPrev.cache.set(hsig, hentry);
+    pxPrevCacheSet(hsig, hentry);
     return hentry;
   }
   if (group === "furn") {
@@ -10068,6 +10199,7 @@ function pxPrevModel(group, key){
     var fhit = pxPrev.cache.get(fsig);
     if (fhit) return fhit;
     var fobj = px3BuildFurniture(key, pxPrevBox).group;
+    pxMergeDirect(fobj, []);
     var fbb = new THREE.Box3().setFromObject(fobj);
     var fsize = new THREE.Vector3(), fcenter = new THREE.Vector3();
     fbb.getSize(fsize); fbb.getCenter(fcenter);
@@ -10075,9 +10207,7 @@ function pxPrevModel(group, key){
       fitH: Math.max(fsize.y, Math.hypot(fsize.x, fsize.z) / (288 / 216)) * 1.08 + 0.03,
       groundR: Math.max(0.55, Math.hypot(fsize.x, fsize.z) / 2 * 0.95),
       upper:false };
-    if (pxPrev.cache.size > 48)
-      pxPrev.cache.delete(pxPrev.cache.keys().next().value);
-    pxPrev.cache.set(fsig, fentry);
+    pxPrevCacheSet(fsig, fentry);
     return fentry;
   }
   var look = pxEffectiveLook();
@@ -10110,11 +10240,7 @@ function pxPrevModel(group, key){
     groundR = Math.max(0.55, Math.hypot(size.x, size.z) / 2 * 0.95);
   }
   var entry = { obj: obj, cy: cy, fitH: fitH, groundR: groundR, upper: upper };
-  if (pxPrev.cache.size > 48) {
-    var first = pxPrev.cache.keys().next().value;
-    pxPrev.cache.delete(first);
-  }
-  pxPrev.cache.set(sig, entry);
+  pxPrevCacheSet(sig, entry);
   return entry;
 }
 function pxPrevDraw(entry, t){
@@ -10153,67 +10279,69 @@ function pxPrevDraw(entry, t){
     } catch (e) { /* 驗證失敗不擋正常渲染 */ }
   }
   var g = entry.ctx, W = entry.canvas.width, H = entry.canvas.height;
-  var grad = g.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, "#a8ddf2");
-  grad.addColorStop(0.68, "#dff5e9");
-  grad.addColorStop(0.685, "#a8dd8f");
-  grad.addColorStop(1, "#8fd06f");
+  if (!entry.grad || entry.gradH !== H) {
+    var grad = g.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, "#a8ddf2");
+    grad.addColorStop(0.68, "#dff5e9");
+    grad.addColorStop(0.685, "#a8dd8f");
+    grad.addColorStop(1, "#8fd06f");
+    entry.grad = grad; entry.gradH = H;
+  }
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.fillStyle = grad;
+  g.fillStyle = entry.grad;
   g.fillRect(0, 0, W, H);
   g.drawImage(pxPrev.renderer.domElement, 0, 0, W, H);
   entry.drawn = true;
 }
 function pxPrevLoop(t){
   pxPrev.raf = 0;
-  if (!pxPrev.visible.size) return;
+  if (!pxPrev.visible.size || document.hidden) return;
   var houseOpen = typeof house3d !== "undefined" && house3d.open;
   /* 小屋開著時商店預覽完全暫停，不跟小屋搶 GPU；關小屋時再 kick */
   if (houseOpen) return;
-  if (!document.hidden && t - pxPrev.lastDraw >= 33) {
+  var pending = false, onScreen = false;
+  if (t - pxPrev.lastDraw >= 33) {
     pxPrev.lastDraw = t;
     pxPrev.visible.forEach(function(entry){
-      if (!entry.canvas.isConnected) return;
+      /* 切到別的分頁時卡片 offsetParent 為 null，不畫離屏的卡 */
+      if (!entry.canvas.isConnected || !entry.canvas.offsetParent) return;
+      onScreen = true;
       if (!pxPrev.reduced || !entry.drawn) pxPrevDraw(entry, t);
+      if (!entry.drawn) pending = true;
+    });
+  } else {
+    pxPrev.visible.forEach(function(entry){
+      if (!entry.canvas.offsetParent) return;
+      onScreen = true;
+      if (!entry.drawn) pending = true;
     });
   }
-  if (!pxPrev.reduced || pxPrev.visible.size)
+  /* 沒有卡片在畫面上就停（回商店時 registerAll 會再 kick）；
+     減少動態時畫完一張靜態圖就停，不空轉 RAF */
+  if (onScreen && (!pxPrev.reduced || pending))
     pxPrev.raf = requestAnimationFrame(pxPrevLoop);
 }
 function pxPrevKick(){
   if (!pxPrev.raf && pxPrev.visible.size)
     pxPrev.raf = requestAnimationFrame(pxPrevLoop);
 }
-function pxPrevRegisterAll(force){
-  var canvases = document.querySelectorAll("canvas[data-pxprev]");
-  /* 先畫 2D 底圖：不管 3D 啟動多慢、裝置支不支援，商品卡永遠有圖，
-     3D 旋轉渲染成功後再蓋上去。 */
-  canvases.forEach(function(cv){
-    if (cv.dataset.px2d) return;
-    cv.dataset.px2d = "1";
-    var parts = cv.getAttribute("data-pxprev").split(":");
-    try { pxPreviewDraw(cv, parts[0], parts[1]); } catch (e) {}
-  });
-  if (pxPrev.failed && force && pxPrev.tries < 4) {
-    pxPrev.failed = false;   /* 進商店時重試（例如小屋關閉後 context 釋放） */
-  }
-  if (!pxPrevInit()) { pxPrevFallback2D(); return; }
-  if (!pxPrev.io) {
-    pxPrev.io = new IntersectionObserver(function(list){
-      list.forEach(function(it){
-        var entry = pxPrev.entries.get(it.target);
-        if (!entry) return;
-        if (it.isIntersecting) {
-          if (!pxPrev.visible.has(entry)) entry.start = 0;
-          pxPrev.visible.add(entry);
-        } else pxPrev.visible.delete(entry);
-      });
-      pxPrevKick();
-    }, { rootMargin: "90px" });
-  }
+function pxPrevObserve(){
+  pxPrev.io = new IntersectionObserver(function(list){
+    list.forEach(function(it){
+      var entry = pxPrev.entries.get(it.target);
+      if (!entry) return;
+      if (it.isIntersecting) {
+        if (!pxPrev.visible.has(entry)) entry.start = 0;
+        pxPrev.visible.add(entry);
+      } else pxPrev.visible.delete(entry);
+    });
+    pxPrevKick();
+  }, { rootMargin: "90px" });
+}
+function pxPrevSyncEntries(canvases, force){
   pxPrev.entries.forEach(function(entry, cv){
     if (!cv.isConnected) {
-      pxPrev.io.unobserve(cv);
+      if (pxPrev.io) pxPrev.io.unobserve(cv);
       pxPrev.visible.delete(entry);
       pxPrev.entries.delete(cv);
     }
@@ -10228,8 +10356,37 @@ function pxPrevRegisterAll(force){
       canvas: cv, ctx: cv.getContext("2d"),
       group: parts[0], key: parts[1], start: 0, drawn: false
     });
-    pxPrev.io.observe(cv);
+    if (pxPrev.io) pxPrev.io.observe(cv);
   });
+}
+function pxPrevRegisterAll(force){
+  var canvases = document.querySelectorAll("canvas[data-pxprev]");
+  var shopOn = $("view-shop").classList.contains("on");
+  /* 商店還沒打開（啟動時）不建 WebGL context、不畫 34 張 2D 底圖，
+     先只登記卡片；進商店時 goto 會帶 force 補齊。 */
+  if (shopOn || force) {
+    /* 先畫 2D 底圖：不管 3D 啟動多慢、裝置支不支援，商品卡永遠有圖，
+       3D 旋轉渲染成功後再蓋上去。 */
+    canvases.forEach(function(cv){
+      if (cv.dataset.px2d) return;
+      cv.dataset.px2d = "1";
+      var parts = cv.getAttribute("data-pxprev").split(":");
+      try { pxPreviewDraw(cv, parts[0], parts[1]); } catch (e) {}
+    });
+  }
+  if (pxPrev.failed && force && pxPrev.tries < 4) {
+    pxPrev.failed = false;   /* 進商店時重試（例如小屋關閉後 context 釋放） */
+  }
+  if (!shopOn && !force && !pxPrev.renderer) {
+    /* 只登記＋觀察，不啟動 GL（頒獎台快照共用同一個 renderer，
+       它需要時會自己 init） */
+    if (!pxPrev.io) pxPrevObserve();
+    pxPrevSyncEntries(canvases, force);
+    return;
+  }
+  if (!pxPrevInit()) { pxPrevFallback2D(); return; }
+  if (!pxPrev.io) pxPrevObserve();
+  pxPrevSyncEntries(canvases, force);
   /* 不只靠 IntersectionObserver：主動掃一次目前看得到的卡片並啟動，
      避免某些瀏覽器切頁後 IO 沒觸發、旋轉物件一直不出現。 */
   function scanVisible(){
@@ -12411,6 +12568,8 @@ function px3BuildModels(cfg, box){
       box(g, 0.08, 0.08, 0.05, "#ffd34d", 0.2 * sx, -0.06, 0.04);
   }
 
+  pxMergeDirect(pet, [petEyeL, petEyeR]);
+  pxMergeDirect(person, [pEyeL, pEyeR]);
   return { pet: pet, person: person, petBody: petBody, petHead: petHead,
     petEyeL: petEyeL, petEyeR: petEyeR, earL: earL, earR: earR,
     legFL: legFL, legFR: legFR, legBL: legBL, legBR: legBR, tailSegs: tailSegs,
@@ -12602,7 +12761,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
      現在整個小屋 session 只建一個，換裝只重建場景模型。 */
   const renderer = hooks.renderer ||
     new THREE.WebGLRenderer({ antialias: true, powerPreference: "default" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pxPixelRatioCap()));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -13863,9 +14022,13 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   };
   let lastFit = fitDist();
   if (!savedCam) cam.dist = lastFit;
-  const resize = () => {
+  let lastSize = "";
+  const resize = (force) => {
     const w = mount.clientWidth || 1;
     const h = mount.clientHeight || 1;
+    const key = w + "x" + h + "@" + pxPerfTier;
+    if (!force && key === lastSize) return; /* RO＋window resize 去重 */
+    lastSize = key;
     renderer.setSize(w, h);
     camera.aspect = w / h;
     /* 直式手機加寬視野，整間小屋（床/碗/睡窩）都看得到不被裁 */
@@ -13882,6 +14045,11 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   resize();
   const ro = new ResizeObserver(resize);
   ro.observe(mount);
+
+  /* 靜態房間合併：牆/地板/家具依材質合成，玩具與會動的小物排除
+     （實測每幀 draw 約 200→160） */
+  pxMergeStatic(room, [ballToy, yarnToy, ropeToy, boneToy, tunnelToy,
+    fountainStream, waterSurface].concat(hangBalls).filter(Boolean));
 
   // ── 動畫 ──
   const clock = new THREE.Clock();
@@ -13926,11 +14094,24 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     return { yaw, arrived: false, moving: 1 };
   };
 
+  let slowAcc = 0, slowN = 0;
   const animate = () => {
     if (disposed) return;
+    if (document.hidden) { raf = 0; return; } /* 背景停 RAF，回前景再 kick */
     raf = requestAnimationFrame(animate);
-    const dt = Math.min(clock.getDelta(), 0.05);
-    if (document.hidden) return; /* 背景不渲染，省電省記憶體 */
+    const rawDt = clock.getDelta();
+    const dt = Math.min(rawDt, 0.05);
+    /* 持續低於約 38fps 就降一階解析度（只降不升），舊手機不卡 */
+    if (rawDt < 0.25) { slowAcc += rawDt; slowN++; }
+    if (slowN >= 90) {
+      if (slowAcc / slowN > 0.026 && pxPerfTier < 2) {
+        pxPerfTier++;
+        renderer.setPixelRatio(
+          Math.min(window.devicePixelRatio || 1, pxPixelRatioCap()));
+        resize(true);
+      }
+      slowAcc = 0; slowN = 0;
+    }
     const t = clock.elapsedTime;
 
     // ── 寵物行為 ──
@@ -14588,10 +14769,18 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     renderer.render(scene, camera);
   };
   raf = requestAnimationFrame(animate);
+  const onVis = () => {
+    if (!document.hidden && !disposed && !raf) {
+      clock.getDelta(); /* 吃掉背景期間的時間差，人物不瞬移 */
+      raf = requestAnimationFrame(animate);
+    }
+  };
+  document.addEventListener("visibilitychange", onVis);
 
   const dispose = (release) => {
     disposed = true;
     cancelAnimationFrame(raf);
+    document.removeEventListener("visibilitychange", onVis);
     ro.disconnect();
     el.removeEventListener("pointerdown", onDown);
     el.removeEventListener("pointermove", onMove);
@@ -14740,6 +14929,7 @@ function closeHouse(){
   if (pxCatalogDirty) renderPxCatalog();
   drawScenes();
   if (typeof pxPrevKick === "function") pxPrevKick();
+  if (typeof lobby !== "undefined" && lobby._kick) lobby._kick();
 }
 function houseApi(){ return house3d.scene ? house3d.scene.api : null; }
 $("house-enter-home").addEventListener("click", function(){ lobbyEnter(); });
@@ -14787,6 +14977,7 @@ drawScenes();
 /* ---------- me ---------- */
 $("me-leave").addEventListener("click", function(){
   clearPlayer();
+  apiCacheClear();
   shopState = null;
   pxClearPreview(); pxSanitizeLook(true);
   renderPlayer(); renderShop(); loadToday();
@@ -14825,7 +15016,7 @@ function lobbyInit(){
     renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
   } catch(e) { lobby.failed = true; return; }
   lobby.ready = true;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pxPixelRatioCap()));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -15152,6 +15343,10 @@ function lobbyInit(){
     if (!c.isLight) basicYard.add(c);
   });
   scene.add(basicYard);
+  /* 靜態院子合併：房屋/樹/花草依材質合成；門、雲、煙排除（會動） */
+  pxMergeStatic(basicYard, [doorPivot]
+    .concat(clouds.map(function(c){ return c.g; }),
+            smokes.map(function(sm){ return sm.m; })));
   function syncExterior(){
     var id = houseEffectiveId();
     if (id === extId && (id === "basic" || extHouse)) return;
@@ -15160,6 +15355,7 @@ function lobbyInit(){
       scene.remove(extHouse.group);
       var shared = new Set(matCache.values());
       extHouse.group.traverse(function(o){
+        if (o.geometry && o.geometry !== boxGeo) o.geometry.dispose();
         if (o.material && !shared.has(o.material)) {
           if (o.material.map) o.material.map.dispose();
           o.material.dispose();
@@ -15187,7 +15383,15 @@ function lobbyInit(){
     var sig = JSON.stringify(look);
     if (models && sig === lookSig) return;
     lookSig = sig;
-    if (models) { scene.remove(models.person); scene.remove(models.pet); }
+    if (models) {
+      scene.remove(models.person); scene.remove(models.pet);
+      /* 合併後的幾何是模型專屬的，換裝時釋放（共用 boxGeo 不動） */
+      [models.person, models.pet].forEach(function(root){
+        root.traverse(function(o){
+          if (o.geometry && o.geometry !== boxGeo) o.geometry.dispose();
+        });
+      });
+    }
     models = px3BuildModels(px3Cfg(look), box);
     person.obj = models.person; pet.obj = models.pet;
     scene.add(person.obj); scene.add(pet.obj);
@@ -15350,9 +15554,13 @@ function lobbyInit(){
     }
   }
 
-  function resize(){
+  var lastSize = "";
+  function resize(force){
     var w = mount.clientWidth, h = mount.clientHeight;
     if (!w || !h) return;
+    var key = w + "x" + h + "@" + pxPerfTier;
+    if (!force && key === lastSize) return; /* RO＋window resize 去重 */
+    lastSize = key;
     renderer.setSize(w, h, false);
     renderer.domElement.style.width = w + "px";
     renderer.domElement.style.height = h + "px";
@@ -15368,14 +15576,43 @@ function lobbyInit(){
   buildModels();
   lobby._resetYard();
 
-  var last = performance.now();
+  var viewHome = $("view-home"), houseOverlay = $("house-overlay");
+  var last = performance.now(), lastRender = 0, lobbyRaf = 0;
+  var slowAcc = 0, slowN = 0, prevRafT = 0;
+  function lobbyActive(){
+    return !document.hidden && viewHome.classList.contains("on") &&
+      !houseOverlay.classList.contains("on");
+  }
+  /* 離屏完全停 RAF（切分頁/進小屋/切背景），回來時由 goto/closeHouse/
+     visibilitychange kick，不空轉 */
+  lobby._kick = function(){
+    if (!lobbyRaf && lobbyActive()) {
+      last = performance.now(); lastRender = 0; prevRafT = 0;
+      lobbyRaf = requestAnimationFrame(frame);
+    }
+  };
   function frame(now){
-    requestAnimationFrame(frame);
+    lobbyRaf = 0;
+    if (!lobbyActive()) return;
+    lobbyRaf = requestAnimationFrame(frame);
+    /* 持續低於約 24fps 就降一階解析度（只降不升） */
+    if (prevRafT && now - prevRafT < 250) {
+      slowAcc += now - prevRafT; slowN++;
+      if (slowN >= 90) {
+        if (slowAcc / slowN > 42 && pxPerfTier < 2) {
+          pxPerfTier++;
+          renderer.setPixelRatio(
+            Math.min(window.devicePixelRatio || 1, pxPixelRatioCap()));
+          resize(true);
+        }
+        slowAcc = 0; slowN = 0;
+      }
+    }
+    prevRafT = now;
+    /* 大廳是環境動畫，約 30fps 就夠，省一半 GPU；進屋動畫全速 */
+    if (!lobby.entering && now - lastRender < 30) return;
     var dt = Math.min(0.085, (now - last) / 1000);
-    last = now;
-    if (document.hidden) return;
-    if (!$("view-home").classList.contains("on")) return;
-    if ($("house-overlay").classList.contains("on")) return;
+    last = now; lastRender = now;
     var t = now / 1000;
     syncExterior();
     buildModels();
@@ -15409,7 +15646,7 @@ function lobbyInit(){
       extId === "basic" ? -0.4 : -0.9);
     renderer.render(scene, camera);
   }
-  requestAnimationFrame(frame);
+  lobby._kick();
 }
 
 /* 黑色圓形遮罩：擴張蓋滿 → 張開露出屋內 */
@@ -15477,6 +15714,11 @@ $("lobby-scene").addEventListener("keydown", function(e){
 });
 lobbyInit();
 lobbySync();
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden) return;
+  if (lobby._kick) lobby._kick();
+  if (typeof pxPrevKick === "function") pxPrevKick();
+});
 
 /* ---------- init ---------- */
 renderPlayer();
