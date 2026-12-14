@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.14-9 -->
+<!-- app-version: 2026.12.14-10 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1442,8 +1442,8 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
       <div class="lobby-scene" id="lobby-scene" tabindex="0"
         aria-label="我的小屋外觀，左右拖拉看 360 度環景，雙指縮放；進屋請按下面的我的小屋按鈕">
         <div id="lobby-stage"></div>
-        <button class="sound-toggle" id="lobby-sound" type="button"
-          aria-pressed="true" aria-label="房屋聲音開關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" fill="currentColor" stroke="none"/><path class="snd-on" d="M14.5 9.5a3.6 3.6 0 0 1 0 5"/><path class="snd-on" d="M17 7a7 7 0 0 1 0 10"/><path class="snd-off" d="m15 9.5 5 5M20 9.5l-5 5"/></svg><span>聲音</span></button>
+        <button class="sound-toggle off" id="lobby-sound" type="button"
+          aria-pressed="false" aria-label="房屋聲音開關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" fill="currentColor" stroke="none"/><path class="snd-on" d="M14.5 9.5a3.6 3.6 0 0 1 0 5"/><path class="snd-on" d="M17 7a7 7 0 0 1 0 10"/><path class="snd-off" d="m15 9.5 5 5M20 9.5l-5 5"/></svg><span>聲音</span></button>
         <div class="scene-steps" aria-label="今日步數">
           <span class="lab">今日步數</span>
           <span class="num" id="scene-steps">--</span><span class="unit">步</span>
@@ -1754,7 +1754,7 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.14-9</p>
+    <p class="app-ver">版本 2026.12.14-10</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -1769,8 +1769,8 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
   <div id="house-stage"></div>
   <div id="house-fallback">3D 小屋載入失敗，請檢查網路後重新整理再試。</div>
   <div class="house-top">
-    <button class="sound-toggle" id="house-sound" type="button"
-      aria-pressed="true" aria-label="房屋聲音開關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" fill="currentColor" stroke="none"/><path class="snd-on" d="M14.5 9.5a3.6 3.6 0 0 1 0 5"/><path class="snd-on" d="M17 7a7 7 0 0 1 0 10"/><path class="snd-off" d="m15 9.5 5 5M20 9.5l-5 5"/></svg><span>聲音</span></button>
+    <button class="sound-toggle off" id="house-sound" type="button"
+      aria-pressed="false" aria-label="房屋聲音開關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" fill="currentColor" stroke="none"/><path class="snd-on" d="M14.5 9.5a3.6 3.6 0 0 1 0 5"/><path class="snd-on" d="M17 7a7 7 0 0 1 0 10"/><path class="snd-off" d="m15 9.5 5 5M20 9.5l-5 5"/></svg><span>聲音</span></button>
     <button class="house-back" id="house-close" type="button">← 返回</button>
     <div class="house-title">我的小屋 <span id="house-look-name"></span></div>
     <button id="house-toggle" type="button" aria-expanded="true">▲ 收起</button>
@@ -18180,14 +18180,17 @@ class HouseAudio {
       osc.stop(t + 0.34);
     });
   }
-  /* 開關門：門閂喀噠＋木門吱呀，關門最後輕輕砰一聲。
-     城堡／石頭屋的門比較沉，現代豪宅比較輕、少一點吱呀。 */
+  /* 開關門：門閂喀噠＋木門吱呀，關門最後砰一聲＋門閂扣上。
+     城堡／石頭屋的門比較沉，現代豪宅比較輕、少一點吱呀。
+     音量刻意拉到跟音樂同級、吱呀走中頻（手機喇叭低頻出不來，
+     舊版吱呀 0.03 過窄帶濾波、砰聲只有 90Hz 正弦，被音樂蓋掉
+     完全聽不到），播的時候再把背景音樂壓低一下，門聲才站得出來。 */
   door(opening, retried) {
     const ctx = this.ctx;
     if (!ctx || !this.master || !this.noiseBuf)
       return;
     if (ctx.state !== "running") {
-      /* 第一次點就進屋時 context 還在解鎖中：解鎖成功且還來得及就補播，
+      /* context 還在解鎖中：解鎖成功且還來得及就補播，
          太久才解鎖（下一次點畫面）就不補，免得門聲遲到嚇人 */
       if (!retried) {
         const calledAt = Date.now();
@@ -18203,7 +18206,17 @@ class HouseAudio {
     const heavy = this.houseId === "castle" || this.houseId === "stone";
     const soft = this.houseId === "modern";
     const t = ctx.currentTime + 0.02;
-    const dur = opening ? 0.55 : 0.4;
+    const dur = opening ? 0.7 : 0.5;
+    /* 背景音樂先讓一下：場景穩定播著（gain 接近 1）才壓，
+       正在淡入的場景本來就小聲，不用壓、也不要打斷它的淡入 */
+    if (this.scene && this.scene.out.gain.value > 0.5) {
+      const g = this.scene.out.gain;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(g.value, t);
+      g.linearRampToValueAtTime(0.4, t + 0.08);
+      g.setValueAtTime(0.4, t + dur + 0.1);
+      g.linearRampToValueAtTime(1, t + dur + 0.45);
+    }
     const click = (at, vol) => {
       const src = ctx.createBufferSource();
       src.buffer = this.noiseBuf;
@@ -18211,24 +18224,25 @@ class HouseAudio {
       src.loopStart = Math.random() * 1.5;
       const bp = ctx.createBiquadFilter();
       bp.type = "bandpass";
-      bp.frequency.value = heavy ? 1200 : 1900;
-      bp.Q.value = 2.2;
+      bp.frequency.value = heavy ? 1100 : 1800;
+      bp.Q.value = 1.3;
       const g = ctx.createGain();
       g.gain.setValueAtTime(0, at);
-      g.gain.linearRampToValueAtTime(vol, at + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.07);
+      g.gain.linearRampToValueAtTime(vol, at + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.09);
       src.connect(bp);
       bp.connect(g);
       g.connect(this.master);
       src.start(at);
-      src.stop(at + 0.1);
+      src.stop(at + 0.12);
     };
-    /* 吱呀：鋸齒波過窄帶濾波，音高跟著門開合滑動，帶一點不規則抖動 */
+    /* 吱呀：鋸齒波音高跟著門開合滑動，中頻寬帶濾波留住能量，
+       再疊一層不規則的抖動（門軸摩擦的頓挫感） */
     const creak = ctx.createOscillator();
     creak.type = "sawtooth";
-    const f0 = heavy ? 105 : 165;
-    const f1 = heavy ? 185 : 295;
-    const wob = pxAudioRand(0.92, 1.08);
+    const f0 = heavy ? 175 : 245;
+    const f1 = heavy ? 325 : 435;
+    const wob = pxAudioRand(0.94, 1.06);
     creak.frequency.setValueAtTime((opening ? f0 : f1) * wob, t);
     creak.frequency.linearRampToValueAtTime(
       (opening ? f0 + (f1 - f0) * 0.55 : f1 - (f1 - f0) * 0.4) * wob,
@@ -18237,61 +18251,97 @@ class HouseAudio {
       (opening ? f1 : f0) * wob, t + dur);
     const bp = ctx.createBiquadFilter();
     bp.type = "bandpass";
-    bp.frequency.value = heavy ? 480 : 720;
-    bp.Q.value = 5;
+    bp.frequency.value = heavy ? 640 : 920;
+    bp.Q.value = 1.5;
+    const am = ctx.createGain();
+    am.gain.value = 0.68;
+    const lfo = ctx.createOscillator();
+    lfo.type = "triangle";
+    lfo.frequency.setValueAtTime(17, t);
+    lfo.frequency.linearRampToValueAtTime(29, t + dur);
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.value = 0.32;
+    lfo.connect(lfoGain);
+    lfoGain.connect(am.gain);
     const cg = ctx.createGain();
-    const creakVol = soft ? 0.012 : heavy ? 0.04 : 0.03;
+    const creakVol = soft ? 0.055 : heavy ? 0.14 : 0.12;
     cg.gain.setValueAtTime(0, t);
-    cg.gain.linearRampToValueAtTime(creakVol, t + dur * 0.25);
-    cg.gain.setValueAtTime(creakVol * 0.8, t + dur * 0.7);
+    cg.gain.linearRampToValueAtTime(creakVol, t + dur * 0.22);
+    cg.gain.setValueAtTime(creakVol * 0.85, t + dur * 0.72);
     cg.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.05);
     creak.connect(bp);
-    bp.connect(cg);
+    bp.connect(am);
+    am.connect(cg);
     cg.connect(this.master);
     creak.start(t);
     creak.stop(t + dur + 0.1);
-    /* 門扇帶起的風聲 */
+    lfo.start(t);
+    lfo.stop(t + dur + 0.1);
+    /* 門扇帶起的風聲：噪聲頻帶跟著開合方向掃 */
     const whoosh = ctx.createBufferSource();
     whoosh.buffer = this.noiseBuf;
     whoosh.loop = true;
     whoosh.loopStart = Math.random() * 1.5;
-    const lp = ctx.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 520;
+    const wbp = ctx.createBiquadFilter();
+    wbp.type = "bandpass";
+    wbp.Q.value = 0.9;
+    wbp.frequency.setValueAtTime(opening ? 360 : 860, t);
+    wbp.frequency.linearRampToValueAtTime(opening ? 860 : 360, t + dur);
     const wg = ctx.createGain();
     wg.gain.setValueAtTime(0, t);
-    wg.gain.linearRampToValueAtTime(0.018, t + dur * 0.5);
+    wg.gain.linearRampToValueAtTime(0.09, t + dur * 0.5);
     wg.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.04);
-    whoosh.connect(lp);
-    lp.connect(wg);
+    whoosh.connect(wbp);
+    wbp.connect(wg);
     wg.connect(this.master);
     whoosh.start(t);
     whoosh.stop(t + dur + 0.1);
     if (opening) {
-      click(t, 0.05); /* 先開門閂，門才吱呀打開 */
+      click(t, 0.3); /* 先開門閂，門才吱呀打開 */
+      click(t + 0.07, 0.14);
     } else {
-      /* 關上：砰一聲＋門閂扣上 */
+      /* 關上：砰一聲（低頻體感＋中頻木頭敲擊，手機喇叭聽得到後者）
+         ＋門閂扣上 */
       const at = t + dur;
       const thud = ctx.createOscillator();
       thud.type = "sine";
-      thud.frequency.setValueAtTime(heavy ? 82 : 96, at);
-      thud.frequency.exponentialRampToValueAtTime(52, at + 0.16);
+      thud.frequency.setValueAtTime(heavy ? 125 : 155, at);
+      thud.frequency.exponentialRampToValueAtTime(heavy ? 55 : 68, at + 0.18);
       const tg = ctx.createGain();
       tg.gain.setValueAtTime(0, at);
-      tg.gain.linearRampToValueAtTime(heavy ? 0.2 : 0.14, at + 0.012);
-      tg.gain.exponentialRampToValueAtTime(0.0001, at + 0.24);
+      tg.gain.linearRampToValueAtTime(heavy ? 0.42 : 0.36, at + 0.012);
+      tg.gain.exponentialRampToValueAtTime(0.0001, at + 0.28);
       thud.connect(tg);
       tg.connect(this.master);
       thud.start(at);
-      thud.stop(at + 0.3);
-      click(at + 0.03, 0.045);
+      thud.stop(at + 0.34);
+      const knock = ctx.createBufferSource();
+      knock.buffer = this.noiseBuf;
+      knock.loop = true;
+      knock.loopStart = Math.random() * 1.5;
+      const kbp = ctx.createBiquadFilter();
+      kbp.type = "bandpass";
+      kbp.frequency.value = heavy ? 480 : 650;
+      kbp.Q.value = 1.1;
+      const kg = ctx.createGain();
+      kg.gain.setValueAtTime(0, at);
+      kg.gain.linearRampToValueAtTime(0.32, at + 0.008);
+      kg.gain.exponentialRampToValueAtTime(0.0001, at + 0.16);
+      knock.connect(kbp);
+      kbp.connect(kg);
+      kg.connect(this.master);
+      knock.start(at);
+      knock.stop(at + 0.2);
+      click(at + 0.04, 0.26);
     }
   }
 }
-
-var LS_SOUND = "aerobic_house_sound_v1";
-var houseSoundOn = true;
-try { houseSoundOn = localStorage.getItem(LS_SOUND) !== "off"; } catch(e) {}
+/* 預設靜音：每次打開都關著，由使用者按左上角聲音自己打開。
+   不記住上次的開關狀態——記住「開」的話，下次進來會回到
+   顯示開著卻沒聲音的老問題（iOS 沒給解鎖手勢，context 停在
+   suspended）；按開的那一下點擊本身就是解鎖手勢，當場建
+   AudioContext 就一定有聲。 */
+var houseSoundOn = false;
 var houseAudio = null;
 var houseSoundStarted = false;
 function houseSoundScene(){
@@ -18314,7 +18364,7 @@ function houseSoundSync(){
       ? "關閉聲音（目前" + cfg.name + "：" + snd.ambient + "，配" + snd.music + "）"
       : "打開聲音（" + cfg.name + "：" + snd.ambient + "，配" + snd.music + "）");
   });
-  if (!houseSoundStarted) return; /* 還沒第一次點畫面，先不建 AudioContext */
+  if (!houseSoundStarted) return; /* 還沒按過聲音開關，先不建 AudioContext */
   if (!houseAudio) houseAudio = new HouseAudio();
   if (houseSoundOn && sc) houseAudio.setEnabled(true, sc.id, sc.inside);
   else houseAudio.setEnabled(false, sc ? sc.id : houseEffectiveId(),
@@ -18323,8 +18373,6 @@ function houseSoundSync(){
 function houseSoundToggle(){
   houseSoundOn = !houseSoundOn;
   houseSoundStarted = true;
-  try { localStorage.setItem(LS_SOUND, houseSoundOn ? "on" : "off"); }
-  catch(e) {}
   houseSoundSync();
   var sc = houseSoundScene();
   var cfg = houseCfg(sc ? sc.id : houseEffectiveId());
@@ -18514,13 +18562,12 @@ $("house-act-wardrobe").addEventListener("click", openWardrobe);
 $("lobby-sound").addEventListener("click", houseSoundToggle);
 $("house-sound").addEventListener("click", houseSoundToggle);
 houseSoundSync();
-/* 聲音預設開：點畫面就開始播（瀏覽器規定要有手勢）。
-   iOS 的 pointerdown／滑動不算解鎖手勢，AudioContext 會停在
-   suspended 且 resume() 靜默失敗；舊版只聽一次 pointerdown，
-   第一次觸摸就把機會用掉，之後怎麼點都沒聲音，要關掉重開才好。
-   改成持續監聽 click／touchend 等真正的解鎖手勢：只要聲音開著
-   而 context 還沒 running，每次點畫面都再試一次；已經在播就跳過。
-   被系統中斷（來電、切背景）後，下一次點畫面也會自動恢復。 */
+/* 聲音預設靜音（見 houseSoundOn），使用者按開關打開才播，
+   那一下點擊就是解鎖手勢。下面這組監聽是開了之後的保險：
+   iOS 的 pointerdown／滑動不算解鎖手勢，context 可能停在
+   suspended；只要聲音開著而 context 還沒 running，每次
+   click／touchend 都再試一次，已經在播就跳過。被系統中斷
+   （來電、切背景）後，下一次點畫面也會自動恢復。 */
 function houseSoundUnlock(){
   if (!houseSoundOn) return;
   if (houseSoundStarted && houseAudio && houseAudio.ctx &&
