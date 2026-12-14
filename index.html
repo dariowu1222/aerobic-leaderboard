@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.14-14 -->
+<!-- app-version: 2026.12.14-15 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1119,6 +1119,73 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 .task-claim[disabled]{background:#f3e9d4;color:#a68d64;box-shadow:none}
 .task-note{margin:13px 2px 0;font-size:13px;line-height:1.65;color:#8a6a45;font-weight:600}
 
+/* 信箱：大廳標題右側入口（信封＋未領紅點）＋領取面板。
+   結算/活動金幣先寄信箱，長輩點開一鍵領取；後端還沒回 mailbox
+   欄位時當空信箱，不影響其他功能。 */
+#view-home .hero{display:flex;align-items:center;gap:10px}
+.hero-text{flex:1;min-width:0}
+.mail-entry{position:relative;flex:none;display:flex;align-items:center;gap:7px;
+  min-height:54px;padding:10px 17px;border-radius:999px;
+  border:3px solid rgba(255,255,255,.95);
+  background:linear-gradient(165deg,#fffdf6,#ffeec9);color:#7a4d12;
+  font-size:17.5px;font-weight:900;white-space:nowrap;
+  box-shadow:0 10px 24px rgba(90,60,20,.28),inset 0 -4px 0 rgba(190,140,60,.45);
+  touch-action:manipulation;transition:transform .1s}
+.mail-entry:active{transform:scale(.94)}
+.mail-entry svg{width:28px;height:28px;color:#c9761a;flex:none}
+.mail-entry .mail-badge{position:absolute;top:-9px;right:-7px;min-width:27px;height:27px;
+  padding:0 7px;border-radius:999px;background:#e5484d;color:#fff;font-size:15px;font-weight:900;
+  display:none;align-items:center;justify-content:center;border:2.5px solid #fff;
+  box-shadow:0 4px 10px rgba(180,40,40,.45);font-variant-numeric:tabular-nums}
+.mail-entry.has-mail .mail-badge{display:flex}
+.mail-entry.has-mail{animation:mailPulse 1.6s ease-in-out infinite}
+@keyframes mailPulse{0%,100%{box-shadow:0 10px 24px rgba(90,60,20,.28),0 0 0 0 rgba(255,184,77,.6),inset 0 -4px 0 rgba(190,140,60,.45)}
+  50%{box-shadow:0 10px 24px rgba(90,60,20,.28),0 0 0 10px rgba(255,184,77,0),inset 0 -4px 0 rgba(190,140,60,.45)}}
+@media (prefers-reduced-motion:reduce){.mail-entry.has-mail{animation:none}}
+#mail-modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
+  padding:18px;background:rgba(4,14,19,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#mail-modal.on{display:flex}
+.mail-card{width:min(94vw,430px);max-height:88dvh;display:flex;flex-direction:column;
+  border-radius:26px;background:linear-gradient(165deg,#fffaf0,#f7e8c8);
+  border:3px solid #fff;color:#4a3220;
+  box-shadow:0 24px 60px rgba(60,35,10,.45);padding:20px 18px 16px;
+  animation:payIn .28s cubic-bezier(.3,1.4,.5,1)}
+.mail-head{display:flex;align-items:center;gap:10px;flex:none}
+.mail-head .ic{flex:none;width:46px;height:46px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(165deg,#ffe9b8,#f3d48a);color:#a8640f;box-shadow:inset 0 -3px 0 rgba(190,140,60,.4)}
+.mail-head .ic svg{width:27px;height:27px}
+.mail-head h3{margin:0;font-size:23px;font-weight:900}
+.mail-head p{margin:1px 0 0;font-size:13.5px;color:#8a6a45;font-weight:700}
+.mail-close{margin-left:auto;flex:none;width:42px;height:42px;border-radius:50%;border:2px solid #ecd9b8;
+  background:#fff8ec;color:#6b4423;font-size:19px;font-weight:900}
+.mail-list{margin-top:14px;display:flex;flex-direction:column;gap:10px;
+  overflow-y:auto;min-height:0;padding-bottom:2px}
+.mail-item{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.78);
+  border:2px solid #f0e2c8;border-radius:18px;padding:13px 15px}
+.mail-item .env{flex:none;width:44px;height:44px;border-radius:14px;display:flex;
+  align-items:center;justify-content:center;background:#fff3d9;color:#c9761a}
+.mail-item .env svg{width:26px;height:26px}
+.mail-info{flex:1;min-width:0}
+.mail-title{font-size:17.5px;font-weight:900;line-height:1.35;overflow-wrap:anywhere}
+.mail-when{font-size:13px;color:#8a6a45;font-weight:700;margin-top:2px}
+.mail-amt{flex:none;font-size:18px;font-weight:900;color:#c9761a;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.mail-amt .coin-ic{width:22px;height:22px;vertical-align:-5px}
+.mail-empty{text-align:center;padding:26px 12px 20px;color:#8a6a45}
+.mail-empty svg{width:62px;height:62px;color:#d9bd8a}
+.mail-empty b{display:block;font-size:19px;font-weight:900;color:#6b4423;margin-top:8px}
+.mail-empty p{margin:5px 0 0;font-size:14.5px;line-height:1.65;font-weight:600}
+.mail-foot{flex:none;margin-top:14px;padding-top:13px;border-top:2px dashed #ecd9b8}
+.mail-total{text-align:center;font-size:16px;font-weight:900;color:#6b4423;
+  margin-bottom:10px;font-variant-numeric:tabular-nums}
+.mail-total:empty{display:none}
+.mail-claim{width:100%;min-height:62px;border:0;border-radius:999px;
+  background:linear-gradient(165deg,#ffd34d,#ffb84d);color:#4a2c00;
+  font-size:20px;font-weight:900;box-shadow:inset 0 -4px 0 rgba(217,140,30,.55),0 10px 22px rgba(200,120,20,.3);
+  touch-action:manipulation;transition:transform .1s}
+.mail-claim:active{transform:scale(.97)}
+.mail-claim[disabled]{background:#f3e9d4;color:#a68d64;box-shadow:none}
+
 /* 月目標：深藍星空面板＋金色獎勵路，獎品依稀有度發光，
    展示區是商店同款 3D 旋轉實體（透明底，稀有度光暈透出來） */
 #month-modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
@@ -1428,8 +1495,16 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
     </div>
 
     <div class="hero">
-      <h2 id="hero-title">今天動起來</h2>
-      <p id="hero-sub">跟朋友比步數，本週拚到第幾名？</p>
+      <div class="hero-text">
+        <h2 id="hero-title">今天動起來</h2>
+        <p id="hero-sub">跟朋友比步數，本週拚到第幾名？</p>
+      </div>
+      <button class="mail-entry" id="mail-entry" type="button"
+        aria-label="信箱，點開看獎勵金幣">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg>
+        信箱
+        <span class="mail-badge" id="mail-badge">0</span>
+      </button>
     </div>
 
     <!-- 像素木屋外觀場景 -->
@@ -1749,7 +1824,7 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.14-14</p>
+    <p class="app-ver">版本 2026.12.14-15</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -1891,6 +1966,21 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
     </div>
     <div class="task-list" id="task-list"></div>
     <p class="task-note">進度以今日上傳的步數為準，捷徑每天 23:59 自動上傳，也可以手動上傳更新。達成後金幣自動入帳（先記在這台手機，之後會入帳），不用自己按領取。</p>
+  </div>
+</div>
+
+<div id="mail-modal" role="dialog" aria-modal="true" aria-labelledby="mail-title">
+  <div class="mail-card">
+    <div class="mail-head">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg></span>
+      <div><h3 id="mail-title">信箱</h3><p>獎勵金幣寄到這裡，按下面領取</p></div>
+      <button class="mail-close" id="mail-close" type="button" aria-label="關閉信箱">✕</button>
+    </div>
+    <div class="mail-list" id="mail-list"></div>
+    <div class="mail-foot">
+      <div class="mail-total" id="mail-total"></div>
+      <button class="mail-claim" id="mail-claim" type="button" disabled>一鍵領取</button>
+    </div>
   </div>
 </div>
 
@@ -6983,6 +7073,7 @@ function renderPlayer(){
     $("me-sub").textContent = "回大廳取暱稱、輸入邀請碼加入排行榜。";
   }
   renderShortcut();
+  if (typeof renderMailbox === "function") renderMailbox();
   lobbySync();
 }
 
@@ -7875,6 +7966,7 @@ var FALLBACK_ITEMS = [
 /* 後端 shop 資料一回來就先對帳造型：未擁有的付費款換回基本款 */
 function setShopState(data){
   shopState = data;
+  if (typeof renderMailbox === "function") renderMailbox();
   if (typeof pxSanitizeLook === "function") pxSanitizeLook();
   if (typeof house3d !== "undefined" && house3d.open &&
       typeof drawScenes === "function") drawScenes();
@@ -7888,7 +7980,8 @@ function shopData(){
     recent: d.recent || [],
     equipped_frame: d.equipped_frame || null,
     equipped_title: d.equipped_title || null,
-    equipped_pixel: d.equipped_pixel || {}
+    equipped_pixel: d.equipped_pixel || {},
+    mailbox: Array.isArray(d.mailbox) ? d.mailbox : [] /* 後端未部署時沒這欄＝空信箱 */
   };
 }
 function setCoins(n){
@@ -8021,6 +8114,124 @@ function afterShopChange(text){
   toast(text);
   loadShop();
 }
+
+/* ---------- 信箱 ----------
+   後端 shop GET 的 mailbox:[{id,amount,title,created_at}] 是未領清單
+   （結算金幣沒開 App 就先放這裡，活動金幣也寄這裡）；
+   POST shop {action:"mailbox_claim"} 一鍵領完回 {ok,claimed,count,coins}。
+   後端還沒部署、沒有 mailbox 欄位時一律當空信箱，不擋其他功能。 */
+var mailBusy = false, mailLoading = false, mailError = false;
+var MAIL_ENV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg>';
+function mailItems(){
+  var p = getPlayer();
+  if (!p || !p.token || !shopState) return [];
+  return shopData().mailbox.filter(function(m){ return m && typeof m === "object"; });
+}
+function mailWhen(v){
+  if (!v) return "";
+  var d = new Date(v);
+  if (isNaN(d.getTime())) return "";
+  try {
+    return d.toLocaleDateString("zh-TW",
+      { timeZone:"Asia/Taipei", month:"numeric", day:"numeric" }) + " 寄到";
+  } catch(e){ return ""; }
+}
+function renderMailbox(){
+  var entry = $("mail-entry"), badge = $("mail-badge");
+  if (!entry || !badge) return;
+  var p = getPlayer(), joined = !!(p && p.token);
+  var items = mailItems();
+  var total = items.reduce(function(s,m){ return s + (Number(m.amount) || 0); }, 0);
+  badge.textContent = items.length > 99 ? "99+" : String(items.length);
+  entry.classList.toggle("has-mail", items.length > 0);
+  entry.setAttribute("aria-label", items.length
+    ? "信箱，有 " + items.length + " 封未領獎勵，點開領取"
+    : "信箱，點開看獎勵金幣");
+  var list = $("mail-list"), totalEl = $("mail-total"), claim = $("mail-claim");
+  if (!list || !totalEl || !claim) return;
+  if (!joined) {
+    list.innerHTML = '<div class="mail-empty">' + MAIL_ENV_SVG +
+      "<b>先加入排行榜</b><p>加入後，獎勵金幣會寄到這個信箱。</p></div>";
+  } else if (mailLoading && !shopState) {
+    list.innerHTML = '<div class="mail-empty">' + MAIL_ENV_SVG +
+      "<b>讀取中…</b><p>正在看信箱裡有沒有獎勵。</p></div>";
+  } else if (mailError && !shopState) {
+    list.innerHTML = '<div class="mail-empty">' + MAIL_ENV_SVG +
+      "<b>讀不到信箱</b><p>檢查網路後，關掉再點開信箱試一次。</p></div>";
+  } else if (!items.length) {
+    list.innerHTML = '<div class="mail-empty">' + MAIL_ENV_SVG +
+      "<b>信箱是空的</b><p>有獎勵或活動金幣時，會寄到這裡。</p></div>";
+  } else {
+    list.innerHTML = items.map(function(m){
+      var when = mailWhen(m.created_at);
+      return '<div class="mail-item"><span class="env" aria-hidden="true">' +
+        MAIL_ENV_SVG + '</span><div class="mail-info"><div class="mail-title">' +
+        esc(m.title || "獎勵金幣") + "</div>" +
+        (when ? '<div class="mail-when">' + esc(when) + "</div>" : "") +
+        '</div><div class="mail-amt">' + COIN_SVG + " +" +
+        (Number(m.amount) || 0).toLocaleString() + "</div></div>";
+    }).join("");
+  }
+  totalEl.textContent = items.length
+    ? "共 " + items.length + " 封・合計 " + total.toLocaleString() + " 金幣" : "";
+  claim.disabled = mailBusy || !joined || !items.length;
+  claim.textContent = mailBusy ? "領取中…"
+    : items.length ? "一鍵領取（共 " + total.toLocaleString() + " 金幣）"
+    : "一鍵領取";
+}
+function openMailbox(){
+  $("mail-modal").classList.add("on");
+  renderMailbox();
+  var p = getPlayer();
+  if (!p || !p.token) return;
+  mailLoading = true; renderMailbox();
+  api("/shop", { token: p.token, force: true }).then(function(data){
+    mailError = false;
+    setShopState(data); setCoins(data.coins);
+  }).catch(function(){
+    if (!shopState) mailError = true;
+  }).then(function(){
+    mailLoading = false; renderMailbox();
+  });
+}
+function claimMailbox(){
+  var items = mailItems();
+  if (mailBusy || !items.length) return;
+  var p = getPlayer();
+  if (!p || !p.token) return;
+  mailBusy = true; renderMailbox();
+  shopPost({ action: "mailbox_claim" }).then(function(data){
+    if (!data || data.ok === false)
+      throw new Error(ERR_ZH[data && data.error] || "領取失敗，稍後再試一次。");
+    var claimed = Number(data.claimed);
+    if (!isFinite(claimed))
+      claimed = items.reduce(function(s,m){ return s + (Number(m.amount) || 0); }, 0);
+    if (shopState) {
+      shopState.mailbox = [];
+      if (isFinite(Number(data.coins))) shopState.coins = Number(data.coins);
+    }
+    mailBusy = false;
+    if (isFinite(Number(data.coins))) setCoins(data.coins);
+    renderMailbox();
+    toast(claimed > 0 ? "領到了 +" + claimed.toLocaleString() + " 金幣！"
+                      : "信箱裡沒有待領的金幣");
+    /* 同步金幣紀錄；失敗就保留剛領完的本機狀態，不把清單變回來 */
+    api("/shop", { token: p.token }).then(function(fresh){
+      setShopState(fresh); setCoins(fresh.coins);
+    }).catch(function(){});
+  }).catch(function(e){
+    mailBusy = false; renderMailbox();
+    toast(e.message || "領取失敗，稍後再試一次。");
+  });
+}
+$("mail-entry").addEventListener("click", openMailbox);
+$("mail-close").addEventListener("click", function(){
+  $("mail-modal").classList.remove("on");
+});
+$("mail-modal").addEventListener("click", function(ev){
+  if (ev.target === this) this.classList.remove("on");
+});
+$("mail-claim").addEventListener("click", claimMailbox);
 document.querySelectorAll("#shop-frames, #shop-titles, #px-human, #px-pet, #px-furn, #px-house").forEach(function(grid){
   grid.addEventListener("click", function(ev){
     if (typeof houseShopClick === "function" && houseShopClick(ev)) return;
@@ -18664,6 +18875,9 @@ $("house-toggle").addEventListener("click", function(){
 document.addEventListener("keydown", function(e){
   if (e.key !== "Escape") return;
   if ($("pay-modal").classList.contains("on")) { closePay(); return; }
+  if ($("mail-modal").classList.contains("on")) {
+    $("mail-modal").classList.remove("on"); return;
+  }
   if ($("month-modal").classList.contains("on")) {
     $("month-modal").classList.remove("on"); return;
   }
