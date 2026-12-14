@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.14-13 -->
+<!-- app-version: 2026.12.14-14 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1749,7 +1749,7 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.14-13</p>
+    <p class="app-ver">版本 2026.12.14-14</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -1785,6 +1785,9 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
       <button id="house-act-drink" type="button" aria-label="寵物喝水">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2c2.8 3.6 5.4 7 5.4 10.2a5.4 5.4 0 1 1-10.8 0C6.6 10.2 9.2 6.8 12 3.2Z"/></svg>
         <span>喝水</span></button>
+      <button id="house-act-eat" type="button" aria-label="寵物吃飼料">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="6.4" r="1.7" fill="currentColor" stroke="none"/><circle cx="12.6" cy="5.2" r="1.9" fill="currentColor" stroke="none"/><circle cx="16.6" cy="6.8" r="1.5" fill="currentColor" stroke="none"/><path d="M3.8 11h16.4c-.3 4.2-3.8 7.2-8.2 7.2S4.1 15.2 3.8 11Z"/><path d="M7.5 21h9"/></svg>
+        <span>吃飼料</span></button>
       <button id="house-act-toy" type="button" aria-label="跟寵物玩玩具">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="13.5" r="6.5"/><path d="M5.5 9.5c3 2.6 7 3.4 10.5 2M4.6 14.5c3.6 1.8 8 1.6 11.4-.6M8 7.6c-.6 4 .4 8.2 2.8 11.4M16.8 18.8c1.8.8 3.4.6 4.7-.6"/></svg>
         <span>玩耍</span></button>
@@ -15623,9 +15626,15 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   const waterSurface = box(bowls, 0.36 * bowlS, 0.06, 0.36 * bowlS,
     "#a8d4f0", -0.3, 0.19, 0);
   box(bowls, 0.44 * bowlS, 0.16, 0.44 * bowlS, "#e2728a", 0.3, 0.1, 0);
-  box(bowls, 0.34 * bowlS, 0.09, 0.34 * bowlS, "#a9744f", 0.3, 0.2, 0);
-  box(bowls, 0.16, 0.08, 0.16, "#c98a4b", 0.24, 0.26, 0.05);
-  box(bowls, 0.12, 0.07, 0.12, "#e0a83e", 0.38, 0.25, -0.06);
+  /* 飼料堆：吃的時候慢慢變少，吃完再補回來 */
+  const kibble = [
+    { m: box(bowls, 0.34 * bowlS, 0.09, 0.34 * bowlS, "#a9744f", 0.3, 0.2, 0),
+      h: 0.09, y: 0.2 },
+    { m: box(bowls, 0.16, 0.08, 0.16, "#c98a4b", 0.24, 0.26, 0.05),
+      h: 0.08, y: 0.26 },
+    { m: box(bowls, 0.12, 0.07, 0.12, "#e0a83e", 0.38, 0.25, -0.06),
+      h: 0.07, y: 0.25 },
+  ];
   if (isDog) { /* 狗碗前小骨頭裝飾 */
     box(bowls, 0.2, 0.05, 0.07, "#fdf6ea", -0.3, 0.12, 0.3);
   } else if (isCat) { /* 貓碗前小魚裝飾 */
@@ -16393,6 +16402,11 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       goUse(usePoints.find((u) => u.kind === "drink" && u.label === "飲水機") ||
             usePointOf("drink"));
     },
+    petEat: () => {
+      if (busy || C.mode === "jump") return;
+      /* 飼料碗是基本配備永遠擺著，直接走去預設碗位吃 */
+      goUseKind("eat");
+    },
     petSleep: () => {
       if (busy || C.mode === "jump") return;
       goUseKind("bed");
@@ -16812,7 +16826,8 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         }
       } else {
         if (C.use) C.yaw = lerpAngle(C.yaw, C.use.face, clamp(dt * 5, 0, 1));
-        const dur = C.use && C.use.kind === "bed" ? 7 : 5;
+        const dur = C.use && C.use.kind === "bed" ? 7
+          : C.use && C.use.kind === "eat" ? 6.5 : 5;
         if (C.useT > dur && !busy) endUse();
       }
     } else if (C.mode === "bow") {
@@ -17206,9 +17221,16 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     if (C.mode === "use" && C.use) {
       switch (C.use.kind) {
         case "drink":
-        case "eat":
           headPitchT = 0.62 + Math.sin(t * 5) * 0.07;
           break;
+        case "eat": {
+          /* 一口一口吃：低頭咬一口（dip），抬一點起來咀嚼（chew 小抖） */
+          const dip = Math.pow(Math.max(0, Math.sin(C.useT * 4.4)), 1.5);
+          const chew = Math.sin(C.useT * 13) * 0.035 * (1 - dip);
+          headPitchT = 0.4 + dip * 0.36 + chew;
+          happyT = 0.6;
+          break;
+        }
         case "treeScratch":
           stretchT = 1;
           pawT = 0.9 + Math.sin(t * 10) * 0.35;
@@ -17333,7 +17355,9 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       Math.sin(C.gait * 2) * 0.03 * petMoving;
     petHead.rotation.z =
       (C.mode === "sit" ? Math.sin(t * 0.5) * 0.09 : 0) -
-      C.rollAmt * 0.6 + Math.cos(t * 17) * 0.2 * C.shakeAmt;
+      C.rollAmt * 0.6 + Math.cos(t * 17) * 0.2 * C.shakeAmt +
+      (C.mode === "use" && C.use && C.use.kind === "eat"
+        ? Math.sin(C.useT * 13) * 0.055 : 0); /* 咀嚼時頭左右小晃 */
     // 耳朵抖（兔子耳朵跟著跳動晃）
     C.earT -= dt;
     if (C.earT <= 0) {
@@ -17388,6 +17412,13 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     const ripple = drinking ? 1 + Math.sin(t * 9) * 0.07 : 1;
     waterSurface.scale.x = 0.36 * bowlS * ripple;
     waterSurface.scale.z = 0.36 * bowlS * ripple;
+    const eating = C.mode === "use" && C.use && C.use.kind === "eat";
+    const foodLeft = eating ? Math.max(0.3, 1 - (C.useT / 6.5) * 0.7) : 1;
+    kibble.forEach((k) => {
+      k.m.scale.y = lerp(k.m.scale.y, k.h * foodLeft,
+        clamp(dt * (eating ? 2.2 : 1.4), 0, 1));
+      k.m.position.y = k.y - (k.h - k.m.scale.y) / 2;
+    });
     if (fountainStream)
       fountainStream.scale.y = 0.3 * (1 + Math.sin(t * 7) * 0.12);
     if (yarnToy && C.mode === "use" && C.use && C.use.kind === "play") {
@@ -18435,7 +18466,7 @@ var house3d = { open:false, look:null, sig:"", scene:null, renderer:null,
 function houseEmoji(text){
   var t = String(text || "");
   if (/喝水|水碗|飲水/.test(t)) return "💧😋";
-  if (/零食|飼料|吃|肚子|嚼|骨頭|啃/.test(t)) return "😋🍪";
+  if (/零食|飼料|吃|肚子|嚼|骨頭|啃/.test(t)) return "🍽️😋";
   if (/睡|哈欠|窩|午覺|躺/.test(t)) return "💤";
   if (/賽道|障礙|跳欄|繞桿|翹翹板|字架|跳圈|終點|冠軍/.test(t)) return "🏁🐶";
   if (/丟球機|發球|漏斗/.test(t)) return "🎾🚀";
@@ -18512,6 +18543,7 @@ function syncHouseLook(){
   $("house-act-petwalk").setAttribute("aria-label", petName + "散步");
   $("house-act-crouch").setAttribute("aria-label", "蹲下摸摸" + petName);
   $("house-act-drink").setAttribute("aria-label", petName + "喝水");
+  $("house-act-eat").setAttribute("aria-label", petName + "吃飼料");
   $("house-act-toy").setAttribute("aria-label", "跟" + petName + "玩玩具");
   $("house-act-petsleep").setAttribute("aria-label", petName + "回睡床睡覺");
   /* 賽道/發球按鈕：狗＋已擺（或試看中）才出現 */
@@ -18585,6 +18617,7 @@ $("house-act-crouch").addEventListener("click", function(){ var a=houseApi(); if
 $("house-act-together").addEventListener("click", function(){ var a=houseApi(); if(a) a.together(); });
 $("house-act-cam").addEventListener("click", function(){ var a=houseApi(); if(a) a.resetView(); });
 $("house-act-drink").addEventListener("click", function(){ var a=houseApi(); if(a) a.petDrink(); });
+$("house-act-eat").addEventListener("click", function(){ var a=houseApi(); if(a && a.petEat) a.petEat(); });
 $("house-act-toy").addEventListener("click", function(){ var a=houseApi(); if(a) a.petPlay(); });
 $("house-act-course").addEventListener("click", function(){ var a=houseApi(); if(a && a.petAgility) a.petAgility(); });
 $("house-act-launcher").addEventListener("click", function(){ var a=houseApi(); if(a && a.petLauncher) a.petLauncher(); });
