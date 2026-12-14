@@ -626,7 +626,7 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
 #lobby-stage{position:absolute;inset:0}
 #lobby-stage canvas{display:block}
 /* 月目標入口：跟今日任務同一列（場景右側直向堆疊，見 .side-col），
-   深藍夜空＋金月亮，跟捲軸任務區分。左側是信箱卡。
+   深藍夜空＋金月亮，跟捲軸任務區分。左側是信箱小圓鈕。
    環景/縮放/正面鈕已移除，視角自己拖拉。 */
 .month-entry{position:relative;z-index:5;
   width:66px;padding:10px 4px 8px;border-radius:20px;border:3px solid rgba(255,211,77,.9);
@@ -1123,31 +1123,32 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 .task-claim[disabled]{background:#f3e9d4;color:#a68d64;box-shadow:none}
 .task-note{margin:13px 2px 0;font-size:13px;line-height:1.65;color:#8a6a45;font-weight:600}
 
-/* 信箱：場景左側直向卡（原月目標位置），跟月目標卡同尺寸同風格，
-   紅色郵筒配色＋白信封金封蠟，未領紅點數字，有信時呼吸光暈。
+/* 信箱：場景左側邊緣小圓鈕（原月目標位置），半透明毛玻璃透出房子，
+   只放信封圖示＋未領紅點數字，不用大字卡擋背景；有信時輕微呼吸光暈。
    結算/活動金幣先寄信箱，長輩點開一鍵領取；後端還沒回 mailbox
    欄位時當空信箱，不影響其他功能。 */
 #view-home .hero{display:flex;align-items:center;gap:10px}
 .hero-text{flex:1;min-width:0}
-.mail-entry{position:absolute;left:10px;top:44%;transform:translateY(-50%);z-index:5;
-  width:66px;padding:11px 4px 9px;border-radius:20px;
-  border:3px solid rgba(255,255,255,.95);
-  background:linear-gradient(165deg,#f2704d,#d63c2f);color:#fff7e8;
-  font-size:15px;font-weight:900;line-height:1.25;white-space:nowrap;
-  display:flex;flex-direction:column;align-items:center;gap:4px;
-  box-shadow:0 10px 24px rgba(160,50,30,.42),inset 0 -4px 0 rgba(140,30,20,.45);
+.mail-entry{position:absolute;left:7px;top:44%;transform:translateY(-50%);z-index:5;
+  width:52px;height:52px;padding:0;border-radius:50%;
+  border:2px solid rgba(255,255,255,.78);
+  background:rgba(255,250,238,.52);
+  backdrop-filter:blur(7px) saturate(1.25);-webkit-backdrop-filter:blur(7px) saturate(1.25);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 16px rgba(90,60,20,.20),inset 0 1px 0 rgba(255,255,255,.55);
   touch-action:manipulation;transition:transform .1s}
-.mail-entry:active{transform:translateY(-50%) scale(.94)}
-.mail-entry svg{width:34px;height:34px;flex:none;
-  filter:drop-shadow(0 2px 3px rgba(120,25,15,.35))}
-.mail-entry .mail-badge{position:absolute;top:-9px;right:-8px;min-width:26px;height:26px;
-  padding:0 6px;border-radius:999px;background:#e5484d;color:#fff;font-size:14.5px;font-weight:900;
-  display:none;align-items:center;justify-content:center;border:2.5px solid #fff;
+.mail-entry:active{transform:translateY(-50%) scale(.93)}
+.mail-entry svg{width:28px;height:28px;flex:none;
+  filter:drop-shadow(0 1px 2px rgba(120,25,15,.30))}
+.mail-entry .mail-badge{position:absolute;top:-5px;right:-5px;min-width:23px;height:23px;
+  padding:0 5px;border-radius:999px;background:#e5484d;color:#fff;font-size:13px;font-weight:900;
+  display:none;align-items:center;justify-content:center;border:2px solid #fff;
   box-shadow:0 4px 10px rgba(180,40,40,.5);font-variant-numeric:tabular-nums}
+.mail-entry.has-mail{background:rgba(255,240,205,.72)}
 .mail-entry.has-mail .mail-badge{display:flex}
-.mail-entry.has-mail{animation:mailPulse 1.6s ease-in-out infinite}
-@keyframes mailPulse{0%,100%{box-shadow:0 10px 24px rgba(160,50,30,.42),0 0 0 0 rgba(255,150,90,.65),inset 0 -4px 0 rgba(140,30,20,.45)}
-  50%{box-shadow:0 10px 24px rgba(160,50,30,.42),0 0 0 11px rgba(255,150,90,0),inset 0 -4px 0 rgba(140,30,20,.45)}}
+.mail-entry.has-mail{animation:mailPulse 1.8s ease-in-out infinite}
+@keyframes mailPulse{0%,100%{box-shadow:0 6px 16px rgba(90,60,20,.20),0 0 0 0 rgba(255,120,70,.55),inset 0 1px 0 rgba(255,255,255,.55)}
+  50%{box-shadow:0 6px 16px rgba(90,60,20,.20),0 0 0 9px rgba(255,120,70,0),inset 0 1px 0 rgba(255,255,255,.55)}}
 @media (prefers-reduced-motion:reduce){.mail-entry.has-mail{animation:none}}
 #mail-modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
   padding:18px;background:rgba(4,14,19,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -1522,8 +1523,7 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
       </div>
       <button class="mail-entry" id="mail-entry" type="button"
         aria-label="信箱，點開看獎勵金幣">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="#fff7e8"/><path d="m3.5 7 8.5 6 8.5-6" fill="none" stroke="#d63c2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="2.6" fill="#ffd34d" stroke="#d9930d" stroke-width="1.1"/></svg>
-        信箱
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="rgba(255,255,255,.88)" stroke="#d63c2f" stroke-width="1.6"/><path d="m3.5 7 8.5 6 8.5-6" fill="none" stroke="#d63c2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="2.6" fill="#ffd34d" stroke="#d9930d" stroke-width="1.1"/></svg>
         <span class="mail-badge" id="mail-badge">0</span>
       </button>
       <div class="side-col">
