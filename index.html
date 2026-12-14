@@ -832,7 +832,7 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 
 /* ===== 排行榜：頒獎台＋名次列 ===== */
 .lb-head h3{font-size:20px}
-.podium{margin-top:14px;border-radius:24px;padding:22px 10px 0;overflow:hidden;
+.podium{margin-top:14px;border-radius:24px;padding:50px 10px 0;overflow:hidden;
   background:linear-gradient(180deg,#bfe9f7 0%,#e6f7ee 62%,#fdf3d8 100%);
   border:2px solid rgba(255,255,255,.95);box-shadow:inset 0 -18px 30px rgba(120,190,90,.25)}
 .podium-in{display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:6px;align-items:end;max-width:480px;margin:0 auto}
@@ -885,9 +885,15 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
   font-size:16px;font-weight:900;background:#fff;border:2px solid rgba(255,255,255,.9);
   box-shadow:0 4px 10px rgba(90,60,20,.25)}
 .pod-fig .rk.r1{background:#ffd34d}.pod-fig .rk.r2{background:#dfe7ec}.pod-fig .rk.r3{background:#f0b183}
-.pod-fig .crown{position:absolute;top:-9px;left:38%;transform:translateX(-50%) rotate(-9deg);
-  width:38px;height:38px;color:#ffb84d;z-index:3;
-  filter:drop-shadow(0 3px 5px rgba(200,120,20,.45))}
+.pod-fig .crown{position:absolute;top:-42px;left:38%;transform:translateX(-50%) rotate(-9deg);
+  width:38px;height:38px;color:#ffb84d;z-index:3;pointer-events:none;
+  filter:drop-shadow(0 3px 5px rgba(200,120,20,.45));
+  animation:crownFloat 2.6s ease-in-out infinite}
+.pod.pod2 .pod-fig .crown{animation-delay:.35s}
+.pod.pod3 .pod-fig .crown{animation-delay:.7s}
+/* 與角色 podFloat 同週期同延遲一起浮，頭頂空隙不變、不遮臉 */
+@keyframes crownFloat{0%,100%{transform:translate(-50%,0) rotate(-9deg)}
+  50%{transform:translate(-50%,-5px) rotate(-5deg)}}
 .pod-fig .spark{position:absolute;z-index:2;pointer-events:none;font-size:15px;line-height:1;
   color:#ffb84d;text-shadow:0 0 7px rgba(255,184,77,.9);
   animation:podSpark 1.9s ease-in-out infinite}
@@ -899,7 +905,7 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 @keyframes podSpark{0%,100%{opacity:.15;transform:scale(.6) rotate(0deg)}
   50%{opacity:1;transform:scale(1.18) rotate(22deg)}}
 @media (prefers-reduced-motion:reduce){
-  .pod-fig canvas,.pod-shadow,.pod-fig .spark{animation:none}
+  .pod-fig canvas,.pod-shadow,.pod-fig .spark,.pod-fig .crown{animation:none}
   .pod-fig .spark{opacity:.85}
 }
 .rows{margin-top:6px}
@@ -1227,14 +1233,15 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
 .start-btn{width:min(46vw,27dvh,196px);aspect-ratio:1}
 .start-btn .big{font-size:clamp(26px,8.5vw,34px)}
 /* 排行榜頒獎台：角色圖 5:6 不拉伸，字體/台高跟著螢幕縮 */
-.podium{padding:clamp(16px,5vw,22px) clamp(6px,2.6vw,10px) 0}
+.podium{padding:clamp(44px,12vw,50px) clamp(6px,2.6vw,10px) 0}
 .podium-in{gap:clamp(4px,1.6vw,6px)}
 .pod-fig{width:min(100%,clamp(92px,29vw,116px));aspect-ratio:5/6}
 .pod.pod1 .pod-fig{width:min(100%,clamp(108px,35vw,140px))}
 .pod-fig canvas{width:100%;height:auto;aspect-ratio:5/6}
 .pod-fig .rk{width:clamp(28px,8.2vw,32px);height:auto;aspect-ratio:1;
   font-size:clamp(14px,4.2vw,16px)}
-.pod-fig .crown{width:clamp(32px,9.5vw,38px);height:auto;aspect-ratio:1}
+.pod-fig .crown{width:clamp(32px,9.5vw,38px);height:auto;aspect-ratio:1;
+  top:calc(clamp(32px,9.5vw,38px) * -1 - 4px)}
 .pod .pname{font-size:clamp(15px,4.4vw,17px)}
 .pod.pod1 .pname{font-size:clamp(17px,5.2vw,20px)}
 .pod .ppts{font-size:clamp(18px,5.6vw,21px)}
