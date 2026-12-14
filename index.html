@@ -1387,11 +1387,11 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
     <div class="top"><div class="page-head"><span class="page-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg></span><div><h1>排行榜</h1><p class="page-sub">步數越多，名次越前面</p></div></div>
       <button class="refresh" id="lb-refresh">重新整理</button></div>
     <div class="seg" role="tablist" aria-label="排行榜範圍">
-      <button id="seg-week" class="on">本週（近 7 天）</button>
-      <button id="seg-today">今日</button>
+      <button id="seg-today" class="on">今日</button>
+      <button id="seg-week">本週（近 7 天）</button>
     </div>
     <div class="card">
-      <div class="lb-head"><h3 id="lb-title">本週總榜</h3><span class="pill" id="lb-range"></span></div>
+      <div class="lb-head"><h3 id="lb-title">今日榜</h3><span class="pill" id="lb-range"></span></div>
       <div class="rows" id="lb-rows"><div class="empty">載入中…</div></div>
     </div>
     <div class="card">
@@ -7079,7 +7079,7 @@ function refreshWeekLeader(){
   }).catch(function(){ /* 讀不到先維持現況，不擋其他功能 */ })
     .then(function(){ weekLeaderFetching = false; });
 }
-var lbRange = "week";
+var lbRange = "today";
 function setRange(r){
   lbRange = r;
   $("seg-week").classList.toggle("on", r === "week");
