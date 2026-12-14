@@ -1,6 +1,6 @@
 // POST Authorization: Bearer <upload_token>
 // body { date: "YYYY-MM-DD", steps, walk_km, cycle_km, source }
-// 伺服器端驗證上限、算公平積分、以 (player, date) 去重覆寫
+// 伺服器端驗證上限、算有效步數、以 (player, date) 去重覆寫
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const cors = {
@@ -39,9 +39,8 @@ Deno.serve(async (req) => {
   const cycleKm = clamp(body.cycle_km, 0, 200);
   const source = ["gps", "shortcut", "health_export", "manual"].includes(body.source) ? body.source : "shortcut";
 
-  // 公平積分：不比卡路里。走路 1km=10 分、騎車 1km=4 分、步數每 1000=2 分（上限 20）
-  // gps 實測全分，shortcut/health/manual 七折
-  const raw = walkKm * 10 + cycleKm * 4 + Math.min(20, (steps / 1000) * 2);
+  // 取消計分，直接比步數：points 欄位存「有效步數」。
+  // 捷徑自動上傳全額；手動填的步數打七折。距離/騎車不列入排名。
   const points = Math.round(steps * (source === "manual" ? 0.7 : 1));
 
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);

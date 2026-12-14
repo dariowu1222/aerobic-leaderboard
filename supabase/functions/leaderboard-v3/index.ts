@@ -1,5 +1,6 @@
 // v2：同基本版 + 每人裝備的頭像框/稱號牌；開榜先結算金幣（冪等）
-// GET ?range=week|today -> 排行榜（暱稱/積分/距離/連續天數/框/稱號）
+// GET ?range=week|today -> 排行榜（暱稱/有效步數/距離/活躍天數/框/稱號/造型）
+// 取消計分直接比步數：points = 有效步數（捷徑全額、手動七折），依它排名。
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const cors = {
@@ -42,6 +43,6 @@ Deno.serve(async (req) => {
   const rows = [...byPlayer.values()]
     .map((r) => ({ nickname: r.nickname, frame: r.frame, title: r.title, pixel: r.pixel, points: r.points, steps: r.steps,
       walk_km: Math.round(r.walk_km * 10) / 10, cycle_km: Math.round(r.cycle_km * 10) / 10, active_days: r.dates.size }))
-    .sort((a, b) => b.steps - a.steps);
+    .sort((a, b) => b.points - a.points || b.steps - a.steps);
   return json({ range, from, to: today, rows });
 });
