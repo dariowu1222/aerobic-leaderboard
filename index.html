@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.14-6 -->
+<!-- app-version: 2026.12.14-7 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -344,12 +344,24 @@ a.qa{text-decoration:none}
 .house-top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;
   gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;pointer-events:none}
 .house-top>*{pointer-events:auto}
+.sound-toggle{display:inline-flex;align-items:center;gap:6px;flex:none;
+  background:rgba(20,16,12,.72);color:#fff7e8;font-weight:900;font-size:14.5px;
+  border-radius:999px;padding:12px 14px;min-height:48px;white-space:nowrap;
+  box-shadow:0 6px 18px rgba(60,40,20,.28);transition:transform .1s}
+.sound-toggle:active{transform:scale(.94)}
+.sound-toggle svg{width:21px;height:21px;flex:none}
+.sound-toggle .snd-off{display:none}
+.sound-toggle.off{background:rgba(255,248,238,.88);color:#8a6a4a}
+.sound-toggle.off .snd-on{display:none}
+.sound-toggle.off .snd-off{display:block}
+#lobby-sound{position:absolute;left:10px;top:10px;z-index:5}
 .house-back{background:rgba(20,16,12,.72);color:#fff7e8;font-weight:900;font-size:15.5px;
   border-radius:999px;padding:12px 15px;min-height:48px;white-space:nowrap;flex:none}
 .house-title{background:rgba(255,248,238,.88);color:#4a3220;font-weight:900;font-size:14.5px;
   border-radius:999px;padding:11px 14px;min-height:48px;display:flex;align-items:center;gap:7px;
   min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .house-title span{color:#8a5a33;font-size:12.5px;font-weight:700}
+@media (max-width:520px){.house-title span{display:none}}
 #house-bubble{font-size:26px;position:absolute;top:calc(128px + env(safe-area-inset-top,0px));left:50%;
   transform:translate(-50%,-6px);z-index:5;background:rgba(255,255,255,.94);color:#4a3220;
   font-weight:700;line-height:1.3;border-radius:18px;padding:8px 16px;
@@ -366,7 +378,11 @@ a.qa{text-decoration:none}
 #house-controls{position:absolute;inset:0;z-index:5;display:none;pointer-events:none}
 #house-controls.on{display:block}
 .house-rail{position:absolute;top:50%;transform:translateY(-50%);display:flex;
-  flex-direction:column;gap:10px;pointer-events:none}
+  flex-direction:column;gap:10px;pointer-events:none;
+  max-height:calc(100dvh - 150px);overflow-y:auto;scrollbar-width:none;
+  padding:2px}
+.house-rail::-webkit-scrollbar{display:none}
+.house-rail button[hidden]{display:none}
 .house-rail.left{left:10px}.house-rail.right{right:10px}
 .house-rail button{pointer-events:auto;width:60px;min-height:66px;border-radius:20px;
   background:rgba(255,248,238,.82);backdrop-filter:blur(10px) saturate(1.3);
@@ -1426,6 +1442,8 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
       <div class="lobby-scene" id="lobby-scene" tabindex="0"
         aria-label="我的小屋外觀，左右拖拉看 360 度環景，雙指縮放；進屋請按下面的我的小屋按鈕">
         <div id="lobby-stage"></div>
+        <button class="sound-toggle" id="lobby-sound" type="button"
+          aria-pressed="true" aria-label="房屋聲音開關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" fill="currentColor" stroke="none"/><path class="snd-on" d="M14.5 9.5a3.6 3.6 0 0 1 0 5"/><path class="snd-on" d="M17 7a7 7 0 0 1 0 10"/><path class="snd-off" d="m15 9.5 5 5M20 9.5l-5 5"/></svg><span>聲音</span></button>
         <div class="scene-steps" aria-label="今日步數">
           <span class="lab">今日步數</span>
           <span class="num" id="scene-steps">--</span><span class="unit">步</span>
@@ -1736,7 +1754,7 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.14-6</p>
+    <p class="app-ver">版本 2026.12.14-7</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -1751,6 +1769,8 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
   <div id="house-stage"></div>
   <div id="house-fallback">3D 小屋載入失敗，請檢查網路後重新整理再試。</div>
   <div class="house-top">
+    <button class="sound-toggle" id="house-sound" type="button"
+      aria-pressed="true" aria-label="房屋聲音開關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" fill="currentColor" stroke="none"/><path class="snd-on" d="M14.5 9.5a3.6 3.6 0 0 1 0 5"/><path class="snd-on" d="M17 7a7 7 0 0 1 0 10"/><path class="snd-off" d="m15 9.5 5 5M20 9.5l-5 5"/></svg><span>聲音</span></button>
     <button class="house-back" id="house-close" type="button">← 返回</button>
     <div class="house-title">我的小屋 <span id="house-look-name"></span></div>
     <button id="house-toggle" type="button" aria-expanded="true">▲ 收起</button>
@@ -1774,6 +1794,14 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
       <button id="house-act-toy" type="button" aria-label="跟寵物玩玩具">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="13.5" r="6.5"/><path d="M5.5 9.5c3 2.6 7 3.4 10.5 2M4.6 14.5c3.6 1.8 8 1.6 11.4-.6M8 7.6c-.6 4 .4 8.2 2.8 11.4M16.8 18.8c1.8.8 3.4.6 4.7-.6"/></svg>
         <span>玩耍</span></button>
+      <button id="house-act-course" type="button" hidden
+        aria-label="狗狗跑障礙賽道">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h13l-2.5 4L18 12H5" fill="currentColor" stroke="none" opacity=".85"/><path d="M5 4h13l-2.5 4L18 12H5"/></svg>
+        <span>賽道</span></button>
+      <button id="house-act-launcher" type="button" hidden
+        aria-label="狗狗玩自動丟球機">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 17.5 12 10"/><circle cx="15.5" cy="6.5" r="3.2"/><path d="M3 21h7l-1.5-4h-4Z" fill="currentColor" stroke="none" opacity=".85"/></svg>
+        <span>發球</span></button>
       <button id="house-act-petsleep" type="button" aria-label="寵物回睡床睡覺">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 15.2A8.6 8.6 0 1 1 8.8 3.6a7 7 0 1 0 11.6 11.6Z"/></svg>
         <span>睡窩</span></button>
@@ -6792,6 +6820,7 @@ function goto(tab){
     if (tab === "me") { var mf = $("me-cred-fold"); if (mf) mf.open = false; }
   }
   window.scrollTo(0,0);
+  if (typeof houseSoundSync === "function") houseSoundSync();
 }
 document.querySelectorAll(".tab").forEach(function(b){
   b.addEventListener("click", function(){ goto(b.getAttribute("data-tab")); });
@@ -8454,7 +8483,8 @@ function pxSanitizeLook(forceEmpty){
    小屋基本配備免費就有：水碗＋飼料碗、一種玩具（貓毛線球／狗網球）、
    貓狗不同的睡床、人的床。商店賣的是進階家具玩具：貓跳台小/中/大/豪華
    （貓專屬，狗不建）、狗的彈力球/甩繩/大骨頭、貓的大毛線球/隧道、
-   飲水機（貓狗都能用）。未買只能在小屋試看（furnPreview），買了才真的
+   飲水機（貓狗都能用）、狗的障礙賽道小/中/大/豪華＋自動丟球機
+   （狗專屬，貓不建）。未買只能在小屋試看（furnPreview），買了才真的
    擺進小屋；已擁有可隨時擺出來/收起來，跳台同時只擺一座。
    購買走後端 shop_items（kind=furniture，furniture-v6.sql 上架）。 */
 var FURN_ITEMS = [
@@ -8477,7 +8507,17 @@ var FURN_ITEMS = [
   { key:"furn_dog_bone", name:"大骨頭", price:200, sp:"dog",
     desc:"趴著慢慢啃，啃得津津有味。" },
   { key:"furn_water_fountain", name:"飲水機", price:500, sp:"all",
-    desc:"活水一直流，貓狗都愛在這裡小口小口喝水。" }
+    desc:"活水一直流，貓狗都愛在這裡小口小口喝水。" },
+  { key:"furn_dog_course_s", name:"小型賽道", price:300, sp:"dog",
+    desc:"跳欄＋3 支繞桿，入門款，狗自己跑完全程。" },
+  { key:"furn_dog_course_m", name:"中型賽道", price:600, sp:"dog",
+    desc:"跳欄＋4 支繞桿＋翹翹板，板子會翻面。" },
+  { key:"furn_dog_course_l", name:"大型賽道", price:1000, sp:"dog",
+    desc:"U 型雙道：跳欄＋繞桿＋翹翹板＋跳圈＋A字架。" },
+  { key:"furn_dog_course_lux", name:"豪華賽道", price:1800, sp:"dog",
+    desc:"U 型雙道全障礙＋金拱門＋彩旗＋獎盃台＋紅毯。" },
+  { key:"furn_dog_launcher", name:"自動丟球機", price:800, sp:"dog",
+    desc:"機器自己拋球，狗追球叼回放進漏斗，再拋下一球。" }
 ];
 var FURN_SP = { cat:"貓專屬", dog:"狗專屬", all:"貓狗都能用" };
 var LS_FURN = "aerobic_furn_placed_v1";
@@ -8488,13 +8528,15 @@ function furnItem(key){
   return null;
 }
 function furnIsTree(key){ return !!key && key.indexOf("furn_cat_tree") === 0; }
+function furnIsCourse(key){ return !!key && key.indexOf("furn_dog_course") === 0; }
 function furnOwned(key){ return shopData().owned.indexOf(key) >= 0; }
 function furnPlacedState(){
-  var st = { tree:null, items:{} };
+  var st = { tree:null, course:null, items:{} };
   try {
     var saved = JSON.parse(localStorage.getItem(LS_FURN) || "null");
     if (saved) {
       if (furnIsTree(saved.tree)) st.tree = saved.tree;
+      if (furnIsCourse(saved.course)) st.course = saved.course;
       if (saved.items) st.items = saved.items;
     }
   } catch(e) {}
@@ -8505,12 +8547,16 @@ function furnSavePlaced(st){
 }
 function furnIsPlaced(key){
   var st = furnPlacedState();
-  return furnIsTree(key) ? st.tree === key : !!st.items[key];
+  if (furnIsTree(key)) return st.tree === key;
+  if (furnIsCourse(key)) return st.course === key;
+  return !!st.items[key];
 }
-/* 擺出來/收起來：跳台互斥（擺新的自動收舊的），其他各自開關 */
+/* 擺出來/收起來：跳台、賽道各自互斥（擺新的自動收舊的），其他各自開關 */
 function furnSetPlaced(key, on){
   var st = furnPlacedState();
   if (furnIsTree(key)) st.tree = on ? key : (st.tree === key ? null : st.tree);
+  else if (furnIsCourse(key))
+    st.course = on ? key : (st.course === key ? null : st.course);
   else st.items[key] = !!on;
   furnSavePlaced(st);
 }
@@ -8518,17 +8564,20 @@ function furnSetPlaced(key, on){
    未擁有的付費家具只有試看時才出現，離開小屋就收掉。 */
 function furnHouseState(){
   var st = furnPlacedState();
-  var out = { tree:null, yarn:false, tunnel:false, ball:false,
-              rope:false, bone:false, fountain:false };
+  var out = { tree:null, course:null, yarn:false, tunnel:false, ball:false,
+              rope:false, bone:false, fountain:false, launcher:false };
   if (st.tree && furnOwned(st.tree)) out.tree = st.tree;
+  if (st.course && furnOwned(st.course)) out.course = st.course;
   var map = { furn_cat_yarn:"yarn", furn_cat_tunnel:"tunnel",
               furn_dog_ball:"ball", furn_dog_rope:"rope",
-              furn_dog_bone:"bone", furn_water_fountain:"fountain" };
+              furn_dog_bone:"bone", furn_water_fountain:"fountain",
+              furn_dog_launcher:"launcher" };
   Object.keys(map).forEach(function(k){
     if (st.items[k] && furnOwned(k)) out[map[k]] = true;
   });
   if (furnPreview) {
     if (furnIsTree(furnPreview)) out.tree = furnPreview;
+    else if (furnIsCourse(furnPreview)) out.course = furnPreview;
     else if (map[furnPreview]) out[map[furnPreview]] = true;
   }
   return out;
@@ -8590,6 +8639,8 @@ function renderFurnCatalog(){
     { id:"tree", title:"貓跳台", keys:["furn_cat_tree_s","furn_cat_tree_m","furn_cat_tree_l","furn_cat_tree_lux"] },
     { id:"cattoy", title:"貓玩具", keys:["furn_cat_yarn","furn_cat_tunnel"] },
     { id:"dogtoy", title:"狗玩具", keys:["furn_dog_ball","furn_dog_rope","furn_dog_bone"] },
+    { id:"course", title:"狗賽道", keys:["furn_dog_course_s","furn_dog_course_m",
+      "furn_dog_course_l","furn_dog_course_lux","furn_dog_launcher"] },
     { id:"shared", title:"共用家具", keys:["furn_water_fountain"] }
   ];
   var active = groups.filter(function(g){ return g.id === shopSub.furn; })[0] || groups[0];
@@ -10788,378 +10839,334 @@ function pxBuildHouseExterior(house, h, night) {
 }
 
 function pxBuildHouseInteriorDecor(house, h, room) {
-    const { box, pixelTex } = h;
-    const obstacles = [];
-    const id = house.id;
-    if (id === "basic")
-        return obstacles;
-    const glowBox = (parent, w, hh, d, color, x, y, z) => {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(color) }));
-        m.scale.set(w, hh, d);
-        m.position.set(x, y, z);
-        parent.add(m);
-        return m;
-    };
-    // 中央茶几（各房屋不同款，放在地毯中央；城堡除外，中央留空不擋路，
-    // 王座改靠後牆，見下方城堡段）
-    const table = new THREE.Group();
-    table.position.set(0.1, 0, 0.75);
-    if (id !== "castle")
-        room.add(table);
-    if (id === "cabin") {
-        box(table, 1.15, 0.14, 0.7, "#8a5f36", 0, 0.42, 0);
-        box(table, 0.95, 0.1, 0.55, "#a97a4b", 0, 0.52, 0);
-        for (const [lx, lz] of [[-0.45, -0.24], [0.45, -0.24], [-0.45, 0.24], [0.45, 0.24]])
-            box(table, 0.16, 0.42, 0.16, "#6e4a2c", lx, 0.21, lz);
-        box(table, 0.3, 0.09, 0.24, "#c95d5d", -0.22, 0.62, 0.05);
-        box(table, 0.16, 0.16, 0.16, "#f6e3d3", 0.28, 0.65, -0.08);
-        glowBox(table, 0.1, 0.12, 0.1, "#ffd98a", 0.05, 0.66, 0.14);
-    }
-    else if (id === "stone") {
-        box(table, 0.85, 0.62, 0.85, "#7a5c3e", 0, 0.31, 0);
-        box(table, 0.95, 0.12, 0.95, "#5a4632", 0, 0.68, 0);
-        box(table, 0.9, 0.09, 0.9, "#3a3a42", 0, 0.16, 0);
-        box(table, 0.9, 0.09, 0.9, "#3a3a42", 0, 0.5, 0);
-        box(table, 0.26, 0.2, 0.26, "#8a3b4a", -0.15, 0.84, 0.08);
-        glowBox(table, 0.12, 0.2, 0.12, "#ffd98a", 0.22, 0.84, -0.1);
-    }
-    else if (id === "castle") {
-        // 城堡中央不放桌：地毯走道保持寬敞，人物寵物走過去不會穿模。
-    }
-    else {
-        box(table, 1.3, 0.09, 0.72, "#ffffff", 0, 0.4, 0);
-        box(table, 1.1, 0.36, 0.55, "#d8dee6", 0, 0.18, 0);
-        box(table, 0.32, 0.07, 0.24, "#3a3a42", -0.28, 0.48, 0.04);
-        box(table, 0.2, 0.26, 0.2, "#5da85f", 0.32, 0.58, -0.08);
-        box(table, 0.26, 0.14, 0.26, "#e8ecf0", 0.32, 0.5, -0.08);
-    }
-    if (id !== "castle")
-        obstacles.push({ x: 0.1, z: 0.75, r: 0.62 });
-    // 沙發上方牆面裝飾（後牆 x=1.75）
-    if (id === "cabin") {
-        // 花圈＋鹿角感木牌
-        for (const [ox, oy] of [[-0.28, 0.16], [0, 0.32], [0.28, 0.16], [-0.34, -0.12], [0.34, -0.12], [-0.16, -0.34], [0.16, -0.34]])
-            box(room, 0.24, 0.24, 0.1, "#3e7a4a", 1.75 + ox, 2.75 + oy, -3.02);
-        box(room, 0.13, 0.13, 0.11, "#c93a3a", 1.48, 2.92, -3.0);
-        box(room, 0.13, 0.13, 0.11, "#f2c94c", 2.02, 2.62, -3.0);
-        box(room, 0.2, 0.15, 0.1, "#e2728a", 1.75, 2.34, -3.0);
-    }
-    else if (id === "stone") {
-        // 掛毯
-        box(room, 1.5, 1.05, 0.07, "#8a3b4a", 1.75, 2.7, -3.04);
-        box(room, 1.3, 0.85, 0.08, "#a84a5e", 1.75, 2.7, -3.03);
-        box(room, 0.5, 0.5, 0.09, "#f2c94c", 1.75, 2.7, -3.02);
-        box(room, 0.28, 0.28, 0.1, "#8a3b4a", 1.75, 2.7, -3.01);
-        box(room, 1.7, 0.09, 0.09, "#5a4632", 1.75, 3.28, -3.02);
-    }
-    else if (id === "castle") {
-        // 雙旗幟（橫桿＋金邊＋盾紋＋燕尾流蘇，比原本厚一截）
-        for (const bx of [1.12, 2.38]) {
-            const col = bx < 1.75 ? "#a02c3a" : "#6a3a7a";
-            box(room, 0.92, 0.09, 0.09, "#5a4632", bx, 3.3, -3.0);
-            glowBox(room, 0.13, 0.13, 0.13, "#f2c94c", bx - 0.5, 3.3, -3.0);
-            glowBox(room, 0.13, 0.13, 0.13, "#f2c94c", bx + 0.5, 3.3, -3.0);
-            box(room, 0.74, 1.5, 0.08, col, bx, 2.5, -3.03);
-            box(room, 0.74, 0.15, 0.09, "#c9971c", bx, 3.18, -3.02);
-            box(room, 0.1, 1.5, 0.09, "#c9971c", bx - 0.34, 2.5, -3.02);
-            box(room, 0.1, 1.5, 0.09, "#c9971c", bx + 0.34, 2.5, -3.02);
-            box(room, 0.42, 0.55, 0.09, "#f2c94c", bx, 2.68, -3.01);
-            box(room, 0.24, 0.36, 0.1, col, bx, 2.7, -3.0);
-            box(room, 0.48, 0.34, 0.08, col, bx, 1.6, -3.03);
-            box(room, 0.15, 0.2, 0.09, "#f2c94c", bx - 0.24, 1.36, -3.02);
-            box(room, 0.15, 0.2, 0.09, "#f2c94c", bx + 0.24, 1.36, -3.02);
-        }
-    }
-    else {
-        // 抽象畫
-        box(room, 1.6, 1.0, 0.07, "#3a3a42", 1.75, 2.72, -3.04);
-        box(room, 1.44, 0.84, 0.08, "#ffffff", 1.75, 2.72, -3.03);
-        box(room, 0.55, 0.55, 0.09, "#e2728a", 1.42, 2.82, -3.02);
-        box(room, 0.42, 0.42, 0.09, "#5da8a0", 2.05, 2.6, -3.02);
-        box(room, 0.3, 0.3, 0.09, "#f2c94c", 1.95, 2.95, -3.02);
-        box(room, 0.7, 0.12, 0.09, "#3a3a42", 1.6, 2.42, -3.02);
-    }
-    if (id === "cabin") {
-        // 天花木樑＋串燈
-        for (const bx of [-2.2, 0, 2.2])
-            box(room, 0.26, 0.24, 6.4, "#7a5638", bx, 3.48, 0);
-        const bulbCols = ["#ffd98a", "#f4a7b9", "#a8dcd2", "#f2c94c"];
-        for (let i = 0; i < 13; i++) {
-            const x = -3.3 + i * 0.55;
-            const sag = Math.sin((i / 12) * Math.PI * 3) * 0.09;
-            box(room, 0.05, 0.14, 0.05, "#5a4632", x, 3.22 + sag, -3.0);
-            glowBox(room, 0.13, 0.16, 0.13, bulbCols[i % bulbCols.length], x, 3.08 + sag, -3.0);
-        }
-        // 壁爐（左牆）
-        const fp = new THREE.Group();
-        fp.position.set(-3.42, 0, 0.75);
-        room.add(fp);
-        box(fp, 0.55, 1.7, 1.5, "#8f8b84", 0, 0.85, 0);
-        box(fp, 0.62, 0.18, 1.66, "#6e4a2c", 0.04, 1.78, 0);
-        box(fp, 0.4, 0.85, 0.95, "#2e2118", 0.16, 0.55, 0);
-        box(fp, 0.3, 0.18, 0.7, "#5a3a26", 0.22, 0.16, 0);
-        glowBox(fp, 0.24, 0.5, 0.55, "#f28c4b", 0.24, 0.48, 0);
-        glowBox(fp, 0.18, 0.36, 0.34, "#ffd94d", 0.26, 0.46, 0);
-        box(fp, 0.5, 0.14, 1.7, "#9c988f", 0.1, 0.07, 0);
-        for (const sz of [-0.45, 0, 0.45]) {
-            box(fp, 0.1, 0.34, 0.2, sz === 0 ? "#5da85f" : "#c93a3a", 0.34, 1.5, sz);
-            box(fp, 0.11, 0.1, 0.22, "#ffffff", 0.34, 1.34, sz);
-        }
-        const fireLight = new THREE.PointLight(0xff9a4d, 5, 4.5, 1.8);
-        fireLight.position.set(-2.9, 0.7, 0.75);
-        room.add(fireLight);
-        obstacles.push({ x: -3.2, z: 0.75, r: 0.75 });
-        // 格紋毯邊（地毯四邊加深色條）
-        box(room, 3.3, 0.06, 0.22, "#8a3b3b", 0.1, 0.03, 2.05).castShadow = false;
-        box(room, 3.3, 0.06, 0.22, "#8a3b3b", 0.1, 0.03, -0.55).castShadow = false;
-    }
-    else if (id === "stone") {
-        // 木樑＋鐵吊燈
-        for (const bx of [-2.2, 0, 2.2])
-            box(room, 0.24, 0.24, 6.4, "#6b4f36", bx, 3.48, 0);
-        box(room, 0.08, 0.55, 0.08, "#3a3a42", 0.1, 3.3, 0.75);
-        for (let i = 0; i < 8; i++) {
-            const a = (i / 8) * Math.PI * 2;
-            const cx = 0.1 + Math.cos(a) * 0.55;
-            const cz = 0.75 + Math.sin(a) * 0.55;
-            box(room, 0.3, 0.09, 0.3, "#3a3a42", cx, 3.02, cz);
-            glowBox(room, 0.11, 0.2, 0.11, "#ffd98a", cx, 3.16, cz);
-        }
-        // 木桶邊桌（左牆）＋陶罐
-        box(room, 0.72, 0.85, 0.72, "#7a5c3e", -3.15, 0.43, 0.75);
-        box(room, 0.78, 0.1, 0.78, "#3a3a42", -3.15, 0.2, 0.75);
-        box(room, 0.78, 0.1, 0.78, "#3a3a42", -3.15, 0.68, 0.75);
-        box(room, 0.34, 0.42, 0.34, "#c96f4a", -3.15, 1.07, 0.75);
-        box(room, 0.24, 0.3, 0.24, "#5da85f", -3.15, 1.42, 0.75);
-        obstacles.push({ x: -3.15, z: 0.75, r: 0.55 });
-        // 拱形窗框加強（後牆窗戶外圈石拱）
-        box(room, 2.3, 0.3, 0.14, "#8f8b84", -1.5, 3.02, -3.0);
-        box(room, 1.7, 0.28, 0.14, "#9c988f", -1.5, 3.3, -3.0);
-    }
-    else if (id === "castle") {
-        // 石牆裙＋凸起牆板（後牆/左牆），牆面不再一片平
-        box(room, 7.4, 1.06, 0.12, "#9d8ab8", 0, 0.56, -3.06);
-        box(room, 0.12, 1.06, 6.4, "#9d8ab8", -3.6, 0.56, 0);
-        for (let i = 0; i < 6; i++) {
-            const px = -3.05 + i * 1.22;
-            box(room, 0.94, 0.78, 0.07, "#8a74a8", px, 0.55, -2.99);
-            box(room, 0.76, 0.6, 0.08, "#a892c4", px, 0.55, -2.98);
-        }
-        for (let i = 0; i < 5; i++) {
-            const pz = -2.5 + i * 1.25;
-            box(room, 0.07, 0.78, 0.98, "#8a74a8", -3.53, 0.55, pz);
-            box(room, 0.08, 0.6, 0.8, "#a892c4", -3.52, 0.55, pz);
-        }
-        // 金色牆腰線（雙道）＋踢腳
-        box(room, 7.4, 0.15, 0.14, "#c9971c", 0, 1.14, -3.04);
-        box(room, 0.14, 0.15, 6.4, "#c9971c", -3.58, 1.14, 0);
-        box(room, 7.4, 0.07, 0.13, "#f2c94c", 0, 1.28, -3.05);
-        box(room, 7.4, 0.18, 0.16, "#6a4a8a", 0, 0.09, -3.03);
-        box(room, 0.16, 0.18, 6.4, "#6a4a8a", -3.57, 0.09, 0);
-        // 壁柱（後牆兩端＋左牆兩支，含柱礎柱頭）
-        for (const px of [-3.38, 3.38]) {
-            box(room, 0.42, 3.6, 0.2, "#b3a0cc", px, 1.8, -3.02);
-            box(room, 0.56, 0.3, 0.26, "#8a74a8", px, 0.15, -3.0);
-            box(room, 0.56, 0.28, 0.26, "#c9971c", px, 3.32, -3.0);
-            box(room, 0.2, 2.6, 0.1, "#c9b8de", px, 1.85, -2.95);
-        }
-        for (const pz of [-2.85, 2.85]) {
-            box(room, 0.2, 3.6, 0.42, "#b3a0cc", -3.56, 1.8, pz);
-            box(room, 0.26, 0.3, 0.56, "#8a74a8", -3.54, 0.15, pz);
-            box(room, 0.26, 0.28, 0.56, "#c9971c", -3.54, 3.32, pz);
-        }
-        // 天花深色樑＋托座＋冠線
-        for (const bx of [-2.3, 0.1, 2.3]) {
-            box(room, 0.26, 0.26, 6.4, "#5f4478", bx, 3.46, 0);
-            box(room, 0.4, 0.32, 0.3, "#6a4a8a", bx, 3.22, -3.0);
-        }
-        box(room, 7.4, 0.2, 0.18, "#6a4a8a", 0, 3.34, -3.04);
-        box(room, 0.18, 0.2, 6.4, "#6a4a8a", -3.58, 3.34, 0);
-        // 窗戶石拱框（後牆窗 x=-1.5，框在窗簾後面露邊）
-        for (const sx of [-1, 1]) {
-            box(room, 0.3, 2.0, 0.14, "#9d8ab8", -1.5 + sx * 1.18, 2.0, -3.04);
-            box(room, 0.42, 0.26, 0.18, "#c9971c", -1.5 + sx * 1.18, 3.02, -3.03);
-            box(room, 0.42, 0.26, 0.18, "#8a74a8", -1.5 + sx * 1.18, 1.02, -3.03);
-        }
-        box(room, 2.7, 0.3, 0.15, "#9d8ab8", -1.5, 3.14, -3.04);
-        box(room, 2.0, 0.26, 0.15, "#b3a0cc", -1.5, 3.4, -3.04);
-        box(room, 0.5, 0.5, 0.16, "#a02c3a", -1.5, 3.22, -3.02);
-        box(room, 0.28, 0.3, 0.17, "#f2c94c", -1.5, 3.22, -3.01);
-        // 左牆壁燭台（兩座，火焰發光）
-        for (const pz of [-1.85, 1.95]) {
-            box(room, 0.16, 0.55, 0.24, "#c9971c", -3.56, 2.35, pz);
-            box(room, 0.34, 0.1, 0.34, "#a87a14", -3.42, 2.62, pz);
-            box(room, 0.1, 0.3, 0.1, "#f6e3d3", -3.42, 2.82, pz);
-            glowBox(room, 0.13, 0.22, 0.13, "#ffd98a", -3.42, 3.06, pz);
-            glowBox(room, 0.08, 0.14, 0.08, "#f28c4b", -3.42, 3.05, pz);
-        }
-        // 紅地毯走道加寬＋雙金邊＋菱形紋＋前端流蘇
-        const carpet = box(room, 1.5, 0.055, 3.7, "#a02c3a", 0.05, 0.045, 1.1);
-        carpet.castShadow = false;
-        box(room, 0.13, 0.06, 3.7, "#c9971c", -0.76, 0.045, 1.1).castShadow = false;
-        box(room, 0.13, 0.06, 3.7, "#c9971c", 0.86, 0.045, 1.1).castShadow = false;
-        box(room, 0.07, 0.062, 3.7, "#f3e3c8", -0.6, 0.045, 1.1).castShadow = false;
-        box(room, 0.07, 0.062, 3.7, "#f3e3c8", 0.7, 0.045, 1.1).castShadow = false;
-        for (let i = 0; i < 5; i++) {
-            const dz = -0.45 + i * 0.78;
-            const dia = box(room, 0.34, 0.062, 0.34, "#c9971c", 0.05, 0.048, dz);
-            dia.rotation.y = Math.PI / 4;
-            dia.castShadow = false;
-            const inner = box(room, 0.18, 0.064, 0.18, "#6a3a7a", 0.05, 0.05, dz);
-            inner.rotation.y = Math.PI / 4;
-            inner.castShadow = false;
-        }
-        for (let i = 0; i < 7; i++)
-            box(room, 0.09, 0.04, 0.3, "#f2c94c", -0.62 + i * 0.22, 0.03, 3.08).castShadow = false;
-        // 金吊燈（雙層＋吊鏈＋水晶垂飾）
-        box(room, 0.1, 0.55, 0.1, "#c9971c", 0.1, 3.32, 0.75);
-        glowBox(room, 0.22, 0.22, 0.22, "#f2c94c", 0.1, 3.52, 0.75);
-        for (const [ringR, ringY, n] of [[0.78, 2.98, 12], [0.46, 3.28, 8]]) {
-            for (let i = 0; i < n; i++) {
-                const a = (i / n) * Math.PI * 2;
-                const cx = 0.1 + Math.cos(a) * ringR;
-                const cz = 0.75 + Math.sin(a) * ringR;
-                box(room, 0.28, 0.1, 0.28, "#c9971c", cx, ringY, cz);
-                box(room, 0.09, 0.2, 0.09, "#f6e3d3", cx, ringY + 0.14, cz);
-                glowBox(room, 0.11, 0.18, 0.11, "#ffd98a", cx, ringY + 0.32, cz);
-                glowBox(room, 0.09, 0.2, 0.09, "#e8dcff", cx, ringY - 0.2, cz);
-            }
-        }
-        glowBox(room, 0.24, 0.34, 0.24, "#f2c94c", 0.1, 2.68, 0.75);
-        glowBox(room, 0.14, 0.26, 0.14, "#e8dcff", 0.1, 2.42, 0.75);
-        // 盔甲（左牆）加高台座＋披風＋劍盾
-        const armor = new THREE.Group();
-        armor.position.set(-3.22, 0, 0.75);
-        armor.rotation.y = Math.PI / 2;
-        room.add(armor);
-        box(armor, 0.85, 0.22, 0.62, "#8a74a8", 0, 0.11, 0);
-        box(armor, 0.7, 0.18, 0.52, "#6a3a7a", 0, 0.31, 0);
-        box(armor, 0.78, 1.55, 0.1, "#a02c3a", 0, 1.35, -0.3);
-        box(armor, 0.78, 0.14, 0.11, "#c9971c", 0, 2.08, -0.3);
-        box(armor, 0.22, 0.6, 0.26, "#9aa4ae", -0.16, 0.72, 0);
-        box(armor, 0.22, 0.6, 0.26, "#9aa4ae", 0.16, 0.72, 0);
-        box(armor, 0.26, 0.14, 0.36, "#7d8794", -0.16, 0.45, 0.05);
-        box(armor, 0.26, 0.14, 0.36, "#7d8794", 0.16, 0.45, 0.05);
-        box(armor, 0.64, 0.74, 0.42, "#b8c2cc", 0, 1.38, 0);
-        box(armor, 0.68, 0.18, 0.46, "#c9971c", 0, 1.8, 0);
-        box(armor, 0.2, 0.6, 0.22, "#9aa4ae", -0.46, 1.38, 0);
-        box(armor, 0.2, 0.6, 0.22, "#9aa4ae", 0.46, 1.38, 0);
-        box(armor, 0.3, 0.24, 0.3, "#b8c2cc", -0.46, 1.72, 0);
-        box(armor, 0.3, 0.24, 0.3, "#b8c2cc", 0.46, 1.72, 0);
-        box(armor, 0.48, 0.54, 0.48, "#b8c2cc", 0, 2.18, 0);
-        box(armor, 0.38, 0.1, 0.06, "#3a3a42", 0, 2.2, 0.25);
-        box(armor, 0.18, 0.5, 0.34, "#a02c3a", 0, 2.66, -0.05);
-        box(armor, 0.34, 0.34, 0.09, "#f2c94c", 0, 1.44, 0.24);
-        box(armor, 0.18, 0.2, 0.1, "#a02c3a", 0, 1.44, 0.25);
-        // 劍（右手垂下）＋盾（左側靠台座）
-        box(armor, 0.09, 0.85, 0.05, "#d8dee6", 0.52, 0.78, 0.12);
-        box(armor, 0.3, 0.08, 0.08, "#c9971c", 0.52, 1.24, 0.12);
-        box(armor, 0.09, 0.2, 0.09, "#5a3a26", 0.52, 1.36, 0.12);
-        const shield = box(armor, 0.52, 0.72, 0.09, "#6a3a7a", -0.58, 0.72, 0.18);
-        shield.rotation.x = -0.16;
-        box(armor, 0.36, 0.52, 0.1, "#f2c94c", -0.58, 0.74, 0.2);
-        box(armor, 0.18, 0.3, 0.11, "#a02c3a", -0.58, 0.76, 0.21);
-        obstacles.push({ x: -3.22, z: 0.75, r: 0.6 });
-        // 燭台（紅地毯中段兩側，加高加粗；避開隧道和毛線球）
-        for (const sx of [-1, 1]) {
-            const cx = 0.05 + sx * 1.18;
-            box(room, 0.42, 0.14, 0.42, "#8a74a8", cx, 0.07, 0.15);
-            box(room, 0.34, 0.12, 0.34, "#c9971c", cx, 0.2, 0.15);
-            box(room, 0.13, 1.15, 0.13, "#a87a14", cx, 0.82, 0.15);
-            box(room, 0.62, 0.09, 0.16, "#c9971c", cx, 1.42, 0.15);
-            for (const ox of [-0.24, 0, 0.24]) {
-                box(room, 0.1, 0.34, 0.1, "#f6e3d3", cx + ox, 1.62 + (ox === 0 ? 0.12 : 0), 0.15);
-                glowBox(room, 0.11, 0.18, 0.11, "#ffd98a", cx + ox, 1.88 + (ox === 0 ? 0.12 : 0), 0.15);
-            }
-            obstacles.push({ x: cx, z: 0.15, r: 0.34 });
-        }
-        // 王座（靠後牆，取代原本中央的桌子）：放在窗邊竹子的位置
-        // （城堡不建竹子，見 PixelSample），介於貓跳台與書架之間，
-        // 正對房間。寬度收窄不碰跳台底座與書架、背不碰窗簾；
-        // 中央地毯走道因此完全留空，人物寵物走過去不會穿模。
-        const throne = new THREE.Group();
-        throne.position.set(-0.44, 0, -2.62);
-        room.add(throne);
-        // 雙層台座
-        box(throne, 0.72, 0.12, 0.56, "#8a74a8", 0, 0.06, -0.02);
-        box(throne, 0.68, 0.12, 0.48, "#6a3a7a", 0, 0.18, -0.04);
-        box(throne, 0.66, 0.05, 0.05, "#f2c94c", 0, 0.13, 0.25);
-        // 座身＋紅絲絨坐墊＋金邊
-        box(throne, 0.66, 0.3, 0.44, "#552e63", 0, 0.39, -0.05);
-        box(throne, 0.58, 0.14, 0.4, "#a02c3a", 0, 0.61, -0.03);
-        box(throne, 0.6, 0.07, 0.06, "#f2c94c", 0, 0.56, 0.18);
-        // 高背：紫框＋紅靠墊＋金柱邊
-        box(throne, 0.72, 0.92, 0.14, "#552e63", 0, 1.0, -0.2);
-        box(throne, 0.52, 0.78, 0.08, "#a02c3a", 0, 1.02, -0.11);
-        for (const sx of [-1, 1]) {
-            box(throne, 0.07, 0.92, 0.16, "#c9971c", sx * 0.33, 1.0, -0.19);
-            glowBox(throne, 0.13, 0.13, 0.13, "#f2c94c", sx * 0.33, 1.58, -0.19);
-        }
-        box(throne, 0.74, 0.1, 0.16, "#c9971c", 0, 1.44, -0.19);
-        // 中央冠飾：紫牌＋紅寶石＋金菱紋＋三尖皇冠
-        box(throne, 0.4, 0.62, 0.12, "#6a3a7a", 0, 1.78, -0.1);
-        box(throne, 0.46, 0.09, 0.14, "#f2c94c", 0, 2.12, -0.1);
-        for (const cx of [-0.15, 0, 0.15])
-            box(throne, 0.09, 0.22, 0.09, "#f2c94c", cx, 2.27, -0.1);
-        glowBox(throne, 0.14, 0.18, 0.06, "#e23a4e", 0, 1.88, -0.02);
-        const emblem = box(throne, 0.18, 0.18, 0.05, "#f2c94c", 0, 1.62, -0.02);
-        emblem.rotation.z = Math.PI / 4;
-        // 扶手：紫座＋紅墊＋金頭，側邊垂紅布
-        for (const sx of [-1, 1]) {
-            box(throne, 0.14, 0.62, 0.4, "#552e63", sx * 0.31, 0.55, -0.02);
-            box(throne, 0.18, 0.1, 0.48, "#a02c3a", sx * 0.31, 0.91, 0);
-            box(throne, 0.16, 0.16, 0.08, "#f2c94c", sx * 0.31, 0.91, 0.26);
-            box(throne, 0.05, 0.34, 0.3, "#a02c3a", sx * 0.4, 0.68, 0.02);
-        }
-        obstacles.push({ x: -0.44, z: -2.62, r: 0.55 });
-    }
-    else {
-        // 現代：木格柵牆（後牆右段）＋天花燈條＋城市窗
-        for (let i = 0; i < 9; i++)
-            box(room, 0.16, 3.5, 0.1, i % 2 ? "#b98a5e" : "#a97a4b", 2.35 + i * 0.28, 1.75, -3.02);
-        for (const lz of [-1.8, 0, 1.8]) {
-            box(room, 5.6, 0.1, 0.34, "#e8ecf0", 0, 3.52, lz);
-            glowBox(room, 5.4, 0.06, 0.2, "#fff3d0", 0, 3.46, lz);
-        }
-        // 城市夜景窗（左牆，取代畫框位置旁）
-        const cityTex = pixelTex(128, (c, s) => {
-            const grad = ["#2e3a63", "#3a4a78", "#46588c", "#5a6a9a"];
-            grad.forEach((col, i) => {
-                c.fillStyle = col;
-                c.fillRect(0, (s / 4) * i, s, s / 4);
-            });
-            c.fillStyle = "#f7ead2";
-            c.fillRect(98, 12, 18, 18);
-            const buildings = [
-                [4, 52, 22], [30, 38, 18], [52, 62, 24], [80, 44, 20], [104, 58, 20],
-            ];
-            for (const [bx, bh, bw] of buildings) {
-                c.fillStyle = "#232c4e";
-                c.fillRect(bx, s - bh, bw, bh);
-                c.fillStyle = "#ffd98a";
-                for (let wy = s - bh + 6; wy < s - 8; wy += 10)
-                    for (let wx = bx + 4; wx < bx + bw - 5; wx += 8)
-                        if ((wx * 7 + wy * 13) % 3 !== 0)
-                            c.fillRect(wx, wy, 4, 5);
-            }
-        });
-        const city = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.7), new THREE.MeshBasicMaterial({ map: cityTex }));
-        city.position.set(-3.56, 2.05, 0.85);
-        city.rotation.y = Math.PI / 2;
-        room.add(city);
-        box(room, 0.1, 1.86, 0.12, "#3a3a42", -3.54, 2.05, -0.14);
-        box(room, 0.1, 1.86, 0.12, "#3a3a42", -3.54, 2.05, 1.84);
-        box(room, 0.1, 0.12, 2.1, "#3a3a42", -3.54, 2.96, 0.85);
-        box(room, 0.1, 0.12, 2.1, "#3a3a42", -3.54, 1.14, 0.85);
-        // 造型盆栽（左牆下）
-        box(room, 0.55, 0.6, 0.55, "#e8ecf0", -3.2, 0.3, 0.75);
-        box(room, 0.65, 0.8, 0.65, "#4e7d4a", -3.2, 1.0, 0.75);
-        box(room, 0.45, 0.5, 0.45, "#5da85f", -3.2, 1.62, 0.75);
-        obstacles.push({ x: -3.2, z: 0.75, r: 0.5 });
-        // 低矮電視櫃燈條
-        glowBox(room, 1.15, 0.06, 0.06, "#a8d4f0", 3.05, 0.52, -0.92);
-    }
+  const { box, pixelTex } = h;
+  const obstacles = [];
+  const id = house.id;
+  if (id === "basic")
     return obstacles;
+  const glowBox = (parent, w, hh, d, color, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(color) }));
+    m.scale.set(w, hh, d);
+    m.position.set(x, y, z);
+    parent.add(m);
+    return m;
+  };
+  const table = new THREE.Group;
+  table.position.set(0.15, 0, 0.85);
+  if (id !== "castle")
+    room.add(table);
+  if (id === "cabin") {
+    box(table, 1.15, 0.14, 0.7, "#8a5f36", 0, 0.42, 0);
+    box(table, 0.95, 0.1, 0.55, "#a97a4b", 0, 0.52, 0);
+    for (const [lx, lz] of [[-0.45, -0.24], [0.45, -0.24], [-0.45, 0.24], [0.45, 0.24]])
+      box(table, 0.16, 0.42, 0.16, "#6e4a2c", lx, 0.21, lz);
+    box(table, 0.3, 0.09, 0.24, "#c95d5d", -0.22, 0.62, 0.05);
+    box(table, 0.16, 0.16, 0.16, "#f6e3d3", 0.28, 0.65, -0.08);
+    glowBox(table, 0.1, 0.12, 0.1, "#ffd98a", 0.05, 0.66, 0.14);
+  } else if (id === "stone") {
+    box(table, 0.85, 0.62, 0.85, "#7a5c3e", 0, 0.31, 0);
+    box(table, 0.95, 0.12, 0.95, "#5a4632", 0, 0.68, 0);
+    box(table, 0.9, 0.09, 0.9, "#3a3a42", 0, 0.16, 0);
+    box(table, 0.9, 0.09, 0.9, "#3a3a42", 0, 0.5, 0);
+    box(table, 0.26, 0.2, 0.26, "#8a3b4a", -0.15, 0.84, 0.08);
+    glowBox(table, 0.12, 0.2, 0.12, "#ffd98a", 0.22, 0.84, -0.1);
+  } else if (id === "castle") {} else {
+    box(table, 1.3, 0.09, 0.72, "#ffffff", 0, 0.4, 0);
+    box(table, 1.1, 0.36, 0.55, "#d8dee6", 0, 0.18, 0);
+    box(table, 0.32, 0.07, 0.24, "#3a3a42", -0.28, 0.48, 0.04);
+    box(table, 0.2, 0.26, 0.2, "#5da85f", 0.32, 0.58, -0.08);
+    box(table, 0.26, 0.14, 0.26, "#e8ecf0", 0.32, 0.5, -0.08);
+  }
+  if (id !== "castle")
+    obstacles.push({ x: 0.15, z: 0.85, r: 0.62 });
+  if (id === "cabin") {
+    for (const [ox, oy] of [[-0.28, 0.16], [0, 0.32], [0.28, 0.16], [-0.34, -0.12], [0.34, -0.12], [-0.16, -0.34], [0.16, -0.34]])
+      box(room, 0.24, 0.24, 0.1, "#3e7a4a", 2.35 + ox, 2.9 + oy, -3.62);
+    box(room, 0.13, 0.13, 0.11, "#c93a3a", 2.08, 3.07, -3.6);
+    box(room, 0.13, 0.13, 0.11, "#f2c94c", 2.62, 2.77, -3.6);
+    box(room, 0.2, 0.15, 0.1, "#e2728a", 2.35, 2.49, -3.6);
+  } else if (id === "stone") {
+    box(room, 1.5, 1.05, 0.07, "#8a3b4a", 2.35, 2.85, -3.64);
+    box(room, 1.3, 0.85, 0.08, "#a84a5e", 2.35, 2.85, -3.63);
+    box(room, 0.5, 0.5, 0.09, "#f2c94c", 2.35, 2.85, -3.62);
+    box(room, 0.28, 0.28, 0.1, "#8a3b4a", 2.35, 2.85, -3.61);
+    box(room, 1.7, 0.09, 0.09, "#5a4632", 2.35, 3.43, -3.62);
+  } else if (id === "castle") {
+    for (const bx of [1.72, 2.98]) {
+      const col = bx < 2.35 ? "#a02c3a" : "#6a3a7a";
+      box(room, 0.92, 0.09, 0.09, "#5a4632", bx, 3.5, -3.6);
+      glowBox(room, 0.13, 0.13, 0.13, "#f2c94c", bx - 0.5, 3.5, -3.6);
+      glowBox(room, 0.13, 0.13, 0.13, "#f2c94c", bx + 0.5, 3.5, -3.6);
+      box(room, 0.74, 1.5, 0.08, col, bx, 2.7, -3.63);
+      box(room, 0.74, 0.15, 0.09, "#c9971c", bx, 3.38, -3.62);
+      box(room, 0.1, 1.5, 0.09, "#c9971c", bx - 0.34, 2.7, -3.62);
+      box(room, 0.1, 1.5, 0.09, "#c9971c", bx + 0.34, 2.7, -3.62);
+      box(room, 0.42, 0.55, 0.09, "#f2c94c", bx, 2.88, -3.61);
+      box(room, 0.24, 0.36, 0.1, col, bx, 2.9, -3.6);
+      box(room, 0.48, 0.34, 0.08, col, bx, 1.8, -3.63);
+      box(room, 0.15, 0.2, 0.09, "#f2c94c", bx - 0.24, 1.56, -3.62);
+      box(room, 0.15, 0.2, 0.09, "#f2c94c", bx + 0.24, 1.56, -3.62);
+    }
+  } else {
+    box(room, 1.6, 1, 0.07, "#3a3a42", 2.35, 2.87, -3.64);
+    box(room, 1.44, 0.84, 0.08, "#ffffff", 2.35, 2.87, -3.63);
+    box(room, 0.55, 0.55, 0.09, "#e2728a", 2.02, 2.97, -3.62);
+    box(room, 0.42, 0.42, 0.09, "#5da8a0", 2.65, 2.75, -3.62);
+    box(room, 0.3, 0.3, 0.09, "#f2c94c", 2.55, 3.1, -3.62);
+    box(room, 0.7, 0.12, 0.09, "#3a3a42", 2.2, 2.57, -3.62);
+  }
+  if (id === "cabin") {
+    for (const bx of [-2.7, 0, 2.7])
+      box(room, 0.26, 0.24, 7.6, "#7a5638", bx, 3.68, 0);
+    const bulbCols = ["#ffd98a", "#f4a7b9", "#a8dcd2", "#f2c94c"];
+    for (let i = 0;i < 13; i++) {
+      const x = -3.96 + i * 0.66;
+      const sag = Math.sin(i / 12 * Math.PI * 3) * 0.09;
+      box(room, 0.05, 0.14, 0.05, "#5a4632", x, 3.42 + sag, -3.6);
+      glowBox(room, 0.13, 0.16, 0.13, bulbCols[i % bulbCols.length], x, 3.28 + sag, -3.6);
+    }
+    const fp = new THREE.Group;
+    fp.position.set(-4.12, 0, 0.9);
+    room.add(fp);
+    box(fp, 0.55, 1.7, 1.5, "#8f8b84", 0, 0.85, 0);
+    box(fp, 0.62, 0.18, 1.66, "#6e4a2c", 0.04, 1.78, 0);
+    box(fp, 0.4, 0.85, 0.95, "#2e2118", 0.16, 0.55, 0);
+    box(fp, 0.3, 0.18, 0.7, "#5a3a26", 0.22, 0.16, 0);
+    glowBox(fp, 0.24, 0.5, 0.55, "#f28c4b", 0.24, 0.48, 0);
+    glowBox(fp, 0.18, 0.36, 0.34, "#ffd94d", 0.26, 0.46, 0);
+    box(fp, 0.5, 0.14, 1.7, "#9c988f", 0.1, 0.07, 0);
+    for (const sz of [-0.45, 0, 0.45]) {
+      box(fp, 0.1, 0.34, 0.2, sz === 0 ? "#5da85f" : "#c93a3a", 0.34, 1.5, sz);
+      box(fp, 0.11, 0.1, 0.22, "#ffffff", 0.34, 1.34, sz);
+    }
+    const fireLight = new THREE.PointLight(16751181, 5, 4.5, 1.8);
+    fireLight.position.set(-3.55, 0.7, 0.9);
+    room.add(fireLight);
+    obstacles.push({ x: -3.9, z: 0.9, r: 0.75 });
+    box(room, 3.9, 0.06, 0.22, "#8a3b3b", 0.15, 0.03, 2.45).castShadow = false;
+    box(room, 3.9, 0.06, 0.22, "#8a3b3b", 0.15, 0.03, -0.75).castShadow = false;
+  } else if (id === "stone") {
+    for (const bx of [-2.7, 0, 2.7])
+      box(room, 0.24, 0.24, 7.6, "#6b4f36", bx, 3.68, 0);
+    box(room, 0.08, 0.55, 0.08, "#3a3a42", 0.15, 3.5, 0.85);
+    for (let i = 0;i < 8; i++) {
+      const a = i / 8 * Math.PI * 2;
+      const cx = 0.15 + Math.cos(a) * 0.55;
+      const cz = 0.85 + Math.sin(a) * 0.55;
+      box(room, 0.3, 0.09, 0.3, "#3a3a42", cx, 3.22, cz);
+      glowBox(room, 0.11, 0.2, 0.11, "#ffd98a", cx, 3.36, cz);
+    }
+    box(room, 0.72, 0.85, 0.72, "#7a5c3e", -3.9, 0.43, 0.9);
+    box(room, 0.78, 0.1, 0.78, "#3a3a42", -3.9, 0.2, 0.9);
+    box(room, 0.78, 0.1, 0.78, "#3a3a42", -3.9, 0.68, 0.9);
+    box(room, 0.34, 0.42, 0.34, "#c96f4a", -3.9, 1.07, 0.9);
+    box(room, 0.24, 0.3, 0.24, "#5da85f", -3.9, 1.42, 0.9);
+    obstacles.push({ x: -3.9, z: 0.9, r: 0.55 });
+    box(room, 2.3, 0.3, 0.14, "#8f8b84", -1.9, 3.17, -3.6);
+    box(room, 1.7, 0.28, 0.14, "#9c988f", -1.9, 3.45, -3.6);
+  } else if (id === "castle") {
+    box(room, 8.8, 1.06, 0.12, "#9d8ab8", 0, 0.56, -3.66);
+    box(room, 0.12, 1.06, 7.6, "#9d8ab8", -4.3, 0.56, 0);
+    for (let i = 0;i < 6; i++) {
+      const px = -3.65 + i * 1.46;
+      box(room, 1.1, 0.78, 0.07, "#8a74a8", px, 0.55, -3.59);
+      box(room, 0.9, 0.6, 0.08, "#a892c4", px, 0.55, -3.58);
+    }
+    for (let i = 0;i < 5; i++) {
+      const pz = -3 + i * 1.5;
+      box(room, 0.07, 0.78, 1.15, "#8a74a8", -4.23, 0.55, pz);
+      box(room, 0.08, 0.6, 0.95, "#a892c4", -4.22, 0.55, pz);
+    }
+    box(room, 8.8, 0.15, 0.14, "#c9971c", 0, 1.14, -3.64);
+    box(room, 0.14, 0.15, 7.6, "#c9971c", -4.28, 1.14, 0);
+    box(room, 8.8, 0.07, 0.13, "#f2c94c", 0, 1.28, -3.65);
+    box(room, 8.8, 0.18, 0.16, "#6a4a8a", 0, 0.09, -3.63);
+    box(room, 0.16, 0.18, 7.6, "#6a4a8a", -4.27, 0.09, 0);
+    for (const px of [-4.05, 4.05]) {
+      box(room, 0.42, 3.9, 0.2, "#b3a0cc", px, 1.95, -3.62);
+      box(room, 0.56, 0.3, 0.26, "#8a74a8", px, 0.15, -3.6);
+      box(room, 0.56, 0.28, 0.26, "#c9971c", px, 3.6, -3.6);
+      box(room, 0.2, 2.9, 0.1, "#c9b8de", px, 2, -3.55);
+    }
+    for (const pz of [-3.4, 3.4]) {
+      box(room, 0.2, 3.9, 0.42, "#b3a0cc", -4.26, 1.95, pz);
+      box(room, 0.26, 0.3, 0.56, "#8a74a8", -4.24, 0.15, pz);
+      box(room, 0.26, 0.28, 0.56, "#c9971c", -4.24, 3.6, pz);
+    }
+    for (const bx of [-2.85, 0.15, 2.85]) {
+      box(room, 0.26, 0.26, 7.6, "#5f4478", bx, 3.66, 0);
+      box(room, 0.4, 0.32, 0.3, "#6a4a8a", bx, 3.42, -3.6);
+    }
+    box(room, 8.8, 0.2, 0.18, "#6a4a8a", 0, 3.54, -3.64);
+    box(room, 0.18, 0.2, 7.6, "#6a4a8a", -4.28, 3.54, 0);
+    for (const sx of [-1, 1]) {
+      box(room, 0.3, 2, 0.14, "#9d8ab8", -1.9 + sx * 1.18, 2.15, -3.64);
+      box(room, 0.42, 0.26, 0.18, "#c9971c", -1.9 + sx * 1.18, 3.17, -3.63);
+      box(room, 0.42, 0.26, 0.18, "#8a74a8", -1.9 + sx * 1.18, 1.17, -3.63);
+    }
+    box(room, 2.7, 0.3, 0.15, "#9d8ab8", -1.9, 3.29, -3.64);
+    box(room, 2, 0.26, 0.15, "#b3a0cc", -1.9, 3.55, -3.64);
+    box(room, 0.5, 0.5, 0.16, "#a02c3a", -1.9, 3.37, -3.62);
+    box(room, 0.28, 0.3, 0.17, "#f2c94c", -1.9, 3.37, -3.61);
+    for (const pz of [-2.25, 2.4]) {
+      box(room, 0.16, 0.55, 0.24, "#c9971c", -4.26, 2.5, pz);
+      box(room, 0.34, 0.1, 0.34, "#a87a14", -4.12, 2.77, pz);
+      box(room, 0.1, 0.3, 0.1, "#f6e3d3", -4.12, 2.97, pz);
+      glowBox(room, 0.13, 0.22, 0.13, "#ffd98a", -4.12, 3.21, pz);
+      glowBox(room, 0.08, 0.14, 0.08, "#f28c4b", -4.12, 3.2, pz);
+    }
+    const carpet = box(room, 1.7, 0.055, 4.5, "#a02c3a", 0.1, 0.045, 1.35);
+    carpet.castShadow = false;
+    box(room, 0.13, 0.06, 4.5, "#c9971c", -0.82, 0.045, 1.35).castShadow = false;
+    box(room, 0.13, 0.06, 4.5, "#c9971c", 1.02, 0.045, 1.35).castShadow = false;
+    box(room, 0.07, 0.062, 4.5, "#f3e3c8", -0.66, 0.045, 1.35).castShadow = false;
+    box(room, 0.07, 0.062, 4.5, "#f3e3c8", 0.86, 0.045, 1.35).castShadow = false;
+    for (let i = 0;i < 5; i++) {
+      const dz = -0.55 + i * 0.95;
+      const dia = box(room, 0.34, 0.062, 0.34, "#c9971c", 0.1, 0.048, dz);
+      dia.rotation.y = Math.PI / 4;
+      dia.castShadow = false;
+      const inner = box(room, 0.18, 0.064, 0.18, "#6a3a7a", 0.1, 0.05, dz);
+      inner.rotation.y = Math.PI / 4;
+      inner.castShadow = false;
+    }
+    for (let i = 0;i < 7; i++)
+      box(room, 0.09, 0.04, 0.3, "#f2c94c", -0.68 + i * 0.26, 0.03, 3.72).castShadow = false;
+    box(room, 0.1, 0.55, 0.1, "#c9971c", 0.15, 3.52, 0.85);
+    glowBox(room, 0.22, 0.22, 0.22, "#f2c94c", 0.15, 3.72, 0.85);
+    for (const [ringR, ringY, n] of [[0.78, 3.18, 12], [0.46, 3.48, 8]]) {
+      for (let i = 0;i < n; i++) {
+        const a = i / n * Math.PI * 2;
+        const cx = 0.15 + Math.cos(a) * ringR;
+        const cz = 0.85 + Math.sin(a) * ringR;
+        box(room, 0.28, 0.1, 0.28, "#c9971c", cx, ringY, cz);
+        box(room, 0.09, 0.2, 0.09, "#f6e3d3", cx, ringY + 0.14, cz);
+        glowBox(room, 0.11, 0.18, 0.11, "#ffd98a", cx, ringY + 0.32, cz);
+        glowBox(room, 0.09, 0.2, 0.09, "#e8dcff", cx, ringY - 0.2, cz);
+      }
+    }
+    glowBox(room, 0.24, 0.34, 0.24, "#f2c94c", 0.15, 2.88, 0.85);
+    glowBox(room, 0.14, 0.26, 0.14, "#e8dcff", 0.15, 2.62, 0.85);
+    const armor = new THREE.Group;
+    armor.position.set(-3.95, 0, 0.9);
+    armor.rotation.y = Math.PI / 2;
+    room.add(armor);
+    box(armor, 0.85, 0.22, 0.62, "#8a74a8", 0, 0.11, 0);
+    box(armor, 0.7, 0.18, 0.52, "#6a3a7a", 0, 0.31, 0);
+    box(armor, 0.78, 1.55, 0.1, "#a02c3a", 0, 1.35, -0.3);
+    box(armor, 0.78, 0.14, 0.11, "#c9971c", 0, 2.08, -0.3);
+    box(armor, 0.22, 0.6, 0.26, "#9aa4ae", -0.16, 0.72, 0);
+    box(armor, 0.22, 0.6, 0.26, "#9aa4ae", 0.16, 0.72, 0);
+    box(armor, 0.26, 0.14, 0.36, "#7d8794", -0.16, 0.45, 0.05);
+    box(armor, 0.26, 0.14, 0.36, "#7d8794", 0.16, 0.45, 0.05);
+    box(armor, 0.64, 0.74, 0.42, "#b8c2cc", 0, 1.38, 0);
+    box(armor, 0.68, 0.18, 0.46, "#c9971c", 0, 1.8, 0);
+    box(armor, 0.2, 0.6, 0.22, "#9aa4ae", -0.46, 1.38, 0);
+    box(armor, 0.2, 0.6, 0.22, "#9aa4ae", 0.46, 1.38, 0);
+    box(armor, 0.3, 0.24, 0.3, "#b8c2cc", -0.46, 1.72, 0);
+    box(armor, 0.3, 0.24, 0.3, "#b8c2cc", 0.46, 1.72, 0);
+    box(armor, 0.48, 0.54, 0.48, "#b8c2cc", 0, 2.18, 0);
+    box(armor, 0.38, 0.1, 0.06, "#3a3a42", 0, 2.2, 0.25);
+    box(armor, 0.18, 0.5, 0.34, "#a02c3a", 0, 2.66, -0.05);
+    box(armor, 0.34, 0.34, 0.09, "#f2c94c", 0, 1.44, 0.24);
+    box(armor, 0.18, 0.2, 0.1, "#a02c3a", 0, 1.44, 0.25);
+    box(armor, 0.09, 0.85, 0.05, "#d8dee6", 0.52, 0.78, 0.12);
+    box(armor, 0.3, 0.08, 0.08, "#c9971c", 0.52, 1.24, 0.12);
+    box(armor, 0.09, 0.2, 0.09, "#5a3a26", 0.52, 1.36, 0.12);
+    const shield = box(armor, 0.52, 0.72, 0.09, "#6a3a7a", -0.58, 0.72, 0.18);
+    shield.rotation.x = -0.16;
+    box(armor, 0.36, 0.52, 0.1, "#f2c94c", -0.58, 0.74, 0.2);
+    box(armor, 0.18, 0.3, 0.11, "#a02c3a", -0.58, 0.76, 0.21);
+    obstacles.push({ x: -3.95, z: 0.9, r: 0.6 });
+    for (const sx of [-1, 1]) {
+      const cx = 0.1 + sx * 1.45;
+      box(room, 0.42, 0.14, 0.42, "#8a74a8", cx, 0.07, 0.2);
+      box(room, 0.34, 0.12, 0.34, "#c9971c", cx, 0.2, 0.2);
+      box(room, 0.13, 1.15, 0.13, "#a87a14", cx, 0.82, 0.2);
+      box(room, 0.62, 0.09, 0.16, "#c9971c", cx, 1.42, 0.2);
+      for (const ox of [-0.24, 0, 0.24]) {
+        box(room, 0.1, 0.34, 0.1, "#f6e3d3", cx + ox, 1.62 + (ox === 0 ? 0.12 : 0), 0.2);
+        glowBox(room, 0.11, 0.18, 0.11, "#ffd98a", cx + ox, 1.88 + (ox === 0 ? 0.12 : 0), 0.2);
+      }
+      obstacles.push({ x: cx, z: 0.2, r: 0.34 });
+    }
+    const throne = new THREE.Group;
+    throne.position.set(-0.75, 0, -3.2);
+    room.add(throne);
+    box(throne, 0.72, 0.12, 0.56, "#8a74a8", 0, 0.06, -0.02);
+    box(throne, 0.68, 0.12, 0.48, "#6a3a7a", 0, 0.18, -0.04);
+    box(throne, 0.66, 0.05, 0.05, "#f2c94c", 0, 0.13, 0.25);
+    box(throne, 0.66, 0.3, 0.44, "#552e63", 0, 0.39, -0.05);
+    box(throne, 0.58, 0.14, 0.4, "#a02c3a", 0, 0.61, -0.03);
+    box(throne, 0.6, 0.07, 0.06, "#f2c94c", 0, 0.56, 0.18);
+    box(throne, 0.72, 0.92, 0.14, "#552e63", 0, 1, -0.2);
+    box(throne, 0.52, 0.78, 0.08, "#a02c3a", 0, 1.02, -0.11);
+    for (const sx of [-1, 1]) {
+      box(throne, 0.07, 0.92, 0.16, "#c9971c", sx * 0.33, 1, -0.19);
+      glowBox(throne, 0.13, 0.13, 0.13, "#f2c94c", sx * 0.33, 1.58, -0.19);
+    }
+    box(throne, 0.74, 0.1, 0.16, "#c9971c", 0, 1.44, -0.19);
+    box(throne, 0.4, 0.62, 0.12, "#6a3a7a", 0, 1.78, -0.1);
+    box(throne, 0.46, 0.09, 0.14, "#f2c94c", 0, 2.12, -0.1);
+    for (const cx of [-0.15, 0, 0.15])
+      box(throne, 0.09, 0.22, 0.09, "#f2c94c", cx, 2.27, -0.1);
+    glowBox(throne, 0.14, 0.18, 0.06, "#e23a4e", 0, 1.88, -0.02);
+    const emblem = box(throne, 0.18, 0.18, 0.05, "#f2c94c", 0, 1.62, -0.02);
+    emblem.rotation.z = Math.PI / 4;
+    for (const sx of [-1, 1]) {
+      box(throne, 0.14, 0.62, 0.4, "#552e63", sx * 0.31, 0.55, -0.02);
+      box(throne, 0.18, 0.1, 0.48, "#a02c3a", sx * 0.31, 0.91, 0);
+      box(throne, 0.16, 0.16, 0.08, "#f2c94c", sx * 0.31, 0.91, 0.26);
+      box(throne, 0.05, 0.34, 0.3, "#a02c3a", sx * 0.4, 0.68, 0.02);
+    }
+    obstacles.push({ x: -0.75, z: -3.2, r: 0.55 });
+  } else {
+    for (let i = 0;i < 9; i++)
+      box(room, 0.16, 3.8, 0.1, i % 2 ? "#b98a5e" : "#a97a4b", 1.35 + i * 0.27, 1.9, -3.62);
+    for (const lz of [-2.2, 0, 2.2]) {
+      box(room, 6.8, 0.1, 0.34, "#e8ecf0", 0, 3.72, lz);
+      glowBox(room, 6.6, 0.06, 0.2, "#fff3d0", 0, 3.66, lz);
+    }
+    const cityTex = pixelTex(128, (c, s) => {
+      const grad = ["#2e3a63", "#3a4a78", "#46588c", "#5a6a9a"];
+      grad.forEach((col, i) => {
+        c.fillStyle = col;
+        c.fillRect(0, s / 4 * i, s, s / 4);
+      });
+      c.fillStyle = "#f7ead2";
+      c.fillRect(98, 12, 18, 18);
+      const buildings = [
+        [4, 52, 22],
+        [30, 38, 18],
+        [52, 62, 24],
+        [80, 44, 20],
+        [104, 58, 20]
+      ];
+      for (const [bx, bh, bw] of buildings) {
+        c.fillStyle = "#232c4e";
+        c.fillRect(bx, s - bh, bw, bh);
+        c.fillStyle = "#ffd98a";
+        for (let wy = s - bh + 6;wy < s - 8; wy += 10)
+          for (let wx = bx + 4;wx < bx + bw - 5; wx += 8)
+            if ((wx * 7 + wy * 13) % 3 !== 0)
+              c.fillRect(wx, wy, 4, 5);
+      }
+    });
+    const city = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.7), new THREE.MeshBasicMaterial({ map: cityTex }));
+    city.position.set(-4.26, 2.2, 1);
+    city.rotation.y = Math.PI / 2;
+    room.add(city);
+    box(room, 0.1, 1.86, 0.12, "#3a3a42", -4.24, 2.2, 0);
+    box(room, 0.1, 1.86, 0.12, "#3a3a42", -4.24, 2.2, 2);
+    box(room, 0.1, 0.12, 2.1, "#3a3a42", -4.24, 3.11, 1);
+    box(room, 0.1, 0.12, 2.1, "#3a3a42", -4.24, 1.29, 1);
+    box(room, 0.55, 0.6, 0.55, "#e8ecf0", -3.95, 0.3, 0.9);
+    box(room, 0.65, 0.8, 0.65, "#4e7d4a", -3.95, 1, 0.9);
+    box(room, 0.45, 0.5, 0.45, "#5da85f", -3.95, 1.62, 0.9);
+    obstacles.push({ x: -3.95, z: 0.9, r: 0.5 });
+    glowBox(room, 1.15, 0.06, 0.06, "#a8d4f0", 3.72, 0.52, -1.28);
+  }
+  return obstacles;
 }
 
 /* ---------- 房屋商店 ----------
@@ -11206,6 +11213,7 @@ function houseSelect(id){
   housePreview = null;
   renderHouseCatalog();
   drawScenes();
+  if (typeof houseSoundSync === "function") houseSoundSync();
 }
 function houseCardHtml(item, sd){
   var cfg = houseCfg(item.id);
@@ -12136,12 +12144,21 @@ function pxPrevModel(group, key){
     var fsig = "furn:" + key;
     var fhit = pxPrev.cache.get(fsig);
     if (fhit) return fhit;
-    var fobj = px3BuildFurniture(key, pxPrevBox).group;
+    var fbuilt = px3BuildFurniture(key, pxPrevBox);
+    var fobj = fbuilt.group;
+    if (fbuilt.basket) {
+      fbuilt.basket.position.set(0.95, 0, 0.25);
+      fobj.add(fbuilt.basket);
+    }
     pxMergeDirect(fobj, []);
     var fbb = new THREE.Box3().setFromObject(fobj);
     var fsize = new THREE.Vector3(), fcenter = new THREE.Vector3();
     fbb.getSize(fsize); fbb.getCenter(fcenter);
-    var fentry = { obj:fobj, cy:fcenter.y,
+    /* 賽道模型不在原點正中：包一層置中，旋轉才不會甩出去 */
+    var fwrap = new THREE.Group();
+    fobj.position.set(-fcenter.x, 0, -fcenter.z);
+    fwrap.add(fobj);
+    var fentry = { obj:fwrap, cy:fcenter.y,
       fitH: Math.max(fsize.y, Math.hypot(fsize.x, fsize.z) / (288 / 216)) * 1.08 + 0.03,
       groundR: Math.max(0.55, Math.hypot(fsize.x, fsize.z) / 2 * 0.95),
       upper:false };
@@ -14786,7 +14803,7 @@ function px3BuildFurniture(key, box){
     out.hangBalls.push(pivot);
   }
   if (key === "furn_cat_tree_s") {
-    out.pos = { x:-2.75, z:-2.55 };
+    out.pos = { x:-3.4, z:-3.15 };
     box(g, 1.8, 0.14, 1.0, "#b98a5e", 0, 0.07, 0);
     cubbyHouse(-0.48, -0.12, 0.62, 0.55);
     sisalPost(0.42, -0.2, 0.86);
@@ -14797,7 +14814,7 @@ function px3BuildFurniture(key, box){
     out.cubbyStand = { x:-0.48, z:0.85 };
     out.scratchStand = { x:0.42, z:0.58, face:Math.PI };
   } else if (key === "furn_cat_tree_m") {
-    out.pos = { x:-2.6, z:-2.55 };
+    out.pos = { x:-3.3, z:-3.15 };
     box(g, 1.9, 0.14, 1.0, "#b98a5e", 0, 0.07, 0);
     cubbyHouse(-0.45, -0.16, 0.66, 0.58);
     sisalPost(-0.45, -0.2, 1.14);
@@ -14812,7 +14829,7 @@ function px3BuildFurniture(key, box){
     out.scratchStand = { x:-0.45, z:0.58, face:Math.PI };
   } else if (key === "furn_cat_tree_l" || key === "furn_cat_tree_lux") {
     var lux = key === "furn_cat_tree_lux";
-    out.pos = { x:-2.2, z:-2.55 };
+    out.pos = { x:-2.85, z:-3.15 };
     box(g, 2.8, 0.14, 1.0, lux ? "#a97a4b" : "#b98a5e", 0, 0.07, 0);
     if (lux) box(g, 2.9, 0.06, 1.1, "#c93a4a", 0, 0.03, 0.02);
     cubbyHouse(-0.9, -0.16, 0.68, 0.6);
@@ -14895,6 +14912,302 @@ function px3BuildFurniture(key, box){
     box(g, 0.16, 0.1, 0.22, "#c9d9e4", 0, 0.58, -0.08);
     out.stream = box(g, 0.07, 0.3, 0.07, "#8ec9ee", 0, 0.4, 0.02);
     out.stream.castShadow = false;
+  } else if (key.indexOf("furn_dog_course") === 0) {
+    /* 狗狗障礙賽道四級（搬自模擬測試小屋，原模型不改）：
+       本地座標第一道 x=0、第二道 x=1.15，小屋擺放時整組移到左牆邊，
+       路徑步驟（out.steps）跟著平移；商店卡預覽直接看本地模型。
+       小/中單道往前跑，大/豪華 U 型雙道跑回來；跳欄拋物線、繞桿蛇行、
+       翹翹板走上去板子傾斜、A字架爬上爬下、跳圈從圈中心穿過去。 */
+    var csize = key === "furn_dog_course_s" ? "small"
+      : key === "furn_dog_course_m" ? "medium"
+      : key === "furn_dog_course_l" ? "large" : "luxury";
+    var luxC = csize === "luxury";
+    var bigC = csize === "large" || luxC;
+    var L1 = 0, L2 = 1.15;
+    var steps = [];
+    out.steps = steps;
+    var matW = bigC ? 2.3 : 1.15;
+    var matD = csize === "small" ? 3.1 : 3.9;
+    var matX = bigC ? 0.57 : L1;
+    var matZ = csize === "small" ? -1.15 : -0.75;
+    box(g, matW + 0.14, 0.05, matD + 0.14, luxC ? "#c9a227" : "#4c8a52", matX, 0.025, matZ);
+    box(g, matW, 0.07, matD, luxC ? "#3e7a4a" : "#6fb06f", matX, 0.045, matZ);
+    if (luxC) {
+      box(g, 0.92, 0.03, matD - 0.2, "#b03a48", L1, 0.09, matZ);
+      box(g, 0.92, 0.03, matD - 0.2, "#b03a48", L2, 0.09, matZ);
+    }
+    var laneLine = function(lx){
+      for (var z = matZ - matD / 2 + 0.3; z < matZ + matD / 2 - 0.2; z += 0.42)
+        box(g, 0.07, 0.02, 0.2, "#fdf6ea", lx, 0.09, z);
+    };
+    laneLine(L1);
+    if (bigC) laneLine(L2);
+    var checkerLine = function(lx, lz){
+      for (var i = 0; i < 6; i++)
+        box(g, 0.15, 0.025, 0.15, i % 2 ? "#2b2b33" : "#fdf6ea",
+            lx - 0.375 + i * 0.15, 0.095, lz);
+    };
+    var hurdle = function(hx, hz){
+      [-1, 1].forEach(function(sx){
+        box(g, 0.3, 0.07, 0.34, luxC ? "#c9a227" : "#5d8ac9", hx + sx * 0.46, 0.1, hz);
+        box(g, 0.09, 0.52, 0.09, luxC ? "#e8c84a" : "#fdf6ea", hx + sx * 0.46, 0.36, hz);
+        box(g, 0.13, 0.13, 0.13, "#e2728a", hx + sx * 0.46, 0.68, hz);
+      });
+      for (var i = 0; i < 6; i++)
+        box(g, 0.15, 0.11, 0.07, i % 2 ? "#fdf6ea" : "#d94f4f",
+            hx - 0.375 + i * 0.15, 0.44, hz);
+    };
+    var weavePole = function(px, pz, flip){
+      box(g, 0.2, 0.06, 0.2, "#4a4a55", px, 0.1, pz);
+      for (var i = 0; i < 4; i++)
+        box(g, 0.07, 0.17, 0.07, (i % 2 === 0) === flip ? "#5d8ac9" : "#fdf6ea",
+            px, 0.21 + i * 0.17, pz);
+      box(g, 0.11, 0.11, 0.11, "#f2c94c", px, 0.94, pz);
+    };
+    var flag = function(fx, fz, color){
+      box(g, 0.05, 0.85, 0.05, "#fdf6ea", fx, 0.5, fz);
+      var f = box(g, 0.3, 0.2, 0.04, color, fx + 0.17, 0.82, fz);
+      f.rotation.z = -0.12;
+    };
+    var arch = function(ax, az){
+      [-1, 1].forEach(function(sx){
+        box(g, 0.16, 1.55, 0.16, "#c9a227", ax + sx * 0.58, 0.85, az);
+        box(g, 0.24, 0.24, 0.24, "#e8c84a", ax + sx * 0.58, 1.72, az);
+        box(g, 0.34, 0.12, 0.34, "#a8841c", ax + sx * 0.58, 0.12, az);
+      });
+      box(g, 1.45, 0.2, 0.2, "#c9a227", ax, 1.62, az);
+      box(g, 1.45, 0.09, 0.24, "#b03a48", ax, 1.47, az);
+      var cols = ["#e2728a", "#f2c94c", "#5da8a0", "#5d8ac9", "#f28c4b"];
+      for (var i = 0; i < 5; i++) {
+        var fx = ax - 0.44 + i * 0.22;
+        var fy = 1.34 - Math.sin((i / 4) * Math.PI) * 0.1;
+        var f = box(g, 0.16, 0.2, 0.03, cols[i], fx, fy, az);
+        f.rotation.z = (i - 2) * 0.1;
+      }
+    };
+    var seesaw = function(sx, sz){
+      box(g, 0.5, 0.14, 0.5, "#8a5f36", sx, 0.14, sz);
+      box(g, 0.34, 0.2, 0.34, "#a97a4b", sx, 0.3, sz);
+      box(g, 0.16, 0.16, 0.16, "#6b4a2a", sx, 0.46, sz);
+      var plank = new THREE.Group();
+      plank.position.set(sx, 0.52, sz);
+      plank.rotation.x = -0.3; /* 入口端先落地 */
+      g.add(plank);
+      box(plank, 0.56, 0.08, 1.3, "#f28c4b", 0, 0, 0);
+      box(plank, 0.56, 0.05, 0.22, "#d94f4f", 0, 0.05, -0.52);
+      box(plank, 0.56, 0.05, 0.22, "#5da8a0", 0, 0.05, 0.52);
+      box(plank, 0.1, 0.04, 1.3, "#fdf6ea", 0, 0.05, 0);
+      out.seesawPlank = plank;
+      out.seesawCenterZ = sz;
+    };
+    var aframe = function(ax, az){
+      var ramp = function(rz, tilt, color){
+        var rg = new THREE.Group();
+        rg.position.set(ax, 0.38, rz);
+        rg.rotation.x = tilt;
+        g.add(rg);
+        box(rg, 0.8, 0.08, 1.02, color, 0, 0, 0);
+        for (var i = -1; i <= 1; i++)
+          box(rg, 0.8, 0.05, 0.1, "#fdf6ea", 0, 0.06, i * 0.32);
+        box(rg, 0.08, 0.1, 1.02, "#8a5f36", -0.4, 0.04, 0);
+        box(rg, 0.08, 0.1, 1.02, "#8a5f36", 0.4, 0.04, 0);
+      };
+      ramp(az + 0.31, 0.88, "#5d8ac9"); /* 南坡（上坡） */
+      ramp(az - 0.31, -0.88, "#4a74ad"); /* 北坡（下坡） */
+      box(g, 0.84, 0.1, 0.3, "#f2c94c", ax, 0.78, az);
+      [-1, 1].forEach(function(sx){
+        box(g, 0.12, 0.5, 0.12, "#8a5f36", ax + sx * 0.42, 0.32, az);
+        box(g, 0.12, 0.24, 0.12, "#8a5f36", ax + sx * 0.42, 0.18, az + 0.45);
+        box(g, 0.12, 0.24, 0.12, "#8a5f36", ax + sx * 0.42, 0.18, az - 0.45);
+      });
+    };
+    var hoop = function(hx, hz){
+      var cols = ["#e2728a", "#f2c94c", "#5da8a0", "#5d8ac9"];
+      for (var i = 0; i < 14; i++) {
+        var a = (i / 14) * Math.PI * 2;
+        var seg = box(g, 0.24, 0.13, 0.09, cols[i % 4],
+          hx + Math.cos(a) * 0.5, 0.74 + Math.sin(a) * 0.5, hz);
+        seg.rotation.z = a + Math.PI / 2;
+      }
+      [-1, 1].forEach(function(sx){
+        var leg = box(g, 0.09, 0.62, 0.09, "#8a5f36", hx + sx * 0.42, 0.36, hz);
+        leg.rotation.z = sx * 0.28;
+        box(g, 0.34, 0.07, 0.3, "#6b4a2a", hx + sx * 0.5, 0.1, hz);
+      });
+    };
+    var weaveRun = function(count, z0, dz){
+      for (var i = 0; i < count; i++) {
+        var pz = z0 + i * dz;
+        var side = i % 2 === 0 ? 1 : -1;
+        weavePole(L1 + side * 0.2, pz, i % 2 === 0);
+        steps.push({ x: L1 - side * 0.24, z: pz, kind: "weave", speed: 1.55,
+                     label: i === 0 ? "繞桿蛇行！" : undefined });
+      }
+    };
+    checkerLine(L1, -2.42);
+    if (luxC) arch(L1, -2.52);
+    else { flag(L1 - 0.52, -2.42, "#5da8a0"); flag(L1 + 0.52, -2.42, "#5da8a0"); }
+    steps.push({ x: L1, z: -2.42, kind: "go", speed: 1.9 });
+    if (csize === "small") {
+      hurdle(L1, -1.85);
+      steps.push(
+        { x: L1, z: -2.14, kind: "run", speed: 2 },
+        { x: L1, z: -1.52, kind: "jump", speed: 2.1, label: "跳欄！" });
+      weaveRun(3, -1.18, 0.4);
+      checkerLine(L1, 0.22);
+      flag(L1 - 0.52, 0.22, "#d94f4f");
+      flag(L1 + 0.52, 0.22, "#d94f4f");
+      steps.push(
+        { x: L1, z: 0.02, kind: "run", speed: 2 },
+        { x: L1, z: 0.34, kind: "finish", speed: 1.8, label: "衝過終點！" });
+    } else if (csize === "medium") {
+      hurdle(L1, -2.02);
+      steps.push(
+        { x: L1, z: -2.3, kind: "run", speed: 2 },
+        { x: L1, z: -1.7, kind: "jump", speed: 2.1, label: "跳欄！" });
+      weaveRun(4, -1.38, 0.38);
+      seesaw(L1, 0.42);
+      steps.push(
+        { x: L1, z: -0.32, kind: "run", speed: 1.9 },
+        { x: L1, z: -0.08, y: 0.24, kind: "seesaw", speed: 1.15, label: "走翹翹板，板子要翻面了！" },
+        { x: L1, z: 0.42, y: 0.3, kind: "seesaw", speed: 1.15 },
+        { x: L1, z: 0.92, y: 0.24, kind: "seesaw", speed: 1.3 },
+        { x: L1, z: 1.14, kind: "run", speed: 1.9 });
+      checkerLine(L1, 1.14);
+      flag(L1 - 0.52, 1.14, "#d94f4f");
+      flag(L1 + 0.52, 1.14, "#d94f4f");
+      steps.push({ x: L1, z: 1.3, kind: "finish", speed: 1.8, label: "衝過終點！" });
+    } else {
+      /* 大/豪華：U 型雙道 */
+      hurdle(L1, -1.98);
+      steps.push(
+        { x: L1, z: -2.26, kind: "run", speed: 2.1 },
+        { x: L1, z: -1.66, kind: "jump", speed: 2.2, label: "跳欄！" });
+      weaveRun(4, -1.34, 0.36);
+      seesaw(L1, 0.38);
+      steps.push(
+        { x: L1, z: -0.36, kind: "run", speed: 1.9 },
+        { x: L1, z: -0.12, y: 0.24, kind: "seesaw", speed: 1.15, label: "走翹翹板，板子要翻面了！" },
+        { x: L1, z: 0.38, y: 0.3, kind: "seesaw", speed: 1.15 },
+        { x: L1, z: 0.88, y: 0.24, kind: "seesaw", speed: 1.3 },
+        { x: L1, z: 1.08, kind: "run", speed: 2, label: "U 型轉彎，衝第二道！" },
+        { x: L2, z: 1.08, kind: "run", speed: 2 });
+      hoop(L2, 0.42);
+      steps.push(
+        { x: L2, z: 0.82, kind: "run", speed: 2 },
+        { x: L2, z: 0.02, kind: "jump", speed: 2.2, label: "跳圈圈！" });
+      aframe(L2, -0.62);
+      steps.push(
+        { x: L2, z: -0.08, kind: "run", speed: 1.9 },
+        { x: L2, z: -0.34, y: 0.42, kind: "aframe", speed: 1.35, label: "爬 A字架！" },
+        { x: L2, z: -0.62, y: 0.84, kind: "aframe", speed: 1.2 },
+        { x: L2, z: -0.9, y: 0.42, kind: "aframe", speed: 1.45 },
+        { x: L2, z: -1.22, kind: "run", speed: 2 });
+      hurdle(L2, -1.78);
+      steps.push(
+        { x: L2, z: -1.48, kind: "run", speed: 2.1 },
+        { x: L2, z: -2.1, kind: "jump", speed: 2.2, label: "最後一欄！" });
+      checkerLine(L2, -2.42);
+      if (luxC) {
+        arch(L2, -2.52);
+        /* 頒獎台＋金獎盃（終點旁） */
+        var pod = new THREE.Group();
+        pod.position.set(1.7, 0, -2.35);
+        g.add(pod);
+        box(pod, 0.62, 0.34, 0.5, "#fdf6ea", 0, 0.17, 0);
+        box(pod, 0.62, 0.1, 0.5, "#e8c84a", 0, 0.39, 0);
+        box(pod, 0.4, 0.22, 0.4, "#d9e2f7", -0.55, 0.11, 0.05);
+        box(pod, 0.4, 0.14, 0.4, "#f6e3d3", 0.55, 0.07, 0.05);
+        box(pod, 0.12, 0.18, 0.12, "#c9a227", 0, 0.53, 0);
+        box(pod, 0.34, 0.3, 0.34, "#e8c84a", 0, 0.77, 0);
+        box(pod, 0.4, 0.08, 0.4, "#f6dc7a", 0, 0.95, 0);
+        box(pod, 0.08, 0.2, 0.08, "#c9a227", -0.24, 0.78, 0);
+        box(pod, 0.08, 0.2, 0.08, "#c9a227", 0.24, 0.78, 0);
+        /* 沿賽道邊的彩旗串 */
+        var fcols = ["#e2728a", "#f2c94c", "#5da8a0", "#5d8ac9"];
+        for (var fi = 0; fi < 5; fi++) {
+          var pz2 = -2.3 + fi * 0.85;
+          box(g, 0.05, 0.95, 0.05, "#fdf6ea", 1.74, 0.55, pz2);
+          if (fi < 4)
+            for (var fj = 1; fj <= 3; fj++) {
+              var fz = pz2 + fj * 0.21;
+              var fy2 = 0.98 - Math.sin((fj / 4) * Math.PI) * 0.12;
+              var ff = box(g, 0.03, 0.18, 0.15, fcols[(fi + fj) % 4], 1.74, fy2, fz);
+              ff.rotation.x = (fj - 2) * 0.12;
+            }
+        }
+      } else {
+        flag(L2 - 0.52, -2.42, "#d94f4f");
+        flag(L2 + 0.52, -2.42, "#d94f4f");
+      }
+      steps.push({ x: L2, z: -2.42, kind: "finish", speed: 2, label: "衝過終點！" });
+    }
+  } else if (key === "furn_dog_launcher") {
+    /* 自動丟球機（搬自模擬測試小屋，原模型不改）：機身＋斜上砲管＋
+       頂部漏斗（狗把球放回漏斗，機器再拋出）＋警示燈＋備用球籃。
+       球籃 out.basket 由小屋另外擺在機器旁，商店卡預覽擺在旁邊看。 */
+    box(g, 0.84, 0.16, 1.0, "#2b4a52", 0, 0.14, 0);
+    box(g, 0.7, 0.56, 0.84, "#2a9d8f", 0, 0.5, -0.02);
+    box(g, 0.74, 0.14, 0.88, "#f28c4b", 0, 0.82, -0.02);
+    box(g, 0.5, 0.34, 0.06, "#fdf6ea", 0, 0.52, 0.41);
+    [-1, 1].forEach(function(sx){
+      box(g, 0.04, 0.18, 0.2, "#fdf6ea", sx * 0.36, 0.44, 0.05);
+      box(g, 0.04, 0.09, 0.09, "#fdf6ea", sx * 0.36, 0.62, -0.08);
+      box(g, 0.04, 0.09, 0.09, "#fdf6ea", sx * 0.36, 0.64, 0.08);
+      box(g, 0.04, 0.09, 0.09, "#fdf6ea", sx * 0.36, 0.58, 0.2);
+    });
+    [-1, 1].forEach(function(sx){
+      [-1, 1].forEach(function(sz){
+        var wheel = box(g, 0.14, 0.3, 0.3, "#2b2b33", sx * 0.4, 0.15, sz * 0.34);
+        wheel.rotation.x = Math.PI / 4;
+        box(g, 0.16, 0.12, 0.12, "#f2c94c", sx * 0.4, 0.15, sz * 0.34);
+      });
+    });
+    var barrel = new THREE.Group();
+    barrel.position.set(0, 0.66, 0.38);
+    barrel.rotation.x = -0.52;
+    g.add(barrel);
+    out.barrel = barrel;
+    box(barrel, 0.36, 0.36, 0.58, "#f28c4b", 0, 0, 0.18);
+    box(barrel, 0.44, 0.44, 0.14, "#d96f2e", 0, 0, 0.48);
+    box(barrel, 0.28, 0.28, 0.06, "#2b2b33", 0, 0, 0.56);
+    var funnel = new THREE.Group();
+    funnel.position.set(0, 0.92, -0.18);
+    g.add(funnel);
+    for (var pi = 0; pi < 4; pi++) {
+      var pa = (pi / 4) * Math.PI * 2;
+      var panel = box(funnel, 0.62, 0.34, 0.05, "#f2c94c",
+        Math.sin(pa) * 0.26, 0.1, Math.cos(pa) * 0.26);
+      panel.rotation.y = pa;
+      panel.rotation.x = Math.cos(pa) * 0.62;
+      panel.rotation.z = -Math.sin(pa) * 0.62;
+    }
+    [-1, 1].forEach(function(sv){
+      box(funnel, 0.76, 0.07, 0.1, "#e0a83e", 0, 0.26, sv * 0.34);
+      box(funnel, 0.1, 0.07, 0.76, "#e0a83e", sv * 0.34, 0.26, 0);
+    });
+    box(funnel, 0.34, 0.16, 0.34, "#2b4a52", 0, -0.08, 0);
+    /* 警示燈（瞄準時閃、發射時亮）：獨立材質，小屋合併靜態時排除 */
+    var lamp = box(g, 0.16, 0.16, 0.16, "#d94f4f", 0.28, 0.98, 0.3);
+    lamp.material = new THREE.MeshLambertMaterial({
+      color: new THREE.Color("#d94f4f"),
+      emissive: new THREE.Color(0x550000) });
+    out.lamp = lamp;
+    out.lightMat = lamp.material;
+    box(g, 0.08, 0.14, 0.08, "#2b4a52", 0.28, 0.86, 0.3);
+    box(g, 0.3, 0.2, 0.05, "#2b4a52", -0.18, 0.68, 0.42);
+    box(g, 0.08, 0.08, 0.04, "#d94f4f", -0.26, 0.68, 0.45);
+    box(g, 0.08, 0.08, 0.04, "#7fc96b", -0.12, 0.68, 0.45);
+    var basket = new THREE.Group();
+    box(basket, 0.56, 0.08, 0.46, "#b98a5e", 0, 0.16, 0);
+    box(basket, 0.56, 0.3, 0.08, "#cfa878", 0, 0.32, 0.2);
+    box(basket, 0.56, 0.3, 0.08, "#cfa878", 0, 0.32, -0.2);
+    box(basket, 0.08, 0.3, 0.46, "#cfa878", -0.25, 0.32, 0);
+    box(basket, 0.08, 0.3, 0.46, "#cfa878", 0.25, 0.32, 0);
+    box(basket, 0.26, 0.26, 0.26, "#d4e157", -0.12, 0.52, 0.02);
+    box(basket, 0.23, 0.23, 0.23, "#f28c4b", 0.14, 0.5, -0.05);
+    box(basket, 0.21, 0.21, 0.21, "#5d8ac9", 0.02, 0.66, 0.08);
+    out.basket = basket;
   }
   return out;
 }
@@ -14938,7 +15251,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(TH.bg);
-  scene.fog = new THREE.Fog(new THREE.Color(TH.bg), 16, 30);
+  scene.fog = new THREE.Fog(new THREE.Color(TH.bg), 19, 36);
 
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
   const savedCam = posStore.cam || null;
@@ -14978,11 +15291,11 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   sun.position.set(4.5, 7, 4);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.left = -6;
-  sun.shadow.camera.right = 6;
-  sun.shadow.camera.top = 6;
-  sun.shadow.camera.bottom = -6;
-  sun.shadow.camera.far = 22;
+  sun.shadow.camera.left = -7.5;
+  sun.shadow.camera.right = 7.5;
+  sun.shadow.camera.top = 7.5;
+  sun.shadow.camera.bottom = -7.5;
+  sun.shadow.camera.far = 26;
   sun.shadow.bias = -0.0004;
   scene.add(sun);
   const fill = new THREE.DirectionalLight(0xdfeaff, 0.45);
@@ -15052,6 +15365,9 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   };
 
   // ── 小屋 ──
+  // 房間放大版：8.8×7.6、牆高 3.9（原本 7.4×6.4×3.6，搬自模擬測試小屋）。
+  // 家具尺寸不變、全部往牆邊散開，中央活動空間變大；
+  // 互動站位/障礙/移動範圍/相機距離都跟著新格局走。
   const room = new THREE.Group();
   scene.add(room);
 
@@ -15133,9 +15449,9 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         g.fillRect(((r * 53) % s + s) % s, r * ph, 3, ph);
       }
     },
-    3, 3,
+    3.6, 3.6,
   );
-  const floor = texBox(room, 7.4, 0.24, 6.4, floorTex, 0, -0.12, 0);
+  const floor = texBox(room, 8.8, 0.24, 7.6, floorTex, 0, -0.12, 0);
   floor.castShadow = false;
 
   const wallTex = pixelTex(
@@ -15199,17 +15515,17 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       g.fillStyle = TH.wallLine;
       for (let y = 0; y < s; y += 32) g.fillRect(0, y, s, 3);
     },
-    4, 2,
+    4.8, 2.2,
   );
-  const backWall = texBox(room, 7.4, 3.6, 0.24, wallTex, 0, 1.8, -3.2);
+  const backWall = texBox(room, 8.8, 3.9, 0.24, wallTex, 0, 1.95, -3.8);
   backWall.castShadow = false;
-  const leftWall = texBox(room, 0.24, 3.6, 6.4, wallTex, -3.7, 1.8, 0);
+  const leftWall = texBox(room, 0.24, 3.9, 7.6, wallTex, -4.4, 1.95, 0);
   leftWall.castShadow = false;
-  box(room, 7.4, 0.22, 0.3, HOUSE.trim, 0, 0.11, -3.16);
-  box(room, 0.3, 0.22, 6.4, HOUSE.trim, -3.66, 0.11, 0);
-  box(room, 0.3, 3.6, 0.3, HOUSE.trim, -3.62, 1.8, -3.12);
-  box(room, 0.3, 3.6, 0.3, HOUSE.trim, 3.62, 1.8, -3.12);
-  box(room, 7.4, 0.26, 0.3, HOUSE.trim, 0, 3.5, -3.16);
+  box(room, 8.8, 0.22, 0.3, HOUSE.trim, 0, 0.11, -3.76);
+  box(room, 0.3, 0.22, 7.6, HOUSE.trim, -4.36, 0.11, 0);
+  box(room, 0.3, 3.9, 0.3, HOUSE.trim, -4.32, 1.95, -3.72);
+  box(room, 0.3, 3.9, 0.3, HOUSE.trim, 4.32, 1.95, -3.72);
+  box(room, 8.8, 0.26, 0.3, HOUSE.trim, 0, 3.8, -3.76);
 
   // 窗戶（白天像素天空／夜晚星空）
   const skyTex = pixelTex(128, (g, s) => {
@@ -15253,7 +15569,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     }
   });
   const winG = new THREE.Group();
-  winG.position.set(-1.5, 2.05, -3.05);
+  winG.position.set(-1.9, 2.2, -3.65);
   room.add(winG);
   const sky = new THREE.Mesh(
     new THREE.PlaneGeometry(1.7, 1.5),
@@ -15279,14 +15595,15 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   // ── 小屋基本配備（免費就有）＋商店家具 ──
   // 基本：水碗＋飼料碗、一種玩具、貓狗不同的睡床、人的床，簡單就好。
   // 商店家具買了才擺進來（試看時先預覽）；貓狗玩的不一樣：
-  // 貓有跳台/大毛線球/隧道，狗有彈力球/甩繩/大骨頭，飲水機共用。
+  // 貓有跳台/大毛線球/隧道，狗有彈力球/甩繩/大骨頭/障礙賽道/自動丟球機，
+  // 飲水機共用。
   // 切換寵物時只建對應物種的物件，不增加負荷。其他動物先用基本配備。
   const CAT_IDS = ["ragdoll","orange","black","tuxedo","calico","siamese"];
   const DOG_IDS = ["shiba","corgi"];
   const isCat = CAT_IDS.indexOf(PET.id) >= 0;
   const isDog = DOG_IDS.indexOf(PET.id) >= 0;
-  const FURN = cfg.furn || { tree:null, yarn:false, tunnel:false,
-    ball:false, rope:false, bone:false, fountain:false };
+  const FURN = cfg.furn || { tree:null, course:null, yarn:false, tunnel:false,
+    ball:false, rope:false, bone:false, fountain:false, launcher:false };
 
   // 地毯
   const rugTex = pixelTex(128, (g, s) => {
@@ -15299,12 +15616,12 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         g.fillRect(x * cell, y * cell, cell, cell);
       }
   });
-  const rug = texBox(room, 3.1, 0.05, 2.5, rugTex, 0.1, 0.025, 0.75);
+  const rug = texBox(room, 3.7, 0.05, 3.0, rugTex, 0.15, 0.025, 0.85);
   rug.castShadow = false;
 
   // 水碗＋飼料碗（右前）：狗碗大一點，貓碗小巧
   const bowls = new THREE.Group();
-  bowls.position.set(2.55, 0, 1.3);
+  bowls.position.set(3.4, 0, 1.5);
   room.add(bowls);
   box(bowls, 1.25, 0.04, 0.62, "#a8d4f0", 0, 0.02, 0);
   const bowlS = isDog ? 1.18 : 1;
@@ -15324,7 +15641,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
 
   // 寵物睡床（左前）：貓是圓窩、狗是長方墊床，長得不一樣
   const petBed = new THREE.Group();
-  petBed.position.set(-2.5, 0, 1.72);
+  petBed.position.set(-3.55, 0, 2.35);
   room.add(petBed);
   if (isDog) {
     box(petBed, 1.3, 0.16, 0.98, "#5d8ac9", 0, 0.08, 0);
@@ -15343,7 +15660,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
 
   // 人的床（後牆右邊）：床架＋床墊＋枕頭＋被子，人可以躺上去睡
   const personBed = new THREE.Group();
-  personBed.position.set(1.4, 0, -2.62);
+  personBed.position.set(2.35, 0, -3.15);
   room.add(personBed);
   box(personBed, 2.2, 0.26, 1.05, "#9a6b3f", 0, 0.16, 0);
   box(personBed, 0.12, 0.95, 1.05, "#8a5f36", -1.07, 0.55, 0);
@@ -15369,7 +15686,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       box(ballToy, 0.36, 0.1, 0.14, "#fdf6ea", 0, 0.14, 0);
       box(ballToy, 0.14, 0.1, 0.36, "#fdf6ea", 0, 0.14, 0);
     }
-    ballToy.position.set(1.3, 0, 2.0);
+    ballToy.position.set(1.6, 0, 2.4);
     room.add(ballToy);
   } else {
     if (isCat && FURN.yarn) {
@@ -15382,7 +15699,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       box(yarnToy, 0.2, 0.14, 0.38, isCat ? "#ef8ba3" : "#7fbdb4", 0, 0.12, 0);
       box(yarnToy, 0.45, 0.04, 0.09, yc, 0.38, 0.03, 0.18);
     }
-    yarnToy.position.set(1.3, 0, 2.0);
+    yarnToy.position.set(1.95, 0, 2.35);
     room.add(yarnToy);
   }
 
@@ -15413,15 +15730,16 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   let tunnelToy = null;
   if (isCat && FURN.tunnel) {
     tunnelToy = px3BuildFurniture("furn_cat_tunnel", box).group;
-    tunnelToy.position.set(-0.85, 0, 2.4);
+    tunnelToy.position.set(-1.05, 0, 3.05);
     room.add(tunnelToy);
   }
   let ropeToy = null;
   let boneToy = null;
-  if (isDog && (FURN.rope || FURN.bone || FURN.ball)) {
-    /* 狗狗玩具區（左後角，原本貓跳台的位置）：軟墊＋玩具籃 */
+  if (isDog && !FURN.course && (FURN.rope || FURN.bone || FURN.ball)) {
+    /* 狗狗玩具區（左後角，原本貓跳台的位置）：軟墊＋玩具籃；
+       擺了障礙賽道時左邊讓給賽道，不再建玩具區 */
     const corner = new THREE.Group();
-    corner.position.set(-2.5, 0, -2.45);
+    corner.position.set(-3.3, 0, -2.9);
     room.add(corner);
     box(corner, 1.9, 0.1, 1.15, TH.rugB, 0, 0.05, 0);
     box(corner, 1.7, 0.08, 0.95, TH.rugA, 0, 0.12, 0);
@@ -15440,20 +15758,63 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   }
   if (isDog && FURN.rope) {
     ropeToy = px3BuildFurniture("furn_dog_rope", box).group;
-    ropeToy.position.set(-1.85, 0, -1.6);
+    ropeToy.position.set(0.2, 0, -2.0);
     ropeToy.rotation.y = 0.55;
     room.add(ropeToy);
   }
   if (isDog && FURN.bone) {
     boneToy = px3BuildFurniture("furn_dog_bone", box).group;
-    boneToy.position.set(2.15, 0, 2.35);
+    boneToy.position.set(1.4, 0, 3.15);
     boneToy.rotation.y = -0.5;
     room.add(boneToy);
+  }
+  /* 狗狗障礙賽道＋自動丟球機（商店買了/試看才建，貓不建）：
+     賽道沿左牆，路徑步驟平移到世界座標；丟球機在右前角朝中央拋球，
+     球平常放在漏斗裡。 */
+  let courseSteps = [];
+  let seesawPlank = null;
+  let seesawCenterZ = 0;
+  let launcherGroup = null;
+  let launcherBarrel = null;
+  let launcherLightMat = null;
+  let launcherLamp = null;
+  const hopperPos = new THREE.Vector3(3.61, 0.98, 3.04);
+  const launcherPos = { x: 3.45, z: 2.95 };
+  const launcherAim = { x: 0.15, z: 1.0 };
+  const launcherYaw = Math.atan2(
+    launcherAim.x - launcherPos.x, launcherAim.z - launcherPos.z);
+  const launcherWait = { x: 2.35, z: 3.35 };
+  const launcherDrop = { x: 2.4, z: 2.3 };
+  if (isDog && FURN.course) {
+    const built = px3BuildFurniture(FURN.course, box);
+    built.group.position.set(-3.45, 0, -0.45);
+    room.add(built.group);
+    courseSteps = (built.steps || []).map((st) => ({
+      x: st.x - 3.45, z: st.z - 0.45, y: st.y,
+      kind: st.kind, speed: st.speed, label: st.label }));
+    seesawPlank = built.seesawPlank || null;
+    seesawCenterZ = (built.seesawCenterZ || 0) - 0.45;
+  }
+  if (isDog && FURN.launcher) {
+    const built = px3BuildFurniture("furn_dog_launcher", box);
+    built.group.position.set(launcherPos.x, 0, launcherPos.z);
+    built.group.rotation.y = launcherYaw;
+    room.add(built.group);
+    launcherGroup = built.group;
+    launcherBarrel = built.barrel;
+    launcherLightMat = built.lightMat;
+    launcherLamp = built.lamp;
+    if (built.basket) {
+      built.basket.position.set(4.0, 0, 2.0);
+      room.add(built.basket);
+    }
+    /* 狗的球平常放在丟球機漏斗裡，等機器拋出去 */
+    if (ballToy) ballToy.position.copy(hopperPos);
   }
   let fountainStream = null;
   if (FURN.fountain) {
     const fnt = px3BuildFurniture("furn_water_fountain", box);
-    fnt.group.position.set(3.05, 0, 0.15);
+    fnt.group.position.set(3.85, 0, 0.2);
     room.add(fnt.group);
     fountainStream = fnt.stream;
   }
@@ -15463,24 +15824,37 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   const decorObstacles = pxBuildHouseInteriorDecor(
     HOUSE, { box: box, texBox: texBox, pixelTex: pixelTex }, room);
   const obstacles = decorObstacles.concat([
-    { x: 2.55, z: 1.3, r: 0.62 },
-    { x: -2.5, z: 1.72, r: 0.75 },
-    { x: 1.4, z: -2.62, r: 1.15 },
+    { x: 3.4, z: 1.5, r: 0.62 },
+    { x: -3.55, z: 2.35, r: 0.8 },
+    { x: 2.35, z: -3.15, r: 1.2 },
   ]);
   if (treeInfo) obstacles.push({
     x: treeInfo.pos.x, z: treeInfo.pos.z,
     r: FURN.tree === "furn_cat_tree_s" ? 0.95 : 1.35,
   });
-  if (isDog && (FURN.rope || FURN.bone || FURN.ball))
-    obstacles.push({ x: -2.5, z: -2.45, r: 0.9 });
-  if (tunnelToy) obstacles.push({ x: -0.85, z: 2.4, r: 0.8 });
-  if (FURN.fountain) obstacles.push({ x: 3.05, z: 0.15, r: 0.5 });
+  if (isDog && !FURN.course && (FURN.rope || FURN.bone || FURN.ball))
+    obstacles.push({ x: -3.3, z: -2.9, r: 0.9 });
+  if (tunnelToy) obstacles.push({ x: -1.05, z: 3.05, r: 0.85 });
+  if (FURN.fountain) obstacles.push({ x: 3.85, z: 0.2, r: 0.5 });
+  if (isDog && FURN.course) {
+    /* 賽道：平常走路繞開，跑賽道時不避障照路徑走 */
+    obstacles.push({ x: -3.45, z: -2.35, r: 0.8 }, { x: -3.45, z: -1.15, r: 0.8 });
+    if (FURN.course !== "furn_dog_course_s")
+      obstacles.push({ x: -3.45, z: 0.1, r: 0.8 });
+    if (FURN.course === "furn_dog_course_l" ||
+        FURN.course === "furn_dog_course_lux")
+      obstacles.push({ x: -2.3, z: -2.35, r: 0.8 },
+                     { x: -2.3, z: -1.05, r: 0.8 },
+                     { x: -2.3, z: 0.15, r: 0.8 });
+  }
+  if (isDog && FURN.launcher)
+    obstacles.push({ x: launcherPos.x, z: launcherPos.z, r: 0.72 });
   /* 衣櫃試衣站位：人物左、寵物右，鏡頭切換時平移對焦 */
   const SPOTS = { person: { x: -0.8, z: 0.25 }, pet: { x: 0.75, z: -0.35 } };
   const freePoint = () => {
     for (let i = 0; i < 40; i++) {
-      const x = rand(-2.8, 2.8);
-      const z = rand(-2.2, 2.45);
+      const x = rand(-3.7, 3.7);
+      const z = rand(-2.9, 3.1);
       if (obstacles.every((o) => Math.hypot(x - o.x, z - o.z) > o.r + 0.25))
         return { x, z };
     }
@@ -15550,23 +15924,23 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         msg:`${PET.name}站起來抓跳台的柱子，伸個大懶腰。` });
   }
   if (FURN.fountain)
-    usePoints.push({ kind:"drink", label:"飲水機", x:2.42, z:0.15,
+    usePoints.push({ kind:"drink", label:"飲水機", x:3.2, z:0.2,
       face:Math.PI / 2, msg:`${PET.name}在飲水機前小口小口喝水。` });
   usePoints.push(
-    { kind:"drink", label:"水碗", x:2.25, z:1.98, face:Math.PI,
+    { kind:"drink", label:"水碗", x:3.1, z:2.18, face:Math.PI,
       msg:`${PET.name}走到水碗邊，低頭喝水。` },
-    { kind:"eat", label:"飼料碗", x:2.85, z:1.98, face:Math.PI,
+    { kind:"eat", label:"飼料碗", x:3.7, z:2.18, face:Math.PI,
       msg:`${PET.name}低頭吃飼料，吃得津津有味。` },
-    { kind:"bed", label:isDog ? "狗床" : "貓窩", x:-2.5, z:1.72, face:0.4,
+    { kind:"bed", label:isDog ? "狗床" : "貓窩", x:-3.55, z:2.35, face:0.4,
       msg:`${PET.name}窩進自己的睡床，準備睡一下。` });
   if (!isDog)
-    usePoints.push({ kind:"play", label:"毛線球", x:0.82, z:2.0,
+    usePoints.push({ kind:"play", label:"毛線球", x:1.5, z:2.35,
       face:Math.PI / 2, msg:`${PET.name}用爪子撥弄毛線球，玩得不亦樂乎。` });
   if (isDog && boneToy)
-    usePoints.push({ kind:"play", label:"大骨頭", x:1.72, z:2.35,
+    usePoints.push({ kind:"play", label:"大骨頭", x:0.95, z:3.15,
       face:Math.PI / 2, msg:`${PET.name}趴著啃大骨頭，啃得津津有味。` });
   if (tunnelToy)
-    usePoints.push({ kind:"tunnel", label:"貓隧道", x:-1.95, z:2.4,
+    usePoints.push({ kind:"tunnel", label:"貓隧道", x:-2.35, z:3.05,
       face:Math.PI / 2, msg:`${PET.name}鑽進隧道，從另一頭探出頭來。` });
   const usePointOf = (kind) => usePoints.find((u) => u.kind === kind);
 
@@ -15604,6 +15978,13 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     chasePhase: "throw", chaseT: 0,
     ballFrom: new THREE.Vector3(), ballTo: new THREE.Vector3(),
     ropePhase: "go", ropeT: 0, shakeAmt: 0,
+    // 障礙賽道：照 courseSteps 一步步跑，jump 步驟用拋物線
+    agilityStep: -1, agilityJumpT: -1,
+    agilityFrom: new THREE.Vector3(), agilityTo: new THREE.Vector3(),
+    agilityDur: 0.5, agilityPeak: 0.5, onSeesaw: false,
+    // 自動丟球機：等球→瞄準→拋射→追球→叼回→放漏斗，循環三球
+    launcherPhase: "goWait", launcherT: 0, launcherRound: 0,
+    ballInHopper: !!(isDog && FURN.launcher), recoil: 0,
   };
   const P = {
     mode: "idle" ,
@@ -15750,7 +16131,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     }
     if (u.kind === "tunnel") {
       C.mode = "tunnel";
-      C.target = { x: 0.3, z: 2.4 };
+      C.target = { x: 0.25, z: 3.05 };
       setStatus(u.msg);
       showBubble(`${PET.sound}～鑽隧道！`, 2400);
       return;
@@ -15794,6 +16175,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       }
     }
     C.mode = "chase";
+    C.ballInHopper = false;
     C.chasePhase = "throw";
     C.chaseT = 0;
     C.ballFrom.set(person.position.x, 1.15, person.position.z);
@@ -15819,8 +16201,52 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       P.mode = "wave"; P.waveT = 0;
     }
   };
+  /* 障礙賽道（狗專屬，商店買了/試看才有）：跑到起點照路徑跑完整程，
+     人物在旁邊加油 */
+  const startAgility = () => {
+    if (!isDog || busy || C.mode === "jump" || courseSteps.length === 0)
+      return;
+    busy = true;
+    C.use = null;
+    C.mode = "agility";
+    C.agilityStep = 0;
+    C.agilityJumpT = -1;
+    C.onSeesaw = false;
+    C.wagBoost = 1;
+    if (seesawPlank) seesawPlank.rotation.x = -0.3;
+    const courseItem = furnItem(FURN.course);
+    showBubble(`${PET.sound}！障礙賽道，我來了！`, 2600);
+    setStatus(`${PET.name}衝向${courseItem ? courseItem.name : "賽道"}起點，準備開跑！`);
+    personWalkTo(-1.15, -0.8, () => {
+      P.mode = "wave"; P.waveT = 0;
+    });
+  };
+  /* 自動丟球機（狗專屬，商店買了/試看才有）：狗在機器旁等，
+     機器拋球→追球叼回→把球放進漏斗→機器再拋，循環三球，不用人丟 */
+  const startLauncher = () => {
+    if (!isDog || busy || C.mode === "jump" || !launcherGroup || !ballToy)
+      return;
+    busy = true;
+    C.use = null;
+    C.mode = "launcher";
+    C.launcherPhase = "goWait";
+    C.launcherT = 0;
+    C.launcherRound = 0;
+    C.wagBoost = 1;
+    /* 球不在漏斗裡（剛玩完追球）就先放回去再開始 */
+    if (!C.ballInHopper) {
+      ballToy.position.copy(hopperPos);
+      ballToy.rotation.set(0, 0, 0);
+      C.ballInHopper = true;
+    }
+    showBubble(`${PET.sound}！丟球機，發球發球！`, 2600);
+    setStatus(`${PET.name}跑到自動丟球機旁邊等球，尾巴搖不停。`);
+    personWalkTo(1.15, 0.15, () => {
+      P.mode = "wave"; P.waveT = 0;
+    });
+  };
   /* 人物躺床：走到床邊，躺上去睡一下，再起身走開 */
-  const BED_SIDE = { x: 1.4, z: -1.78 };
+  const BED_SIDE = { x: 2.35, z: -2.3 };
   const startPersonSleep = () => {
     if (busy || P.mode === "sleep" || P.mode === "toPet" || P.mode === "pet")
       return;
@@ -15859,8 +16285,8 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       person.position.x - pet.position.x,
       person.position.z - pet.position.z,
     );
-    const px = clamp(pet.position.x + Math.sin(side) * 0.95, -2.8, 2.8);
-    const pz = clamp(pet.position.z + Math.cos(side) * 0.95, -2.2, 2.45);
+    const px = clamp(pet.position.x + Math.sin(side) * 0.95, -3.7, 3.7);
+    const pz = clamp(pet.position.z + Math.cos(side) * 0.95, -2.9, 3.1);
     C.mode = "sit";
     P.mode = "toPet";
     P.target = { x: px, z: pz };
@@ -15907,9 +16333,9 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       C.use = null;
       const a = rand(0, Math.PI * 2);
       const to = new THREE.Vector3(
-        clamp(pet.position.x + Math.sin(a) * rand(0.7, 1.1), -2.8, 2.8),
+        clamp(pet.position.x + Math.sin(a) * rand(0.7, 1.1), -3.7, 3.7),
         0,
-        clamp(pet.position.z + Math.cos(a) * rand(0.7, 1.1), -2.2, 2.45),
+        clamp(pet.position.z + Math.cos(a) * rand(0.7, 1.1), -2.9, 3.1),
       );
       startJump(to, () => {
         C.mode = "idle";
@@ -15951,7 +16377,10 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     petPlay: () => {
       if (busy || C.mode === "jump") return;
       if (isDog) {
-        if (ropeToy && Math.random() < 0.4) startRope();
+        const roll = Math.random();
+        if (courseSteps.length && roll < 0.3) startAgility();
+        else if (launcherGroup && roll < 0.55) startLauncher();
+        else if (ropeToy && roll < 0.75) startRope();
         else startBow(true);
       } else if (isCat && treeInfo && Math.random() < 0.45) {
         goUseKind("tree");
@@ -15959,6 +16388,8 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         goUseKind("play");
       }
     },
+    petAgility: startAgility,
+    petLauncher: startLauncher,
     petDrink: () => {
       if (busy || C.mode === "jump") return;
       /* 有飲水機先去飲水機，沒有就去水碗 */
@@ -16126,7 +16557,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       if (a && b) {
         const d = Math.hypot(a.x - b.x, a.y - b.y);
         if (pinchDist > 0)
-          cam.dist = clamp(cam.dist * (pinchDist / d), 1.7, 13);
+          cam.dist = clamp(cam.dist * (pinchDist / d), 1.7, 16);
         pinchDist = d;
       }
     }
@@ -16148,7 +16579,8 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     const hits = raycaster.intersectObjects([pet, person], true);
     const who = hits[0]?.object.userData.who ;
     if (who === "pet" && !busy && C.mode !== "jump" &&
-        C.mode !== "chase" && C.mode !== "rope") {
+        C.mode !== "chase" && C.mode !== "rope" &&
+        C.mode !== "agility" && C.mode !== "launcher") {
       C.wagBoost = 1;
       if (C.baseY <= 0.1) {
         C.use = null;
@@ -16172,7 +16604,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   const onWheel = (e) => {
     e.preventDefault();
     camAnim = null;
-    cam.dist = clamp(cam.dist * (e.deltaY > 0 ? 1.08 : 0.93), 1.7, 13);
+    cam.dist = clamp(cam.dist * (e.deltaY > 0 ? 1.08 : 0.93), 1.7, 16);
   };
   el.addEventListener("pointerdown", onDown);
   el.addEventListener("pointermove", onMove);
@@ -16185,7 +16617,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     const h = mount.clientHeight || 1;
     const a = w / h;
     // 滿版直式（按鈕收起時）拉遠一點，房間兩側不要被裁太多
-    return a < 0.55 ? 11.6 : a < 0.8 ? 10.4 : a < 1.2 ? 9.2 : 8.0;
+    return a < 0.55 ? 12.8 : a < 0.8 ? 11.6 : a < 1.2 ? 10.2 : 9.0;
   };
   let lastFit = fitDist();
   if (!savedCam) cam.dist = lastFit;
@@ -16205,7 +16637,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     const f = fitDist();
     if (f !== lastFit) {
       if (!posStore.focus)
-        cam.dist = clamp(cam.dist * (f / lastFit), 1.7, 14);
+        cam.dist = clamp(cam.dist * (f / lastFit), 1.7, 16);
       lastFit = f;
     }
   };
@@ -16216,7 +16648,8 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   /* 靜態房間合併：牆/地板/家具依材質合成，玩具與會動的小物排除
      （實測每幀 draw 約 200→160） */
   pxMergeStatic(room, [ballToy, yarnToy, ropeToy, boneToy, tunnelToy,
-    fountainStream, waterSurface].concat(hangBalls).filter(Boolean));
+    fountainStream, waterSurface, seesawPlank, launcherBarrel,
+    launcherLamp].concat(hangBalls).filter(Boolean));
 
   // ── 動畫 ──
   const clock = new THREE.Clock();
@@ -16256,8 +16689,8 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     }
     const vl = Math.hypot(vx, vz) || 1;
     const step = Math.min(speed * dt, dist);
-    obj.position.x = clamp(obj.position.x + (vx / vl) * step, -3.05, 3.05);
-    obj.position.z = clamp(obj.position.z + (vz / vl) * step, -2.55, 2.7);
+    obj.position.x = clamp(obj.position.x + (vx / vl) * step, -3.85, 3.85);
+    obj.position.z = clamp(obj.position.z + (vz / vl) * step, -3.15, 3.3);
     return { yaw, arrived: false, moving: 1 };
   };
 
@@ -16462,8 +16895,8 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         ropeToy.rotation.z = Math.cos(t * 17) * 0.22;
         if (C.ropeT <= 0) {
           ropeToy.position.set(
-            clamp(pet.position.x + Math.sin(C.yaw) * 0.68, -2.9, 2.9), 0,
-            clamp(pet.position.z + Math.cos(C.yaw) * 0.68, -2.4, 2.6));
+            clamp(pet.position.x + Math.sin(C.yaw) * 0.68, -3.8, 3.8), 0,
+            clamp(pet.position.z + Math.cos(C.yaw) * 0.68, -3.0, 3.2));
           ropeToy.rotation.set(0, C.yaw + rand(-0.7, 0.7), 0);
           busy = false;
           showBubble(`${PET.sound}～甩完了，再玩球球！`, 2600);
@@ -16473,15 +16906,242 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
           C.bowThenChase = Math.random() < 0.5;
         }
       }
+    } else if (C.mode === "agility") {
+      // 照路徑步驟跑賽道：跳欄/跳圈拋物線、繞桿蛇行、
+      // 翹翹板與 A字架高度跟著步驟走
+      C.wagBoost = 1;
+      const step = courseSteps[C.agilityStep];
+      const advance = () => {
+        C.agilityStep += 1;
+        const ns = courseSteps[C.agilityStep];
+        if (ns && ns.label && ns.kind !== "jump" && ns.kind !== "finish")
+          setStatus(`${PET.name}${ns.label}`);
+      };
+      if (!step) {
+        C.mode = "sit";
+        C.timer = rand(3, 5);
+        busy = false;
+      } else if (step.kind === "jump") {
+        if (C.agilityJumpT < 0) {
+          C.agilityFrom.copy(pet.position);
+          C.agilityTo.set(step.x, 0, step.z);
+          const dist = C.agilityFrom.distanceTo(C.agilityTo);
+          C.agilityDur = clamp(dist / step.speed, 0.36, 0.62);
+          C.agilityPeak = step.label && step.label.includes("圈") ? 0.4 : 0.55;
+          C.agilityJumpT = 0;
+          if (step.label) {
+            setStatus(`${PET.name}${step.label}`);
+            showBubble(`${PET.sound}！${step.label}`, 1500);
+          }
+        }
+        C.agilityJumpT += dt / C.agilityDur;
+        const k = clamp(C.agilityJumpT, 0, 1);
+        pet.position.x = lerp(C.agilityFrom.x, C.agilityTo.x, k);
+        pet.position.z = lerp(C.agilityFrom.z, C.agilityTo.z, k);
+        pet.position.y = Math.sin(k * Math.PI) * C.agilityPeak;
+        C.yaw = lerpAngle(
+          C.yaw,
+          Math.atan2(C.agilityTo.x - C.agilityFrom.x,
+                     C.agilityTo.z - C.agilityFrom.z),
+          clamp(dt * 12, 0, 1),
+        );
+        petMoving = 1;
+        if (k >= 1) {
+          C.baseY = 0;
+          pet.position.y = 0;
+          C.agilityJumpT = -1;
+          advance();
+        }
+      } else {
+        const r = moveToward(pet, step, step.speed, dt, C.yaw,
+                             step.kind === "go");
+        C.yaw = r.yaw;
+        petMoving = r.moving;
+        C.baseY = lerp(C.baseY, step.y ?? 0, clamp(dt * 3.6, 0, 1));
+        C.onSeesaw = step.kind === "seesaw";
+        const distLeft = Math.hypot(pet.position.x - step.x,
+                                    pet.position.z - step.z);
+        if (r.arrived || distLeft < (step.kind === "go" ? 0.3 : 0.17)) {
+          if (step.kind === "go") {
+            C.yaw = 0; // 起點面朝賽道前方
+            setStatus(`預備——${PET.name}衝出去了！`);
+            showBubble(`${PET.sound}！衝！`, 1600);
+            advance();
+          } else if (step.kind === "finish") {
+            C.baseY = 0;
+            C.onSeesaw = false;
+            C.mode = "sit";
+            C.timer = rand(3.5, 5.5);
+            busy = false;
+            const luxDone = FURN.course === "furn_dog_course_lux";
+            showBubble(luxDone ? `${PET.sound}！我是冠軍！`
+                               : `${PET.sound}！跑完了！`, 3400);
+            setStatus(luxDone
+              ? `${PET.name}衝過金拱門終點，旁邊就是獎盃台，冠軍誕生！`
+              : `${PET.name}衝過終點，坐好搖尾巴等誇獎。`);
+            spawnHearts(petHead.getWorldPosition(new THREE.Vector3()), 6);
+            P.mode = "wave";
+            P.waveT = 0;
+          } else {
+            advance();
+          }
+        }
+      }
+      // 翹翹板：狗過中心板子就翻面；沒在跑時慢慢復位
+      if (seesawPlank) {
+        const tilt = C.onSeesaw
+          ? clamp((pet.position.z - seesawCenterZ) * 1.15, -0.3, 0.3)
+          : C.mode === "agility" ? seesawPlank.rotation.x : -0.3;
+        seesawPlank.rotation.x = lerp(
+          seesawPlank.rotation.x, tilt, clamp(dt * 5, 0, 1));
+      }
+    } else if (C.mode === "launcher" && ballToy) {
+      // 自動丟球機循環：等球→警示燈閃瞄準→拋射→追球→
+      // 叼回來放進漏斗→機器再拋，共三球
+      C.wagBoost = 1;
+      C.recoil = Math.max(0, C.recoil - dt * 3.2);
+      if (launcherBarrel) {
+        launcherBarrel.position.z = 0.38 - C.recoil * 0.15;
+        launcherBarrel.rotation.y =
+          C.launcherPhase === "aim" ? Math.sin(t * 7) * 0.07 : 0;
+      }
+      if (launcherLightMat) {
+        const blink = C.launcherPhase === "aim"
+          ? (Math.sin(t * 14) > 0 ? 0.95 : 0.12)
+          : C.launcherPhase === "launch" ? 0.95 : 0.25;
+        launcherLightMat.emissive.setRGB(blink, blink * 0.08, blink * 0.08);
+      }
+      if (C.launcherPhase === "goWait") {
+        const r = moveToward(pet, launcherWait, 2, dt, C.yaw);
+        C.yaw = r.yaw;
+        petMoving = r.moving;
+        if (r.arrived || Math.hypot(pet.position.x - launcherWait.x,
+            pet.position.z - launcherWait.z) < 0.26) {
+          C.launcherPhase = "aim";
+          C.launcherT = 0;
+          setStatus(
+            `${PET.name}在丟球機旁邊伏好，盯著砲管等第 ${C.launcherRound + 1} 球……`);
+        }
+      } else if (C.launcherPhase === "aim") {
+        C.yaw = lerpAngle(C.yaw, launcherYaw, clamp(dt * 7, 0, 1));
+        C.launcherT += dt;
+        if (C.launcherT > 1.3) {
+          C.launcherRound += 1;
+          C.ballInHopper = false;
+          C.ballFrom.set(
+            launcherPos.x + Math.sin(launcherYaw) * 0.78, 0.88,
+            launcherPos.z + Math.cos(launcherYaw) * 0.78);
+          C.ballTo.set(rand(-0.55, 0.95), 0, rand(0.35, 1.6));
+          C.launcherPhase = "launch";
+          C.launcherT = 0;
+          C.recoil = 1;
+          showBubble(`${PET.sound}！發球了！`, 1800);
+          setStatus(
+            `丟球機拋出第 ${C.launcherRound} 球，${PET.name}盯著球準備衝！`);
+        }
+      } else if (C.launcherPhase === "launch") {
+        C.launcherT += dt / 0.82;
+        const k = clamp(C.launcherT, 0, 1);
+        ballToy.position.x = lerp(C.ballFrom.x, C.ballTo.x, k);
+        ballToy.position.z = lerp(C.ballFrom.z, C.ballTo.z, k);
+        ballToy.position.y = lerp(C.ballFrom.y, C.ballTo.y, k) +
+          Math.sin(k * Math.PI) * 1.05;
+        ballToy.rotation.x += dt * 10;
+        C.yaw = lerpAngle(
+          C.yaw,
+          Math.atan2(ballToy.position.x - pet.position.x,
+                     ballToy.position.z - pet.position.z),
+          clamp(dt * 9, 0, 1),
+        );
+        if (k >= 1) {
+          ballToy.position.y = 0;
+          C.launcherPhase = "chase";
+          setStatus(`${PET.name}衝出去追球了！`);
+        }
+      } else if (C.launcherPhase === "chase") {
+        const r = moveToward(pet,
+          { x: ballToy.position.x, z: ballToy.position.z }, 2.4, dt, C.yaw,
+          false);
+        C.yaw = r.yaw;
+        petMoving = r.moving;
+        if (r.arrived || Math.hypot(pet.position.x - ballToy.position.x,
+            pet.position.z - ballToy.position.z) < 0.42) {
+          C.launcherPhase = "pickup";
+          C.launcherT = 0;
+          showBubble(`${PET.sound}！叼到了！`, 1700);
+        }
+      } else if (C.launcherPhase === "pickup") {
+        C.launcherT += dt;
+        ballToy.position.set(
+          pet.position.x + Math.sin(C.yaw) * 0.52, 0.04,
+          pet.position.z + Math.cos(C.yaw) * 0.52);
+        if (C.launcherT > 0.45) {
+          C.launcherPhase = "return";
+          setStatus(`${PET.name}叼著球跑回丟球機，要把球放進漏斗。`);
+        }
+      } else if (C.launcherPhase === "return") {
+        const r = moveToward(pet, launcherDrop, 1.9, dt, C.yaw, false);
+        C.yaw = r.yaw;
+        petMoving = r.moving;
+        ballToy.position.set(
+          pet.position.x + Math.sin(C.yaw) * 0.58,
+          0.28 + Math.abs(Math.sin(C.gait)) * 0.05,
+          pet.position.z + Math.cos(C.yaw) * 0.58);
+        if (r.arrived || Math.hypot(pet.position.x - launcherDrop.x,
+            pet.position.z - launcherDrop.z) < 0.24) {
+          C.launcherPhase = "drop";
+          C.launcherT = 0;
+          C.ballFrom.copy(ballToy.position);
+        }
+      } else if (C.launcherPhase === "drop") {
+        C.launcherT += dt / 0.6;
+        const k = clamp(C.launcherT, 0, 1);
+        C.yaw = lerpAngle(
+          C.yaw,
+          Math.atan2(launcherPos.x - pet.position.x,
+                     launcherPos.z - pet.position.z),
+          clamp(dt * 7, 0, 1),
+        );
+        ballToy.position.x = lerp(C.ballFrom.x, hopperPos.x, k);
+        ballToy.position.z = lerp(C.ballFrom.z, hopperPos.z, k);
+        ballToy.position.y = lerp(C.ballFrom.y, hopperPos.y, k) +
+          Math.sin(k * Math.PI) * 0.22;
+        if (k >= 1) {
+          ballToy.position.copy(hopperPos);
+          ballToy.rotation.set(0, 0, 0);
+          C.ballInHopper = true;
+          C.recoil = 0.55;
+          spawnHearts(petHead.getWorldPosition(new THREE.Vector3()), 3);
+          if (C.launcherRound < 3) {
+            C.launcherPhase = "goWait";
+            showBubble(`${PET.sound}！放進漏斗了，再來！`, 2200);
+            setStatus(`${PET.name}把球放進漏斗，機器喀喀響，準備拋下一球。`);
+          } else {
+            busy = false;
+            C.mode = "bow";
+            C.bowT = rand(1.8, 2.4);
+            C.bowThenChase = false;
+            showBubble(`${PET.sound}～三球都撿回來了！`, 3400);
+            setStatus(`三球循環完成，${PET.name}自己跟丟球機玩得不亦樂乎。`);
+            spawnHearts(petHead.getWorldPosition(new THREE.Vector3()), 5);
+            P.mode = "wave";
+            P.waveT = 0;
+          }
+        }
+      }
     } else if (!busy && !posStore.focus && (C.mode === "idle" || C.mode === "sit")) {
       C.timer -= dt;
       if (C.timer <= 0) {
         const roll = Math.random();
-        if (isDog && roll < 0.14) {
+        if (isDog && roll < 0.12) {
           startBow(Math.random() < 0.6);
-        } else if (isDog && ropeToy && roll < 0.26) {
+        } else if (isDog && ropeToy && roll < 0.2) {
           startRope();
-        } else if (roll < 0.52) {
+        } else if (isDog && courseSteps.length && roll < 0.3) {
+          startAgility();
+        } else if (isDog && launcherGroup && roll < 0.4) {
+          startLauncher();
+        } else if (roll < 0.58) {
           goUse(pick(usePoints));
         } else if (roll < 0.74) {
           const p = freePoint();
@@ -16579,7 +17239,16 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     C.stretchAmt = lerp(C.stretchAmt, stretchT, blend);
     C.rollAmt = lerp(C.rollAmt, rollT, clamp(dt * 4, 0, 1));
     const bowT = C.mode === "bow" ||
-      (C.mode === "chase" && C.chasePhase === "throw") ? 1 : 0;
+      (C.mode === "chase" && C.chasePhase === "throw") ||
+      (C.mode === "launcher" &&
+        (C.launcherPhase === "aim" || C.launcherPhase === "launch"))
+      ? 1 : 0;
+    if (C.mode === "agility" || C.mode === "launcher")
+      happyT = Math.max(happyT, 0.9);
+    if (C.mode === "launcher" &&
+        (C.launcherPhase === "pickup" || C.launcherPhase === "drop"))
+      headPitchT = 0.55;
+    if (C.mode === "agility" && C.agilityJumpT >= 0) headPitchT = -0.18;
     C.bowAmt = lerp(C.bowAmt, bowT, clamp(dt * 7, 0, 1));
     if (C.bowAmt > 0.4) happyT = Math.max(happyT, 0.9);
     const shakeT = C.mode === "rope" && C.ropePhase === "shake" ? 1 : 0;
@@ -16594,8 +17263,10 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     const hop = PET.id === "rabbit" ? 1.9 : 1;
     C.gait += dt * (petMoving ? 11 * hop : 0);
     const sw = Math.sin(C.gait) * 0.65 * petMoving;
-    const jumpPose =
-      C.mode === "jump" ? Math.sin(clamp(C.jumpT, 0, 1) * Math.PI) : 0;
+    const jumpPose = C.mode === "jump"
+      ? Math.sin(clamp(C.jumpT, 0, 1) * Math.PI)
+      : C.mode === "agility" && C.agilityJumpT >= 0
+        ? Math.sin(clamp(C.agilityJumpT, 0, 1) * Math.PI) : 0;
     const tunnelSquash = C.mode === "tunnel" ? 0.55 : 0;
     legFL.rotation.x =
       sw - jumpPose * 0.7 + C.sitAmt * 0.4 + C.lieAmt * 1.25 - C.pawAmt * 0.55 +
@@ -16974,6 +17645,591 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   return { api: api, dispose: dispose, renderer: renderer };
 }
 
+/* ---------- 房屋聲音（搬自模擬測試小屋 HouseAudio，原邏輯不改）----------
+   每棟房子依環境給不同的白噪音＋音樂，全部 Web Audio 程序生成，
+   沒有外部音檔、零網路負荷。大廳（屋外）環境音清楚、音樂輕一點；
+   進屋後環境音變悶變小（像隔著牆），音樂變主角。切換房屋／進出屋
+   交叉淡入淡出。左上角開關，預設開、第一次點畫面才開始播（瀏覽器
+   規定）；只在大廳和小屋裡播，切到其他分頁自動淡出。 */
+var PX_HOUSE_SOUND = {
+  basic: { ambient: "草原微風和鳥鳴", music: "烏克麗麗小調" },
+  cabin: { ambient: "森林溪流（屋內是壁爐柴火）", music: "木吉他指彈" },
+  stone: { ambient: "山風和瀑布（屋內偶爾滴水）", music: "稀疏鋼琴" },
+  castle: { ambient: "花園噴泉和鳥鳴", music: "華爾滋" },
+  modern: { ambient: "海浪和海鷗", music: "慵懶電鋼琴" }
+};
+var PX_N = null;
+var PX_HOUSE_SONGS = {
+  basic: {
+    bpm: 84,
+    stepsPerBar: 8,
+    voice: "pluck",
+    arp: [0, -1, 1, -1, 2, -1, 1, -1],
+    stabSteps: [],
+    pad: false,
+    bassSteps: [0, 4],
+    musicGain: 0.5,
+    bars: [
+      { bass: 48, chord: [60, 64, 67], melody: [64, PX_N, 67, PX_N, 69, PX_N, 67, PX_N] },
+      { bass: 43, chord: [59, 62, 67], melody: [62, PX_N, 64, PX_N, 67, PX_N, PX_N, PX_N] },
+      { bass: 45, chord: [57, 60, 64], melody: [69, PX_N, 67, PX_N, 64, PX_N, 62, PX_N] },
+      { bass: 41, chord: [57, 60, 65], melody: [64, PX_N, PX_N, PX_N, 62, PX_N, PX_N, PX_N] }
+    ]
+  },
+  cabin: {
+    bpm: 72,
+    stepsPerBar: 8,
+    voice: "guitar",
+    arp: [0, 1, 2, 1, 12, 1, 2, 1],
+    stabSteps: [],
+    pad: false,
+    bassSteps: [0],
+    musicGain: 0.5,
+    bars: [
+      { bass: 45, chord: [57, 60, 64], melody: [76, PX_N, PX_N, 72, PX_N, PX_N, 69, PX_N] },
+      { bass: 41, chord: [57, 60, 65], melody: [72, PX_N, PX_N, 69, PX_N, PX_N, 65, PX_N] },
+      { bass: 48, chord: [55, 60, 64], melody: [72, PX_N, PX_N, 76, PX_N, PX_N, 72, PX_N] },
+      { bass: 43, chord: [55, 59, 62], melody: [71, PX_N, PX_N, 67, PX_N, PX_N, PX_N, PX_N] }
+    ]
+  },
+  stone: {
+    bpm: 60,
+    stepsPerBar: 8,
+    voice: "piano",
+    arp: [0, -1, -1, 1, -1, -1, 2, -1],
+    stabSteps: [],
+    pad: false,
+    bassSteps: [0],
+    musicGain: 0.55,
+    bars: [
+      { bass: 38, chord: [50, 53, 57], melody: [74, PX_N, PX_N, PX_N, 72, PX_N, PX_N, PX_N] },
+      { bass: 34, chord: [46, 50, 53], melody: [70, PX_N, PX_N, PX_N, PX_N, PX_N, 69, PX_N] },
+      { bass: 41, chord: [53, 57, 60], melody: [72, PX_N, PX_N, PX_N, 69, PX_N, PX_N, PX_N] },
+      { bass: 33, chord: [49, 52, 57], melody: [73, PX_N, PX_N, PX_N, PX_N, PX_N, PX_N, PX_N] }
+    ]
+  },
+  castle: {
+    bpm: 132,
+    stepsPerBar: 6,
+    voice: "harp",
+    arp: null,
+    stabSteps: [2, 4],
+    pad: false,
+    bassSteps: [0],
+    musicGain: 0.5,
+    bars: [
+      { bass: 38, chord: [62, 66, 69], melody: [74, PX_N, 73, PX_N, 74, PX_N] },
+      { bass: 45, chord: [61, 64, 69], melody: [76, PX_N, 74, PX_N, 73, PX_N] },
+      { bass: 47, chord: [62, 66, 71], melody: [74, PX_N, 71, PX_N, 74, PX_N] },
+      { bass: 45, chord: [61, 64, 69], melody: [73, PX_N, PX_N, PX_N, PX_N, PX_N] }
+    ]
+  },
+  modern: {
+    bpm: 70,
+    stepsPerBar: 8,
+    voice: "rhodes",
+    arp: null,
+    stabSteps: [],
+    pad: true,
+    bassSteps: [0],
+    musicGain: 0.5,
+    bars: [
+      { bass: 36, chord: [60, 64, 67, 71], melody: [76, PX_N, PX_N, PX_N, PX_N, PX_N, 74, PX_N] },
+      { bass: 33, chord: [57, 60, 64, 67], melody: [72, PX_N, PX_N, PX_N, PX_N, PX_N, PX_N, PX_N] },
+      { bass: 41, chord: [60, 64, 65, 69], melody: [76, PX_N, PX_N, PX_N, 79, PX_N, PX_N, PX_N] },
+      { bass: 43, chord: [59, 62, 65, 67], melody: [74, PX_N, PX_N, PX_N, PX_N, PX_N, PX_N, PX_N] }
+    ]
+  }
+};
+var pxMidiHz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+var pxAudioRand = (lo, hi) => lo + Math.random() * (hi - lo);
+
+class HouseAudio {
+  ctx = null;
+  master = null;
+  noiseBuf = null;
+  scene = null;
+  enabled = false;
+  houseId = "cabin";
+  inside = false;
+  setEnabled(on, houseId, inside) {
+    this.houseId = houseId;
+    this.inside = inside;
+    this.enabled = on;
+    if (!on) {
+      this.fadeOutScene();
+      return;
+    }
+    this.ensureCtx();
+    this.ctx?.resume();
+    this.startScene();
+  }
+  setScene(houseId, inside) {
+    if (houseId === this.houseId && inside === this.inside)
+      return;
+    this.houseId = houseId;
+    this.inside = inside;
+    if (this.enabled && this.ctx)
+      this.startScene();
+  }
+  dispose() {
+    this.enabled = false;
+    this.fadeOutScene();
+    if (this.ctx)
+      this.ctx.close().catch(() => {
+        return;
+      });
+    this.ctx = null;
+    this.master = null;
+    this.noiseBuf = null;
+  }
+  ensureCtx() {
+    if (this.ctx)
+      return;
+    const AC = window.AudioContext ?? window.webkitAudioContext;
+    if (!AC)
+      return;
+    const ctx = new AC;
+    this.ctx = ctx;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -18;
+    comp.ratio.value = 6;
+    comp.connect(ctx.destination);
+    this.master = ctx.createGain();
+    this.master.gain.value = 0.9;
+    this.master.connect(comp);
+    const len = ctx.sampleRate * 2;
+    this.noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = this.noiseBuf.getChannelData(0);
+    for (let i = 0;i < len; i++)
+      data[i] = Math.random() * 2 - 1;
+  }
+  fadeOutScene() {
+    const old = this.scene;
+    this.scene = null;
+    if (!old || !this.ctx)
+      return;
+    const t = this.ctx.currentTime;
+    old.out.gain.cancelScheduledValues(t);
+    old.out.gain.setValueAtTime(old.out.gain.value, t);
+    old.out.gain.linearRampToValueAtTime(0, t + 0.6);
+    window.setTimeout(() => old.cleanup(), 800);
+  }
+  startScene() {
+    const ctx = this.ctx;
+    const master = this.master;
+    if (!ctx || !master || !this.noiseBuf)
+      return;
+    const key = `${this.houseId}-${this.inside ? "in" : "out"}`;
+    if (this.scene?.key === key)
+      return;
+    const out = ctx.createGain();
+    out.gain.value = 0;
+    out.connect(master);
+    const t = ctx.currentTime;
+    out.gain.linearRampToValueAtTime(1, t + 1.4);
+    const stops = [];
+    const ambBus = ctx.createGain();
+    ambBus.gain.value = this.inside ? 0.4 : 1;
+    const ambFilter = ctx.createBiquadFilter();
+    ambFilter.type = "lowpass";
+    ambFilter.frequency.value = this.inside ? 650 : 16000;
+    ambBus.connect(ambFilter);
+    ambFilter.connect(out);
+    const song = PX_HOUSE_SONGS[this.houseId];
+    const musBus = ctx.createGain();
+    musBus.gain.value = song.musicGain * (this.inside ? 1 : 0.75);
+    musBus.connect(out);
+    if (song.voice === "piano") {
+      const delay = ctx.createDelay(1);
+      delay.delayTime.value = 0.38;
+      const fb = ctx.createGain();
+      fb.gain.value = 0.35;
+      const wet = ctx.createGain();
+      wet.gain.value = 0.25;
+      musBus.connect(delay);
+      delay.connect(fb);
+      fb.connect(delay);
+      delay.connect(wet);
+      wet.connect(out);
+    }
+    this.buildAmbient(this.houseId, this.inside, ambBus, stops);
+    const stepDur = 60 / song.bpm / 2;
+    let step = 0;
+    let nextTime = ctx.currentTime + 0.15;
+    const tick = () => {
+      while (nextTime < ctx.currentTime + 0.7) {
+        this.playStep(song, step, nextTime, stepDur, musBus);
+        step++;
+        nextTime += stepDur;
+      }
+      this.randomEvent(this.houseId, this.inside, ambBus);
+    };
+    tick();
+    const timer = window.setInterval(tick, 200);
+    stops.push(() => window.clearInterval(timer));
+    const old = this.scene;
+    this.scene = {
+      key,
+      out,
+      cleanup: () => {
+        stops.forEach((fn) => {
+          try {
+            fn();
+          } catch {}
+        });
+        out.disconnect();
+      }
+    };
+    if (old) {
+      old.out.gain.cancelScheduledValues(t);
+      old.out.gain.setValueAtTime(old.out.gain.value, t);
+      old.out.gain.linearRampToValueAtTime(0, t + 1.4);
+      window.setTimeout(() => old.cleanup(), 1600);
+    }
+  }
+  playStep(song, step, time, stepDur, dest) {
+    const barIdx = Math.floor(step / song.stepsPerBar) % song.bars.length;
+    const s = step % song.stepsPerBar;
+    const bar = song.bars[barIdx];
+    if (!bar)
+      return;
+    if (song.bassSteps.includes(s)) {
+      this.note("bass", bar.bass, time, 0.5, dest);
+    }
+    if (song.pad && s === 0) {
+      bar.chord.forEach((m) => this.note(song.voice, m, time, 0.16, dest, stepDur * song.stepsPerBar));
+    }
+    if (song.stabSteps.includes(s)) {
+      bar.chord.forEach((m) => this.note(song.voice, m, time, 0.2, dest));
+    }
+    const arpIdx = song.arp?.[s] ?? -1;
+    if (arpIdx >= 0) {
+      const oct = arpIdx >= 10 ? 12 : 0;
+      const m = bar.chord[arpIdx % 10 % bar.chord.length];
+      if (m != null)
+        this.note(song.voice, m + oct, time, 0.3, dest);
+    }
+    const mel = bar.melody[s];
+    if (mel != null)
+      this.note(song.voice, mel, time, 0.5, dest);
+  }
+  note(voice, midi, time, vel, dest, hold = 0) {
+    const ctx = this.ctx;
+    if (!ctx)
+      return;
+    const freq = pxMidiHz(midi);
+    const g = ctx.createGain();
+    g.connect(dest);
+    const decay = voice === "bass" ? 1.4 : voice === "piano" ? 2.4 : voice === "rhodes" ? 2.6 : voice === "guitar" ? 1.7 : voice === "harp" ? 0.8 : 0.95;
+    const attack = voice === "rhodes" ? 0.03 : 0.005;
+    const end = time + Math.max(decay, hold + 0.4);
+    g.gain.setValueAtTime(0, time);
+    g.gain.linearRampToValueAtTime(vel, time + attack);
+    if (hold > 0)
+      g.gain.setValueAtTime(vel, time + hold);
+    g.gain.exponentialRampToValueAtTime(0.0001, end);
+    const partials = voice === "bass" ? [["sine", 1, 1], ["triangle", 1, 0.5]] : voice === "piano" ? [["sine", 1, 1], ["sine", 2, 0.35], ["sine", 3, 0.12]] : voice === "rhodes" ? [["sine", 1, 1], ["triangle", 1, 0.4], ["sine", 2, 0.15]] : voice === "harp" ? [["triangle", 1, 1], ["square", 2, 0.08]] : [["triangle", 1, 1], ["sine", 2, 0.3]];
+    partials.forEach(([type, mult, amp]) => {
+      const osc = ctx.createOscillator();
+      osc.type = type;
+      osc.frequency.value = freq * mult;
+      const og = ctx.createGain();
+      og.gain.value = amp;
+      osc.connect(og);
+      og.connect(g);
+      osc.start(time);
+      osc.stop(end + 0.05);
+    });
+  }
+  noiseLayer(dest, stops, opts) {
+    const ctx = this.ctx;
+    if (!ctx || !this.noiseBuf)
+      return;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuf;
+    src.loop = true;
+    src.loopStart = Math.random() * 1.5;
+    const filter = ctx.createBiquadFilter();
+    filter.type = opts.type;
+    filter.frequency.value = opts.freq;
+    filter.Q.value = opts.q ?? 0.7;
+    const g = ctx.createGain();
+    g.gain.value = opts.gain;
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(dest);
+    const nodes = [];
+    const lfo = (hz, depth, target, phase = 0) => {
+      const osc = ctx.createOscillator();
+      osc.frequency.value = hz;
+      if (phase) {
+        const phi = 2 * Math.PI * hz * phase;
+        osc.setPeriodicWave(ctx.createPeriodicWave(new Float32Array([0, Math.sin(phi)]), new Float32Array([0, Math.cos(phi)])));
+      }
+      const og = ctx.createGain();
+      og.gain.value = depth;
+      osc.connect(og);
+      og.connect(target);
+      osc.start();
+      nodes.push(osc);
+    };
+    if (opts.gainLfoHz && opts.gainLfoDepth) {
+      lfo(opts.gainLfoHz, opts.gainLfoDepth, g.gain, opts.gainLfoPhase ?? 0);
+    }
+    if (opts.freqLfoHz && opts.freqLfoDepth) {
+      lfo(opts.freqLfoHz, opts.freqLfoDepth, filter.frequency);
+    }
+    src.start();
+    stops.push(() => {
+      try {
+        src.stop();
+      } catch {}
+      nodes.forEach((n) => {
+        try {
+          n.stop();
+        } catch {}
+      });
+      g.disconnect();
+    });
+  }
+  buildAmbient(houseId, inside, dest, stops) {
+    const layer = (o) => this.noiseLayer(dest, stops, o);
+    switch (houseId) {
+      case "basic":
+        layer({ type: "lowpass", freq: 420, gain: 0.055, gainLfoHz: 0.07, gainLfoDepth: 0.028, freqLfoHz: 0.05, freqLfoDepth: 140 });
+        layer({ type: "bandpass", freq: 1100, q: 0.5, gain: 0.008, gainLfoHz: 0.11, gainLfoDepth: 0.005 });
+        break;
+      case "cabin":
+        if (inside) {
+          layer({ type: "lowpass", freq: 240, gain: 0.05, gainLfoHz: 0.4, gainLfoDepth: 0.018 });
+          layer({ type: "bandpass", freq: 700, q: 0.6, gain: 0.012, gainLfoHz: 0.23, gainLfoDepth: 0.007 });
+        } else {
+          layer({ type: "bandpass", freq: 950, q: 0.55, gain: 0.038, gainLfoHz: 0.31, gainLfoDepth: 0.012 });
+          layer({ type: "bandpass", freq: 2600, q: 0.7, gain: 0.013, gainLfoHz: 0.47, gainLfoDepth: 0.006 });
+          layer({ type: "lowpass", freq: 380, gain: 0.04, gainLfoHz: 0.06, gainLfoDepth: 0.022, freqLfoHz: 0.04, freqLfoDepth: 120 });
+        }
+        break;
+      case "stone":
+        layer({ type: "bandpass", freq: 520, q: 1.1, gain: 0.05, gainLfoHz: 0.09, gainLfoDepth: 0.032, freqLfoHz: 0.07, freqLfoDepth: 260 });
+        layer({ type: "lowpass", freq: 300, gain: 0.075, gainLfoHz: 0.13, gainLfoDepth: 0.02 });
+        layer({ type: "bandpass", freq: 1500, q: 0.5, gain: 0.01 });
+        break;
+      case "castle":
+        layer({ type: "highpass", freq: 2800, gain: 0.016, gainLfoHz: 5.5, gainLfoDepth: 0.005 });
+        layer({ type: "bandpass", freq: 1250, q: 0.6, gain: 0.026, gainLfoHz: 0.37, gainLfoDepth: 0.008 });
+        layer({ type: "lowpass", freq: 500, gain: 0.02, gainLfoHz: 0.08, gainLfoDepth: 0.008 });
+        break;
+      case "modern":
+        layer({ type: "lowpass", freq: 640, gain: 0.05, gainLfoHz: 0.11, gainLfoDepth: 0.042, freqLfoHz: 0.11, freqLfoDepth: 260 });
+        layer({ type: "highpass", freq: 3200, gain: 0.01, gainLfoHz: 0.11, gainLfoDepth: 0.009, gainLfoPhase: 2.2 });
+        layer({ type: "bandpass", freq: 900, q: 0.5, gain: 0.016, gainLfoHz: 0.11, gainLfoDepth: 0.012, gainLfoPhase: 1.1 });
+        break;
+    }
+  }
+  randomEvent(houseId, inside, dest) {
+    const r = Math.random();
+    if (houseId === "basic" && !inside && r < 0.1)
+      this.bird(dest, 1);
+    else if (houseId === "cabin" && !inside && r < 0.07)
+      this.bird(dest, 0.8);
+    else if (houseId === "cabin" && !inside && r > 0.985)
+      this.owl(dest);
+    else if (houseId === "cabin" && inside && r < 0.55)
+      this.crackle(dest);
+    else if (houseId === "stone" && inside && r < 0.05)
+      this.drip(dest);
+    else if (houseId === "castle" && !inside && r < 0.08)
+      this.bird(dest, 0.9);
+    else if (houseId === "modern" && !inside && r < 0.045)
+      this.gull(dest);
+  }
+  panner(dest) {
+    const ctx = this.ctx;
+    if (!ctx || typeof ctx.createStereoPanner !== "function")
+      return dest;
+    const p = ctx.createStereoPanner();
+    p.pan.value = pxAudioRand(-0.7, 0.7);
+    p.connect(dest);
+    return p;
+  }
+  bird(dest, vol) {
+    const ctx = this.ctx;
+    if (!ctx)
+      return;
+    const out = this.panner(dest);
+    const base = pxAudioRand(2600, 3400);
+    const syllables = 2 + Math.floor(Math.random() * 2);
+    let t = ctx.currentTime + pxAudioRand(0, 0.2);
+    for (let i = 0;i < syllables; i++) {
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      const f = base * pxAudioRand(0.95, 1.1);
+      osc.frequency.setValueAtTime(f, t);
+      osc.frequency.exponentialRampToValueAtTime(f * 1.25, t + 0.05);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.9, t + 0.11);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.016 * vol, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+      osc.connect(g);
+      g.connect(out);
+      osc.start(t);
+      osc.stop(t + 0.16);
+      t += pxAudioRand(0.14, 0.2);
+    }
+  }
+  gull(dest) {
+    const ctx = this.ctx;
+    if (!ctx)
+      return;
+    const out = this.panner(dest);
+    let t = ctx.currentTime + pxAudioRand(0, 0.3);
+    const cries = 1 + Math.floor(Math.random() * 2);
+    for (let i = 0;i < cries; i++) {
+      const osc = ctx.createOscillator();
+      osc.type = "sawtooth";
+      const f = pxAudioRand(1250, 1500);
+      osc.frequency.setValueAtTime(f, t);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.62, t + 0.38);
+      const vib = ctx.createOscillator();
+      vib.frequency.value = 22;
+      const vibG = ctx.createGain();
+      vibG.gain.value = 60;
+      vib.connect(vibG);
+      vibG.connect(osc.frequency);
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.frequency.value = 2400;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.011, t + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(out);
+      osc.start(t);
+      vib.start(t);
+      osc.stop(t + 0.45);
+      vib.stop(t + 0.45);
+      t += pxAudioRand(0.5, 0.7);
+    }
+  }
+  crackle(dest) {
+    const ctx = this.ctx;
+    if (!ctx || !this.noiseBuf)
+      return;
+    const t = ctx.currentTime + pxAudioRand(0, 0.18);
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuf;
+    src.loop = true;
+    src.loopStart = Math.random() * 1.5;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = pxAudioRand(1200, 3200);
+    bp.Q.value = 1.4;
+    const g = ctx.createGain();
+    const peak = pxAudioRand(0.02, 0.09);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + pxAudioRand(0.03, 0.09));
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(this.panner(dest));
+    src.start(t);
+    src.stop(t + 0.12);
+  }
+  drip(dest) {
+    const ctx = this.ctx;
+    if (!ctx)
+      return;
+    const t = ctx.currentTime + pxAudioRand(0, 0.2);
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(pxAudioRand(850, 1000), t);
+    osc.frequency.exponentialRampToValueAtTime(420, t + 0.11);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.025, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    osc.connect(g);
+    g.connect(this.panner(dest));
+    osc.start(t);
+    osc.stop(t + 0.2);
+  }
+  owl(dest) {
+    const ctx = this.ctx;
+    if (!ctx)
+      return;
+    const out = this.panner(dest);
+    [0, 0.42].forEach((off, i) => {
+      const t = ctx.currentTime + off;
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.value = i === 0 ? 392 : 349;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.014, t + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      osc.connect(g);
+      g.connect(out);
+      osc.start(t);
+      osc.stop(t + 0.34);
+    });
+  }
+}
+
+var LS_SOUND = "aerobic_house_sound_v1";
+var houseSoundOn = true;
+try { houseSoundOn = localStorage.getItem(LS_SOUND) !== "off"; } catch(e) {}
+var houseAudio = null;
+var houseSoundStarted = false;
+function houseSoundScene(){
+  /* 回傳目前該播的場景：小屋開著＝屋內，大廳＝屋外，其他分頁不播 */
+  if (typeof house3d !== "undefined" && house3d.open)
+    return { id: houseEffectiveId(), inside: true };
+  if (document.body.classList.contains("lobby-on"))
+    return { id: houseEffectiveId(), inside: false };
+  return null;
+}
+function houseSoundSync(){
+  var sc = houseSoundScene();
+  ["lobby-sound", "house-sound"].forEach(function(id){
+    var b = $(id);
+    if (!b) return;
+    b.classList.toggle("off", !houseSoundOn);
+    b.setAttribute("aria-pressed", houseSoundOn ? "true" : "false");
+    var cfg = houseCfg(sc ? sc.id : houseEffectiveId());
+    var snd = PX_HOUSE_SOUND[cfg.id];
+    b.setAttribute("aria-label", houseSoundOn
+      ? "關閉聲音（目前" + cfg.name + "：" + snd.ambient + "，配" + snd.music + "）"
+      : "打開聲音（" + cfg.name + "：" + snd.ambient + "，配" + snd.music + "）");
+  });
+  if (!houseSoundStarted) return; /* 還沒第一次點畫面，先不建 AudioContext */
+  if (!houseAudio) houseAudio = new HouseAudio();
+  if (houseSoundOn && sc) houseAudio.setEnabled(true, sc.id, sc.inside);
+  else houseAudio.setEnabled(false, sc ? sc.id : houseEffectiveId(),
+                             sc ? sc.inside : false);
+}
+function houseSoundToggle(){
+  houseSoundOn = !houseSoundOn;
+  houseSoundStarted = true;
+  try { localStorage.setItem(LS_SOUND, houseSoundOn ? "on" : "off"); }
+  catch(e) {}
+  houseSoundSync();
+  var sc = houseSoundScene();
+  var cfg = houseCfg(sc ? sc.id : houseEffectiveId());
+  var snd = PX_HOUSE_SOUND[cfg.id];
+  if (typeof house3d !== "undefined" && house3d.open)
+    houseStatus(houseSoundOn
+      ? "聲音打開了：" + cfg.name + "是" + snd.ambient + "，配" + snd.music +
+        "。切換房子聲音會跟著換，屋外環境音清楚、屋裡音樂變主角。"
+      : "聲音關掉了，按左上角聲音可以再打開。");
+  else
+    toast(houseSoundOn
+      ? "聲音打開了：" + cfg.name + "是" + snd.ambient + "，配" + snd.music
+      : "聲音關掉了");
+}
 var house3d = { open:false, look:null, sig:"", scene:null, renderer:null,
   ctxLostAt:0, bubbleTimer:null,
   pos:{ pet:{ x:-0.75, z:0.85, yaw:0.5 }, person:{ x:0.95, z:0.35, yaw:-0.35 },
@@ -16983,6 +18239,8 @@ function houseEmoji(text){
   if (/喝水|水碗|飲水/.test(t)) return "💧😋";
   if (/零食|飼料|吃|肚子|嚼|骨頭|啃/.test(t)) return "😋🍪";
   if (/睡|哈欠|窩|午覺|躺/.test(t)) return "💤";
+  if (/賽道|障礙|跳欄|繞桿|翹翹板|字架|跳圈|終點|冠軍/.test(t)) return "🏁🐶";
+  if (/丟球機|發球|漏斗/.test(t)) return "🎾🚀";
   if (/甩繩|繩子/.test(t)) return "🪢🐶";
   if (/追球|球球|丟球|叼/.test(t)) return "🎾🐶";
   if (/伏地|邀請/.test(t)) return "🐶✨";
@@ -17056,6 +18314,12 @@ function syncHouseLook(){
   $("house-act-drink").setAttribute("aria-label", petName + "喝水");
   $("house-act-toy").setAttribute("aria-label", "跟" + petName + "玩玩具");
   $("house-act-petsleep").setAttribute("aria-label", petName + "回睡床睡覺");
+  /* 賽道/發球按鈕：狗＋已擺（或試看中）才出現 */
+  var furnNow = furnHouseState();
+  var isDogLook = house3d.look.pet === "pet_shiba" ||
+                  house3d.look.pet === "pet_corgi";
+  $("house-act-course").hidden = !(isDogLook && furnNow.course);
+  $("house-act-launcher").hidden = !(isDogLook && furnNow.launcher);
 }
 function openHouse(usePreview){
   refreshWeekLeader();
@@ -17079,6 +18343,7 @@ function openHouse(usePreview){
   $("house-fallback").classList.remove("on");
   houseStatus("拖曳旋轉・雙指縮放・點人物或寵物互動");
   syncHouseLook();
+  houseSoundSync();
 }
 function closeHouse(){
   house3d.open = false;
@@ -17097,6 +18362,7 @@ function closeHouse(){
   drawScenes();
   if (typeof pxPrevKick === "function") pxPrevKick();
   if (typeof lobby !== "undefined" && lobby._kick) lobby._kick();
+  houseSoundSync();
 }
 function houseApi(){ return house3d.scene ? house3d.scene.api : null; }
 $("house-enter-home").addEventListener("click", function(){ lobbyEnter(); });
@@ -17115,10 +18381,30 @@ $("house-act-together").addEventListener("click", function(){ var a=houseApi(); 
 $("house-act-cam").addEventListener("click", function(){ var a=houseApi(); if(a) a.resetView(); });
 $("house-act-drink").addEventListener("click", function(){ var a=houseApi(); if(a) a.petDrink(); });
 $("house-act-toy").addEventListener("click", function(){ var a=houseApi(); if(a) a.petPlay(); });
+$("house-act-course").addEventListener("click", function(){ var a=houseApi(); if(a && a.petAgility) a.petAgility(); });
+$("house-act-launcher").addEventListener("click", function(){ var a=houseApi(); if(a && a.petLauncher) a.petLauncher(); });
 $("house-act-petsleep").addEventListener("click", function(){ var a=houseApi(); if(a) a.petSleep(); });
 $("house-act-sleep").addEventListener("click", function(){ var a=houseApi(); if(a) a.personSleep(); });
 $("house-act-shop").addEventListener("click", function(){ closeHouse(); goto("shop"); });
 $("house-act-wardrobe").addEventListener("click", openWardrobe);
+$("lobby-sound").addEventListener("click", houseSoundToggle);
+$("house-sound").addEventListener("click", houseSoundToggle);
+houseSoundSync();
+/* 聲音預設開：第一次點畫面就開始播（瀏覽器規定要有手勢） */
+window.addEventListener("pointerdown", function(){
+  if (!houseSoundStarted) {
+    houseSoundStarted = true;
+    houseSoundSync();
+  }
+}, { once: true });
+document.addEventListener("visibilitychange", function(){
+  if (!houseSoundStarted || !houseAudio) return;
+  var sc = houseSoundScene();
+  if (document.hidden)
+    houseAudio.setEnabled(false, sc ? sc.id : houseEffectiveId(),
+                          sc ? sc.inside : false);
+  else houseSoundSync();
+});
 $("house-toggle").addEventListener("click", function(){
   var panel = $("house-controls");
   var open = panel.classList.toggle("on");
