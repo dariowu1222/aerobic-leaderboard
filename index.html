@@ -326,7 +326,7 @@ a.qa{text-decoration:none}
 .px-item .sp-tag.all{background:rgba(93,138,201,.16);color:#3a639e}
 .px-item .act .btn{width:100%;padding:13px 6px;font-size:16.5px;min-height:50px}
 
-/* 實景 3D 小屋入口＋滿版場景 */
+/* 實景 3D 小屋入口＋全螢幕場景 */
 .house-enter{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-top:12px;
   background:linear-gradient(150deg,#8a5a33,#5d3a1c);border:1px solid rgba(255,211,77,.45);
   border-radius:18px;padding:18px 16px;color:#fff7e8}
@@ -1461,7 +1461,7 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
 .house-enter{padding:clamp(14px,4.4vw,18px) clamp(12px,4vw,16px);gap:clamp(10px,3.4vw,14px)}
 .house-enter svg{width:clamp(36px,11vw,44px);height:clamp(36px,11vw,44px)}
 .house-enter .t b{font-size:clamp(17px,5vw,19px)}
-/* 小屋滿版與衣櫃：dvh 高度、控件 clamp，矮螢幕不裁切 */
+/* 小屋全螢幕與衣櫃：dvh 高度、控件 clamp，矮螢幕不裁切 */
 #house-overlay{height:100dvh}
 .house-rail{gap:8px}.house-rail button{width:clamp(50px,14.5vw,58px);min-height:clamp(52px,8.2dvh,62px);
   font-size:clamp(11.5px,3.4vw,12.5px)}
@@ -1480,8 +1480,8 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
   .seg button,.px-seg button{padding-left:2px;padding-right:2px}
 }
 
-/* ===== 大廳場景滿版：房子＋外景全螢幕看環景 =====
-   右上角「滿版」鍵把場景撐滿蓋住大廳其他 UI；滿版時信箱/今日
+/* ===== 大廳場景全螢幕：房子＋外景全螢幕看環景 =====
+   右上角「全螢幕」鍵把場景撐滿蓋住大廳其他 UI；全螢幕時信箱/今日
    任務/月目標/步數大字都藏起來不擋景，只留小聲音圖示、右上角
    「縮小」鍵（回原本封面）和底部「進屋子」大按鈕（走原本進屋
    開門動畫）。畫布靠 ResizeObserver 跟著新尺寸重算，縮小後版面
@@ -1521,19 +1521,19 @@ body.scene-full .mail-entry,
 body.scene-full .side-col,
 body.scene-full .lobby-dock,
 body.scene-full .scene-steps{display:none}
-/* 被滿版場景蓋住的大廳 UI 一併隱藏，鍵盤/輔助功能也不會誤觸 */
+/* 被全螢幕場景蓋住的大廳 UI 一併隱藏，鍵盤/輔助功能也不會誤觸 */
 body.scene-full .tabbar,
 body.scene-full .lobby-res,
 body.scene-full #view-home .hero,
 body.scene-full #join-card{visibility:hidden}
-/* 右側任務列稍微下移，避開右上角滿版鍵 */
+/* 右側任務列稍微下移，避開右上角全螢幕鍵 */
 .side-col{top:46%}
 body.scene-full .scene-enter{display:inline-flex}
 body.scene-full .scene-expand{right:calc(10px + env(safe-area-inset-right,0px));
   top:calc(10px + env(safe-area-inset-top,0px))}
 body.scene-full .scene-expand .ic-expand{display:none}
 body.scene-full .scene-expand .ic-shrink{display:block}
-/* 滿版聲音只留小圓圖示，不擋景 */
+/* 全螢幕聲音只留小圓圖示，不擋景 */
 body.scene-full #lobby-sound{left:calc(10px + env(safe-area-inset-left,0px));
   top:calc(10px + env(safe-area-inset-top,0px));
   width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;
@@ -1572,7 +1572,7 @@ body.scene-full #lobby-sound span{display:none}
     <!-- 像素木屋外觀場景 -->
     <div class="lobby-scene-wrap">
       <div class="lobby-scene" id="lobby-scene" tabindex="0"
-        aria-label="我的小屋外觀，左右拖拉看 360 度環景，雙指縮放；按滿版看大景，進屋請按我的小屋或進屋子按鈕">
+        aria-label="我的小屋外觀，左右拖拉看 360 度環景，雙指縮放；按全螢幕看大景，進屋請按我的小屋或進屋子按鈕">
         <div id="lobby-stage"></div>
         <button class="sound-toggle off" id="lobby-sound" type="button"
           aria-pressed="false" aria-label="房屋聲音開關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" fill="currentColor" stroke="none"/><path class="snd-on" d="M14.5 9.5a3.6 3.6 0 0 1 0 5"/><path class="snd-on" d="M17 7a7 7 0 0 1 0 10"/><path class="snd-off" d="m15 9.5 5 5M20 9.5l-5 5"/></svg><span>聲音</span></button>
@@ -1581,10 +1581,10 @@ body.scene-full #lobby-sound span{display:none}
           <span class="num" id="scene-steps">--</span><span class="unit">步</span>
         </div>
         <button class="scene-expand" id="scene-expand" type="button"
-          aria-expanded="false" aria-label="放大，房子和外景滿版">
+          aria-expanded="false" aria-label="放大，房子和外景全螢幕">
           <svg class="ic-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
           <svg class="ic-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
-          <span class="scene-expand-txt">滿版</span>
+          <span class="scene-expand-txt">全螢幕</span>
         </button>
         <button class="scene-enter" id="scene-enter" type="button"
           aria-label="進屋子">
@@ -1914,7 +1914,7 @@ body.scene-full #lobby-sound span{display:none}
 </div>
 
 
-<!-- ===== 實景 3D 小屋（滿版） ===== -->
+<!-- ===== 實景 3D 小屋（全螢幕） ===== -->
 <div id="house-overlay" role="dialog" aria-label="我的 3D 像素小屋">
   <div id="house-stage"></div>
   <div id="house-fallback">3D 小屋載入失敗，請檢查網路後重新整理再試。</div>
@@ -6966,7 +6966,7 @@ function goto(tab){
   }
   document.body.classList.toggle("lobby-on", tab === "home");
   document.documentElement.classList.toggle("lobby-lock", tab === "home");
-  /* 離開大廳就退出場景滿版，免得滿版場景蓋住其他頁 */
+  /* 離開大廳就退出場景全螢幕，免得全螢幕場景蓋住其他頁 */
   if (tab !== "home" && typeof setSceneFull === "function") setSceneFull(false);
   if (tab === "upload") {
     TABS.forEach(function(t){ $("view-"+t).classList.remove("on"); });
@@ -16936,7 +16936,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     const w = mount.clientWidth || 1;
     const h = mount.clientHeight || 1;
     const a = w / h;
-    // 滿版直式（按鈕收起時）拉遠一點，房間兩側不要被裁太多
+    // 全螢幕直式（按鈕收起時）拉遠一點，房間兩側不要被裁太多
     return a < 0.55 ? 12.8 : a < 0.8 ? 11.6 : a < 1.2 ? 10.2 : 9.0;
   };
   let lastFit = fitDist();
@@ -19550,19 +19550,19 @@ function lobbyEnter(){
   }
   lobby._beginEnter();
 }
-/* 場景滿版切換：滿版時場景 fixed 撐滿（CSS body.scene-full），
+/* 場景全螢幕切換：全螢幕時場景 fixed 撐滿（CSS body.scene-full），
    畫布由 ResizeObserver 跟著重算、鏡頭距離等比調整；縮小就拿掉
    class，版面完全回到原本封面。進屋子走跟大圓鈕同一條 lobbyEnter
-   開門動畫，出屋回到滿版院子，再按縮小回封面。 */
+   開門動畫，出屋回到全螢幕院子，再按縮小回封面。 */
 function setSceneFull(on){
   document.body.classList.toggle("scene-full", !!on);
   var b = $("scene-expand");
   if (b) {
     b.setAttribute("aria-expanded", on ? "true" : "false");
     b.setAttribute("aria-label",
-      on ? "縮小，回到大廳封面" : "放大，房子和外景滿版");
+      on ? "縮小，回到大廳封面" : "放大，房子和外景全螢幕");
     var t = b.querySelector(".scene-expand-txt");
-    if (t) t.textContent = on ? "縮小" : "滿版";
+    if (t) t.textContent = on ? "縮小" : "全螢幕";
   }
   if (typeof lobby !== "undefined" && lobby._kick) lobby._kick();
 }
