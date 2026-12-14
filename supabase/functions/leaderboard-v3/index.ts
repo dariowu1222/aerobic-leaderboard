@@ -42,6 +42,6 @@ Deno.serve(async (req) => {
   const rows = [...byPlayer.values()]
     .map((r) => ({ nickname: r.nickname, frame: r.frame, title: r.title, pixel: r.pixel, points: r.points, steps: r.steps,
       walk_km: Math.round(r.walk_km * 10) / 10, cycle_km: Math.round(r.cycle_km * 10) / 10, active_days: r.dates.size }))
-    .sort((a, b) => b.points - a.points);
+    .sort((a, b) => b.steps - a.steps);
   return json({ range, from, to: today, rows });
 });
