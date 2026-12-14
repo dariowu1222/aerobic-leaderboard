@@ -925,7 +925,9 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
   box-shadow:0 10px 24px rgba(90,50,15,.35),inset 0 -5px 0 rgba(0,0,0,.25)}
 .house-enter .go{box-shadow:inset 0 -3px 0 rgba(217,140,30,.55)}
 .trybar{background:#fff3d9;border:2px solid #ffd98a;color:#6b4423;font-weight:800;border-radius:18px}
-.px-seg{margin-top:16px}
+.px-seg{margin-top:16px;overflow-x:auto;scrollbar-width:none}
+.px-seg::-webkit-scrollbar{display:none}
+.px-seg button{flex:1 0 auto;padding-left:14px;padding-right:14px}
 .px-sec{margin-top:24px}
 .px-sec h3{display:inline-flex;align-items:center;background:rgba(255,252,244,.95);
   border:2px solid #fff;border-radius:999px;padding:8px 20px;font-size:19px;color:#43301e;
@@ -1408,7 +1410,7 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
           aria-label="進入 3D 小屋看目前造型實景">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5h5v5"/></svg>
           <span class="t"><b>進小屋看實景</b>
-          <span>換上的髮型、臉、衣服和寵物，都會在 3D 木屋裡出現。</span></span>
+          <span>換上的髮型、臉、衣服、寵物和房屋，都會在 3D 小屋裡出現。</span></span>
           <span class="go">進入</span>
         </button>
         <div class="trybar" id="trybar">
@@ -1421,12 +1423,14 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
         <button id="px-tab-human" class="on" type="button">人類</button>
         <button id="px-tab-pet" type="button">寵物</button>
         <button id="px-tab-furn" type="button">家具玩具</button>
+        <button id="px-tab-house" type="button">房屋</button>
         <button id="px-tab-frame" type="button">頭像框・稱號</button>
       </div>
 
       <div class="px-panel on" id="panel-human"><div id="px-human"></div></div>
       <div class="px-panel" id="panel-pet"><div id="px-pet"></div></div>
       <div class="px-panel" id="panel-furn"><div id="px-furn"></div></div>
+      <div class="px-panel" id="panel-house"><div id="px-house"></div></div>
 
       <div class="px-panel" id="panel-frame">
       <div class="px-subtabs" role="tablist" aria-label="頭像框與稱號子分類">
@@ -6625,9 +6629,11 @@ function goto(tab){
   if (tab !== "shop" && typeof pxClearPreview === "function" &&
       !(typeof house3d !== "undefined" && house3d && house3d.open)) {
     var hadPreview = !!pxPreviewLook ||
-      (typeof furnPreview !== "undefined" && !!furnPreview);
+      (typeof furnPreview !== "undefined" && !!furnPreview) ||
+      (typeof housePreview !== "undefined" && !!housePreview);
     pxClearPreview();
     if (typeof furnPreview !== "undefined") furnPreview = null;
+    if (typeof housePreview !== "undefined") housePreview = null;
     if (hadPreview && typeof drawScenes === "function" &&
         typeof house3d !== "undefined" && house3d) drawScenes();
   }
@@ -7423,6 +7429,7 @@ function renderShop(){
   $("shop-titles").innerHTML = titles.map(shopItemHtml).join("");
   renderPxCatalog();
   renderFurnCatalog();
+  renderHouseCatalog();
   drawScenes();
   if (wardrobeState.open) renderWardrobe();
   var recent = sd.recent;
@@ -7466,8 +7473,9 @@ function afterShopChange(text){
   toast(text);
   loadShop();
 }
-document.querySelectorAll("#shop-frames, #shop-titles, #px-human, #px-pet, #px-furn").forEach(function(grid){
+document.querySelectorAll("#shop-frames, #shop-titles, #px-human, #px-pet, #px-furn, #px-house").forEach(function(grid){
   grid.addEventListener("click", function(ev){
+    if (typeof houseShopClick === "function" && houseShopClick(ev)) return;
     if (typeof furnShopClick === "function" && furnShopClick(ev)) return;
     if (pxShopClick(ev)) return;
     var btn = ev.target.closest("button");
@@ -8095,6 +8103,1356 @@ function furnShopClick(ev){
   return true;
 }
 
+/* ---------- 房屋模型（搬自模擬測試小屋 PixelHouses，原模型不改） ----------
+   五種：初始小屋（免費）＋溫馨高級木屋／石頭屋／城堡／現代豪宅（商店賣）。
+   外觀含可開的門（doors 的 pivot＋openAngle），大廳走進門後黑色圓遮罩
+   轉場進室內；室內裝潢＝配色＋專屬裝飾（城堡王座靠後牆、中央留空），
+   家具互動點不動。helpers 由各場景注入自己的 box/texBox/pixelTex。 */
+var PX_HOUSES = [
+    {
+        id: "basic", name: "初始小屋", icon: "🏠",
+        desc: "一開始就有的小木屋，簡單溫馨，免費住。",
+        sky: "#a8dcf2",
+        interior: {},
+        floorTones: ["#c99a63", "#bf8f57", "#d2a36b", "#c4945e"],
+        floorLine: "#8a5f36", trim: "#9a6b3f",
+        wallPattern: "dots", floorPattern: "plank",
+    },
+    {
+        id: "cabin", name: "溫馨高級木屋", icon: "🪵",
+        desc: "原木牆、石煙囪、門廊燈籠；屋裡有壁爐、木樑和串燈，比基礎版高級一截。",
+        sky: "#bfe3f2",
+        interior: {
+            bg: "#f0dcbc", wall: "#e3c69c",
+            wallDot: "rgba(170,125,75,0.5)", wallLine: "rgba(146,104,58,0.65)",
+            rugA: "#c95d5d", rugB: "#f3e0c8", rugBorder: "#8a3b3b",
+            sofa: "#9a6b4f", sofaDark: "#7d5638", curtain: "#c95d5d",
+        },
+        floorTones: ["#a97a4b", "#9c6f42", "#b58554", "#a17345"],
+        floorLine: "#6e4a2c", trim: "#6e4a2c",
+        wallPattern: "log", floorPattern: "plank",
+    },
+    {
+        id: "stone", name: "石頭屋", icon: "🪨",
+        desc: "灰石牆、拱門、圓窗；屋裡石牆石地板、鐵吊燈和掛毯，很有山中小屋味。",
+        sky: "#a8c8e0",
+        interior: {
+            bg: "#d8d4cc", wall: "#bdb8ae",
+            wallDot: "rgba(120,115,105,0.55)", wallLine: "rgba(95,90,82,0.6)",
+            rugA: "#8a4a5a", rugB: "#e8dcc8", rugBorder: "#5a2e3e",
+            sofa: "#6b7a6f", sofaDark: "#57665c", curtain: "#8a3b4a",
+        },
+        floorTones: ["#a8a49c", "#9c988f", "#b2aea4", "#a29e94"],
+        floorLine: "#6e6a62", trim: "#5a4632",
+        wallPattern: "stone", floorPattern: "stone",
+    },
+    {
+        id: "castle", name: "城堡", icon: "🏰",
+        desc: "厚實雙塔、中央主塔、扶壁門樓、城垛旗幟和火把；屋裡石牆裙、紅地毯、金吊燈、盔甲、靠牆王座和紫金沙發，氣派登場。",
+        sky: "#c3d9f2",
+        interior: {
+            bg: "#ddd0ec", wall: "#c9b8de",
+            wallDot: "rgba(140,110,180,0.55)", wallLine: "rgba(115,88,160,0.65)",
+            rugA: "#a02c3a", rugB: "#f3e3c8", rugBorder: "#c9971c",
+            sofa: "#6a3a7a", sofaDark: "#552e63", curtain: "#a02c3a",
+        },
+        floorTones: ["#f3ead8", "#b79fd0", "#efe2cc", "#a78ac4"],
+        floorLine: "#7d639c", trim: "#c9971c",
+        wallPattern: "panel", floorPattern: "checker",
+    },
+    {
+        id: "modern", name: "現代豪宅", icon: "🏙️",
+        desc: "白色方盒、大片玻璃、平屋頂花園和車庫；屋裡木格柵牆、燈條和城市夜景窗。",
+        sky: "#b8e0f0",
+        interior: {
+            bg: "#eef2f5", wall: "#f2f2f0",
+            wallDot: "rgba(190,198,206,0.5)", wallLine: "rgba(160,170,180,0.5)",
+            rugA: "#d8dee6", rugB: "#ffffff", rugBorder: "#3a3a42",
+            sofa: "#8a939e", sofaDark: "#707a86", curtain: "#e8e8e8",
+        },
+        floorTones: ["#e8dcc8", "#dfd0b4", "#efe4d2", "#e2d4ba"],
+        floorLine: "#b8a888", trim: "#3a3a42",
+        wallPattern: "slat", floorPattern: "marble",
+    },
+];
+const FACADE_Z = -1.6; // 正面牆中心 z（牆厚 0.3，前臉 -1.45）
+const BODY_BACK = -4.7;
+function pxBuildHouseExterior(house, h, night) {
+    const { box, texBox, pixelTex } = h;
+    const g = new THREE.Group();
+    const doors = [];
+    const tickers = [];
+    const id = house.id;
+    const doorX = id === "modern" ? -0.95 : 0;
+    const doorW = id === "castle" ? 1.5 : id === "modern" ? 1.2 : 1.1;
+    const doorH = id === "castle" ? 2.6 : id === "modern" ? 2.4 : 2.15;
+    const glowMat = (color) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color) });
+    const glowBox = (parent, w, hh, d, color, x, y, z) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), glowMat(color));
+        m.scale.set(w, hh, d);
+        m.position.set(x, y, z);
+        parent.add(m);
+        return m;
+    };
+    const winGlow = night ? "#ffd98a" : "#ffe9b8";
+    // ── 院子：草地、石板路、圍欄、花草樹木、雲 ──
+    const grassTex = pixelTex(128, (c, s) => {
+        const tones = night
+            ? ["#3e6b4a", "#35603f", "#477552", "#3a6544"]
+            : ["#7fb069", "#74a55e", "#8abb76", "#6f9f58"];
+        const cell = s / 8;
+        for (let y = 0; y < 8; y++)
+            for (let x = 0; x < 8; x++) {
+                c.fillStyle = tones[(x * 3 + y * 5) % tones.length];
+                c.fillRect(x * cell, y * cell, cell, cell);
+            }
+        for (let i = 0; i < 220; i++) {
+            c.fillStyle = night ? "rgba(20,40,26,0.4)" : "rgba(90,140,70,0.45)";
+            c.fillRect(Math.floor(Math.random() * 32) * 4, Math.floor(Math.random() * 32) * 4, 4, 4);
+        }
+    }, 6, 5);
+    const grass = texBox(g, 17, 0.24, 13.5, grassTex, 0, -0.12, 1.1);
+    grass.castShadow = false;
+    // 石板路（門前到院子前面）
+    const pathCol = id === "castle" ? "#a02c3a" : id === "modern" ? "#cfd6de" : "#d8cbb2";
+    for (let i = 0; i < 7; i++) {
+        const z = -0.95 + i * 0.92;
+        const slab = box(g, id === "castle" ? 1.7 : 1.35, 0.07, 0.78, pathCol, doorX + (i % 2 ? 0.05 : -0.05), 0.035, z);
+        slab.castShadow = false;
+        if (id === "castle")
+            box(g, 1.78, 0.05, 0.1, "#c9971c", doorX, 0.03, z - 0.36).castShadow = false;
+    }
+    // 兩側低圍欄（現代豪宅改樹籬、城堡改石牆垛）
+    for (const sx of [-1, 1]) {
+        for (let i = 0; i < 5; i++) {
+            const x = sx * (2.6 + i * 1.05);
+            if (id === "modern") {
+                box(g, 0.95, 0.62, 0.5, "#4e7d4a", x, 0.31, 4.9);
+                box(g, 0.8, 0.22, 0.42, "#5da85f", x, 0.72, 4.9);
+            }
+            else if (id === "castle") {
+                box(g, 0.95, 0.7, 0.4, "#9a97a2", x, 0.35, 4.9);
+                box(g, 0.4, 0.28, 0.42, "#8a8794", x - 0.24, 0.84, 4.9);
+                box(g, 0.4, 0.28, 0.42, "#8a8794", x + 0.24, 0.84, 4.9);
+            }
+            else {
+                box(g, 0.14, 0.78, 0.14, "#a97a4b", x - 0.42, 0.39, 4.9);
+                box(g, 0.14, 0.78, 0.14, "#a97a4b", x + 0.42, 0.39, 4.9);
+                box(g, 1.0, 0.13, 0.08, "#c49a68", x, 0.62, 4.9);
+                box(g, 1.0, 0.13, 0.08, "#c49a68", x, 0.3, 4.9);
+            }
+        }
+    }
+    const pine = (x, z, s) => {
+        const tr = new THREE.Group();
+        tr.position.set(x, 0, z);
+        tr.scale.setScalar(s);
+        g.add(tr);
+        box(tr, 0.34, 0.9, 0.34, "#7a5c3e", 0, 0.45, 0);
+        box(tr, 1.7, 0.75, 1.7, "#3e7a4a", 0, 1.25, 0);
+        box(tr, 1.3, 0.7, 1.3, "#478a54", 0, 1.9, 0);
+        box(tr, 0.9, 0.65, 0.9, "#529a60", 0, 2.5, 0);
+        box(tr, 0.48, 0.55, 0.48, "#5da86c", 0, 3.05, 0);
+    };
+    const roundTree = (x, z, s, leaf = "#5da85f") => {
+        const tr = new THREE.Group();
+        tr.position.set(x, 0, z);
+        tr.scale.setScalar(s);
+        g.add(tr);
+        box(tr, 0.36, 1.3, 0.36, "#7a5c3e", 0, 0.65, 0);
+        box(tr, 1.8, 1.3, 1.8, leaf, 0, 1.95, 0);
+        box(tr, 1.35, 1.0, 1.35, leaf, 0.35, 2.75, 0.15);
+        box(tr, 1.1, 0.9, 1.1, leaf, -0.45, 2.6, -0.2);
+        box(tr, 0.16, 0.16, 0.16, "#e2728a", 0.7, 2.2, 0.75);
+        box(tr, 0.16, 0.16, 0.16, "#f2c94c", -0.75, 1.8, 0.7);
+        box(tr, 0.16, 0.16, 0.16, "#e2728a", 0.15, 3.05, 0.55);
+    };
+    const bush = (x, z, s = 1) => {
+        box(g, 0.85 * s, 0.55 * s, 0.7 * s, "#4e8a54", x, 0.28 * s, z);
+        box(g, 0.6 * s, 0.42 * s, 0.55 * s, "#5da85f", x + 0.18 * s, 0.55 * s, z);
+        box(g, 0.13, 0.13, 0.13, "#f4a7b9", x - 0.25 * s, 0.5 * s, z + 0.3 * s);
+        box(g, 0.13, 0.13, 0.13, "#f2c94c", x + 0.3 * s, 0.62 * s, z + 0.24 * s);
+    };
+    const flowers = (x, z) => {
+        const cols = ["#e2728a", "#f2c94c", "#ffffff", "#9b7ec9"];
+        for (let i = 0; i < 6; i++) {
+            const fx = x + (i % 3) * 0.34 - 0.34;
+            const fz = z + Math.floor(i / 3) * 0.34;
+            box(g, 0.06, 0.3, 0.06, "#4e8a54", fx, 0.15, fz);
+            box(g, 0.17, 0.17, 0.17, cols[i % cols.length], fx, 0.38, fz);
+        }
+    };
+    if (id === "cabin" || id === "stone") {
+        pine(-5.1, -0.6, 1.25);
+        pine(5.3, -1.1, 1.05);
+        pine(4.7, 2.6, 0.85);
+        roundTree(-4.8, 2.9, 0.95);
+    }
+    else if (id === "castle") {
+        pine(-6.0, 1.9, 1.1);
+        pine(6.0, 1.9, 1.1);
+        roundTree(-5.95, -2.3, 0.85, "#7a9a5a");
+        roundTree(5.95, -2.3, 0.85, "#7a9a5a");
+    }
+    else if (id === "modern") {
+        roundTree(-5.2, 0.6, 1.0, "#6fae6a");
+        pine(5.6, -1.8, 0.9);
+        box(g, 1.1, 0.5, 0.55, "#4e7d4a", 4.4, 0.25, 3.4);
+        box(g, 1.1, 0.5, 0.55, "#4e7d4a", -4.4, 0.25, 3.6);
+    }
+    else {
+        roundTree(-4.9, 0.4, 1.05);
+        pine(5.1, -0.8, 1.0);
+        roundTree(4.8, 3.0, 0.8);
+    }
+    bush(-3.4, 4.35);
+    bush(3.5, 4.3, 1.1);
+    if (id === "castle") {
+        bush(-5.35, 0.1, 0.95);
+        bush(5.35, 0.1, 0.95);
+        flowers(doorX - 2.15, 0.45);
+        flowers(doorX + 2.15, 0.45);
+    }
+    else {
+        bush(-4.5, -1.2, 0.9);
+        bush(4.6, -1.3, 0.9);
+        flowers(doorX - 1.55, -0.55);
+        flowers(doorX + 1.55, -0.55);
+    }
+    flowers(-3.1, 3.4);
+    flowers(3.2, 3.2);
+    // 雲（慢慢飄）＋太陽／月亮星星
+    const clouds = [];
+    for (const [cx, cy, cz, cs] of [[-4.5, 6.4, -3, 1], [3.8, 7.1, -4.5, 1.25], [0.5, 7.8, -6, 0.9]]) {
+        const cl = new THREE.Group();
+        cl.position.set(cx, cy, cz);
+        cl.scale.setScalar(cs);
+        g.add(cl);
+        const cc = night ? "#3a4468" : "#ffffff";
+        const m1 = box(cl, 1.9, 0.5, 0.9, cc, 0, 0, 0);
+        m1.castShadow = false;
+        const m2 = box(cl, 1.2, 0.55, 0.8, cc, 0.35, 0.4, 0);
+        m2.castShadow = false;
+        const m3 = box(cl, 0.9, 0.45, 0.7, cc, -0.65, 0.3, 0.1);
+        m3.castShadow = false;
+        clouds.push(cl);
+    }
+    tickers.push((t) => {
+        clouds.forEach((cl, i) => {
+            cl.position.x = ((cl.position.x + 0.0016 * (i + 1) + 9) % 18) - 9;
+            cl.position.y += Math.sin(t * 0.5 + i * 2) * 0.0006;
+        });
+    });
+    if (night) {
+        glowBox(g, 0.85, 0.85, 0.2, "#f7ead2", 5.6, 6.6, -6.5);
+        glowBox(g, 0.7, 0.7, 0.22, "#232c4e", 5.95, 6.85, -6.5);
+        for (let i = 0; i < 26; i++) {
+            const sx = -7.5 + ((i * 137) % 150) / 10;
+            const sy = 4.6 + ((i * 89) % 36) / 10;
+            glowBox(g, 0.11, 0.11, 0.08, "#ffffff", sx, sy, -7);
+        }
+    }
+    else {
+        glowBox(g, 0.95, 0.95, 0.2, "#ffd94d", 5.7, 6.7, -6.5);
+        glowBox(g, 0.7, 0.7, 0.22, "#ffe98a", 5.7, 6.7, -6.45);
+    }
+    // ── 牆面材質 ──
+    const wallTexFor = (kind) => pixelTex(128, (c, s) => {
+        if (kind === "log") {
+            const tones = ["#b58554", "#a97a4b", "#c08f5c", "#a17345"];
+            const bh = s / 6;
+            for (let r = 0; r < 6; r++) {
+                c.fillStyle = tones[r % tones.length];
+                c.fillRect(0, r * bh, s, bh);
+                c.fillStyle = "rgba(110,74,44,0.85)";
+                c.fillRect(0, r * bh + bh - 4, s, 4);
+                c.fillStyle = "rgba(255,230,190,0.35)";
+                c.fillRect(0, r * bh + 2, s, 3);
+                for (let i = 0; i < 26; i++) {
+                    c.fillStyle = "rgba(120,82,48,0.4)";
+                    c.fillRect(Math.floor(Math.random() * 32) * 4, r * bh + Math.floor(Math.random() * 4) * 4, 8, 4);
+                }
+            }
+        }
+        else if (kind === "stone") {
+            c.fillStyle = "#8f8b84";
+            c.fillRect(0, 0, s, s);
+            const tones = ["#a8a49c", "#9c988f", "#b2aea4", "#a29e94", "#948f86"];
+            const bh = s / 5;
+            for (let r = 0; r < 5; r++) {
+                let x = r % 2 ? -18 : 0;
+                while (x < s) {
+                    const w = 30 + ((r * 37 + x * 13) % 22);
+                    c.fillStyle = tones[Math.abs(r * 3 + x) % tones.length];
+                    c.fillRect(x + 3, r * bh + 3, w - 6, bh - 6);
+                    c.fillStyle = "rgba(255,255,255,0.22)";
+                    c.fillRect(x + 3, r * bh + 3, w - 6, 4);
+                    x += w;
+                }
+            }
+        }
+        else if (kind === "castle") {
+            // 大塊石磚＋深灰漿縫＋上下高光陰影，牆面看起來厚實有重量
+            c.fillStyle = "#7e7a8c";
+            c.fillRect(0, 0, s, s);
+            const tones = ["#b8b4c4", "#a8a4b8", "#c2becd", "#9d99ad", "#b0abc0"];
+            const bh = s / 5;
+            for (let r = 0; r < 5; r++) {
+                let x = r % 2 ? -26 : 0;
+                while (x < s) {
+                    const w = 52;
+                    c.fillStyle = tones[Math.abs(r * 2 + x / 13) % tones.length];
+                    c.fillRect(x + 3, r * bh + 3, w - 6, bh - 6);
+                    c.fillStyle = "rgba(255,255,255,0.35)";
+                    c.fillRect(x + 3, r * bh + 3, w - 6, 4);
+                    c.fillStyle = "rgba(70,64,92,0.45)";
+                    c.fillRect(x + 3, r * bh + bh - 8, w - 6, 5);
+                    c.fillStyle = "rgba(90,84,112,0.35)";
+                    c.fillRect(x + 10 + ((r * 17) % 24), r * bh + 10, 10, 5);
+                    x += w;
+                }
+            }
+        }
+        else if (kind === "modern") {
+            c.fillStyle = "#f4f4f2";
+            c.fillRect(0, 0, s, s);
+            c.fillStyle = "rgba(180,188,196,0.55)";
+            for (let x = 0; x <= s; x += 42)
+                c.fillRect(x, 0, 3, s);
+            c.fillRect(0, s / 2, s, 3);
+        }
+        else {
+            c.fillStyle = "#f3e3c8";
+            c.fillRect(0, 0, s, s);
+            for (let i = 0; i < 200; i++) {
+                c.fillStyle = Math.random() > 0.5 ? "rgba(214,188,148,0.5)" : "rgba(255,255,255,0.4)";
+                c.fillRect(Math.floor(Math.random() * 32) * 4, Math.floor(Math.random() * 32) * 4, 4, 4);
+            }
+            c.fillStyle = "rgba(176,138,92,0.5)";
+            for (let y = 0; y < s; y += 32)
+                c.fillRect(0, y, s, 3);
+        }
+    }, 3, 2);
+    // 正面牆（留門洞）＋側牆＋門後暖光
+    const facade = (width, height, tex, trimCol) => {
+        const leftW = doorX - doorW / 2 + width / 2;
+        const rightW = width / 2 - (doorX + doorW / 2);
+        if (leftW > 0.05)
+            texBox(g, leftW, height, 0.3, tex, -width / 2 + leftW / 2, height / 2, FACADE_Z);
+        if (rightW > 0.05)
+            texBox(g, rightW, height, 0.3, tex, width / 2 - rightW / 2, height / 2, FACADE_Z);
+        const topH = height - doorH;
+        if (topH > 0.05)
+            texBox(g, doorW, topH, 0.3, tex, doorX, doorH + topH / 2, FACADE_Z);
+        // 側牆
+        const depth = FACADE_Z - BODY_BACK;
+        texBox(g, 0.3, height, depth, tex, -width / 2 + 0.15, height / 2, FACADE_Z - depth / 2);
+        texBox(g, 0.3, height, depth, tex, width / 2 - 0.15, height / 2, FACADE_Z - depth / 2);
+        // 地基＋門框＋門檻
+        box(g, width + 0.25, 0.32, depth + 0.4, id === "modern" ? "#cfd6de" : "#9a8a76", 0, 0.16, FACADE_Z - depth / 2 + 0.1);
+        box(g, 0.16, doorH + 0.1, 0.36, trimCol, doorX - doorW / 2 - 0.06, doorH / 2, FACADE_Z + 0.03);
+        box(g, 0.16, doorH + 0.1, 0.36, trimCol, doorX + doorW / 2 + 0.06, doorH / 2, FACADE_Z + 0.03);
+        box(g, doorW + 0.42, 0.18, 0.38, trimCol, doorX, doorH + 0.09, FACADE_Z + 0.03);
+        box(g, doorW + 0.5, 0.14, 0.7, id === "modern" ? "#e8ecf0" : "#c9b896", doorX, 0.07, FACADE_Z + 0.42);
+        // 門洞後面：深色＋暖光，開門看得到屋裡的光
+        box(g, doorW + 0.3, doorH + 0.2, 0.15, "#2e2118", doorX, doorH / 2, FACADE_Z - 0.85);
+        const glowTex = pixelTex(64, (c, s) => {
+            const grad = ["#ffdf9e", "#ffd98a", "#f7c873", "#e8a85c"];
+            grad.forEach((col, i) => {
+                c.fillStyle = col;
+                c.fillRect(0, (s / 4) * i, s, s / 4);
+            });
+        });
+        const glow = new THREE.Mesh(new THREE.PlaneGeometry(doorW, doorH), new THREE.MeshBasicMaterial({ map: glowTex }));
+        glow.position.set(doorX, doorH / 2, FACADE_Z - 0.76);
+        g.add(glow);
+    };
+    // 門（hinge 在門軸，開門繞 y 軸轉）
+    const makeDoor = (panelCol, trimCol, opts = {}) => {
+        if (id === "castle") {
+            for (const sx of [-1, 1]) {
+                const pivot = new THREE.Group();
+                pivot.position.set(doorX + sx * (doorW / 2), 0, FACADE_Z + 0.1);
+                g.add(pivot);
+                const panel = box(pivot, doorW / 2, doorH, 0.13, panelCol, -sx * doorW / 4, doorH / 2, 0);
+                panel.userData.who = "door";
+                for (let r = 0; r < 4; r++)
+                    box(pivot, doorW / 2 - 0.14, 0.09, 0.05, trimCol, -sx * doorW / 4, 0.45 + r * 0.58, 0.09);
+                for (let r = 0; r < 4; r++)
+                    for (let cc = 0; cc < 2; cc++)
+                        box(pivot, 0.09, 0.09, 0.05, "#f2c94c", -sx * (0.18 + cc * 0.34), 0.45 + r * 0.58, 0.12);
+                const ring = box(pivot, 0.16, 0.16, 0.06, "#f2c94c", -sx * 0.16, 1.25, 0.12);
+                ring.userData.who = "door";
+                doors.push({ pivot, openAngle: sx * 1.85 });
+            }
+            return;
+        }
+        const pivot = new THREE.Group();
+        pivot.position.set(doorX - doorW / 2, 0, FACADE_Z + 0.1);
+        g.add(pivot);
+        const panel = box(pivot, doorW, doorH, 0.13, panelCol, doorW / 2, doorH / 2, 0);
+        panel.userData.who = "door";
+        // 門板凹凸框
+        box(pivot, doorW - 0.24, doorH * 0.34, 0.05, trimCol, doorW / 2, doorH * 0.28, 0.08);
+        box(pivot, doorW - 0.36, doorH * 0.26, 0.06, panelCol, doorW / 2, doorH * 0.28, 0.09);
+        if (opts.window) {
+            glowBox(pivot, 0.44, 0.52, 0.05, winGlow, doorW / 2, doorH * 0.76, 0.08);
+            box(pivot, 0.54, 0.08, 0.06, trimCol, doorW / 2, doorH * 0.76 + 0.3, 0.08);
+            box(pivot, 0.54, 0.08, 0.06, trimCol, doorW / 2, doorH * 0.76 - 0.3, 0.08);
+            box(pivot, 0.06, 0.52, 0.06, trimCol, doorW / 2, doorH * 0.76, 0.09);
+        }
+        else {
+            box(pivot, doorW - 0.24, doorH * 0.3, 0.05, trimCol, doorW / 2, doorH * 0.74, 0.08);
+            box(pivot, doorW - 0.36, doorH * 0.22, 0.06, panelCol, doorW / 2, doorH * 0.74, 0.09);
+        }
+        if (opts.longHandle) {
+            box(pivot, 0.07, 1.15, 0.07, "#c9d2dc", doorW - 0.16, doorH * 0.48, 0.14);
+            box(pivot, 0.07, 0.07, 0.12, "#8a939e", doorW - 0.16, doorH * 0.48 + 0.55, 0.1);
+            box(pivot, 0.07, 0.07, 0.12, "#8a939e", doorW - 0.16, doorH * 0.48 - 0.55, 0.1);
+        }
+        else {
+            const knob = box(pivot, 0.13, 0.13, 0.13, "#f2c94c", doorW - 0.17, doorH * 0.47, 0.13);
+            knob.userData.who = "door";
+        }
+        if (opts.wreath) {
+            const wy = doorH * 0.62;
+            const wx = doorW / 2;
+            for (const [ox, oy] of [[-0.2, 0.12], [0, 0.24], [0.2, 0.12], [-0.24, -0.1], [0.24, -0.1], [-0.12, -0.26], [0.12, -0.26]])
+                box(pivot, 0.17, 0.17, 0.09, "#3e7a4a", wx + ox, wy + oy, 0.12);
+            box(pivot, 0.1, 0.1, 0.1, "#c93a3a", wx - 0.2, wy + 0.14, 0.16);
+            box(pivot, 0.1, 0.1, 0.1, "#c93a3a", wx + 0.22, wy - 0.08, 0.16);
+            box(pivot, 0.16, 0.12, 0.08, "#e2728a", wx, wy - 0.34, 0.14);
+        }
+        doors.push({ pivot, openAngle: -1.9 });
+    };
+    // 窗戶（發光＋框＋十字格；可加百葉窗／花箱）
+    const windowUnit = (x, y, w, hh, frameCol, opts = {}) => {
+        const wg = new THREE.Group();
+        wg.position.set(x, y, FACADE_Z + 0.17);
+        g.add(wg);
+        glowBox(wg, w, hh, 0.06, winGlow, 0, 0, 0);
+        box(wg, w + 0.18, 0.13, 0.12, frameCol, 0, hh / 2 + 0.05, 0.02);
+        box(wg, w + 0.24, 0.13, 0.18, frameCol, 0, -hh / 2 - 0.05, 0.04);
+        box(wg, 0.13, hh + 0.18, 0.12, frameCol, -w / 2 - 0.05, 0, 0.02);
+        box(wg, 0.13, hh + 0.18, 0.12, frameCol, w / 2 + 0.05, 0, 0.02);
+        box(wg, 0.07, hh, 0.07, frameCol, 0, 0, 0.04);
+        box(wg, w, 0.07, 0.07, frameCol, 0, 0, 0.04);
+        if (opts.arch) {
+            box(wg, w * 0.72, 0.3, 0.08, frameCol, 0, hh / 2 + 0.28, 0);
+            glowBox(wg, w * 0.52, 0.24, 0.06, winGlow, 0, hh / 2 + 0.26, 0.02);
+            box(wg, w * 0.36, 0.22, 0.08, frameCol, 0, hh / 2 + 0.52, 0);
+        }
+        if (opts.shutters) {
+            for (const sx of [-1, 1]) {
+                box(wg, 0.34, hh + 0.1, 0.07, opts.shutters, sx * (w / 2 + 0.32), 0, 0.01);
+                for (let i = 0; i < 4; i++)
+                    box(wg, 0.26, 0.07, 0.09, opts.shutters, sx * (w / 2 + 0.32), -hh / 2 + 0.22 + i * (hh / 3.4), 0.02);
+            }
+        }
+        if (opts.flowerBox) {
+            box(wg, w + 0.1, 0.22, 0.3, "#8a5f36", 0, -hh / 2 - 0.24, 0.14);
+            const cols = ["#e2728a", "#f2c94c", "#ffffff", "#c95d5d"];
+            for (let i = 0; i < 5; i++) {
+                const fx = -w / 2 + 0.14 + i * (w / 4.4);
+                box(wg, 0.2, 0.18, 0.2, "#4e8a54", fx, -hh / 2 - 0.08, 0.16);
+                box(wg, 0.14, 0.14, 0.14, cols[i % cols.length], fx, -hh / 2 + 0.04, 0.18);
+            }
+        }
+    };
+    // 階梯式山牆屋頂（像素風：一層一層縮小）
+    const gableRoof = (width, wallTop, roofCol, roofCol2, gableTex, layers = 5, layerH = 0.34) => {
+        const depth = FACADE_Z - BODY_BACK + 0.85;
+        const cz = FACADE_Z - (FACADE_Z - BODY_BACK) / 2 + 0.18;
+        for (let i = 0; i < layers; i++) {
+            const w = width + 0.85 - i * ((width * 0.82) / layers);
+            const m = box(g, w, layerH, depth, i % 2 ? roofCol2 : roofCol, 0, wallTop + layerH / 2 + i * layerH, cz);
+            m.castShadow = true;
+        }
+        box(g, 0.5, 0.3, depth, roofCol2, 0, wallTop + layers * layerH + 0.1, cz);
+        if (gableTex) {
+            // 正面山牆三角（階梯）
+            for (let i = 0; i < layers - 1; i++) {
+                const w = width - 0.3 - i * ((width * 0.78) / layers);
+                texBox(g, w, layerH, 0.28, gableTex, 0, wallTop + layerH / 2 + i * layerH, FACADE_Z + 0.55);
+            }
+        }
+        return wallTop + layers * layerH + 0.25;
+    };
+    const chimney = (x, baseY, col, smoke = true) => {
+        box(g, 0.62, 1.7, 0.62, col, x, baseY + 0.6, -2.65);
+        box(g, 0.8, 0.22, 0.8, col, x, baseY + 1.5, -2.65);
+        box(g, 0.44, 0.16, 0.44, "#3a2e26", x, baseY + 1.66, -2.65);
+        if (!smoke)
+            return;
+        const puffs = [];
+        const smokeMat = new THREE.MeshLambertMaterial({
+            color: 0xffffff, transparent: true, opacity: 0.75,
+        });
+        for (let i = 0; i < 4; i++) {
+            const p = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), smokeMat);
+            p.castShadow = false;
+            g.add(p);
+            puffs.push(p);
+        }
+        tickers.push((t) => {
+            puffs.forEach((p, i) => {
+                const k = (t * 0.22 + i / 4) % 1;
+                const s = 0.26 + k * 0.55;
+                p.scale.set(s, s * 0.8, s);
+                p.position.set(x + k * 0.85 + Math.sin(t + i) * 0.06, baseY + 1.85 + k * 1.5, -2.65);
+            });
+        });
+    };
+    const lantern = (x, y, z) => {
+        box(g, 0.1, 0.3, 0.1, "#3a3a42", x, y + 0.22, z);
+        const lamp = glowBox(g, 0.24, 0.3, 0.24, night ? "#ffd98a" : "#ffe9b8", x, y, z);
+        box(g, 0.32, 0.08, 0.32, "#3a3a42", x, y + 0.19, z);
+        box(g, 0.3, 0.07, 0.3, "#3a3a42", x, y - 0.19, z);
+        if (night) {
+            const pt = new THREE.PointLight(0xffc98a, 5, 4.5, 1.8);
+            pt.position.set(x, y, z + 0.4);
+            g.add(pt);
+            tickers.push((t) => {
+                pt.intensity = 4.6 + Math.sin(t * 7 + x * 3) * 0.7;
+                lamp.scale.y = 0.3 + Math.sin(t * 9 + x) * 0.015;
+            });
+        }
+    };
+    // ── 各房屋外觀 ──
+    if (id === "basic") {
+        const tex = wallTexFor("basic");
+        facade(6.2, 3.1, tex, "#9a6b3f");
+        gableRoof(6.2, 3.1, "#c95d5d", "#b84f4f", tex);
+        chimney(2.1, 4.15, "#b98a7a", false);
+        makeDoor("#8a5f36", "#6e4a2c", { window: true, wreath: true });
+        windowUnit(-1.95, 1.85, 1.15, 1.15, "#8a5f36", { shutters: "#7fa8a0", flowerBox: true });
+        windowUnit(1.95, 1.85, 1.15, 1.15, "#8a5f36", { shutters: "#7fa8a0", flowerBox: true });
+        lantern(doorX - 0.95, 2.35, FACADE_Z + 0.35);
+        box(g, 1.5, 0.14, 0.5, "#a97a4b", doorX, 0.07, FACADE_Z + 0.85);
+    }
+    else if (id === "cabin") {
+        const tex = wallTexFor("log");
+        facade(6.8, 3.3, tex, "#6e4a2c");
+        // 原木牆角端頭
+        for (const sx of [-1, 1])
+            for (let i = 0; i < 6; i++)
+                box(g, 0.42, 0.4, 0.42, i % 2 ? "#8a5f36" : "#9c6f42", sx * 3.42, 0.42 + i * 0.52, FACADE_Z + 0.08);
+        gableRoof(6.8, 3.3, "#7a5638", "#6b4a2e", tex, 6, 0.36);
+        chimney(2.3, 4.7, "#8f8b84", true);
+        // 門廊：柱子＋斜頂＋木地板
+        box(g, 3.4, 0.16, 1.5, "#9c6f42", doorX, 0.08, FACADE_Z + 0.95);
+        for (const sx of [-1, 1]) {
+            box(g, 0.24, 2.55, 0.24, "#6e4a2c", doorX + sx * 1.5, 1.35, FACADE_Z + 1.55);
+            box(g, 0.4, 0.3, 0.4, "#8f8b84", doorX + sx * 1.5, 0.15, FACADE_Z + 1.55);
+        }
+        const porchRoof = box(g, 3.8, 0.18, 1.95, "#7a5638", doorX, 2.78, FACADE_Z + 0.85);
+        porchRoof.rotation.x = 0.16;
+        const porchRoof2 = box(g, 3.8, 0.14, 1.7, "#6b4a2e", doorX, 2.94, FACADE_Z + 0.72);
+        porchRoof2.rotation.x = 0.16;
+        makeDoor("#6e4a2c", "#54381f", { window: true, wreath: true });
+        windowUnit(-2.25, 1.95, 1.2, 1.25, "#6e4a2c", { shutters: "#5a7a4a", flowerBox: true });
+        windowUnit(2.25, 1.95, 1.2, 1.25, "#6e4a2c", { shutters: "#5a7a4a", flowerBox: true });
+        lantern(doorX - 1.5, 2.2, FACADE_Z + 1.55);
+        lantern(doorX + 1.5, 2.2, FACADE_Z + 1.55);
+        // 柴堆＋木桶
+        for (let r = 0; r < 3; r++)
+            for (let i = 0; i < 3 - (r === 2 ? 1 : 0); i++) {
+                const log = box(g, 0.3, 0.3, 0.95, r % 2 ? "#a97a4b" : "#b98a5e", 3.05 + (i - 1) * 0.34 + r * 0.1, 0.18 + r * 0.32, FACADE_Z + 0.75);
+                log.rotation.y = 0.06 * (i - 1);
+                box(g, 0.24, 0.24, 0.05, "#e8d5b5", 3.05 + (i - 1) * 0.34 + r * 0.1, 0.18 + r * 0.32, FACADE_Z + 1.24);
+            }
+        box(g, 0.58, 0.72, 0.58, "#8a5f36", -3.0, 0.36, FACADE_Z + 0.8);
+        box(g, 0.64, 0.1, 0.64, "#6e4a2c", -3.0, 0.62, FACADE_Z + 0.8);
+        box(g, 0.64, 0.1, 0.64, "#6e4a2c", -3.0, 0.18, FACADE_Z + 0.8);
+    }
+    else if (id === "stone") {
+        const tex = wallTexFor("stone");
+        facade(6.4, 3.25, tex, "#5a4632");
+        gableRoof(6.4, 3.25, "#5a6a7d", "#4c5c6e", tex, 6, 0.35);
+        chimney(-2.2, 4.55, "#8f8b84", true);
+        // 拱門框（階梯拱）
+        box(g, doorW + 0.55, 0.3, 0.42, "#8f8b84", doorX, doorH + 0.28, FACADE_Z + 0.06);
+        box(g, doorW + 0.15, 0.28, 0.42, "#9c988f", doorX, doorH + 0.55, FACADE_Z + 0.06);
+        box(g, doorW - 0.45, 0.26, 0.42, "#8f8b84", doorX, doorH + 0.8, FACADE_Z + 0.06);
+        makeDoor("#5a4232", "#42301f", { window: false });
+        windowUnit(-2.05, 1.9, 1.05, 1.3, "#5a4632", { arch: true, flowerBox: true });
+        windowUnit(2.05, 1.9, 1.05, 1.3, "#5a4632", { arch: true, flowerBox: true });
+        // 山牆圓窗
+        glowBox(g, 0.62, 0.62, 0.1, winGlow, 0, 3.95, FACADE_Z + 0.78);
+        box(g, 0.78, 0.13, 0.12, "#5a4632", 0, 4.3, FACADE_Z + 0.78);
+        box(g, 0.78, 0.13, 0.12, "#5a4632", 0, 3.6, FACADE_Z + 0.78);
+        box(g, 0.13, 0.78, 0.12, "#5a4632", -0.36, 3.95, FACADE_Z + 0.78);
+        box(g, 0.13, 0.78, 0.12, "#5a4632", 0.36, 3.95, FACADE_Z + 0.78);
+        lantern(doorX - 1.0, 2.4, FACADE_Z + 0.4);
+        lantern(doorX + 1.0, 2.4, FACADE_Z + 0.4);
+        // 苔蘚＋木箱木桶
+        box(g, 0.9, 0.5, 0.12, "#5da85f", -2.9, 0.55, FACADE_Z + 0.18);
+        box(g, 0.7, 0.4, 0.12, "#4e8a54", 2.85, 0.45, FACADE_Z + 0.18);
+        box(g, 0.66, 0.66, 0.66, "#a97a4b", 2.75, 0.33, FACADE_Z + 0.85);
+        box(g, 0.56, 0.56, 0.56, "#b98a5e", 2.7, 0.94, FACADE_Z + 0.82);
+        box(g, 0.58, 0.78, 0.58, "#7a5c3e", -2.8, 0.39, FACADE_Z + 0.85);
+        box(g, 0.64, 0.1, 0.64, "#5a4632", -2.8, 0.66, FACADE_Z + 0.85);
+    }
+    else if (id === "castle") {
+        // 加厚版城堡：寬深雙塔＋中央主塔＋扶壁門樓＋繞圈城垛，
+        // 正面有石帶、塔身有基座/腰帶/簷口，側面有扶壁和窗，不再是一片薄牆。
+        const tex = wallTexFor("castle");
+        const stoneDark = "#7e7a8c";
+        const stoneMid = "#8a8794";
+        const stoneLight = "#a8a4b6";
+        const purple = "#6a3a7a";
+        const gold = "#f2c94c";
+        facade(6.0, 4.35, tex, purple);
+        // 主體屋頂板（蓋住頂部，不再中空）＋側牆扶壁＋側窗
+        box(g, 6.35, 0.3, 3.55, "#5a4470", 0, 4.48, FACADE_Z - 1.42);
+        box(g, 6.5, 0.18, 3.7, stoneMid, 0, 4.32, FACADE_Z - 1.42);
+        for (const sx of [-1, 1]) {
+            for (const bz of [-3.02, -4.38]) {
+                box(g, 0.5, 3.9, 0.62, stoneMid, sx * 3.08, 1.95, bz);
+                box(g, 0.62, 0.5, 0.78, stoneDark, sx * 3.1, 0.25, bz);
+                box(g, 0.58, 0.34, 0.72, stoneLight, sx * 3.09, 3.55, bz);
+            }
+            // 側牆發光窗（右側給預設鏡頭看、左側拖曳旋轉也看得到）
+            glowBox(g, 0.09, 1.0, 0.58, winGlow, sx * 3.16, 2.55, -3.7);
+            box(g, 0.12, 0.16, 0.78, purple, sx * 3.16, 3.12, -3.7);
+            box(g, 0.12, 0.16, 0.78, purple, sx * 3.16, 1.98, -3.7);
+            glowBox(g, 0.09, 0.62, 0.44, winGlow, sx * 3.16, 3.55, -2.45);
+        }
+        // 城垛繞一圈：正面＋兩側＋背面
+        for (let i = 0; i < 8; i++)
+            box(g, 0.52, 0.58, 0.44, stoneLight, -2.72 + i * 0.78, 4.78, FACADE_Z + 0.06);
+        for (const sx of [-1, 1])
+            for (let i = 0; i < 4; i++)
+                box(g, 0.44, 0.58, 0.52, stoneLight, sx * 3.02, 4.78, FACADE_Z - 0.75 - i * 0.82);
+        for (let i = 0; i < 8; i++)
+            box(g, 0.52, 0.58, 0.44, stoneLight, -2.72 + i * 0.78, 4.78, BODY_BACK + 0.28);
+        // 正面石帶（腰線＋簷口），把立面切出層次
+        for (const sx of [-1, 1]) {
+            box(g, 1.62, 0.24, 0.2, stoneMid, sx * 2.3, 1.3, FACADE_Z + 0.18);
+            box(g, 1.62, 0.24, 0.2, stoneMid, sx * 2.3, 3.18, FACADE_Z + 0.18);
+        }
+        box(g, 6.3, 0.3, 0.26, stoneDark, 0, 4.22, FACADE_Z + 0.18);
+        box(g, 6.18, 0.1, 0.22, gold, 0, 3.36, FACADE_Z + 0.18);
+        // 中央主塔（退在城垛後面，給剪影加深度）＋階梯尖頂＋旗
+        const flags = [];
+        texBox(g, 3.3, 1.25, 2.3, tex, 0, 5.2, FACADE_Z - 1.65);
+        box(g, 3.55, 0.26, 2.55, stoneMid, 0, 5.92, FACADE_Z - 1.65);
+        for (let i = 0; i < 4; i++)
+            box(g, 0.46, 0.46, 0.4, stoneLight, -1.28 + i * 0.85, 6.24, FACADE_Z - 0.62);
+        for (const wx of [-0.85, 0.85]) {
+            glowBox(g, 0.46, 0.78, 0.1, winGlow, wx, 5.22, FACADE_Z - 0.46);
+            box(g, 0.62, 0.14, 0.12, purple, wx, 5.68, FACADE_Z - 0.46);
+            box(g, 0.36, 0.24, 0.1, stoneLight, wx, 5.86, FACADE_Z - 0.46);
+        }
+        box(g, 0.58, 0.92, 0.1, "#a02c3a", 0, 5.14, FACADE_Z - 0.46);
+        box(g, 0.38, 0.62, 0.11, gold, 0, 5.22, FACADE_Z - 0.45);
+        box(g, 0.26, 0.34, 0.1, "#a02c3a", 0, 4.58, FACADE_Z - 0.46);
+        const keepRoofCols = ["#7a3a8a", "#6a2f7a", "#8a459a", "#6a2f7a", "#7a3a8a"];
+        for (let i = 0; i < 5; i++) {
+            const w = 2.85 - i * 0.52;
+            box(g, w, 0.36, w * 0.82, keepRoofCols[i], 0, 6.05 + i * 0.34, FACADE_Z - 1.65);
+        }
+        box(g, 0.14, 0.6, 0.14, "#5a4632", 0, 7.72, FACADE_Z - 1.65);
+        glowBox(g, 0.24, 0.24, 0.24, gold, 0, 8.08, FACADE_Z - 1.65);
+        const keepFlag = new THREE.Group();
+        keepFlag.position.set(0, 7.84, FACADE_Z - 1.65);
+        g.add(keepFlag);
+        box(keepFlag, 0.85, 0.44, 0.05, "#a02c3a", 0.48, 0, 0);
+        box(keepFlag, 0.34, 0.26, 0.06, gold, 0.62, 0, 0);
+        flags.push(keepFlag);
+        // 雙塔：加寬加深、階梯基座、腰帶、簷口、繞邊城垛、五層尖頂
+        for (const sx of [-1, 1]) {
+            const tx = sx * 3.6;
+            const tz = FACADE_Z - 0.45;
+            texBox(g, 2.0, 5.0, 2.15, tex, tx, 2.5, tz);
+            box(g, 2.34, 0.55, 2.48, stoneDark, tx, 0.28, tz);
+            box(g, 2.2, 0.36, 2.34, stoneMid, tx, 0.72, tz);
+            box(g, 2.18, 0.24, 2.32, stoneMid, tx, 1.78, tz);
+            box(g, 2.18, 0.24, 2.32, stoneMid, tx, 3.42, tz);
+            box(g, 2.34, 0.32, 2.48, stoneDark, tx, 5.08, tz);
+            box(g, 2.2, 0.14, 2.34, gold, tx, 4.86, tz);
+            // 塔身正面兩角的隅石（交錯淺色塊）
+            for (const cx of [-0.92, 0.92])
+                for (let i = 0; i < 6; i++)
+                    box(g, 0.3, 0.44, 0.16, i % 2 ? stoneLight : "#c4c0ce", tx + cx, 1.15 + i * 0.68, tz + 1.1);
+            // 城垛：正面四垛＋外側三垛
+            for (let i = 0; i < 4; i++)
+                box(g, 0.44, 0.52, 0.42, stoneLight, tx - 0.84 + i * 0.56, 5.48, tz + 1.0);
+            for (let i = 0; i < 3; i++)
+                box(g, 0.42, 0.52, 0.44, stoneLight, tx + sx * 1.0, 5.48, tz + 0.45 - i * 0.72);
+            const roofCols = ["#7a3a8a", "#6a2f7a", "#8a459a", "#6a2f7a", "#7a3a8a"];
+            for (let i = 0; i < 5; i++) {
+                const w = 2.3 - i * 0.4;
+                box(g, w, 0.38, w, roofCols[i], tx, 5.45 + i * 0.36, tz);
+            }
+            box(g, 0.14, 0.65, 0.14, "#5a4632", tx, 7.32, tz);
+            glowBox(g, 0.24, 0.24, 0.24, gold, tx, 7.72, tz);
+            const flag = new THREE.Group();
+            flag.position.set(tx, 7.46, tz);
+            g.add(flag);
+            box(flag, 0.78, 0.42, 0.05, sx < 0 ? "#a02c3a" : purple, sx * 0.45, 0, 0);
+            box(flag, 0.32, 0.24, 0.06, gold, sx * 0.58, 0, 0);
+            flags.push(flag);
+            // 塔窗：上小窗＋下長窗，都有紫框和石楣
+            glowBox(g, 0.44, 0.72, 0.1, winGlow, tx, 4.32, tz + 1.1);
+            box(g, 0.62, 0.14, 0.13, purple, tx, 4.74, tz + 1.1);
+            box(g, 0.4, 0.22, 0.11, stoneLight, tx, 4.92, tz + 1.1);
+            box(g, 0.62, 0.13, 0.16, stoneMid, tx, 3.9, tz + 1.12);
+            // 塔身外側窗
+            glowBox(g, 0.09, 0.8, 0.46, winGlow, tx + sx * 1.02, 3.6, tz);
+            box(g, 0.12, 0.14, 0.64, purple, tx + sx * 1.02, 4.06, tz);
+            glowBox(g, 0.09, 0.6, 0.4, winGlow, tx + sx * 1.02, 2.1, tz + 0.3);
+            // 塔前垂旗（紅／紫配金邊，垂到腰帶上方）
+            const bannerCol = sx < 0 ? "#a02c3a" : purple;
+            box(g, 0.78, 0.1, 0.1, "#5a4632", tx, 3.28, tz + 1.22);
+            box(g, 0.64, 1.05, 0.07, bannerCol, tx, 2.72, tz + 1.22);
+            box(g, 0.64, 0.13, 0.08, gold, tx, 3.18, tz + 1.22);
+            box(g, 0.34, 0.44, 0.08, gold, tx, 2.82, tz + 1.23);
+            box(g, 0.42, 0.3, 0.07, bannerCol, tx, 2.06, tz + 1.22);
+            box(g, 0.14, 0.18, 0.08, gold, tx - 0.2, 1.86, tz + 1.22);
+            box(g, 0.14, 0.18, 0.08, gold, tx + 0.2, 1.86, tz + 1.22);
+        }
+        tickers.push((t) => {
+            flags.forEach((f, i) => {
+                f.rotation.y = Math.sin(t * 2.6 + i * 1.7) * 0.28;
+                f.rotation.z = Math.sin(t * 3.4 + i) * 0.07;
+            });
+        });
+        // 門樓：扶壁柱（階梯收分）＋三層拱框＋大盾徽
+        for (const sx of [-1, 1]) {
+            const px = doorX + sx * 1.22;
+            box(g, 0.66, 1.15, 0.72, stoneMid, px, 0.58, FACADE_Z + 0.32);
+            box(g, 0.56, 1.15, 0.62, stoneLight, px, 1.72, FACADE_Z + 0.28);
+            box(g, 0.48, 0.95, 0.54, stoneMid, px, 2.76, FACADE_Z + 0.24);
+            box(g, 0.62, 0.24, 0.68, stoneDark, px, 3.34, FACADE_Z + 0.26);
+            glowBox(g, 0.16, 0.16, 0.16, gold, px, 3.58, FACADE_Z + 0.3);
+        }
+        box(g, doorW + 1.15, 0.36, 0.62, stoneDark, doorX, doorH + 0.34, FACADE_Z + 0.22);
+        box(g, doorW + 0.72, 0.32, 0.56, stoneMid, doorX, doorH + 0.66, FACADE_Z + 0.2);
+        box(g, doorW + 0.28, 0.28, 0.5, stoneLight, doorX, doorH + 0.95, FACADE_Z + 0.18);
+        box(g, 0.78, 0.98, 0.14, "#a02c3a", 0, 3.86, FACADE_Z + 0.34);
+        box(g, 0.56, 0.76, 0.15, gold, 0, 3.86, FACADE_Z + 0.35);
+        box(g, 0.26, 0.44, 0.16, purple, 0, 3.9, FACADE_Z + 0.36);
+        box(g, 0.4, 0.3, 0.14, "#a02c3a", 0, 3.28, FACADE_Z + 0.34);
+        // 門前石階平台＋兩側錐形灌木石盆
+        box(g, 3.6, 0.14, 1.3, stoneMid, doorX, 0.07, FACADE_Z + 0.95);
+        box(g, 2.9, 0.14, 0.95, stoneLight, doorX, 0.19, FACADE_Z + 0.82);
+        box(g, 3.6, 0.07, 0.14, gold, doorX, 0.05, FACADE_Z + 1.58).castShadow = false;
+        for (const sx of [-1, 1]) {
+            const px = sx * 2.32;
+            box(g, 0.72, 0.55, 0.72, stoneMid, px, 0.28, FACADE_Z + 1.3);
+            box(g, 0.84, 0.16, 0.84, stoneDark, px, 0.62, FACADE_Z + 1.3);
+            box(g, 0.78, 0.58, 0.78, "#3e7a4a", px, 0.98, FACADE_Z + 1.3);
+            box(g, 0.56, 0.5, 0.56, "#478a54", px, 1.48, FACADE_Z + 1.3);
+            box(g, 0.34, 0.42, 0.34, "#529a60", px, 1.92, FACADE_Z + 1.3);
+            glowBox(g, 0.13, 0.13, 0.13, "#e2728a", px - 0.3, 1.2, FACADE_Z + 1.68);
+            glowBox(g, 0.13, 0.13, 0.13, gold, px + 0.28, 1.55, FACADE_Z + 1.58);
+        }
+        makeDoor("#5a3a26", "#42301f", { studs: true });
+        windowUnit(-1.98, 2.28, 0.85, 1.55, purple);
+        windowUnit(1.98, 2.28, 0.85, 1.55, purple);
+        windowUnit(-1.98, 3.72, 0.55, 0.62, purple);
+        windowUnit(1.98, 3.72, 0.55, 0.62, purple);
+        for (const wx of [-1.98, 1.98]) {
+            box(g, 1.15, 0.18, 0.16, stoneLight, wx, 3.14, FACADE_Z + 0.2);
+            box(g, 0.8, 0.14, 0.14, stoneLight, wx, 4.08, FACADE_Z + 0.2);
+        }
+        // 火把（裝在扶壁柱正面）＋紅毯兩側火盆
+        for (const sx of [-1, 1]) {
+            const tx = doorX + sx * 1.22;
+            box(g, 0.13, 0.8, 0.13, "#5a4232", tx, 2.1, FACADE_Z + 0.72);
+            box(g, 0.32, 0.24, 0.32, "#3a3a42", tx, 2.6, FACADE_Z + 0.72);
+            const flame = glowBox(g, 0.32, 0.52, 0.32, "#f28c4b", tx, 2.96, FACADE_Z + 0.72);
+            const core = glowBox(g, 0.18, 0.37, 0.18, "#ffd94d", tx, 2.98, FACADE_Z + 0.72);
+            const bx = sx * 1.32;
+            box(g, 0.5, 0.62, 0.5, stoneMid, bx, 0.31, 1.85);
+            box(g, 0.66, 0.18, 0.66, stoneDark, bx, 0.7, 1.85);
+            box(g, 0.54, 0.16, 0.54, "#3a3a42", bx, 0.86, 1.85);
+            const bFlame = glowBox(g, 0.36, 0.44, 0.36, "#f28c4b", bx, 1.14, 1.85);
+            const bCore = glowBox(g, 0.2, 0.32, 0.2, "#ffd94d", bx, 1.16, 1.85);
+            if (night) {
+                const pt = new THREE.PointLight(0xff9a4d, 6, 5, 1.8);
+                pt.position.set(tx, 3.0, FACADE_Z + 1.2);
+                g.add(pt);
+                const bp = new THREE.PointLight(0xff9a4d, 4, 4, 1.8);
+                bp.position.set(bx, 1.25, 1.85);
+                g.add(bp);
+                tickers.push((t) => {
+                    pt.intensity = 5.4 + Math.sin(t * 11 + sx * 4) * 1.1;
+                    bp.intensity = 3.6 + Math.sin(t * 12 + sx * 6) * 0.8;
+                });
+            }
+            tickers.push((t) => {
+                const f = 1 + Math.sin(t * 13 + sx * 5) * 0.14;
+                flame.scale.set(0.32 * f, 0.52 * (2 - f), 0.32 * f);
+                core.scale.set(0.18 * f, 0.37 * (2 - f), 0.18 * f);
+                const bf = 1 + Math.sin(t * 14 + sx * 7) * 0.16;
+                bFlame.scale.set(0.36 * bf, 0.44 * (2 - bf), 0.36 * bf);
+                bCore.scale.set(0.2 * bf, 0.32 * (2 - bf), 0.2 * bf);
+            });
+        }
+    }
+    else {
+        // 現代豪宅：錯落方盒＋大玻璃＋平屋頂花園＋車庫
+        const tex = wallTexFor("modern");
+        facade(6.6, 3.5, tex, "#3a3a42");
+        // 右側玻璃盒（二樓挑高）
+        const glassMat = new THREE.MeshLambertMaterial({
+            color: new THREE.Color(night ? "#ffd98a" : "#a8d4f0"),
+            transparent: true, opacity: night ? 0.92 : 0.78,
+        });
+        const glass = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), glassMat);
+        glass.scale.set(2.5, 2.9, 0.16);
+        glass.position.set(1.95, 1.85, FACADE_Z + 0.22);
+        g.add(glass);
+        for (let i = 0; i < 4; i++)
+            box(g, 0.09, 2.9, 0.1, "#3a3a42", 0.85 + i * 0.74, 1.85, FACADE_Z + 0.32);
+        box(g, 2.6, 0.1, 0.12, "#3a3a42", 1.95, 3.32, FACADE_Z + 0.32);
+        box(g, 2.6, 0.1, 0.12, "#3a3a42", 1.95, 0.42, FACADE_Z + 0.32);
+        box(g, 2.6, 0.09, 0.1, "#3a3a42", 1.95, 1.85, FACADE_Z + 0.32);
+        // 木格柵牆面（門左側）
+        for (let i = 0; i < 5; i++)
+            box(g, 0.17, 3.5, 0.12, i % 2 ? "#b98a5e" : "#a97a4b", -2.95 + i * 0.3, 1.75, FACADE_Z + 0.2);
+        // 平屋頂＋屋頂花園＋泳池邊
+        box(g, 7.3, 0.32, 4.1, "#3a3a42", 0, 3.66, FACADE_Z - 1.55);
+        box(g, 7.0, 0.18, 3.8, "#e8ecf0", 0, 3.9, FACADE_Z - 1.55);
+        box(g, 2.6, 0.3, 1.5, "#7fc8e8", 1.9, 4.05, FACADE_Z - 1.7);
+        box(g, 2.75, 0.14, 1.65, "#ffffff", 1.9, 3.95, FACADE_Z - 1.7);
+        const roofBush = box(g, 1.5, 0.5, 0.6, "#4e7d4a", -2.2, 4.2, FACADE_Z - 1.3);
+        roofBush.castShadow = true;
+        box(g, 1.2, 0.42, 0.55, "#5da85f", -0.6, 4.16, FACADE_Z - 2.2);
+        // 二樓小方盒（左上錯落）
+        texBox(g, 2.7, 1.5, 2.6, tex, -1.85, 4.55, FACADE_Z - 1.7);
+        glowBox(g, 2.0, 0.85, 0.1, night ? "#ffd98a" : "#a8d4f0", -1.85, 4.6, FACADE_Z - 0.36);
+        box(g, 3.0, 0.24, 2.9, "#3a3a42", -1.85, 5.42, FACADE_Z - 1.7);
+        // 車庫（右側獨立盒）＋車道
+        texBox(g, 2.3, 2.15, 2.7, tex, 4.55, 1.08, FACADE_Z - 0.9);
+        box(g, 2.55, 0.24, 2.95, "#3a3a42", 4.55, 2.28, FACADE_Z - 0.9);
+        for (let i = 0; i < 4; i++)
+            box(g, 1.85, 0.4, 0.1, i % 2 ? "#9aa4ae" : "#aeb8c2", 4.55, 0.35 + i * 0.44, FACADE_Z + 0.48);
+        for (let i = 0; i < 4; i++) {
+            const slab = box(g, 2.1, 0.06, 0.85, "#d8dee6", 4.55, 0.03, 0.15 + i * 0.95);
+            slab.castShadow = false;
+        }
+        // 門廊燈條＋門牌燈
+        glowBox(g, 2.2, 0.09, 0.09, night ? "#ffd98a" : "#fff3d0", doorX, doorH + 0.42, FACADE_Z + 0.3);
+        box(g, 2.5, 0.16, 1.15, "#3a3a42", doorX, doorH + 0.58, FACADE_Z + 0.55);
+        makeDoor("#3a3a42", "#2b2b33", { longHandle: true });
+        windowUnit(-2.55, 2.35, 0.85, 0.85, "#3a3a42");
+        lantern(doorX + 0.95, 2.3, FACADE_Z + 0.35);
+        // 造型盆栽
+        for (const px of [doorX - 1.15, doorX + 1.15]) {
+            box(g, 0.52, 0.62, 0.52, "#e8ecf0", px, 0.31, FACADE_Z + 0.85);
+            box(g, 0.62, 0.85, 0.62, "#4e7d4a", px, 1.05, FACADE_Z + 0.85);
+            box(g, 0.45, 0.5, 0.45, "#5da85f", px, 1.68, FACADE_Z + 0.85);
+        }
+    }
+    return {
+        group: g,
+        doors,
+        doorX,
+        facadeZ: FACADE_Z,
+        tick: (t) => tickers.forEach((fn) => fn(t)),
+    };
+}
+// ── 室內基礎裝潢：專屬裝飾（家具互動點不動）──
+// 回傳新增障礙，讓人物寵物走路避開。
+function pxBuildHouseInteriorDecor(house, h, room) {
+    const { box, pixelTex } = h;
+    const obstacles = [];
+    const id = house.id;
+    if (id === "basic")
+        return obstacles;
+    const glowBox = (parent, w, hh, d, color, x, y, z) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(color) }));
+        m.scale.set(w, hh, d);
+        m.position.set(x, y, z);
+        parent.add(m);
+        return m;
+    };
+    // 中央茶几（各房屋不同款，放在地毯中央；城堡除外，中央留空不擋路，
+    // 王座改靠後牆，見下方城堡段）
+    const table = new THREE.Group();
+    table.position.set(0.1, 0, 0.75);
+    if (id !== "castle")
+        room.add(table);
+    if (id === "cabin") {
+        box(table, 1.15, 0.14, 0.7, "#8a5f36", 0, 0.42, 0);
+        box(table, 0.95, 0.1, 0.55, "#a97a4b", 0, 0.52, 0);
+        for (const [lx, lz] of [[-0.45, -0.24], [0.45, -0.24], [-0.45, 0.24], [0.45, 0.24]])
+            box(table, 0.16, 0.42, 0.16, "#6e4a2c", lx, 0.21, lz);
+        box(table, 0.3, 0.09, 0.24, "#c95d5d", -0.22, 0.62, 0.05);
+        box(table, 0.16, 0.16, 0.16, "#f6e3d3", 0.28, 0.65, -0.08);
+        glowBox(table, 0.1, 0.12, 0.1, "#ffd98a", 0.05, 0.66, 0.14);
+    }
+    else if (id === "stone") {
+        box(table, 0.85, 0.62, 0.85, "#7a5c3e", 0, 0.31, 0);
+        box(table, 0.95, 0.12, 0.95, "#5a4632", 0, 0.68, 0);
+        box(table, 0.9, 0.09, 0.9, "#3a3a42", 0, 0.16, 0);
+        box(table, 0.9, 0.09, 0.9, "#3a3a42", 0, 0.5, 0);
+        box(table, 0.26, 0.2, 0.26, "#8a3b4a", -0.15, 0.84, 0.08);
+        glowBox(table, 0.12, 0.2, 0.12, "#ffd98a", 0.22, 0.84, -0.1);
+    }
+    else if (id === "castle") {
+        // 城堡中央不放桌：地毯走道保持寬敞，人物寵物走過去不會穿模。
+    }
+    else {
+        box(table, 1.3, 0.09, 0.72, "#ffffff", 0, 0.4, 0);
+        box(table, 1.1, 0.36, 0.55, "#d8dee6", 0, 0.18, 0);
+        box(table, 0.32, 0.07, 0.24, "#3a3a42", -0.28, 0.48, 0.04);
+        box(table, 0.2, 0.26, 0.2, "#5da85f", 0.32, 0.58, -0.08);
+        box(table, 0.26, 0.14, 0.26, "#e8ecf0", 0.32, 0.5, -0.08);
+    }
+    if (id !== "castle")
+        obstacles.push({ x: 0.1, z: 0.75, r: 0.62 });
+    // 沙發上方牆面裝飾（後牆 x=1.75）
+    if (id === "cabin") {
+        // 花圈＋鹿角感木牌
+        for (const [ox, oy] of [[-0.28, 0.16], [0, 0.32], [0.28, 0.16], [-0.34, -0.12], [0.34, -0.12], [-0.16, -0.34], [0.16, -0.34]])
+            box(room, 0.24, 0.24, 0.1, "#3e7a4a", 1.75 + ox, 2.75 + oy, -3.02);
+        box(room, 0.13, 0.13, 0.11, "#c93a3a", 1.48, 2.92, -3.0);
+        box(room, 0.13, 0.13, 0.11, "#f2c94c", 2.02, 2.62, -3.0);
+        box(room, 0.2, 0.15, 0.1, "#e2728a", 1.75, 2.34, -3.0);
+    }
+    else if (id === "stone") {
+        // 掛毯
+        box(room, 1.5, 1.05, 0.07, "#8a3b4a", 1.75, 2.7, -3.04);
+        box(room, 1.3, 0.85, 0.08, "#a84a5e", 1.75, 2.7, -3.03);
+        box(room, 0.5, 0.5, 0.09, "#f2c94c", 1.75, 2.7, -3.02);
+        box(room, 0.28, 0.28, 0.1, "#8a3b4a", 1.75, 2.7, -3.01);
+        box(room, 1.7, 0.09, 0.09, "#5a4632", 1.75, 3.28, -3.02);
+    }
+    else if (id === "castle") {
+        // 雙旗幟（橫桿＋金邊＋盾紋＋燕尾流蘇，比原本厚一截）
+        for (const bx of [1.12, 2.38]) {
+            const col = bx < 1.75 ? "#a02c3a" : "#6a3a7a";
+            box(room, 0.92, 0.09, 0.09, "#5a4632", bx, 3.3, -3.0);
+            glowBox(room, 0.13, 0.13, 0.13, "#f2c94c", bx - 0.5, 3.3, -3.0);
+            glowBox(room, 0.13, 0.13, 0.13, "#f2c94c", bx + 0.5, 3.3, -3.0);
+            box(room, 0.74, 1.5, 0.08, col, bx, 2.5, -3.03);
+            box(room, 0.74, 0.15, 0.09, "#c9971c", bx, 3.18, -3.02);
+            box(room, 0.1, 1.5, 0.09, "#c9971c", bx - 0.34, 2.5, -3.02);
+            box(room, 0.1, 1.5, 0.09, "#c9971c", bx + 0.34, 2.5, -3.02);
+            box(room, 0.42, 0.55, 0.09, "#f2c94c", bx, 2.68, -3.01);
+            box(room, 0.24, 0.36, 0.1, col, bx, 2.7, -3.0);
+            box(room, 0.48, 0.34, 0.08, col, bx, 1.6, -3.03);
+            box(room, 0.15, 0.2, 0.09, "#f2c94c", bx - 0.24, 1.36, -3.02);
+            box(room, 0.15, 0.2, 0.09, "#f2c94c", bx + 0.24, 1.36, -3.02);
+        }
+    }
+    else {
+        // 抽象畫
+        box(room, 1.6, 1.0, 0.07, "#3a3a42", 1.75, 2.72, -3.04);
+        box(room, 1.44, 0.84, 0.08, "#ffffff", 1.75, 2.72, -3.03);
+        box(room, 0.55, 0.55, 0.09, "#e2728a", 1.42, 2.82, -3.02);
+        box(room, 0.42, 0.42, 0.09, "#5da8a0", 2.05, 2.6, -3.02);
+        box(room, 0.3, 0.3, 0.09, "#f2c94c", 1.95, 2.95, -3.02);
+        box(room, 0.7, 0.12, 0.09, "#3a3a42", 1.6, 2.42, -3.02);
+    }
+    if (id === "cabin") {
+        // 天花木樑＋串燈
+        for (const bx of [-2.2, 0, 2.2])
+            box(room, 0.26, 0.24, 6.4, "#7a5638", bx, 3.48, 0);
+        const bulbCols = ["#ffd98a", "#f4a7b9", "#a8dcd2", "#f2c94c"];
+        for (let i = 0; i < 13; i++) {
+            const x = -3.3 + i * 0.55;
+            const sag = Math.sin((i / 12) * Math.PI * 3) * 0.09;
+            box(room, 0.05, 0.14, 0.05, "#5a4632", x, 3.22 + sag, -3.0);
+            glowBox(room, 0.13, 0.16, 0.13, bulbCols[i % bulbCols.length], x, 3.08 + sag, -3.0);
+        }
+        // 壁爐（左牆）
+        const fp = new THREE.Group();
+        fp.position.set(-3.42, 0, 0.75);
+        room.add(fp);
+        box(fp, 0.55, 1.7, 1.5, "#8f8b84", 0, 0.85, 0);
+        box(fp, 0.62, 0.18, 1.66, "#6e4a2c", 0.04, 1.78, 0);
+        box(fp, 0.4, 0.85, 0.95, "#2e2118", 0.16, 0.55, 0);
+        box(fp, 0.3, 0.18, 0.7, "#5a3a26", 0.22, 0.16, 0);
+        glowBox(fp, 0.24, 0.5, 0.55, "#f28c4b", 0.24, 0.48, 0);
+        glowBox(fp, 0.18, 0.36, 0.34, "#ffd94d", 0.26, 0.46, 0);
+        box(fp, 0.5, 0.14, 1.7, "#9c988f", 0.1, 0.07, 0);
+        for (const sz of [-0.45, 0, 0.45]) {
+            box(fp, 0.1, 0.34, 0.2, sz === 0 ? "#5da85f" : "#c93a3a", 0.34, 1.5, sz);
+            box(fp, 0.11, 0.1, 0.22, "#ffffff", 0.34, 1.34, sz);
+        }
+        const fireLight = new THREE.PointLight(0xff9a4d, 5, 4.5, 1.8);
+        fireLight.position.set(-2.9, 0.7, 0.75);
+        room.add(fireLight);
+        obstacles.push({ x: -3.2, z: 0.75, r: 0.75 });
+        // 格紋毯邊（地毯四邊加深色條）
+        box(room, 3.3, 0.06, 0.22, "#8a3b3b", 0.1, 0.03, 2.05).castShadow = false;
+        box(room, 3.3, 0.06, 0.22, "#8a3b3b", 0.1, 0.03, -0.55).castShadow = false;
+    }
+    else if (id === "stone") {
+        // 木樑＋鐵吊燈
+        for (const bx of [-2.2, 0, 2.2])
+            box(room, 0.24, 0.24, 6.4, "#6b4f36", bx, 3.48, 0);
+        box(room, 0.08, 0.55, 0.08, "#3a3a42", 0.1, 3.3, 0.75);
+        for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2;
+            const cx = 0.1 + Math.cos(a) * 0.55;
+            const cz = 0.75 + Math.sin(a) * 0.55;
+            box(room, 0.3, 0.09, 0.3, "#3a3a42", cx, 3.02, cz);
+            glowBox(room, 0.11, 0.2, 0.11, "#ffd98a", cx, 3.16, cz);
+        }
+        // 木桶邊桌（左牆）＋陶罐
+        box(room, 0.72, 0.85, 0.72, "#7a5c3e", -3.15, 0.43, 0.75);
+        box(room, 0.78, 0.1, 0.78, "#3a3a42", -3.15, 0.2, 0.75);
+        box(room, 0.78, 0.1, 0.78, "#3a3a42", -3.15, 0.68, 0.75);
+        box(room, 0.34, 0.42, 0.34, "#c96f4a", -3.15, 1.07, 0.75);
+        box(room, 0.24, 0.3, 0.24, "#5da85f", -3.15, 1.42, 0.75);
+        obstacles.push({ x: -3.15, z: 0.75, r: 0.55 });
+        // 拱形窗框加強（後牆窗戶外圈石拱）
+        box(room, 2.3, 0.3, 0.14, "#8f8b84", -1.5, 3.02, -3.0);
+        box(room, 1.7, 0.28, 0.14, "#9c988f", -1.5, 3.3, -3.0);
+    }
+    else if (id === "castle") {
+        // 石牆裙＋凸起牆板（後牆/左牆），牆面不再一片平
+        box(room, 7.4, 1.06, 0.12, "#9d8ab8", 0, 0.56, -3.06);
+        box(room, 0.12, 1.06, 6.4, "#9d8ab8", -3.6, 0.56, 0);
+        for (let i = 0; i < 6; i++) {
+            const px = -3.05 + i * 1.22;
+            box(room, 0.94, 0.78, 0.07, "#8a74a8", px, 0.55, -2.99);
+            box(room, 0.76, 0.6, 0.08, "#a892c4", px, 0.55, -2.98);
+        }
+        for (let i = 0; i < 5; i++) {
+            const pz = -2.5 + i * 1.25;
+            box(room, 0.07, 0.78, 0.98, "#8a74a8", -3.53, 0.55, pz);
+            box(room, 0.08, 0.6, 0.8, "#a892c4", -3.52, 0.55, pz);
+        }
+        // 金色牆腰線（雙道）＋踢腳
+        box(room, 7.4, 0.15, 0.14, "#c9971c", 0, 1.14, -3.04);
+        box(room, 0.14, 0.15, 6.4, "#c9971c", -3.58, 1.14, 0);
+        box(room, 7.4, 0.07, 0.13, "#f2c94c", 0, 1.28, -3.05);
+        box(room, 7.4, 0.18, 0.16, "#6a4a8a", 0, 0.09, -3.03);
+        box(room, 0.16, 0.18, 6.4, "#6a4a8a", -3.57, 0.09, 0);
+        // 壁柱（後牆兩端＋左牆兩支，含柱礎柱頭）
+        for (const px of [-3.38, 3.38]) {
+            box(room, 0.42, 3.6, 0.2, "#b3a0cc", px, 1.8, -3.02);
+            box(room, 0.56, 0.3, 0.26, "#8a74a8", px, 0.15, -3.0);
+            box(room, 0.56, 0.28, 0.26, "#c9971c", px, 3.32, -3.0);
+            box(room, 0.2, 2.6, 0.1, "#c9b8de", px, 1.85, -2.95);
+        }
+        for (const pz of [-2.85, 2.85]) {
+            box(room, 0.2, 3.6, 0.42, "#b3a0cc", -3.56, 1.8, pz);
+            box(room, 0.26, 0.3, 0.56, "#8a74a8", -3.54, 0.15, pz);
+            box(room, 0.26, 0.28, 0.56, "#c9971c", -3.54, 3.32, pz);
+        }
+        // 天花深色樑＋托座＋冠線
+        for (const bx of [-2.3, 0.1, 2.3]) {
+            box(room, 0.26, 0.26, 6.4, "#5f4478", bx, 3.46, 0);
+            box(room, 0.4, 0.32, 0.3, "#6a4a8a", bx, 3.22, -3.0);
+        }
+        box(room, 7.4, 0.2, 0.18, "#6a4a8a", 0, 3.34, -3.04);
+        box(room, 0.18, 0.2, 6.4, "#6a4a8a", -3.58, 3.34, 0);
+        // 窗戶石拱框（後牆窗 x=-1.5，框在窗簾後面露邊）
+        for (const sx of [-1, 1]) {
+            box(room, 0.3, 2.0, 0.14, "#9d8ab8", -1.5 + sx * 1.18, 2.0, -3.04);
+            box(room, 0.42, 0.26, 0.18, "#c9971c", -1.5 + sx * 1.18, 3.02, -3.03);
+            box(room, 0.42, 0.26, 0.18, "#8a74a8", -1.5 + sx * 1.18, 1.02, -3.03);
+        }
+        box(room, 2.7, 0.3, 0.15, "#9d8ab8", -1.5, 3.14, -3.04);
+        box(room, 2.0, 0.26, 0.15, "#b3a0cc", -1.5, 3.4, -3.04);
+        box(room, 0.5, 0.5, 0.16, "#a02c3a", -1.5, 3.22, -3.02);
+        box(room, 0.28, 0.3, 0.17, "#f2c94c", -1.5, 3.22, -3.01);
+        // 左牆壁燭台（兩座，火焰發光）
+        for (const pz of [-1.85, 1.95]) {
+            box(room, 0.16, 0.55, 0.24, "#c9971c", -3.56, 2.35, pz);
+            box(room, 0.34, 0.1, 0.34, "#a87a14", -3.42, 2.62, pz);
+            box(room, 0.1, 0.3, 0.1, "#f6e3d3", -3.42, 2.82, pz);
+            glowBox(room, 0.13, 0.22, 0.13, "#ffd98a", -3.42, 3.06, pz);
+            glowBox(room, 0.08, 0.14, 0.08, "#f28c4b", -3.42, 3.05, pz);
+        }
+        // 紅地毯走道加寬＋雙金邊＋菱形紋＋前端流蘇
+        const carpet = box(room, 1.5, 0.055, 3.7, "#a02c3a", 0.05, 0.045, 1.1);
+        carpet.castShadow = false;
+        box(room, 0.13, 0.06, 3.7, "#c9971c", -0.76, 0.045, 1.1).castShadow = false;
+        box(room, 0.13, 0.06, 3.7, "#c9971c", 0.86, 0.045, 1.1).castShadow = false;
+        box(room, 0.07, 0.062, 3.7, "#f3e3c8", -0.6, 0.045, 1.1).castShadow = false;
+        box(room, 0.07, 0.062, 3.7, "#f3e3c8", 0.7, 0.045, 1.1).castShadow = false;
+        for (let i = 0; i < 5; i++) {
+            const dz = -0.45 + i * 0.78;
+            const dia = box(room, 0.34, 0.062, 0.34, "#c9971c", 0.05, 0.048, dz);
+            dia.rotation.y = Math.PI / 4;
+            dia.castShadow = false;
+            const inner = box(room, 0.18, 0.064, 0.18, "#6a3a7a", 0.05, 0.05, dz);
+            inner.rotation.y = Math.PI / 4;
+            inner.castShadow = false;
+        }
+        for (let i = 0; i < 7; i++)
+            box(room, 0.09, 0.04, 0.3, "#f2c94c", -0.62 + i * 0.22, 0.03, 3.08).castShadow = false;
+        // 金吊燈（雙層＋吊鏈＋水晶垂飾）
+        box(room, 0.1, 0.55, 0.1, "#c9971c", 0.1, 3.32, 0.75);
+        glowBox(room, 0.22, 0.22, 0.22, "#f2c94c", 0.1, 3.52, 0.75);
+        for (const [ringR, ringY, n] of [[0.78, 2.98, 12], [0.46, 3.28, 8]]) {
+            for (let i = 0; i < n; i++) {
+                const a = (i / n) * Math.PI * 2;
+                const cx = 0.1 + Math.cos(a) * ringR;
+                const cz = 0.75 + Math.sin(a) * ringR;
+                box(room, 0.28, 0.1, 0.28, "#c9971c", cx, ringY, cz);
+                box(room, 0.09, 0.2, 0.09, "#f6e3d3", cx, ringY + 0.14, cz);
+                glowBox(room, 0.11, 0.18, 0.11, "#ffd98a", cx, ringY + 0.32, cz);
+                glowBox(room, 0.09, 0.2, 0.09, "#e8dcff", cx, ringY - 0.2, cz);
+            }
+        }
+        glowBox(room, 0.24, 0.34, 0.24, "#f2c94c", 0.1, 2.68, 0.75);
+        glowBox(room, 0.14, 0.26, 0.14, "#e8dcff", 0.1, 2.42, 0.75);
+        // 盔甲（左牆）加高台座＋披風＋劍盾
+        const armor = new THREE.Group();
+        armor.position.set(-3.22, 0, 0.75);
+        armor.rotation.y = Math.PI / 2;
+        room.add(armor);
+        box(armor, 0.85, 0.22, 0.62, "#8a74a8", 0, 0.11, 0);
+        box(armor, 0.7, 0.18, 0.52, "#6a3a7a", 0, 0.31, 0);
+        box(armor, 0.78, 1.55, 0.1, "#a02c3a", 0, 1.35, -0.3);
+        box(armor, 0.78, 0.14, 0.11, "#c9971c", 0, 2.08, -0.3);
+        box(armor, 0.22, 0.6, 0.26, "#9aa4ae", -0.16, 0.72, 0);
+        box(armor, 0.22, 0.6, 0.26, "#9aa4ae", 0.16, 0.72, 0);
+        box(armor, 0.26, 0.14, 0.36, "#7d8794", -0.16, 0.45, 0.05);
+        box(armor, 0.26, 0.14, 0.36, "#7d8794", 0.16, 0.45, 0.05);
+        box(armor, 0.64, 0.74, 0.42, "#b8c2cc", 0, 1.38, 0);
+        box(armor, 0.68, 0.18, 0.46, "#c9971c", 0, 1.8, 0);
+        box(armor, 0.2, 0.6, 0.22, "#9aa4ae", -0.46, 1.38, 0);
+        box(armor, 0.2, 0.6, 0.22, "#9aa4ae", 0.46, 1.38, 0);
+        box(armor, 0.3, 0.24, 0.3, "#b8c2cc", -0.46, 1.72, 0);
+        box(armor, 0.3, 0.24, 0.3, "#b8c2cc", 0.46, 1.72, 0);
+        box(armor, 0.48, 0.54, 0.48, "#b8c2cc", 0, 2.18, 0);
+        box(armor, 0.38, 0.1, 0.06, "#3a3a42", 0, 2.2, 0.25);
+        box(armor, 0.18, 0.5, 0.34, "#a02c3a", 0, 2.66, -0.05);
+        box(armor, 0.34, 0.34, 0.09, "#f2c94c", 0, 1.44, 0.24);
+        box(armor, 0.18, 0.2, 0.1, "#a02c3a", 0, 1.44, 0.25);
+        // 劍（右手垂下）＋盾（左側靠台座）
+        box(armor, 0.09, 0.85, 0.05, "#d8dee6", 0.52, 0.78, 0.12);
+        box(armor, 0.3, 0.08, 0.08, "#c9971c", 0.52, 1.24, 0.12);
+        box(armor, 0.09, 0.2, 0.09, "#5a3a26", 0.52, 1.36, 0.12);
+        const shield = box(armor, 0.52, 0.72, 0.09, "#6a3a7a", -0.58, 0.72, 0.18);
+        shield.rotation.x = -0.16;
+        box(armor, 0.36, 0.52, 0.1, "#f2c94c", -0.58, 0.74, 0.2);
+        box(armor, 0.18, 0.3, 0.11, "#a02c3a", -0.58, 0.76, 0.21);
+        obstacles.push({ x: -3.22, z: 0.75, r: 0.6 });
+        // 燭台（紅地毯中段兩側，加高加粗；避開隧道和毛線球）
+        for (const sx of [-1, 1]) {
+            const cx = 0.05 + sx * 1.18;
+            box(room, 0.42, 0.14, 0.42, "#8a74a8", cx, 0.07, 0.15);
+            box(room, 0.34, 0.12, 0.34, "#c9971c", cx, 0.2, 0.15);
+            box(room, 0.13, 1.15, 0.13, "#a87a14", cx, 0.82, 0.15);
+            box(room, 0.62, 0.09, 0.16, "#c9971c", cx, 1.42, 0.15);
+            for (const ox of [-0.24, 0, 0.24]) {
+                box(room, 0.1, 0.34, 0.1, "#f6e3d3", cx + ox, 1.62 + (ox === 0 ? 0.12 : 0), 0.15);
+                glowBox(room, 0.11, 0.18, 0.11, "#ffd98a", cx + ox, 1.88 + (ox === 0 ? 0.12 : 0), 0.15);
+            }
+            obstacles.push({ x: cx, z: 0.15, r: 0.34 });
+        }
+        // 王座（靠後牆，取代原本中央的桌子）：放在窗邊竹子的位置
+        // （城堡不建竹子，見 PixelSample），介於貓跳台與書架之間，
+        // 正對房間。寬度收窄不碰跳台底座與書架、背不碰窗簾；
+        // 中央地毯走道因此完全留空，人物寵物走過去不會穿模。
+        const throne = new THREE.Group();
+        throne.position.set(-0.44, 0, -2.62);
+        room.add(throne);
+        // 雙層台座
+        box(throne, 0.72, 0.12, 0.56, "#8a74a8", 0, 0.06, -0.02);
+        box(throne, 0.68, 0.12, 0.48, "#6a3a7a", 0, 0.18, -0.04);
+        box(throne, 0.66, 0.05, 0.05, "#f2c94c", 0, 0.13, 0.25);
+        // 座身＋紅絲絨坐墊＋金邊
+        box(throne, 0.66, 0.3, 0.44, "#552e63", 0, 0.39, -0.05);
+        box(throne, 0.58, 0.14, 0.4, "#a02c3a", 0, 0.61, -0.03);
+        box(throne, 0.6, 0.07, 0.06, "#f2c94c", 0, 0.56, 0.18);
+        // 高背：紫框＋紅靠墊＋金柱邊
+        box(throne, 0.72, 0.92, 0.14, "#552e63", 0, 1.0, -0.2);
+        box(throne, 0.52, 0.78, 0.08, "#a02c3a", 0, 1.02, -0.11);
+        for (const sx of [-1, 1]) {
+            box(throne, 0.07, 0.92, 0.16, "#c9971c", sx * 0.33, 1.0, -0.19);
+            glowBox(throne, 0.13, 0.13, 0.13, "#f2c94c", sx * 0.33, 1.58, -0.19);
+        }
+        box(throne, 0.74, 0.1, 0.16, "#c9971c", 0, 1.44, -0.19);
+        // 中央冠飾：紫牌＋紅寶石＋金菱紋＋三尖皇冠
+        box(throne, 0.4, 0.62, 0.12, "#6a3a7a", 0, 1.78, -0.1);
+        box(throne, 0.46, 0.09, 0.14, "#f2c94c", 0, 2.12, -0.1);
+        for (const cx of [-0.15, 0, 0.15])
+            box(throne, 0.09, 0.22, 0.09, "#f2c94c", cx, 2.27, -0.1);
+        glowBox(throne, 0.14, 0.18, 0.06, "#e23a4e", 0, 1.88, -0.02);
+        const emblem = box(throne, 0.18, 0.18, 0.05, "#f2c94c", 0, 1.62, -0.02);
+        emblem.rotation.z = Math.PI / 4;
+        // 扶手：紫座＋紅墊＋金頭，側邊垂紅布
+        for (const sx of [-1, 1]) {
+            box(throne, 0.14, 0.62, 0.4, "#552e63", sx * 0.31, 0.55, -0.02);
+            box(throne, 0.18, 0.1, 0.48, "#a02c3a", sx * 0.31, 0.91, 0);
+            box(throne, 0.16, 0.16, 0.08, "#f2c94c", sx * 0.31, 0.91, 0.26);
+            box(throne, 0.05, 0.34, 0.3, "#a02c3a", sx * 0.4, 0.68, 0.02);
+        }
+        obstacles.push({ x: -0.44, z: -2.62, r: 0.55 });
+    }
+    else {
+        // 現代：木格柵牆（後牆右段）＋天花燈條＋城市窗
+        for (let i = 0; i < 9; i++)
+            box(room, 0.16, 3.5, 0.1, i % 2 ? "#b98a5e" : "#a97a4b", 2.35 + i * 0.28, 1.75, -3.02);
+        for (const lz of [-1.8, 0, 1.8]) {
+            box(room, 5.6, 0.1, 0.34, "#e8ecf0", 0, 3.52, lz);
+            glowBox(room, 5.4, 0.06, 0.2, "#fff3d0", 0, 3.46, lz);
+        }
+        // 城市夜景窗（左牆，取代畫框位置旁）
+        const cityTex = pixelTex(128, (c, s) => {
+            const grad = ["#2e3a63", "#3a4a78", "#46588c", "#5a6a9a"];
+            grad.forEach((col, i) => {
+                c.fillStyle = col;
+                c.fillRect(0, (s / 4) * i, s, s / 4);
+            });
+            c.fillStyle = "#f7ead2";
+            c.fillRect(98, 12, 18, 18);
+            const buildings = [
+                [4, 52, 22], [30, 38, 18], [52, 62, 24], [80, 44, 20], [104, 58, 20],
+            ];
+            for (const [bx, bh, bw] of buildings) {
+                c.fillStyle = "#232c4e";
+                c.fillRect(bx, s - bh, bw, bh);
+                c.fillStyle = "#ffd98a";
+                for (let wy = s - bh + 6; wy < s - 8; wy += 10)
+                    for (let wx = bx + 4; wx < bx + bw - 5; wx += 8)
+                        if ((wx * 7 + wy * 13) % 3 !== 0)
+                            c.fillRect(wx, wy, 4, 5);
+            }
+        });
+        const city = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.7), new THREE.MeshBasicMaterial({ map: cityTex }));
+        city.position.set(-3.56, 2.05, 0.85);
+        city.rotation.y = Math.PI / 2;
+        room.add(city);
+        box(room, 0.1, 1.86, 0.12, "#3a3a42", -3.54, 2.05, -0.14);
+        box(room, 0.1, 1.86, 0.12, "#3a3a42", -3.54, 2.05, 1.84);
+        box(room, 0.1, 0.12, 2.1, "#3a3a42", -3.54, 2.96, 0.85);
+        box(room, 0.1, 0.12, 2.1, "#3a3a42", -3.54, 1.14, 0.85);
+        // 造型盆栽（左牆下）
+        box(room, 0.55, 0.6, 0.55, "#e8ecf0", -3.2, 0.3, 0.75);
+        box(room, 0.65, 0.8, 0.65, "#4e7d4a", -3.2, 1.0, 0.75);
+        box(room, 0.45, 0.5, 0.45, "#5da85f", -3.2, 1.62, 0.75);
+        obstacles.push({ x: -3.2, z: 0.75, r: 0.5 });
+        // 低矮電視櫃燈條
+        glowBox(room, 1.15, 0.06, 0.06, "#a8d4f0", 3.05, 0.52, -0.92);
+    }
+    return obstacles;
+}
+
+/* ---------- 房屋商店 ----------
+   初始小屋免費；溫馨高級木屋 3000／石頭屋 4000／城堡 8000／
+   現代豪宅 10000 金幣，購買走後端 shop_items（kind=furniture，
+   houses-v9.sql 上架），擁有與否以後端 owned 為準；目前住哪間
+   記在本機（跟家具擺放一樣）。點卡片先試看：大廳外觀、開門進屋
+   的室內裝潢都換成那間，喜歡再買；買好直接換成那間住。 */
+var HOUSE_ITEMS = [
+  { key:"house_basic",  id:"basic",  price:0 },
+  { key:"house_cozy",   id:"cabin",  price:3000 },
+  { key:"house_stone",  id:"stone",  price:4000 },
+  { key:"house_castle", id:"castle", price:8000 },
+  { key:"house_modern", id:"modern", price:10000 }
+];
+var LS_HOUSE = "aerobic_house_v1";
+var housePreview = null; /* 試看中的房屋 id（未買，只預覽外觀＋內裝） */
+function houseCfg(id){
+  for (var i = 0; i < PX_HOUSES.length; i++)
+    if (PX_HOUSES[i].id === id) return PX_HOUSES[i];
+  return PX_HOUSES[0];
+}
+function houseItem(id){
+  for (var i = 0; i < HOUSE_ITEMS.length; i++)
+    if (HOUSE_ITEMS[i].id === id) return HOUSE_ITEMS[i];
+  return null;
+}
+function houseOwned(item){
+  return item.price === 0 || shopData().owned.indexOf(item.key) >= 0;
+}
+function houseSelectedId(){
+  var id = "basic";
+  try {
+    var v = localStorage.getItem(LS_HOUSE);
+    if (v && houseItem(v)) id = v;
+  } catch(e) {}
+  /* 後端資料回來後對帳：沒買的付費房屋不能住（試看除外） */
+  if (id !== "basic" && shopState && !houseOwned(houseItem(id))) id = "basic";
+  return id;
+}
+function houseEffectiveId(){ return housePreview || houseSelectedId(); }
+function houseSelect(id){
+  try { localStorage.setItem(LS_HOUSE, id); } catch(e) {}
+  housePreview = null;
+  renderHouseCatalog();
+  drawScenes();
+}
+function houseCardHtml(item, sd){
+  var cfg = houseCfg(item.id);
+  var owned = houseOwned(item);
+  var current = houseSelectedId() === item.id;
+  var backendItem = null;
+  sd.items.forEach(function(it){
+    if (it.item_key === item.key) backendItem = it;
+  });
+  var priceVal = backendItem ? Number(backendItem.price) : item.price;
+  var badge = current ? '<span class="badge free">使用中</span>'
+    : item.price === 0 ? '<span class="badge free">基本免費</span>'
+    : owned ? '<span class="badge free">已擁有</span>' : "";
+  var price = item.price === 0
+    ? '<div class="pr free">免費</div>'
+    : '<div class="pr' + (!owned && sd.coins < priceVal ? " lack" : "") + '">' +
+      COIN_SVG + " " + priceVal.toLocaleString() + " 金幣</div>";
+  var action;
+  if (current)
+    action = '<button class="btn btn-ghost" disabled>使用中 ✓</button>';
+  else if (owned)
+    action = '<button class="btn btn-mint" data-house-select="' + item.id + '">換這間</button>';
+  else
+    action = '<button class="btn btn-amber" data-house-buy="' + item.id + '">購買</button>';
+  var rar = pxRarity(item.price, null);
+  return '<div class="px-item ' + rar.cls + (current ? " sel" : "") +
+    '" data-house-card="' + item.id + '">' + badge +
+    '<span class="rar-tag">' + rar.name + "</span>" +
+    '<canvas width="288" height="216" data-pxprev="house:' + item.id +
+    '" role="img" aria-label="' + esc(cfg.name) + '外觀預覽"></canvas>' +
+    '<div class="nm">' + esc(cfg.name) + "</div>" +
+    '<div class="desc">' + esc(cfg.desc) + "</div>" + price +
+    '<div class="act">' + action + "</div></div>";
+}
+function renderHouseCatalog(){
+  var box = $("px-house");
+  if (!box) return;
+  var sd = shopData();
+  box.innerHTML = '<div class="px-grid">' +
+    HOUSE_ITEMS.map(function(it){ return houseCardHtml(it, sd); }).join("") +
+    "</div>";
+  pxPrevRegisterAll();
+}
+function houseShopClick(ev){
+  var card = ev.target.closest ? ev.target.closest("[data-house-card]") : null;
+  if (!card) return false;
+  var id = card.getAttribute("data-house-card");
+  var item = houseItem(id);
+  if (!item) return false;
+  var cfg = houseCfg(id);
+  var btn = ev.target.closest("button");
+  hideMsg("shop-msg");
+  if (btn && !btn.disabled) {
+    if (btn.hasAttribute("data-house-buy")) {
+      requestBuy({ key:item.key, label:cfg.name, price:item.price,
+                   group:"house", kind:"furniture" });
+      return true;
+    }
+    if (btn.hasAttribute("data-house-select")) {
+      houseSelect(id);
+      toast("換好了，現在住「" + cfg.name + "」，回大廳看看");
+      return true;
+    }
+    return true;
+  }
+  /* 點卡片＝試看外觀＋內裝，未買不會真的換掉住的房子 */
+  if (houseSelectedId() === id) {
+    housePreview = null; drawScenes(); return true;
+  }
+  housePreview = id;
+  pxPreviewLook = null;
+  if (typeof furnPreview !== "undefined") furnPreview = null;
+  drawScenes();
+  $("trybar").scrollIntoView({ behavior:"smooth", block:"center" });
+  return true;
+}
+
 /* ---------- pixel drawing：人物 ---------- */
 function drawPerson(g, cx, gy, u, look){
   var person = pxItem("person", look.person) || { skin:"#f2c79b", h:1 };
@@ -8553,18 +9911,23 @@ function drawScenes(){
     $("trybar-text").textContent = "試看中：「" + furnItem(furnPreview).name +
       "」還沒買，進小屋看實景，喜歡再按購買。";
     bar.classList.add("on");
+  } else if (typeof housePreview !== "undefined" && housePreview) {
+    $("trybar-text").textContent = "試看中：「" + houseCfg(housePreview).name +
+      "」還沒買，進小屋看內裝實景，喜歡再按購買。";
+    bar.classList.add("on");
   } else bar.classList.remove("on");
   if (house3d.open) {
     house3d.look = pxPreviewLook ||
       (wardrobeState.open ? pxWardrobeLook() : eff);
     $("house-look-name").textContent = pxLookName(house3d.look) +
-      ((pxPreviewLook || furnPreview) ? "（試看中）" : "");
+      ((pxPreviewLook || furnPreview || housePreview) ? "（試看中）" : "");
     syncHouseLook();
   }
 }
 $("trybar-reset").addEventListener("click", function(){
   pxPreviewLook = null;
   if (typeof furnPreview !== "undefined") furnPreview = null;
+  if (typeof housePreview !== "undefined") housePreview = null;
   drawScenes();
 });
 
@@ -8574,6 +9937,11 @@ function pxPreviewDraw(canvas, group, key){
   g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
   g.fillStyle = "#bfe9f7"; g.fillRect(0, 0, W, H);
   g.fillStyle = "#a8dd8f"; g.fillRect(0, H - 16, W, 16);
+  if (group === "house") {
+    g.font = "52px sans-serif"; g.textAlign = "center";
+    g.fillText(houseCfg(key).icon, W / 2, H - 30);
+    return;
+  }
   if (group === "furn") {
     var em = { furn_cat_tree_s:"🌳", furn_cat_tree_m:"🌲", furn_cat_tree_l:"🏰",
       furn_cat_tree_lux:"👑", furn_cat_yarn:"🧶", furn_cat_tunnel:"🛝",
@@ -8616,6 +9984,26 @@ function pxPrevBox(parent, w, h, d, color, x, y, z){
     pxPrev.matCache.set(color, m);
   }
   var mesh = new THREE.Mesh(pxPrev.boxGeo, m);
+  mesh.scale.set(w, h, d);
+  mesh.position.set(x, y, z);
+  parent.add(mesh);
+  return mesh;
+}
+function pxPrevPixelTex(size, draw, rx, ry){
+  var c = document.createElement("canvas");
+  c.width = size; c.height = size;
+  var g = c.getContext("2d");
+  if (g) draw(g, size);
+  var t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.NearestFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rx || 1, ry || 1);
+  return t;
+}
+function pxPrevTexBox(parent, w, h, d, tex, x, y, z){
+  var mesh = new THREE.Mesh(pxPrev.boxGeo,
+    new THREE.MeshLambertMaterial({ map: tex }));
   mesh.scale.set(w, h, d);
   mesh.position.set(x, y, z);
   parent.add(mesh);
@@ -8683,6 +10071,27 @@ function pxPrevInit(){
   }
 }
 function pxPrevModel(group, key){
+  if (group === "house") {
+    var hsig = "house:" + key;
+    var hhit = pxPrev.cache.get(hsig);
+    if (hhit) return hhit;
+    var ext = pxBuildHouseExterior(houseCfg(key),
+      { box: pxPrevBox, texBox: pxPrevTexBox, pixelTex: pxPrevPixelTex },
+      false);
+    var wrap = new THREE.Group();
+    ext.group.scale.setScalar(0.46);
+    ext.group.position.z = 0.75; /* 正面牆拉到旋轉中心附近 */
+    wrap.add(ext.group);
+    var hentry = { obj: wrap,
+      cy: key === "castle" ? 1.65 : 1.22,
+      fitH: key === "castle" ? 3.85 : 2.95,
+      groundR: 0.8, upper: true, /* 自帶草地，不用綠圓盤 */
+      swing: true /* 院子很深，只小幅左右擺看正面，不整圈轉 */ };
+    if (pxPrev.cache.size > 48)
+      pxPrev.cache.delete(pxPrev.cache.keys().next().value);
+    pxPrev.cache.set(hsig, hentry);
+    return hentry;
+  }
   if (group === "furn") {
     var fsig = "furn:" + key;
     var fhit = pxPrev.cache.get(fsig);
@@ -8743,8 +10152,9 @@ function pxPrevDraw(entry, t){
   if (pxPrev.current && pxPrev.current !== m.obj) scene.remove(pxPrev.current);
   if (pxPrev.current !== m.obj) { scene.add(m.obj); pxPrev.current = m.obj; }
   if (!entry.start) entry.start = t;
-  m.obj.rotation.y = pxPrev.reduced
-    ? 0.4 : 0.4 + (t - entry.start) * 0.00045;   /* 緩慢旋轉，一圈約 14 秒 */
+  m.obj.rotation.y = pxPrev.reduced ? 0.35
+    : m.swing ? 0.35 + Math.sin((t - entry.start) * 0.00045) * 0.38
+    : 0.4 + (t - entry.start) * 0.00045;   /* 緩慢旋轉，一圈約 14 秒 */
   pxPrev.ground.scale.setScalar(m.groundR);
   pxPrev.ground.visible = !m.upper;
   var dist = (m.fitH / 2) / Math.tan(34 * Math.PI / 360);
@@ -8993,9 +10403,9 @@ function renderPxCatalog(){
   pxPrevRegisterAll();
 }
 /* 商店分類切換 */
-[["human"], ["pet"], ["furn"], ["frame"]].forEach(function(p){
+[["human"], ["pet"], ["furn"], ["house"], ["frame"]].forEach(function(p){
   $("px-tab-" + p[0]).addEventListener("click", function(){
-    ["human", "pet", "furn", "frame"].forEach(function(c){
+    ["human", "pet", "furn", "house", "frame"].forEach(function(c){
       $("px-tab-" + c).classList.toggle("on", c === p[0]);
       $("panel-" + c).classList.toggle("on", c === p[0]);
     });
@@ -9255,7 +10665,7 @@ function requestBuy(o){
   showPay({
     title: "確認購買",
     body: "買下「<b>" + esc(o.label) + "</b>」嗎？" +
-      (o.group === "furn" ? "買好會直接擺進小屋。" : o.group === "set" ? "整套一起買，買好會直接全套換上。" : "買好會直接換上。"),
+      (o.group === "furn" ? "買好會直接擺進小屋。" : o.group === "house" ? "買好會直接換成這間住，大廳外觀和屋內裝潢一起換。" : o.group === "set" ? "整套一起買，買好會直接全套換上。" : "買好會直接換上。"),
     rows: [["價格", o.price.toLocaleString() + " 金幣", true],
            ["目前金幣", sd.coins.toLocaleString() + " 金幣"],
            ["購買後剩下", (sd.coins - o.price).toLocaleString() + " 金幣"]],
@@ -9270,7 +10680,19 @@ function doBuy(o){
   shopPost({ action: "buy", item_key: o.buyKey || o.key }).then(function(data){
     if (data && data.ok) {
       closePay();
-      if (o.group === "furn") {
+      if (o.group === "house") {
+        if (shopState) {
+          if (shopState.owned &&
+              shopState.owned.indexOf(o.buyKey || o.key) < 0)
+            shopState.owned.push(o.buyKey || o.key);
+          shopState.coins = Math.max(0, (Number(shopState.coins) || 0) - o.price);
+          setCoins(shopState.coins);
+        }
+        var bought = HOUSE_ITEMS.filter(function(it){ return it.key === o.key; })[0];
+        if (bought) houseSelect(bought.id);
+        toast("買好了，現在住「" + o.label + "」，回大廳看看新家");
+        loadShop();
+      } else if (o.group === "furn") {
         if (shopState) {
           if (shopState.owned &&
               shopState.owned.indexOf(o.buyKey || o.key) < 0)
@@ -9941,7 +11363,8 @@ function px3Cfg(look){
     face: faceMap[look.face] || "smile",
     outfit: outfitMap[look.outfit] || "daily",
     hat: strip(look.hat), glasses: strip(look.glasses), petAcc: strip(look.petacc),
-    furn: (typeof furnHouseState === "function") ? furnHouseState() : null
+    furn: (typeof furnHouseState === "function") ? furnHouseState() : null,
+    house: (typeof houseCfg === "function") ? houseCfg(houseEffectiveId()) : null
   };
 }
 /* 人物＋寵物建模：小屋與商店卡預覽共用同一份（原 PixelSample 模型），
@@ -11191,7 +12614,9 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   };
   const PET = cfg.pet;
   const PERSON = cfg.person;
-  const TH = PX3_THEME;
+  /* 房屋內裝配色覆蓋基礎主題（初始小屋 interior 為空＝完全原本樣子） */
+  const HOUSE = cfg.house || PX_HOUSES[0];
+  const TH = Object.assign({}, PX3_THEME, HOUSE.interior);
   const HAIR_STYLE = cfg.hair;
   const HAIR_COLOR = cfg.hairColor;
   const FACE = cfg.face;
@@ -11336,7 +12761,61 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   const floorTex = pixelTex(
     128,
     (g, s) => {
-      const tones = ["#c99a63", "#bf8f57", "#d2a36b", "#c4945e"];
+      const tones = HOUSE.floorTones;
+      if (HOUSE.floorPattern === "checker") {
+        const cell = s / 4;
+        for (let y = 0; y < 4; y++)
+          for (let x = 0; x < 4; x++) {
+            g.fillStyle = (x + y) % 2 ? tones[1] : tones[0];
+            g.fillRect(x * cell, y * cell, cell, cell);
+            g.fillStyle = "rgba(255,255,255,0.28)";
+            g.fillRect(x * cell, y * cell, cell, 4);
+          }
+        g.fillStyle = HOUSE.floorLine;
+        for (let i = 0; i <= 4; i++) {
+          g.fillRect(i * cell - 1, 0, 3, s);
+          g.fillRect(0, i * cell - 1, s, 3);
+        }
+        return;
+      }
+      if (HOUSE.floorPattern === "stone") {
+        g.fillStyle = HOUSE.floorLine;
+        g.fillRect(0, 0, s, s);
+        const bh = s / 4;
+        for (let r = 0; r < 4; r++) {
+          let x = r % 2 ? -20 : 0;
+          while (x < s) {
+            const w = 38 + ((r * 29 + x * 7) % 18);
+            g.fillStyle = tones[Math.abs(r * 2 + x) % tones.length];
+            g.fillRect(x + 3, r * bh + 3, w - 6, bh - 6);
+            g.fillStyle = "rgba(255,255,255,0.2)";
+            g.fillRect(x + 3, r * bh + 3, w - 6, 4);
+            x += w;
+          }
+        }
+        return;
+      }
+      if (HOUSE.floorPattern === "marble") {
+        g.fillStyle = tones[0];
+        g.fillRect(0, 0, s, s);
+        for (let i = 0; i < 160; i++) {
+          g.fillStyle = tones[i % tones.length];
+          g.fillRect(Math.floor(Math.random() * 32) * 4, Math.floor(Math.random() * 32) * 4, 8, 4);
+        }
+        g.strokeStyle = "rgba(160,150,135,0.55)";
+        g.lineWidth = 2;
+        for (let i = 0; i < 5; i++) {
+          g.beginPath();
+          g.moveTo((i * 37) % s, 0);
+          g.lineTo(((i * 37) % s) + 26, s / 2);
+          g.lineTo(((i * 37) % s) + 8, s);
+          g.stroke();
+        }
+        g.fillStyle = HOUSE.floorLine;
+        g.fillRect(0, 0, s, 3);
+        g.fillRect(0, 0, 3, s);
+        return;
+      }
       const ph = s / 4;
       for (let r = 0; r < 4; r++) {
         g.fillStyle = tones[r % tones.length];
@@ -11352,7 +12831,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
             4, 4,
           );
         }
-        g.fillStyle = "#8a5f36";
+        g.fillStyle = HOUSE.floorLine;
         g.fillRect(0, r * ph, s, 3);
         g.fillRect(((r * 53) % s + s) % s, r * ph, 3, ph);
       }
@@ -11367,6 +12846,51 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     (g, s) => {
       g.fillStyle = TH.wall;
       g.fillRect(0, 0, s, s);
+      if (HOUSE.wallPattern === "log") {
+        const bh = s / 5;
+        for (let r = 0; r < 5; r++) {
+          g.fillStyle = r % 2 ? "rgba(170,125,75,0.28)" : "rgba(255,238,210,0.3)";
+          g.fillRect(0, r * bh, s, bh);
+          g.fillStyle = TH.wallLine;
+          g.fillRect(0, r * bh + bh - 4, s, 4);
+          g.fillStyle = "rgba(255,244,220,0.5)";
+          g.fillRect(0, r * bh + 2, s, 3);
+        }
+        return;
+      }
+      if (HOUSE.wallPattern === "stone") {
+        const bh = s / 5;
+        for (let r = 0; r < 5; r++) {
+          let x = r % 2 ? -18 : 0;
+          while (x < s) {
+            const w = 32 + ((r * 31 + x * 11) % 20);
+            g.fillStyle = (r + x) % 3 ? "rgba(255,255,255,0.16)" : TH.wallDot;
+            g.fillRect(x + 3, r * bh + 3, w - 6, bh - 6);
+            x += w;
+          }
+        }
+        g.fillStyle = TH.wallLine;
+        for (let y = 0; y <= s; y += bh) g.fillRect(0, y - 2, s, 4);
+        return;
+      }
+      if (HOUSE.wallPattern === "panel") {
+        g.fillStyle = TH.wallLine;
+        for (let x = 0; x <= s; x += 42) g.fillRect(x, 0, 4, s);
+        g.fillRect(0, 10, s, 4);
+        g.fillRect(0, s - 14, s, 4);
+        g.fillStyle = "rgba(201,151,28,0.65)";
+        for (let x = 21; x < s; x += 42) {
+          g.fillRect(x - 5, s / 2 - 5, 10, 10);
+        }
+        return;
+      }
+      if (HOUSE.wallPattern === "slat") {
+        for (let x = 0; x < s; x += 16) {
+          g.fillStyle = x % 32 ? "rgba(185,138,94,0.2)" : "rgba(255,255,255,0.5)";
+          g.fillRect(x, 0, 8, s);
+        }
+        return;
+      }
       for (let i = 0; i < 260; i++) {
         g.fillStyle = Math.random() > 0.5 ? TH.wallDot : "rgba(255,255,255,0.35)";
         g.fillRect(
@@ -11384,11 +12908,11 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   backWall.castShadow = false;
   const leftWall = texBox(room, 0.24, 3.6, 6.4, wallTex, -3.7, 1.8, 0);
   leftWall.castShadow = false;
-  box(room, 7.4, 0.22, 0.3, "#9a6b3f", 0, 0.11, -3.16);
-  box(room, 0.3, 0.22, 6.4, "#9a6b3f", -3.66, 0.11, 0);
-  box(room, 0.3, 3.6, 0.3, "#9a6b3f", -3.62, 1.8, -3.12);
-  box(room, 0.3, 3.6, 0.3, "#9a6b3f", 3.62, 1.8, -3.12);
-  box(room, 7.4, 0.26, 0.3, "#9a6b3f", 0, 3.5, -3.16);
+  box(room, 7.4, 0.22, 0.3, HOUSE.trim, 0, 0.11, -3.16);
+  box(room, 0.3, 0.22, 6.4, HOUSE.trim, -3.66, 0.11, 0);
+  box(room, 0.3, 3.6, 0.3, HOUSE.trim, -3.62, 1.8, -3.12);
+  box(room, 0.3, 3.6, 0.3, HOUSE.trim, 3.62, 1.8, -3.12);
+  box(room, 7.4, 0.26, 0.3, HOUSE.trim, 0, 3.5, -3.16);
 
   // 窗戶（白天像素天空／夜晚星空）
   const skyTex = pixelTex(128, (g, s) => {
@@ -11637,11 +13161,15 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     fountainStream = fnt.stream;
   }
 
-  const obstacles = [
+  /* 房屋專屬內裝（初始小屋不加）：家具互動點不動，
+     回傳的障礙讓人物寵物走路避開（城堡王座靠後牆、中央留空） */
+  const decorObstacles = pxBuildHouseInteriorDecor(
+    HOUSE, { box: box, texBox: texBox, pixelTex: pixelTex }, room);
+  const obstacles = decorObstacles.concat([
     { x: 2.55, z: 1.3, r: 0.62 },
     { x: -2.5, z: 1.72, r: 0.75 },
     { x: 1.4, z: -2.62, r: 1.15 },
-  ];
+  ]);
   if (treeInfo) obstacles.push({
     x: treeInfo.pos.x, z: treeInfo.pos.z,
     r: FURN.tree === "furn_cat_tree_s" ? 0.95 : 1.35,
@@ -13164,7 +14692,7 @@ function disposeHouseScene(release){
 function syncHouseLook(){
   if (!house3d.open || !house3d.look) return;
   var sig = JSON.stringify(house3d.look) + "|" +
-    JSON.stringify(furnHouseState());
+    JSON.stringify(furnHouseState()) + "|" + houseEffectiveId();
   if (house3d.scene && sig === house3d.sig) return;
   disposeHouseScene(false); /* 換裝重用 renderer，只換場景模型 */
   try {
@@ -13211,11 +14739,11 @@ function openHouse(usePreview){
   $("house-close").textContent = "← 返回";
   house3d.pos.focus = null;
   house3d.pos.cam = null;
-  if (!usePreview) { pxClearPreview(); furnPreview = null; }
+  if (!usePreview) { pxClearPreview(); furnPreview = null; housePreview = null; }
   house3d.look = (usePreview && pxPreviewLook) ? pxPreviewLook
                                                  : pxEffectiveLook();
   $("house-look-name").textContent = pxLookName(house3d.look) +
-    (usePreview && (pxPreviewLook || furnPreview) ? "（試看中）" : "");
+    (usePreview && (pxPreviewLook || furnPreview || housePreview) ? "（試看中）" : "");
   $("house-overlay").classList.add("on");
   house3d.open = true;
   if (typeof THREE === "undefined") {
@@ -13232,6 +14760,7 @@ function closeHouse(){
   wardrobeState.tryGroup = null; wardrobeState.tryKey = null;
   pxPreviewLook = null;
   furnPreview = null;
+  housePreview = null;
   house3d.pos.focus = null;
   house3d.pos.cam = null;
   $("house-close").textContent = "← 返回";
@@ -13281,6 +14810,7 @@ document.addEventListener("keydown", function(e){
 pxSanitizeLook(); /* 未加入先換回基本款；已加入等後端 owned 回來再對帳 */
 renderPxCatalog();
 renderFurnCatalog();
+renderHouseCatalog();
 drawScenes();
 
 /* ---------- me ---------- */
@@ -13489,7 +15019,14 @@ function lobbyInit(){
   box(doorPivot, 0.3, 0.3, 0.06, "#ffe9a8", 0.5, 1.58, 0.075);
   box(doorPivot, 0.09, 0.09, 0.09, "#ffd34d", 0.86, 1.02, 0.1);
   box(doorPivot, 0.84, 0.09, 0.04, "#6e4520", 0.5, 0.32, 0.07);
-  var doorAngle = 0, doorTarget = 0;
+  var doorOpen = 0, doorTarget = 0; /* 0 關門、1 全開 */
+  var extHouse = null, extId = "basic", basicYard = null;
+  function applyDoor(){
+    doorPivot.rotation.y = doorOpen * 1.85;
+    if (extHouse) extHouse.doors.forEach(function(d){
+      d.pivot.rotation.y = d.openAngle * doorOpen;
+    });
+  }
 
   /* 門廊木地板（屋內地板色）＋台階＋門燈 */
   var deckTex = pixelTex(128, function(g, s){
@@ -13637,6 +15174,37 @@ function lobbyInit(){
   cloud(5.6, 5.5, -5.2, 0.8, 0.18);
   cloud(-6.2, 6.2, -6.4, 0.9, 0.12);
 
+  /* ── 房屋外觀切換：初始小屋＝上面這組院子（不動），
+     買了其他房屋就換上測試小屋的外觀模型（門/院子/裝飾全套） ── */
+  basicYard = new THREE.Group();
+  scene.children.slice().forEach(function(c){
+    if (!c.isLight) basicYard.add(c);
+  });
+  scene.add(basicYard);
+  function syncExterior(){
+    var id = houseEffectiveId();
+    if (id === extId && (id === "basic" || extHouse)) return;
+    extId = id;
+    if (extHouse) {
+      scene.remove(extHouse.group);
+      var shared = new Set(matCache.values());
+      extHouse.group.traverse(function(o){
+        if (o.material && !shared.has(o.material)) {
+          if (o.material.map) o.material.map.dispose();
+          o.material.dispose();
+        }
+      });
+      extHouse = null;
+    }
+    basicYard.visible = id === "basic";
+    if (id !== "basic") {
+      extHouse = pxBuildHouseExterior(houseCfg(id),
+        { box: box, texBox: texBox, pixelTex: pixelTex }, false);
+      scene.add(extHouse.group);
+    }
+    doorOpen = 0; doorTarget = 0; applyDoor();
+  }
+
   /* ── 人物與寵物（沿用屋內模型） ── */
   var models = null, lookSig = "";
   var person = { obj:null, x:-1.55, z:3.35, yaw:0.3, tx:-1.55, tz:3.35,
@@ -13661,7 +15229,7 @@ function lobbyInit(){
   }
   function place(a){
     if (!a.obj) return;
-    a.obj.position.set(a.x, deckY(a.z), a.z);
+    a.obj.position.set(a.x, extId === "basic" ? deckY(a.z) : 0, a.z);
     a.obj.rotation.y = a.yaw;
   }
   function lerpAngle(a, b, t){
@@ -13745,16 +15313,27 @@ function lobbyInit(){
   /* ── 進屋動畫狀態 ── */
   var enterPath = null;
   lobby._beginEnter = function(){
-    enterPath = {
-      person: [[0, 2.5], [0, 1.2], [0, 0.1], [0, -0.95]],
-      pet: [[0.66, 2.85], [0.36, 1.55], [0.14, 0.4], [0, -0.45]],
-      pi: 0, ti: 0, petDelay: 0.32, doorWait: 0
-    };
+    syncExterior();
+    if (extHouse) {
+      var dx = extHouse.doorX, fz = extHouse.facadeZ;
+      enterPath = {
+        person: [[dx, 2.6], [dx, 0.4], [dx, fz + 0.45], [dx, fz - 0.75]],
+        pet: [[dx + 0.66, 2.95], [dx + 0.36, 1.2], [dx + 0.14, fz + 1.0],
+              [dx, fz - 0.25]],
+        pi: 0, ti: 0, petDelay: 0.32, doorWait: 0
+      };
+    } else {
+      enterPath = {
+        person: [[0, 2.5], [0, 1.2], [0, 0.1], [0, -0.95]],
+        pet: [[0.66, 2.85], [0.36, 1.55], [0.14, 0.4], [0, -0.45]],
+        pi: 0, ti: 0, petDelay: 0.32, doorWait: 0
+      };
+    }
     person.pause = 0; pet.pause = 0;
   };
   lobby._resetYard = function(){
     enterPath = null;
-    doorTarget = 0; doorAngle = 0; doorPivot.rotation.y = 0;
+    doorTarget = 0; doorOpen = 0; applyDoor();
     enterZoom = 0;
     person.x = -1.55; person.z = 3.35; person.yaw = 0.3;
     person.tx = person.x; person.tz = person.z; person.pause = 1.2;
@@ -13776,9 +15355,14 @@ function lobbyInit(){
       if (walkToward(pet, ep.pet[ep.ti][0], ep.pet[ep.ti][1], 1.95, dt))
         ep.ti++;
     } else pet.moving = false;
-    doorTarget = (person.z < 1.95 && pet.z > 0.02) ? 1.85 : 0;
+    if (extHouse) {
+      var fz2 = extHouse.facadeZ;
+      doorTarget = (person.z < fz2 + 1.4 && pet.z > fz2 + 0.25) ? 1 : 0;
+    } else {
+      doorTarget = (person.z < 1.95 && pet.z > 0.02) ? 1 : 0;
+    }
     if (ep.pi >= ep.person.length && ep.ti >= ep.pet.length &&
-        doorAngle < 0.14) {
+        doorOpen < 0.08) {
       ep.doorWait += dt;
       if (ep.doorWait > 0.22) {
         enterPath = null;
@@ -13822,13 +15406,15 @@ function lobbyInit(){
     if (!$("view-home").classList.contains("on")) return;
     if ($("house-overlay").classList.contains("on")) return;
     var t = now / 1000;
+    syncExterior();
     buildModels();
     if (lobby.entering) updateEnter(dt);
     else if (!lobby.reduced) { wander(person, dt, false); wander(pet, dt, true); }
     else { person.moving = false; pet.moving = false; }
     poseWalk(lobby.reduced ? 0 : t);
-    doorAngle += (doorTarget - doorAngle) * Math.min(1, dt * 5.2);
-    doorPivot.rotation.y = doorAngle;
+    doorOpen += (doorTarget - doorOpen) * Math.min(1, dt * 5.2);
+    applyDoor();
+    if (extHouse && !lobby.reduced) extHouse.tick(t);
     clouds.forEach(function(c){
       c.g.position.x += c.speed * dt;
       if (c.g.position.x > 8.5) c.g.position.x = -8.5;
@@ -13842,9 +15428,14 @@ function lobbyInit(){
       s.m.rotation.y = k * 1.4;
     });
     var sway = lobby.reduced ? 0 : Math.sin(t * 0.18) * 0.28;
-    camera.position.set(sway, 3.55 + (lobby.reduced ? 0 : Math.sin(t * 0.23) * 0.07),
-      camDist - enterZoom);
-    camera.lookAt(0, 1.52, -0.4);
+    /* 城堡雙塔比較寬高，鏡頭拉遠；其他付費房屋也稍微拉遠看全貌 */
+    var distPad = extId === "castle" ? 3.6 : extId !== "basic" ? 1.5 : 0;
+    camera.position.set(sway,
+      3.55 + (extId === "castle" ? 0.55 : 0) +
+        (lobby.reduced ? 0 : Math.sin(t * 0.23) * 0.07),
+      camDist + distPad - enterZoom);
+    camera.lookAt(0, extId === "castle" ? 2.05 : 1.52,
+      extId === "basic" ? -0.4 : -0.9);
     renderer.render(scene, camera);
   }
   requestAnimationFrame(frame);
