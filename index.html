@@ -625,15 +625,16 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
 .lobby-scene:active{cursor:grabbing}
 #lobby-stage{position:absolute;inset:0}
 #lobby-stage canvas{display:block}
-/* 月目標入口：場景左側（右側是今日任務），深藍夜空＋金月亮，
-   跟右側捲軸任務區分。環景/縮放/正面鈕已移除，視角自己拖拉。 */
-.month-entry{position:absolute;left:10px;top:44%;transform:translateY(-50%);z-index:5;
+/* 月目標入口：跟今日任務同一列（場景右側直向堆疊，見 .side-col），
+   深藍夜空＋金月亮，跟捲軸任務區分。左側是信箱卡。
+   環景/縮放/正面鈕已移除，視角自己拖拉。 */
+.month-entry{position:relative;z-index:5;
   width:66px;padding:10px 4px 8px;border-radius:20px;border:3px solid rgba(255,211,77,.9);
   background:linear-gradient(165deg,#3d4f9e,#232a5e);color:#fff7e8;font-weight:900;
   font-size:13.5px;line-height:1.25;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:3px;
   box-shadow:0 10px 24px rgba(25,30,80,.45),inset 0 -4px 0 rgba(255,211,77,.35);
   touch-action:manipulation;transition:transform .1s}
-.month-entry:active{transform:translateY(-50%) scale(.94)}
+.month-entry:active{transform:scale(.94)}
 .month-entry svg{width:30px;height:30px;color:#ffd34d;
   filter:drop-shadow(0 0 6px rgba(255,211,77,.8))}
 .month-entry-prog{font-size:12.5px;font-weight:900;color:#ffd98a;
@@ -1063,14 +1064,17 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 #pay-ok{background:linear-gradient(165deg,#ffd34d,#ffb84d);color:#4a2c00;
   box-shadow:inset 0 -4px 0 rgba(217,140,30,.55)}
 
-/* 今日任務：首頁場景右側捲軸入口＋任務面板 */
-.task-entry{position:absolute;right:10px;top:44%;transform:translateY(-50%);z-index:5;
+/* 今日任務＋月目標：場景右側同一列直向堆疊（日目標在上、月目標在下） */
+.side-col{position:absolute;right:10px;top:44%;transform:translateY(-50%);z-index:5;
+  display:flex;flex-direction:column;align-items:center;gap:9px}
+/* 今日任務：捲軸入口＋任務面板 */
+.task-entry{position:relative;z-index:5;
   width:66px;padding:10px 4px 8px;border-radius:20px;border:3px solid rgba(255,255,255,.95);
   background:linear-gradient(165deg,#fff6dc,#f3dfae);color:#7a4d12;font-weight:900;
   font-size:13.5px;line-height:1.25;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:3px;
   box-shadow:0 10px 24px rgba(90,60,20,.32),inset 0 -4px 0 rgba(190,140,60,.45);
   touch-action:manipulation;transition:transform .1s}
-.task-entry:active{transform:translateY(-50%) scale(.94)}
+.task-entry:active{transform:scale(.94)}
 .task-entry svg{width:30px;height:30px;color:#a8640f}
 .task-entry .task-badge{position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;
   padding:0 6px;border-radius:999px;background:#e5484d;color:#fff;font-size:13px;font-weight:900;
@@ -1119,28 +1123,31 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 .task-claim[disabled]{background:#f3e9d4;color:#a68d64;box-shadow:none}
 .task-note{margin:13px 2px 0;font-size:13px;line-height:1.65;color:#8a6a45;font-weight:600}
 
-/* 信箱：大廳標題右側入口（信封＋未領紅點）＋領取面板。
+/* 信箱：場景左側直向卡（原月目標位置），跟月目標卡同尺寸同風格，
+   紅色郵筒配色＋白信封金封蠟，未領紅點數字，有信時呼吸光暈。
    結算/活動金幣先寄信箱，長輩點開一鍵領取；後端還沒回 mailbox
    欄位時當空信箱，不影響其他功能。 */
 #view-home .hero{display:flex;align-items:center;gap:10px}
 .hero-text{flex:1;min-width:0}
-.mail-entry{position:relative;flex:none;display:flex;align-items:center;gap:7px;
-  min-height:54px;padding:10px 17px;border-radius:999px;
+.mail-entry{position:absolute;left:10px;top:44%;transform:translateY(-50%);z-index:5;
+  width:66px;padding:11px 4px 9px;border-radius:20px;
   border:3px solid rgba(255,255,255,.95);
-  background:linear-gradient(165deg,#fffdf6,#ffeec9);color:#7a4d12;
-  font-size:17.5px;font-weight:900;white-space:nowrap;
-  box-shadow:0 10px 24px rgba(90,60,20,.28),inset 0 -4px 0 rgba(190,140,60,.45);
+  background:linear-gradient(165deg,#f2704d,#d63c2f);color:#fff7e8;
+  font-size:15px;font-weight:900;line-height:1.25;white-space:nowrap;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  box-shadow:0 10px 24px rgba(160,50,30,.42),inset 0 -4px 0 rgba(140,30,20,.45);
   touch-action:manipulation;transition:transform .1s}
-.mail-entry:active{transform:scale(.94)}
-.mail-entry svg{width:28px;height:28px;color:#c9761a;flex:none}
-.mail-entry .mail-badge{position:absolute;top:-9px;right:-7px;min-width:27px;height:27px;
-  padding:0 7px;border-radius:999px;background:#e5484d;color:#fff;font-size:15px;font-weight:900;
+.mail-entry:active{transform:translateY(-50%) scale(.94)}
+.mail-entry svg{width:34px;height:34px;flex:none;
+  filter:drop-shadow(0 2px 3px rgba(120,25,15,.35))}
+.mail-entry .mail-badge{position:absolute;top:-9px;right:-8px;min-width:26px;height:26px;
+  padding:0 6px;border-radius:999px;background:#e5484d;color:#fff;font-size:14.5px;font-weight:900;
   display:none;align-items:center;justify-content:center;border:2.5px solid #fff;
-  box-shadow:0 4px 10px rgba(180,40,40,.45);font-variant-numeric:tabular-nums}
+  box-shadow:0 4px 10px rgba(180,40,40,.5);font-variant-numeric:tabular-nums}
 .mail-entry.has-mail .mail-badge{display:flex}
 .mail-entry.has-mail{animation:mailPulse 1.6s ease-in-out infinite}
-@keyframes mailPulse{0%,100%{box-shadow:0 10px 24px rgba(90,60,20,.28),0 0 0 0 rgba(255,184,77,.6),inset 0 -4px 0 rgba(190,140,60,.45)}
-  50%{box-shadow:0 10px 24px rgba(90,60,20,.28),0 0 0 10px rgba(255,184,77,0),inset 0 -4px 0 rgba(190,140,60,.45)}}
+@keyframes mailPulse{0%,100%{box-shadow:0 10px 24px rgba(160,50,30,.42),0 0 0 0 rgba(255,150,90,.65),inset 0 -4px 0 rgba(140,30,20,.45)}
+  50%{box-shadow:0 10px 24px rgba(160,50,30,.42),0 0 0 11px rgba(255,150,90,0),inset 0 -4px 0 rgba(140,30,20,.45)}}
 @media (prefers-reduced-motion:reduce){.mail-entry.has-mail{animation:none}}
 #mail-modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
   padding:18px;background:rgba(4,14,19,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -1499,12 +1506,6 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
         <h2 id="hero-title">今天動起來</h2>
         <p id="hero-sub">跟朋友比步數，本週拚到第幾名？</p>
       </div>
-      <button class="mail-entry" id="mail-entry" type="button"
-        aria-label="信箱，點開看獎勵金幣">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg>
-        信箱
-        <span class="mail-badge" id="mail-badge">0</span>
-      </button>
     </div>
 
     <!-- 像素木屋外觀場景 -->
@@ -1519,18 +1520,26 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
           <span class="num" id="scene-steps">--</span><span class="unit">步</span>
         </div>
       </div>
-      <button class="month-entry" id="month-entry" type="button"
-        aria-label="月目標，點開看本月獎勵">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.2 13.6A8.6 8.6 0 1 1 10.4 3.8a7.1 7.1 0 0 0 9.8 9.8Z"/></svg>
-        月目標
-        <span class="month-entry-prog" id="month-entry-prog">0/30</span>
+      <button class="mail-entry" id="mail-entry" type="button"
+        aria-label="信箱，點開看獎勵金幣">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="#fff7e8"/><path d="m3.5 7 8.5 6 8.5-6" fill="none" stroke="#d63c2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="2.6" fill="#ffd34d" stroke="#d9930d" stroke-width="1.1"/></svg>
+        信箱
+        <span class="mail-badge" id="mail-badge">0</span>
       </button>
-      <button class="task-entry" id="task-entry" type="button"
-        aria-label="今日任務，點開看走路任務">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2h4"/><path d="M15 8H9"/><path d="M15 12H9"/></svg>
-        今日任務
-        <span class="task-badge" id="task-badge">0</span>
-      </button>
+      <div class="side-col">
+        <button class="task-entry" id="task-entry" type="button"
+          aria-label="今日任務，點開看走路任務">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2h4"/><path d="M15 8H9"/><path d="M15 12H9"/></svg>
+          今日任務
+          <span class="task-badge" id="task-badge">0</span>
+        </button>
+        <button class="month-entry" id="month-entry" type="button"
+          aria-label="月目標，點開看本月獎勵">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.2 13.6A8.6 8.6 0 1 1 10.4 3.8a7.1 7.1 0 0 0 9.8 9.8Z"/></svg>
+          月目標
+          <span class="month-entry-prog" id="month-entry-prog">0/30</span>
+        </button>
+      </div>
       <div class="lobby-dock">
         <button class="dock-btn dock-side board" data-goto="board" type="button"
           aria-label="去排行榜">
