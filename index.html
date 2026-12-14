@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.14-1 -->
+<!-- app-version: 2026.12.14-3 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -608,15 +608,23 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
   background:linear-gradient(180deg,#8fd4f2 0%,#bde9f7 42%,#e8f7e3 78%,#cdeebd 100%);
   border:3px solid rgba(255,255,255,.85);
   box-shadow:0 18px 42px rgba(80,55,15,.28),inset 0 0 0 2px rgba(154,107,63,.25);
-  cursor:pointer}
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.lobby-scene:active{cursor:grabbing}
 #lobby-stage{position:absolute;inset:0}
 #lobby-stage canvas{display:block}
-.lobby-look-chip{position:absolute;top:12px;right:12px;z-index:3;pointer-events:none;
-  background:rgba(255,248,238,.92);color:#6b4423;border-radius:999px;padding:8px 14px;
-  font-size:14.5px;font-weight:900;box-shadow:0 4px 14px rgba(90,60,20,.22)}
-.lobby-hint{position:absolute;top:12px;left:12px;z-index:3;pointer-events:none;
-  background:rgba(74,50,32,.55);color:#fff7e8;border-radius:999px;padding:8px 14px;
-  font-size:14px;font-weight:800}
+/* 環景視角鈕：左邊緣小圓鈕（環景轉九十度／縮放看整座島／回正面），
+   拖拉畫面也能 360 度繞一圈、雙指縮放；點畫面不會進屋防誤觸 */
+.scene-view{position:absolute;left:10px;top:44%;transform:translateY(-50%);
+  z-index:5;display:flex;flex-direction:column;gap:8px}
+.scene-view-btn{width:58px;padding:8px 2px 6px;border-radius:20px;
+  border:3px solid rgba(255,255,255,.95);
+  background:linear-gradient(165deg,#fffdf6,#ffeec9);color:#6b4423;
+  font-weight:900;font-size:13px;line-height:1.2;white-space:nowrap;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  box-shadow:0 8px 20px rgba(90,60,20,.28),inset 0 -4px 0 rgba(230,180,90,.45);
+  touch-action:manipulation;transition:transform .1s}
+.scene-view-btn:active{transform:scale(.93)}
+.scene-view-btn svg{width:24px;height:24px}
 /* 今日步數大字：半透明疊在場景上半部（天空/屋頂），不遮房子主體 */
 .scene-steps{position:absolute;top:46px;left:0;right:0;z-index:2;pointer-events:none;
   text-align:center;color:rgba(255,255,255,.86)}
@@ -1182,7 +1190,6 @@ body.not-joined .scene-steps .num{font-size:clamp(34px,min(14vw,7dvh),60px)}
   #view-home .hero{margin:7px 2px 6px}
   #view-home .hero h2{font-size:22px}
   #view-home .hero p{display:none}
-  .lobby-hint,.lobby-look-chip{top:9px;padding:6px 11px;font-size:13px}
   .scene-steps{top:32px}
 }
 
@@ -1302,15 +1309,30 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
 
     <!-- 像素木屋外觀場景 -->
     <div class="lobby-scene-wrap">
-      <div class="lobby-scene" id="lobby-scene" role="button" tabindex="0"
-        aria-label="我的小屋，點一下進屋">
+      <div class="lobby-scene" id="lobby-scene" tabindex="0"
+        aria-label="我的小屋外觀，左右拖拉看 360 度環景，雙指縮放；進屋請按下面的我的小屋按鈕">
         <div id="lobby-stage"></div>
         <div class="scene-steps" aria-label="今日步數">
           <span class="lab">今日步數</span>
           <span class="num" id="scene-steps">--</span><span class="unit">步</span>
         </div>
-        <span class="lobby-hint">點小屋進去玩</span>
-        <span class="lobby-look-chip" id="home-look-name">男生＋布偶貓</span>
+        <div class="scene-view" role="group" aria-label="環景視角">
+          <button class="scene-view-btn" id="lobby-rotate" type="button"
+            aria-label="環景，轉九十度看下一面場景">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            環景
+          </button>
+          <button class="scene-view-btn" id="lobby-zoom" type="button"
+            aria-label="縮放，拉遠看整座小島或拉回房子">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6M11 8v6"/></svg>
+            縮放
+          </button>
+          <button class="scene-view-btn" id="lobby-front" type="button"
+            aria-label="回到房子正面">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+            正面
+          </button>
+        </div>
       </div>
       <button class="task-entry" id="task-entry" type="button"
         aria-label="今日任務，點開看走路任務">
@@ -1611,7 +1633,7 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.14-2</p>
+    <p class="app-ver">版本 2026.12.14-3</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -8107,12 +8129,16 @@ function furnShopClick(ev){
    五種：初始小屋（免費）＋溫馨高級木屋／石頭屋／城堡／現代豪宅（商店賣）。
    外觀含可開的門（doors 的 pivot＋openAngle），大廳走進門後黑色圓遮罩
    轉場進室內；室內裝潢＝配色＋專屬裝飾（城堡王座靠後牆、中央留空），
-   家具互動點不動。helpers 由各場景注入自己的 box/texBox/pixelTex。 */
+   家具互動點不動。helpers 由各場景注入自己的 box/texBox/pixelTex。
+   屋外是 360 度環景小島：四面環境依房屋稀有度分級（初始簡單草原／
+   木屋森林／石頭屋山地／城堡皇宮花園／豪宅海邊度假村），全部程序化
+   方塊、無外部素材，靜態方塊合併成少數 mesh，網路負荷只有程式碼。 */
 var PX_HOUSES = [
     {
         id: "basic", name: "初始小屋", icon: "🏠",
-        desc: "一開始就有的小木屋，簡單溫馨，免費住。",
+        desc: "一開始就有的小木屋，簡單溫馨，免費住。屋外是簡單草原：小路、小菜園、草垛和曬衣後院。",
         sky: "#a8dcf2",
+        env: { label: "簡單草原", front: "草原小路", right: "小菜園", back: "曬衣後院", left: "草垛空地" },
         interior: {},
         floorTones: ["#c99a63", "#bf8f57", "#d2a36b", "#c4945e"],
         floorLine: "#8a5f36", trim: "#9a6b3f",
@@ -8120,8 +8146,9 @@ var PX_HOUSES = [
     },
     {
         id: "cabin", name: "溫馨高級木屋", icon: "🪵",
-        desc: "原木牆、石煙囪、門廊燈籠；屋裡有壁爐、木樑和串燈，比基礎版高級一截。",
-        sky: "#bfe3f2",
+        desc: "原木牆、石煙囪、門廊燈籠；屋裡有壁爐、木樑和串燈。整棟藏在森林裡，屋外有松林小路和森林小溪。",
+        sky: "#aedcc8",
+        env: { label: "森林", front: "松林小路", right: "森林小溪", back: "深林", left: "營地柴堆" },
         interior: {
             bg: "#f0dcbc", wall: "#e3c69c",
             wallDot: "rgba(170,125,75,0.5)", wallLine: "rgba(146,104,58,0.65)",
@@ -8134,8 +8161,9 @@ var PX_HOUSES = [
     },
     {
         id: "stone", name: "石頭屋", icon: "🪨",
-        desc: "灰石牆、拱門、圓窗；屋裡石牆石地板、鐵吊燈和掛毯，很有山中小屋味。",
+        desc: "灰石牆、拱門、圓窗；屋裡石牆石地板、鐵吊燈和掛毯。屋外是山地，有瀑布岩壁、礦洞和雪山。",
         sky: "#a8c8e0",
+        env: { label: "山地", front: "石階山路", right: "瀑布岩壁", back: "雪山", left: "礦洞" },
         interior: {
             bg: "#d8d4cc", wall: "#bdb8ae",
             wallDot: "rgba(120,115,105,0.55)", wallLine: "rgba(95,90,82,0.6)",
@@ -8148,8 +8176,9 @@ var PX_HOUSES = [
     },
     {
         id: "castle", name: "城堡", icon: "🏰",
-        desc: "厚實雙塔、中央主塔、扶壁門樓、城垛旗幟和火把；屋裡石牆裙、紅地毯、金吊燈、盔甲、靠牆王座和紫金沙發，氣派登場。",
-        sky: "#c3d9f2",
+        desc: "厚實雙塔、中央主塔、扶壁門樓、城垛旗幟和火把；屋裡石牆裙、紅地毯、金吊燈、盔甲和靠牆王座。屋外是皇宮花園，紅毯大道、噴泉和御花園。",
+        sky: "#c9d4f2",
+        env: { label: "皇宮花園", front: "皇宮大道", right: "御花園", back: "宮殿走道", left: "涼亭花園" },
         interior: {
             bg: "#ddd0ec", wall: "#c9b8de",
             wallDot: "rgba(140,110,180,0.55)", wallLine: "rgba(115,88,160,0.65)",
@@ -8162,8 +8191,9 @@ var PX_HOUSES = [
     },
     {
         id: "modern", name: "現代豪宅", icon: "🏙️",
-        desc: "白色方盒、大片玻璃、平屋頂花園和車庫；屋裡木格柵牆、燈條和城市夜景窗。",
-        sky: "#b8e0f0",
+        desc: "白色方盒、大片玻璃、平屋頂花園和車庫；屋裡木格柵牆、燈條和城市夜景窗。屋外是海邊度假村，沙灘、棕櫚和無邊際泳池。",
+        sky: "#8fe0f2",
+        env: { label: "海邊度假村", front: "沙灘", right: "海邊酒吧", back: "露台", left: "無邊際泳池" },
         interior: {
             bg: "#eef2f5", wall: "#f2f2f0",
             wallDot: "rgba(190,198,206,0.5)", wallLine: "rgba(160,170,180,0.5)",
@@ -8177,786 +8207,2066 @@ var PX_HOUSES = [
 ];
 const FACADE_Z = -1.6; // 正面牆中心 z（牆厚 0.3，前臉 -1.45）
 const BODY_BACK = -4.7;
+const pxDyn = (o) => {
+  o.userData.dynamic = true;
+  return o;
+};
+function pxMergeHouseStatic(root) {
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const buckets = new Map;
+  const removable = [];
+  const walk = (obj, dynamic) => {
+    const isDyn = dynamic || obj !== root && obj.userData.dynamic === true;
+    if (!isDyn && obj !== root && obj instanceof THREE.Mesh) {
+      const m = obj.material;
+      const cast = obj.castShadow;
+      const recv = obj.receiveShadow;
+      const isBasic = m instanceof THREE.MeshBasicMaterial;
+      const isLambert = m instanceof THREE.MeshLambertMaterial;
+      let key;
+      let material;
+      let vertexColors = false;
+      if ((isBasic || isLambert) && !m.map && !m.transparent && m.color) {
+        key = `${isBasic ? "b" : "l"}:${cast ? 1 : 0}${recv ? 1 : 0}`;
+        material = isBasic ? new THREE.MeshBasicMaterial({ vertexColors: true }) : new THREE.MeshLambertMaterial({ vertexColors: true });
+        vertexColors = true;
+      } else if (m.map) {
+        key = `t:${m.map.uuid}:${isBasic ? "b" : "l"}:${cast ? 1 : 0}${recv ? 1 : 0}`;
+        material = m;
+      } else {
+        key = `m:${m.uuid}:${cast ? 1 : 0}${recv ? 1 : 0}`;
+        material = m;
+      }
+      const geo = obj.geometry.clone();
+      geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, obj.matrixWorld));
+      if (vertexColors && m.color) {
+        const n = geo.getAttribute("position").count;
+        const col = new Float32Array(n * 3);
+        for (let i = 0;i < n; i++) {
+          col[i * 3] = m.color.r;
+          col[i * 3 + 1] = m.color.g;
+          col[i * 3 + 2] = m.color.b;
+        }
+        geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+      }
+      let bucket = buckets.get(key);
+      if (!bucket) {
+        bucket = { material, cast, recv, vertexColors, geos: [] };
+        buckets.set(key, bucket);
+      }
+      bucket.geos.push(geo);
+      removable.push(obj);
+    }
+    for (const child of [...obj.children])
+      walk(child, isDyn);
+  };
+  walk(root, false);
+  for (const mesh of removable)
+    mesh.parent?.remove(mesh);
+  for (const bucket of buckets.values()) {
+    let vertTotal = 0;
+    let indexTotal = 0;
+    for (const geo of bucket.geos) {
+      vertTotal += geo.getAttribute("position").count;
+      indexTotal += geo.getIndex()?.count ?? 0;
+    }
+    const pos = new Float32Array(vertTotal * 3);
+    const nor = new Float32Array(vertTotal * 3);
+    const uv = new Float32Array(vertTotal * 2);
+    const col = bucket.vertexColors ? new Float32Array(vertTotal * 3) : null;
+    const idx = new Uint32Array(indexTotal);
+    let vOff = 0;
+    let iOff = 0;
+    for (const geo of bucket.geos) {
+      const p = geo.getAttribute("position");
+      pos.set(p.array, vOff * 3);
+      nor.set(geo.getAttribute("normal").array, vOff * 3);
+      const u = geo.getAttribute("uv");
+      if (u)
+        uv.set(u.array, vOff * 2);
+      if (col) {
+        const c = geo.getAttribute("color");
+        if (c)
+          col.set(c.array, vOff * 3);
+      }
+      const gi = geo.getIndex();
+      if (gi) {
+        for (let i = 0;i < gi.count; i++)
+          idx[iOff + i] = gi.getX(i) + vOff;
+        iOff += gi.count;
+      }
+      vOff += p.count;
+      geo.dispose();
+    }
+    const merged = new THREE.BufferGeometry;
+    merged.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    merged.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+    merged.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    if (col)
+      merged.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    merged.setIndex(new THREE.BufferAttribute(idx, 1));
+    merged.computeBoundingSphere();
+    const mesh = new THREE.Mesh(merged, bucket.material);
+    mesh.castShadow = bucket.cast;
+    mesh.receiveShadow = bucket.recv;
+    root.add(mesh);
+  }
+}
 function pxBuildHouseExterior(house, h, night) {
-    const { box, texBox, pixelTex } = h;
-    const g = new THREE.Group();
-    const doors = [];
-    const tickers = [];
-    const id = house.id;
-    const doorX = id === "modern" ? -0.95 : 0;
-    const doorW = id === "castle" ? 1.5 : id === "modern" ? 1.2 : 1.1;
-    const doorH = id === "castle" ? 2.6 : id === "modern" ? 2.4 : 2.15;
-    const glowMat = (color) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color) });
-    const glowBox = (parent, w, hh, d, color, x, y, z) => {
-        const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), glowMat(color));
-        m.scale.set(w, hh, d);
-        m.position.set(x, y, z);
-        parent.add(m);
-        return m;
-    };
-    const winGlow = night ? "#ffd98a" : "#ffe9b8";
-    // ── 院子：草地、石板路、圍欄、花草樹木、雲 ──
-    const grassTex = pixelTex(128, (c, s) => {
-        const tones = night
-            ? ["#3e6b4a", "#35603f", "#477552", "#3a6544"]
-            : ["#7fb069", "#74a55e", "#8abb76", "#6f9f58"];
-        const cell = s / 8;
-        for (let y = 0; y < 8; y++)
-            for (let x = 0; x < 8; x++) {
-                c.fillStyle = tones[(x * 3 + y * 5) % tones.length];
-                c.fillRect(x * cell, y * cell, cell, cell);
-            }
-        for (let i = 0; i < 220; i++) {
-            c.fillStyle = night ? "rgba(20,40,26,0.4)" : "rgba(90,140,70,0.45)";
-            c.fillRect(Math.floor(Math.random() * 32) * 4, Math.floor(Math.random() * 32) * 4, 4, 4);
-        }
-    }, 6, 5);
-    const grass = texBox(g, 17, 0.24, 13.5, grassTex, 0, -0.12, 1.1);
-    grass.castShadow = false;
-    // 石板路（門前到院子前面）
-    const pathCol = id === "castle" ? "#a02c3a" : id === "modern" ? "#cfd6de" : "#d8cbb2";
-    for (let i = 0; i < 7; i++) {
-        const z = -0.95 + i * 0.92;
-        const slab = box(g, id === "castle" ? 1.7 : 1.35, 0.07, 0.78, pathCol, doorX + (i % 2 ? 0.05 : -0.05), 0.035, z);
-        slab.castShadow = false;
-        if (id === "castle")
-            box(g, 1.78, 0.05, 0.1, "#c9971c", doorX, 0.03, z - 0.36).castShadow = false;
+  const { box, texBox, pixelTex } = h;
+  const g = new THREE.Group;
+  const doors = [];
+  const tickers = [];
+  const id = house.id;
+  const doorX = id === "modern" ? -0.95 : 0;
+  const doorW = id === "castle" ? 1.5 : id === "modern" ? 1.2 : 1.1;
+  const doorH = id === "castle" ? 2.6 : id === "modern" ? 2.4 : 2.15;
+  const glowMat = (color) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color) });
+  const glowBox = (parent, w, hh, d, color, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), glowMat(color));
+    m.scale.set(w, hh, d);
+    m.position.set(x, y, z);
+    parent.add(m);
+    return m;
+  };
+  const winGlow = night ? "#ffd98a" : "#ffe9b8";
+  const grassTex = pixelTex(128, (c, s) => {
+    const tones = night ? ["#3e6b4a", "#35603f", "#477552", "#3a6544"] : id === "cabin" ? ["#4e7d4a", "#45703f", "#578a50", "#3f6b3c"] : id === "stone" ? ["#8a9a7d", "#7d8f72", "#96a588", "#84967a"] : id === "castle" ? ["#5da85f", "#54a058", "#68b468", "#4e9a54"] : id === "modern" ? ["#7fc47e", "#74b874", "#8acc8a", "#6fb06f"] : ["#86b96e", "#7cab62", "#92c47a", "#79a75e"];
+    const cell = s / 8;
+    for (let y = 0;y < 8; y++)
+      for (let x = 0;x < 8; x++) {
+        c.fillStyle = tones[(x * 3 + y * 5) % tones.length];
+        c.fillRect(x * cell, y * cell, cell, cell);
+      }
+    for (let i = 0;i < 220; i++) {
+      c.fillStyle = night ? "rgba(20,40,26,0.4)" : id === "stone" ? "rgba(120,122,110,0.5)" : id === "cabin" ? "rgba(30,70,38,0.5)" : "rgba(90,140,70,0.45)";
+      c.fillRect(Math.floor(Math.random() * 32) * 4, Math.floor(Math.random() * 32) * 4, 4, 4);
     }
-    // 兩側低圍欄（現代豪宅改樹籬、城堡改石牆垛）
-    for (const sx of [-1, 1]) {
-        for (let i = 0; i < 5; i++) {
-            const x = sx * (2.6 + i * 1.05);
-            if (id === "modern") {
-                box(g, 0.95, 0.62, 0.5, "#4e7d4a", x, 0.31, 4.9);
-                box(g, 0.8, 0.22, 0.42, "#5da85f", x, 0.72, 4.9);
-            }
-            else if (id === "castle") {
-                box(g, 0.95, 0.7, 0.4, "#9a97a2", x, 0.35, 4.9);
-                box(g, 0.4, 0.28, 0.42, "#8a8794", x - 0.24, 0.84, 4.9);
-                box(g, 0.4, 0.28, 0.42, "#8a8794", x + 0.24, 0.84, 4.9);
-            }
-            else {
-                box(g, 0.14, 0.78, 0.14, "#a97a4b", x - 0.42, 0.39, 4.9);
-                box(g, 0.14, 0.78, 0.14, "#a97a4b", x + 0.42, 0.39, 4.9);
-                box(g, 1.0, 0.13, 0.08, "#c49a68", x, 0.62, 4.9);
-                box(g, 1.0, 0.13, 0.08, "#c49a68", x, 0.3, 4.9);
-            }
-        }
+  }, 15, 15);
+  const waterCol = night ? "#274a6b" : id === "modern" ? "#3ec6dd" : id === "stone" ? "#4a86b8" : id === "castle" ? "#5a9ec9" : "#5fb2d9";
+  const water = box(g, 130, 0.12, 130, waterCol, 0, -0.72, 0);
+  water.castShadow = false;
+  water.receiveShadow = false;
+  const dirtCol = night ? "#5a4632" : id === "stone" || id === "castle" ? "#7d7a72" : id === "modern" ? "#e8d5a8" : id === "cabin" ? "#5a4632" : "#8a6a4a";
+  const dirt = box(g, 41, 0.55, 41, dirtCol, 0, -0.4, 0);
+  dirt.castShadow = false;
+  dirt.receiveShadow = false;
+  const grass = texBox(g, 40, 0.24, 40, grassTex, 0, -0.12, 0);
+  grass.castShadow = false;
+  const waves = pxDyn(new THREE.Group);
+  g.add(waves);
+  for (let i = 0;i < 22; i++) {
+    const a = i / 22 * Math.PI * 2 + i % 3 * 0.11;
+    const r = 24 + i * 37 % 13;
+    const w = box(waves, 1.6 + i * 29 % 10 / 6, 0.05, 0.34, night ? "#7fa8c9" : "#dff4ff", Math.cos(a) * r, -0.63, Math.sin(a) * r);
+    w.castShadow = false;
+    w.receiveShadow = false;
+    w.rotation.y = -a;
+  }
+  pxMergeHouseStatic(waves);
+  tickers.push((t) => {
+    waves.position.x = Math.sin(t * 0.45) * 0.4;
+    waves.position.z = Math.cos(t * 0.36) * 0.3;
+  });
+  const pathCol = id === "castle" ? "#a02c3a" : id === "modern" ? "#cfd6de" : "#d8cbb2";
+  for (let i = 0;i < 10; i++) {
+    const z = -0.95 + i * 0.92;
+    const slab = box(g, id === "castle" ? 1.7 : 1.35, 0.07, 0.78, pathCol, doorX + (i % 2 ? 0.05 : -0.05), 0.035, z);
+    slab.castShadow = false;
+    if (id === "castle")
+      box(g, 1.78, 0.05, 0.1, "#c9971c", doorX, 0.03, z - 0.36).castShadow = false;
+  }
+  for (const sx of [-1, 1]) {
+    for (let i = 0;i < 5; i++) {
+      const x = sx * (2.6 + i * 1.05);
+      if (id === "modern") {
+        box(g, 0.95, 0.62, 0.5, "#4e7d4a", x, 0.31, 4.9);
+        box(g, 0.8, 0.22, 0.42, "#5da85f", x, 0.72, 4.9);
+      } else if (id === "castle") {
+        box(g, 0.95, 0.7, 0.4, "#9a97a2", x, 0.35, 4.9);
+        box(g, 0.4, 0.28, 0.42, "#8a8794", x - 0.24, 0.84, 4.9);
+        box(g, 0.4, 0.28, 0.42, "#8a8794", x + 0.24, 0.84, 4.9);
+      } else {
+        box(g, 0.14, 0.78, 0.14, "#a97a4b", x - 0.42, 0.39, 4.9);
+        box(g, 0.14, 0.78, 0.14, "#a97a4b", x + 0.42, 0.39, 4.9);
+        box(g, 1, 0.13, 0.08, "#c49a68", x, 0.62, 4.9);
+        box(g, 1, 0.13, 0.08, "#c49a68", x, 0.3, 4.9);
+      }
     }
-    const pine = (x, z, s) => {
-        const tr = new THREE.Group();
-        tr.position.set(x, 0, z);
-        tr.scale.setScalar(s);
-        g.add(tr);
-        box(tr, 0.34, 0.9, 0.34, "#7a5c3e", 0, 0.45, 0);
-        box(tr, 1.7, 0.75, 1.7, "#3e7a4a", 0, 1.25, 0);
-        box(tr, 1.3, 0.7, 1.3, "#478a54", 0, 1.9, 0);
-        box(tr, 0.9, 0.65, 0.9, "#529a60", 0, 2.5, 0);
-        box(tr, 0.48, 0.55, 0.48, "#5da86c", 0, 3.05, 0);
-    };
-    const roundTree = (x, z, s, leaf = "#5da85f") => {
-        const tr = new THREE.Group();
-        tr.position.set(x, 0, z);
-        tr.scale.setScalar(s);
-        g.add(tr);
-        box(tr, 0.36, 1.3, 0.36, "#7a5c3e", 0, 0.65, 0);
-        box(tr, 1.8, 1.3, 1.8, leaf, 0, 1.95, 0);
-        box(tr, 1.35, 1.0, 1.35, leaf, 0.35, 2.75, 0.15);
-        box(tr, 1.1, 0.9, 1.1, leaf, -0.45, 2.6, -0.2);
-        box(tr, 0.16, 0.16, 0.16, "#e2728a", 0.7, 2.2, 0.75);
-        box(tr, 0.16, 0.16, 0.16, "#f2c94c", -0.75, 1.8, 0.7);
-        box(tr, 0.16, 0.16, 0.16, "#e2728a", 0.15, 3.05, 0.55);
-    };
-    const bush = (x, z, s = 1) => {
-        box(g, 0.85 * s, 0.55 * s, 0.7 * s, "#4e8a54", x, 0.28 * s, z);
-        box(g, 0.6 * s, 0.42 * s, 0.55 * s, "#5da85f", x + 0.18 * s, 0.55 * s, z);
-        box(g, 0.13, 0.13, 0.13, "#f4a7b9", x - 0.25 * s, 0.5 * s, z + 0.3 * s);
-        box(g, 0.13, 0.13, 0.13, "#f2c94c", x + 0.3 * s, 0.62 * s, z + 0.24 * s);
-    };
-    const flowers = (x, z) => {
-        const cols = ["#e2728a", "#f2c94c", "#ffffff", "#9b7ec9"];
-        for (let i = 0; i < 6; i++) {
-            const fx = x + (i % 3) * 0.34 - 0.34;
-            const fz = z + Math.floor(i / 3) * 0.34;
-            box(g, 0.06, 0.3, 0.06, "#4e8a54", fx, 0.15, fz);
-            box(g, 0.17, 0.17, 0.17, cols[i % cols.length], fx, 0.38, fz);
-        }
-    };
-    if (id === "cabin" || id === "stone") {
-        pine(-5.1, -0.6, 1.25);
-        pine(5.3, -1.1, 1.05);
-        pine(4.7, 2.6, 0.85);
-        roundTree(-4.8, 2.9, 0.95);
+  }
+  const pine = (x, z, s) => {
+    const tr = new THREE.Group;
+    tr.position.set(x, 0, z);
+    tr.scale.setScalar(s);
+    g.add(tr);
+    box(tr, 0.34, 0.9, 0.34, "#7a5c3e", 0, 0.45, 0);
+    box(tr, 1.7, 0.75, 1.7, "#3e7a4a", 0, 1.25, 0);
+    box(tr, 1.3, 0.7, 1.3, "#478a54", 0, 1.9, 0);
+    box(tr, 0.9, 0.65, 0.9, "#529a60", 0, 2.5, 0);
+    box(tr, 0.48, 0.55, 0.48, "#5da86c", 0, 3.05, 0);
+  };
+  const roundTree = (x, z, s, leaf = "#5da85f") => {
+    const tr = new THREE.Group;
+    tr.position.set(x, 0, z);
+    tr.scale.setScalar(s);
+    g.add(tr);
+    box(tr, 0.36, 1.3, 0.36, "#7a5c3e", 0, 0.65, 0);
+    box(tr, 1.8, 1.3, 1.8, leaf, 0, 1.95, 0);
+    box(tr, 1.35, 1, 1.35, leaf, 0.35, 2.75, 0.15);
+    box(tr, 1.1, 0.9, 1.1, leaf, -0.45, 2.6, -0.2);
+    box(tr, 0.16, 0.16, 0.16, "#e2728a", 0.7, 2.2, 0.75);
+    box(tr, 0.16, 0.16, 0.16, "#f2c94c", -0.75, 1.8, 0.7);
+    box(tr, 0.16, 0.16, 0.16, "#e2728a", 0.15, 3.05, 0.55);
+  };
+  const bush = (x, z, s = 1) => {
+    box(g, 0.85 * s, 0.55 * s, 0.7 * s, "#4e8a54", x, 0.28 * s, z);
+    box(g, 0.6 * s, 0.42 * s, 0.55 * s, "#5da85f", x + 0.18 * s, 0.55 * s, z);
+    box(g, 0.13, 0.13, 0.13, "#f4a7b9", x - 0.25 * s, 0.5 * s, z + 0.3 * s);
+    box(g, 0.13, 0.13, 0.13, "#f2c94c", x + 0.3 * s, 0.62 * s, z + 0.24 * s);
+  };
+  const flowers = (x, z) => {
+    const cols = ["#e2728a", "#f2c94c", "#ffffff", "#9b7ec9"];
+    for (let i = 0;i < 6; i++) {
+      const fx = x + i % 3 * 0.34 - 0.34;
+      const fz = z + Math.floor(i / 3) * 0.34;
+      box(g, 0.06, 0.3, 0.06, "#4e8a54", fx, 0.15, fz);
+      box(g, 0.17, 0.17, 0.17, cols[i % cols.length], fx, 0.38, fz);
     }
-    else if (id === "castle") {
-        pine(-6.0, 1.9, 1.1);
-        pine(6.0, 1.9, 1.1);
-        roundTree(-5.95, -2.3, 0.85, "#7a9a5a");
-        roundTree(5.95, -2.3, 0.85, "#7a9a5a");
+  };
+  if (id === "cabin" || id === "stone") {
+    pine(-5.1, -0.6, 1.25);
+    pine(5.3, -1.1, 1.05);
+    pine(4.7, 2.6, 0.85);
+    roundTree(-4.8, 2.9, 0.95);
+  } else if (id === "castle") {
+    pine(-6, 1.9, 1.1);
+    pine(6, 1.9, 1.1);
+    roundTree(-5.95, -2.3, 0.85, "#7a9a5a");
+    roundTree(5.95, -2.3, 0.85, "#7a9a5a");
+  } else if (id === "modern") {
+    roundTree(-5.2, 0.6, 1, "#6fae6a");
+    roundTree(5.9, -3.2, 0.8, "#7fc47e");
+    box(g, 1.1, 0.5, 0.55, "#4e7d4a", 4.4, 0.25, 3.4);
+    box(g, 1.1, 0.5, 0.55, "#4e7d4a", -4.4, 0.25, 3.6);
+  } else {
+    roundTree(-4.9, 0.4, 1.05);
+    pine(5.1, -0.8, 1);
+    roundTree(4.8, 3, 0.8);
+  }
+  bush(-3.4, 4.35);
+  bush(3.5, 4.3, 1.1);
+  if (id === "castle") {
+    bush(-5.35, 0.1, 0.95);
+    bush(5.35, 0.1, 0.95);
+    flowers(doorX - 2.15, 0.45);
+    flowers(doorX + 2.15, 0.45);
+  } else {
+    bush(-4.5, -1.2, 0.9);
+    bush(4.6, -1.3, 0.9);
+    flowers(doorX - 1.55, -0.55);
+    flowers(doorX + 1.55, -0.55);
+  }
+  flowers(-3.1, 3.4);
+  flowers(3.2, 3.2);
+  const rock = (x, z, s = 1) => {
+    box(g, 0.55 * s, 0.38 * s, 0.48 * s, "#9a97a2", x, 0.19 * s, z);
+    box(g, 0.38 * s, 0.3 * s, 0.36 * s, "#a8a4b0", x + 0.22 * s, 0.42 * s, z - 0.05 * s);
+    box(g, 0.3 * s, 0.24 * s, 0.3 * s, "#8a8794", x - 0.3 * s, 0.12 * s, z + 0.14 * s);
+  };
+  const lampPost = (x, z) => {
+    box(g, 0.34, 0.16, 0.34, id === "castle" ? "#8a8794" : "#5a4632", x, 0.08, z);
+    box(g, 0.12, 1.2, 0.12, "#3a3a42", x, 0.72, z);
+    glowBox(g, 0.27, 0.32, 0.27, night ? "#ffd98a" : "#fff3d0", x, 1.48, z);
+    box(g, 0.4, 0.09, 0.4, "#3a3a42", x, 1.69, z);
+    box(g, 0.16, 0.14, 0.16, "#3a3a42", x, 1.8, z);
+  };
+  lampPost(doorX - 1.3, 0.9);
+  lampPost(doorX + 1.3, 3.55);
+  const fenceRun = (cx, cz, len, rotY) => {
+    const fg = new THREE.Group;
+    fg.position.set(cx, 0, cz);
+    fg.rotation.y = rotY;
+    g.add(fg);
+    if (id === "modern") {
+      box(fg, len, 0.62, 0.5, "#4e7d4a", 0, 0.31, 0).castShadow = false;
+      box(fg, len * 0.99, 0.22, 0.42, "#5da85f", 0, 0.72, 0).castShadow = false;
+    } else if (id === "castle") {
+      box(fg, len, 0.7, 0.4, "#9a97a2", 0, 0.35, 0).castShadow = false;
+      const n = Math.max(2, Math.floor(len / 1.4));
+      for (let i = 0;i < n; i++)
+        box(fg, 0.5, 0.28, 0.42, "#8a8794", -len / 2 + (i + 0.5) * (len / n), 0.84, 0).castShadow = false;
+    } else {
+      box(fg, len, 0.13, 0.08, "#c49a68", 0, 0.62, 0).castShadow = false;
+      box(fg, len, 0.13, 0.08, "#c49a68", 0, 0.3, 0).castShadow = false;
+      const n = Math.max(2, Math.round(len / 1.4));
+      for (let i = 0;i <= n; i++)
+        box(fg, 0.14, 0.82, 0.14, "#a97a4b", -len / 2 + i * (len / n), 0.41, 0).castShadow = false;
     }
-    else if (id === "modern") {
-        roundTree(-5.2, 0.6, 1.0, "#6fae6a");
-        pine(5.6, -1.8, 0.9);
-        box(g, 1.1, 0.5, 0.55, "#4e7d4a", 4.4, 0.25, 3.4);
-        box(g, 1.1, 0.5, 0.55, "#4e7d4a", -4.4, 0.25, 3.6);
+  };
+  for (const sx of [-1, 1]) {
+    fenceRun(sx * 7.6, -3.2, 4.4, Math.PI / 2);
+    fenceRun(sx * 7.6, 3.1, 3.6, Math.PI / 2);
+    for (const gz of [-1.05, 1.35]) {
+      box(g, 0.24, 1.12, 0.24, id === "castle" ? "#8a8794" : id === "modern" ? "#3a3a42" : "#8a5f36", sx * 7.6, 0.56, gz);
+      glowBox(g, 0.18, 0.2, 0.18, night ? "#ffd98a" : "#fff3d0", sx * 7.6, 1.28, gz);
     }
-    else {
-        roundTree(-4.9, 0.4, 1.05);
-        pine(5.1, -0.8, 1.0);
-        roundTree(4.8, 3.0, 0.8);
+  }
+  fenceRun(-4.55, -5.4, 6.1, 0);
+  fenceRun(4.55, -5.4, 6.1, 0);
+  for (const sx of [-1, 1]) {
+    box(g, 0.26, 1.25, 0.26, id === "castle" ? "#8a8794" : id === "modern" ? "#3a3a42" : "#8a5f36", sx * 1.62, 0.62, -5.4);
+    glowBox(g, 0.2, 0.22, 0.2, night ? "#ffd98a" : "#fff3d0", sx * 1.62, 1.42, -5.4);
+  }
+  const gatePostCol = id === "castle" ? "#8a8794" : id === "modern" ? "#3a3a42" : "#8a5f36";
+  for (const sx of [-1, 1]) {
+    const px = doorX + sx * 1.08;
+    box(g, 0.24, 1.12, 0.24, gatePostCol, px, 0.56, 4.9);
+    box(g, 0.36, 0.12, 0.36, gatePostCol, px, 1.18, 4.9);
+    glowBox(g, 0.18, 0.2, 0.18, night ? "#ffd98a" : "#fff3d0", px, 1.36, 4.9);
+    const gate = new THREE.Group;
+    gate.position.set(px, 0, 4.9);
+    gate.rotation.y = sx * 0.72;
+    g.add(gate);
+    const gateCol = id === "castle" ? "#3a3a42" : id === "modern" ? "#8a939e" : "#b98a5e";
+    for (let i = 0;i < 3; i++)
+      box(gate, 0.11, 0.78, 0.07, gateCol, -sx * (0.18 + i * 0.32), 0.46, 0);
+    box(gate, 0.95, 0.11, 0.09, gateCol, -sx * 0.5, 0.74, 0);
+    box(gate, 0.95, 0.11, 0.09, gateCol, -sx * 0.5, 0.22, 0);
+  }
+  const fillL = doorX - 1.08 - -2.1;
+  if (fillL > 0.25)
+    fenceRun((-2.1 + doorX - 1.08) / 2, 4.9, fillL, 0);
+  const fillR = 2.1 - (doorX + 1.08);
+  if (fillR > 0.25)
+    fenceRun((2.1 + doorX + 1.08) / 2, 4.9, fillR, 0);
+  const mbX = doorX + 1.78;
+  box(g, 0.13, 0.85, 0.13, "#7a5c3e", mbX, 0.42, 5.5);
+  box(g, 0.52, 0.4, 0.68, id === "castle" ? "#6a3a7a" : id === "modern" ? "#3a3a42" : "#c93a3a", mbX, 1.02, 5.5);
+  box(g, 0.58, 0.1, 0.74, id === "castle" ? "#f2c94c" : "#8a5f36", mbX, 1.27, 5.5);
+  box(g, 0.06, 0.34, 0.06, "#f2c94c", mbX + 0.3, 1.18, 5.72);
+  box(g, 0.2, 0.13, 0.05, "#f2c94c", mbX + 0.4, 1.32, 5.72);
+  if (id === "basic" || id === "cabin" || id === "stone") {
+    const signX = doorX - 1.85;
+    box(g, 0.13, 1.25, 0.13, "#7a5c3e", signX, 0.62, 5.4);
+    const sign1 = box(g, 0.78, 0.2, 0.06, "#c49a68", signX + 0.3, 1.08, 5.4);
+    sign1.rotation.y = -0.35;
+    const sign2 = box(g, 0.68, 0.2, 0.06, "#a97a4b", signX - 0.26, 0.8, 5.4);
+    sign2.rotation.y = 0.45;
+  }
+  const bench = new THREE.Group;
+  bench.position.set(-3.95, 0, 3.85);
+  bench.rotation.y = 0.5;
+  g.add(bench);
+  const cushionCol = id === "castle" ? "#6a3a7a" : id === "modern" ? "#4a9a9a" : "#c95d5d";
+  for (const sx of [-1, 1]) {
+    box(bench, 0.13, 0.45, 0.5, "#6e4a2c", sx * 0.68, 0.22, 0);
+    box(bench, 0.13, 0.72, 0.13, "#6e4a2c", sx * 0.68, 0.62, -0.24);
+    box(bench, 0.15, 0.09, 0.56, "#8a5f36", sx * 0.68, 0.68, 0);
+  }
+  for (let i = 0;i < 3; i++)
+    box(bench, 1.5, 0.09, 0.15, "#a97a4b", 0, 0.47, -0.18 + i * 0.18);
+  box(bench, 1.34, 0.1, 0.44, cushionCol, 0, 0.55, 0.02);
+  const benchBack = box(bench, 1.5, 0.34, 0.09, "#a97a4b", 0, 0.86, -0.27);
+  benchBack.rotation.x = -0.14;
+  box(bench, 0.42, 0.34, 0.13, "#f2c94c", -0.42, 0.74, -0.16);
+  const gardenBed = (x, z) => {
+    box(g, 1.95, 0.2, 0.78, "#6e4a2c", x, 0.1, z).castShadow = false;
+    box(g, 1.8, 0.12, 0.64, "#54381f", x, 0.24, z).castShadow = false;
+    const cropCols = ["#e2728a", "#f28c4b", "#c93a3a", "#f2c94c"];
+    for (let r = 0;r < 2; r++)
+      for (let i = 0;i < 5; i++) {
+        const cxp = x - 0.72 + i * 0.36;
+        const czp = z - 0.17 + r * 0.34;
+        box(g, 0.2, 0.22, 0.2, r ? "#5da85f" : "#4e8a54", cxp, 0.4, czp);
+        box(g, 0.11, 0.11, 0.11, cropCols[(i + r * 2) % cropCols.length] ?? "#e2728a", cxp, 0.55, czp);
+      }
+  };
+  if (id === "cabin") {
+    gardenBed(-4.9, 4.35);
+    gardenBed(4.95, 4.35);
+  } else if (id === "stone") {
+    gardenBed(4.95, 4.35);
+  }
+  if (id === "basic") {
+    roundTree(-6.8, 4.15, 0.8);
+    bush(-6.2, -4.6);
+    flowers(-5.8, 4.5);
+    rock(6.05, 4.6, 0.9);
+  } else {
+    pine(-6.9, -3.6, 1.15);
+    roundTree(6.9, -3.4, 0.95);
+    pine(6.8, 4, 0.8);
+    roundTree(-6.8, 4.15, 0.8);
+    pine(-7, -0.9, 0.9);
+    roundTree(7, 0.9, 0.85);
+    bush(-6.2, -4.6);
+    bush(6.3, -4.5, 1.1);
+    bush(-6.5, 2.2, 0.9);
+    bush(6.45, -1.9, 0.9);
+    flowers(-6.1, -2.6);
+    flowers(6.45, 4.15);
+    flowers(5.9, -4.35);
+    flowers(-5.8, 4.5);
+    rock(-5.9, 4.55, 0.9);
+    rock(6.05, 4.6, 1.05);
+    rock(-6.65, -4.75, 1.1);
+    rock(6.7, 2.5, 0.8);
+  }
+  const hill = (x, z, w, d, hgt) => {
+    const cols = night ? ["#2e4a3a", "#35543f", "#3d6046"] : id === "cabin" ? ["#3f6b3c", "#4e7d4a", "#578a50"] : ["#6fae6a", "#7fb873", "#8fc47e"];
+    for (let i = 0;i < 3; i++) {
+      const k = 1 - i * 0.26;
+      const m = box(g, w * k, hgt / 3, d * k, cols[i] ?? "#6fae6a", x, hgt / 3 * (i + 0.5) - 0.1, z);
+      m.castShadow = false;
+      m.receiveShadow = false;
     }
-    bush(-3.4, 4.35);
-    bush(3.5, 4.3, 1.1);
-    if (id === "castle") {
-        bush(-5.35, 0.1, 0.95);
-        bush(5.35, 0.1, 0.95);
-        flowers(doorX - 2.15, 0.45);
-        flowers(doorX + 2.15, 0.45);
+    if (hgt > 3) {
+      const cap = box(g, w * 0.3, 0.34, d * 0.3, night ? "#c9d4ea" : "#ffffff", x, hgt - 0.05, z);
+      cap.castShadow = false;
+      cap.receiveShadow = false;
     }
-    else {
-        bush(-4.5, -1.2, 0.9);
-        bush(4.6, -1.3, 0.9);
-        flowers(doorX - 1.55, -0.55);
-        flowers(doorX + 1.55, -0.55);
+  };
+  if (id === "basic" || id === "cabin") {
+    const k = id === "basic" ? 0.62 : 1;
+    hill(-12.5, -15.8, 8.5, 3.6, 3.4 * k);
+    hill(12.5, -15.8, 8.5, 3.6, 3 * k);
+    hill(-15.5, 15.5, 6.5, 5.5, 2.4 * k);
+    hill(15.5, 15.5, 6.5, 5.5, 2.7 * k);
+    hill(-17.5, -14.5, 5.5, 5.5, 2.2 * k);
+    hill(17.5, -14.5, 5.5, 5.5, 2.5 * k);
+  }
+  const accentX = -4;
+  const accentZ = 1.55;
+  if (id === "basic") {
+    for (let r = 0;r < 3; r++)
+      for (let i = 0;i < 4; i++)
+        box(g, 0.34, 0.05, 0.34, (i + r) % 2 ? "#ffffff" : "#c95d5d", accentX - 0.51 + i * 0.34, 0.03, accentZ - 0.34 + r * 0.34).castShadow = false;
+    box(g, 0.5, 0.36, 0.38, "#b98a5e", accentX - 0.42, 0.24, accentZ - 0.18);
+    box(g, 0.54, 0.09, 0.42, "#8a5f36", accentX - 0.42, 0.46, accentZ - 0.18);
+    box(g, 0.24, 0.07, 0.24, "#ffffff", accentX + 0.3, 0.09, accentZ + 0.15);
+    box(g, 0.15, 0.12, 0.15, "#f2c94c", accentX + 0.3, 0.18, accentZ + 0.15);
+    box(g, 0.13, 0.13, 0.13, "#c93a3a", accentX + 0.02, 0.12, accentZ - 0.3);
+    const umb = new THREE.Group;
+    umb.position.set(accentX + 0.62, 0, accentZ - 0.42);
+    umb.rotation.z = 0.13;
+    g.add(umb);
+    box(umb, 0.07, 1.7, 0.07, "#8a5f36", 0, 0.85, 0);
+    box(umb, 1.7, 0.14, 1.7, "#e2728a", 0, 1.72, 0);
+    box(umb, 1.25, 0.14, 1.25, "#ffffff", 0, 1.86, 0);
+    box(umb, 0.75, 0.14, 0.75, "#e2728a", 0, 2, 0);
+    glowBox(umb, 0.14, 0.14, 0.14, "#f2c94c", 0, 2.14, 0);
+  } else if (id === "cabin") {
+    for (let i = 0;i < 8; i++) {
+      const a = i / 8 * Math.PI * 2;
+      box(g, 0.3, 0.26, 0.3, i % 2 ? "#9a97a2" : "#8a8794", accentX + Math.cos(a) * 0.52, 0.13, accentZ + Math.sin(a) * 0.52);
     }
-    flowers(-3.1, 3.4);
-    flowers(3.2, 3.2);
-    // 雲（慢慢飄）＋太陽／月亮星星
-    const clouds = [];
-    for (const [cx, cy, cz, cs] of [[-4.5, 6.4, -3, 1], [3.8, 7.1, -4.5, 1.25], [0.5, 7.8, -6, 0.9]]) {
-        const cl = new THREE.Group();
-        cl.position.set(cx, cy, cz);
-        cl.scale.setScalar(cs);
-        g.add(cl);
-        const cc = night ? "#3a4468" : "#ffffff";
-        const m1 = box(cl, 1.9, 0.5, 0.9, cc, 0, 0, 0);
-        m1.castShadow = false;
-        const m2 = box(cl, 1.2, 0.55, 0.8, cc, 0.35, 0.4, 0);
-        m2.castShadow = false;
-        const m3 = box(cl, 0.9, 0.45, 0.7, cc, -0.65, 0.3, 0.1);
-        m3.castShadow = false;
-        clouds.push(cl);
+    for (let i = 0;i < 3; i++) {
+      const log = box(g, 0.16, 0.16, 0.85, "#7a5c3e", accentX, 0.16, accentZ);
+      log.rotation.y = i * 1.05;
+    }
+    const flame = pxDyn(glowBox(g, 0.42, 0.62, 0.42, "#f28c4b", accentX, 0.52, accentZ));
+    const flameCore = pxDyn(glowBox(g, 0.24, 0.44, 0.24, "#ffd94d", accentX, 0.54, accentZ));
+    if (night) {
+      const pt = new THREE.PointLight(16751181, 5, 5, 1.8);
+      pt.position.set(accentX, 0.9, accentZ);
+      g.add(pt);
+      tickers.push((t) => {
+        pt.intensity = 4.5 + Math.sin(t * 11) * 0.9;
+      });
     }
     tickers.push((t) => {
-        clouds.forEach((cl, i) => {
-            cl.position.x = ((cl.position.x + 0.0016 * (i + 1) + 9) % 18) - 9;
-            cl.position.y += Math.sin(t * 0.5 + i * 2) * 0.0006;
-        });
+      const f = 1 + Math.sin(t * 12.5) * 0.15;
+      flame.scale.set(0.42 * f, 0.62 * (2 - f), 0.42 * f);
+      flameCore.scale.set(0.24 * f, 0.44 * (2 - f), 0.24 * f);
     });
-    if (night) {
-        glowBox(g, 0.85, 0.85, 0.2, "#f7ead2", 5.6, 6.6, -6.5);
-        glowBox(g, 0.7, 0.7, 0.22, "#232c4e", 5.95, 6.85, -6.5);
-        for (let i = 0; i < 26; i++) {
-            const sx = -7.5 + ((i * 137) % 150) / 10;
-            const sy = 4.6 + ((i * 89) % 36) / 10;
-            glowBox(g, 0.11, 0.11, 0.08, "#ffffff", sx, sy, -7);
-        }
+    for (const [sx, sz] of [[-0.95, 0.35], [0.95, 0.3], [0.1, 1]]) {
+      box(g, 0.46, 0.42, 0.46, "#8a5f36", accentX + sx, 0.21, accentZ + sz);
+      box(g, 0.5, 0.08, 0.5, "#e8d5b5", accentX + sx, 0.46, accentZ + sz);
     }
-    else {
-        glowBox(g, 0.95, 0.95, 0.2, "#ffd94d", 5.7, 6.7, -6.5);
-        glowBox(g, 0.7, 0.7, 0.22, "#ffe98a", 5.7, 6.7, -6.45);
+  } else if (id === "stone") {
+    box(g, 1.05, 0.62, 0.22, "#9c988f", accentX, 0.31, accentZ + 0.44);
+    box(g, 1.05, 0.62, 0.22, "#a8a49c", accentX, 0.31, accentZ - 0.44);
+    box(g, 0.22, 0.62, 0.68, "#948f86", accentX - 0.44, 0.31, accentZ);
+    box(g, 0.22, 0.62, 0.68, "#9c988f", accentX + 0.44, 0.31, accentZ);
+    box(g, 0.72, 0.08, 0.72, "#3a5a7d", accentX, 0.5, accentZ).castShadow = false;
+    box(g, 1.18, 0.12, 1.18, "#8f8b84", accentX, 0.68, accentZ);
+    for (const sx of [-1, 1])
+      box(g, 0.14, 1.35, 0.14, "#5a4632", accentX + sx * 0.52, 1.05, accentZ);
+    const roofL = box(g, 0.85, 0.1, 1.15, "#5a6a7d", accentX - 0.34, 1.92, accentZ);
+    roofL.rotation.z = 0.5;
+    const roofR = box(g, 0.85, 0.1, 1.15, "#4c5c6e", accentX + 0.34, 1.92, accentZ);
+    roofR.rotation.z = -0.5;
+    const bar = box(g, 1.1, 0.11, 0.11, "#7a5c3e", accentX, 1.52, accentZ);
+    bar.rotation.y = 0;
+    box(g, 0.05, 0.55, 0.05, "#d8cbb2", accentX, 1.22, accentZ);
+    box(g, 0.34, 0.3, 0.34, "#8a5f36", accentX, 0.82, accentZ);
+    box(g, 0.38, 0.07, 0.38, "#6e4a2c", accentX, 0.99, accentZ);
+    rock(accentX + 0.95, accentZ + 0.55, 0.75);
+    for (const [mx, mz] of [[-0.85, 0.6], [-0.68, 0.78], [0.8, -0.55]]) {
+      box(g, 0.1, 0.2, 0.1, "#f3e3c8", accentX + mx, 0.1, accentZ + mz);
+      box(g, 0.26, 0.14, 0.26, "#c93a3a", accentX + mx, 0.26, accentZ + mz);
+      box(g, 0.08, 0.05, 0.08, "#ffffff", accentX + mx + 0.05, 0.34, accentZ + mz);
     }
-    // ── 牆面材質 ──
-    const wallTexFor = (kind) => pixelTex(128, (c, s) => {
-        if (kind === "log") {
-            const tones = ["#b58554", "#a97a4b", "#c08f5c", "#a17345"];
-            const bh = s / 6;
-            for (let r = 0; r < 6; r++) {
-                c.fillStyle = tones[r % tones.length];
-                c.fillRect(0, r * bh, s, bh);
-                c.fillStyle = "rgba(110,74,44,0.85)";
-                c.fillRect(0, r * bh + bh - 4, s, 4);
-                c.fillStyle = "rgba(255,230,190,0.35)";
-                c.fillRect(0, r * bh + 2, s, 3);
-                for (let i = 0; i < 26; i++) {
-                    c.fillStyle = "rgba(120,82,48,0.4)";
-                    c.fillRect(Math.floor(Math.random() * 32) * 4, r * bh + Math.floor(Math.random() * 4) * 4, 8, 4);
-                }
-            }
+  } else if (id === "castle") {
+    box(g, 1.65, 0.34, 1.65, "#8a8794", accentX, 0.17, accentZ);
+    box(g, 1.82, 0.16, 1.82, "#a8a4b6", accentX, 0.42, accentZ);
+    box(g, 1.45, 0.1, 1.45, "#7fc8e8", accentX, 0.52, accentZ).castShadow = false;
+    box(g, 0.3, 0.85, 0.3, "#9a97a2", accentX, 0.85, accentZ);
+    box(g, 0.85, 0.16, 0.85, "#a8a4b6", accentX, 1.32, accentZ);
+    box(g, 0.68, 0.08, 0.68, "#7fc8e8", accentX, 1.44, accentZ).castShadow = false;
+    glowBox(g, 0.18, 0.3, 0.18, "#f2c94c", accentX, 1.66, accentZ);
+    const drops = [];
+    for (let i = 0;i < 8; i++) {
+      const d = pxDyn(glowBox(g, 0.09, 0.16, 0.09, "#a8dcf2", accentX, 1.2, accentZ));
+      drops.push(d);
+    }
+    tickers.push((t) => {
+      drops.forEach((d, i) => {
+        const a = i / drops.length * Math.PI * 2;
+        const k = (t * 0.9 + i / drops.length) % 1;
+        d.position.set(accentX + Math.cos(a) * (0.18 + k * 0.42), 1.48 - k * k * 0.92, accentZ + Math.sin(a) * (0.18 + k * 0.42));
+      });
+    });
+    const stX = 5.6;
+    const stZ = 3.35;
+    box(g, 0.9, 0.5, 0.9, "#8a8794", stX, 0.25, stZ);
+    box(g, 1.02, 0.14, 1.02, "#a8a4b6", stX, 0.57, stZ);
+    box(g, 0.2, 0.55, 0.24, "#8a939e", stX - 0.16, 0.92, stZ);
+    box(g, 0.2, 0.55, 0.24, "#8a939e", stX + 0.16, 0.92, stZ);
+    box(g, 0.58, 0.68, 0.38, "#aeb8c2", stX, 1.52, stZ);
+    box(g, 0.62, 0.16, 0.42, "#f2c94c", stX, 1.24, stZ);
+    box(g, 0.18, 0.58, 0.2, "#9aa4ae", stX - 0.4, 1.5, stZ);
+    box(g, 0.18, 0.58, 0.2, "#9aa4ae", stX + 0.4, 1.5, stZ);
+    box(g, 0.44, 0.46, 0.44, "#c3ccd6", stX, 2.08, stZ);
+    box(g, 0.34, 0.1, 0.06, "#3a3a42", stX, 2.1, stZ + 0.23);
+    box(g, 0.14, 0.3, 0.5, "#a02c3a", stX, 2.44, stZ - 0.04);
+    box(g, 0.52, 0.68, 0.09, "#6a3a7a", stX - 0.42, 1.42, stZ + 0.28);
+    box(g, 0.34, 0.48, 0.1, "#f2c94c", stX - 0.42, 1.46, stZ + 0.29);
+    box(g, 0.09, 0.95, 0.09, "#d8dee6", stX + 0.46, 1.25, stZ + 0.24);
+    box(g, 0.3, 0.08, 0.08, "#f2c94c", stX + 0.46, 1.66, stZ + 0.24);
+  } else {
+    const car = new THREE.Group;
+    car.position.set(4.55, 0.06, 1.65);
+    g.add(car);
+    box(car, 1.45, 0.42, 2.6, "#d95f5f", 0, 0.45, 0);
+    box(car, 1.32, 0.16, 0.7, "#c94f4f", 0, 0.72, 0.95);
+    box(car, 1.28, 0.52, 1.35, "#2b3542", 0, 0.92, -0.18);
+    box(car, 1.34, 0.1, 1.42, "#d95f5f", 0, 1.22, -0.18);
+    box(car, 1.5, 0.18, 0.16, "#3a3a42", 0, 0.3, 1.34);
+    box(car, 1.5, 0.18, 0.16, "#3a3a42", 0, 0.3, -1.34);
+    glowBox(car, 0.3, 0.16, 0.07, "#fff3d0", -0.46, 0.55, 1.31);
+    glowBox(car, 0.3, 0.16, 0.07, "#fff3d0", 0.46, 0.55, 1.31);
+    glowBox(car, 0.3, 0.13, 0.07, "#c93a3a", -0.46, 0.56, -1.31);
+    glowBox(car, 0.3, 0.13, 0.07, "#c93a3a", 0.46, 0.56, -1.31);
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1]) {
+        box(car, 0.24, 0.5, 0.5, "#26262e", sx * 0.68, 0.25, sz * 0.88);
+        box(car, 0.26, 0.22, 0.22, "#c3ccd6", sx * 0.68, 0.25, sz * 0.88);
+      }
+    for (const sx of [-1, 1])
+      box(car, 0.2, 0.12, 0.08, "#d95f5f", sx * 0.78, 0.98, 0.42);
+  }
+  if (id === "basic" || id === "cabin") {
+    const swing = new THREE.Group;
+    swing.position.set(-5.95, 0, 2.35);
+    swing.rotation.y = 0.35;
+    g.add(swing);
+    const frameCol = "#8a5f36";
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        const leg = box(swing, 0.11, 1.9, 0.11, frameCol, sx * 0.88, 0.88, sz * 0.3);
+        leg.rotation.x = sz * 0.34;
+      }
+      box(swing, 0.08, 0.08, 0.9, frameCol, sx * 0.88, 0.42, 0);
+    }
+    box(swing, 1.95, 0.12, 0.12, frameCol, 0, 1.78, 0);
+    const seatPivot = pxDyn(new THREE.Group);
+    seatPivot.position.set(0, 1.72, 0);
+    swing.add(seatPivot);
+    for (const sx of [-1, 1])
+      box(seatPivot, 0.05, 1.05, 0.05, "#d8cbb2", sx * 0.32, -0.52, 0);
+    box(seatPivot, 0.85, 0.09, 0.42, "#c95d5d", 0, -1.08, 0);
+    tickers.push((t) => {
+      seatPivot.rotation.x = Math.sin(t * 1.55) * 0.3;
+    });
+  }
+  if (!night) {
+    const birds = [];
+    for (let i = 0;i < 3; i++) {
+      const grp = pxDyn(new THREE.Group);
+      g.add(grp);
+      box(grp, 0.34, 0.15, 0.16, i === 1 ? "#8ab6d9" : "#ffffff", 0, 0, 0).castShadow = false;
+      box(grp, 0.16, 0.15, 0.15, i === 1 ? "#8ab6d9" : "#ffffff", 0.24, 0.05, 0).castShadow = false;
+      box(grp, 0.13, 0.06, 0.07, "#f28c4b", 0.38, 0.03, 0).castShadow = false;
+      const wl = new THREE.Group;
+      const wr = new THREE.Group;
+      grp.add(wl);
+      grp.add(wr);
+      box(wl, 0.24, 0.04, 0.44, i === 1 ? "#6a9ac4" : "#e8e2d4", -0.02, 0.06, 0.3).castShadow = false;
+      box(wr, 0.24, 0.04, 0.44, i === 1 ? "#6a9ac4" : "#e8e2d4", -0.02, 0.06, -0.3).castShadow = false;
+      birds.push({ grp, wl, wr, off: i * 9.1, y: 6.4 + i * 0.55, z: -6 + i * 4.5, sp: 0.55 + i * 0.09 });
+    }
+    const flies = [];
+    const flyCols = ["#e2728a", "#9b7ec9", "#f2c94c", "#6ab6d9"];
+    const flySpots = [[-3.1, 3.4], [3.2, 3.2], [-4.9, 4.1], [4.95, 4.1], [-5.9, 10.6], [5.9, 10.6]];
+    flySpots.forEach(([bx, bz], i) => {
+      const grp = pxDyn(new THREE.Group);
+      g.add(grp);
+      box(grp, 0.05, 0.05, 0.18, "#3a2e26", 0, 0, 0).castShadow = false;
+      const wl = new THREE.Group;
+      const wr = new THREE.Group;
+      grp.add(wl);
+      grp.add(wr);
+      box(wl, 0.18, 0.03, 0.14, flyCols[i] ?? "#e2728a", -0.11, 0.02, 0).castShadow = false;
+      box(wr, 0.18, 0.03, 0.14, flyCols[i] ?? "#e2728a", 0.11, 0.02, 0).castShadow = false;
+      flies.push({ grp, wl, wr, bx, bz, ph: i * 1.7 });
+    });
+    tickers.push((t) => {
+      for (const b of birds) {
+        b.grp.position.set((t * b.sp + b.off) % 34 - 17, b.y + Math.sin(t * 1.3 + b.off) * 0.22, b.z + Math.sin(t * 0.4 + b.off) * 0.7);
+        const flap = Math.sin(t * 9 + b.off * 3) * 0.65;
+        b.wl.rotation.x = flap;
+        b.wr.rotation.x = -flap;
+      }
+      for (const f of flies) {
+        f.grp.position.set(f.bx + Math.cos(t * 0.7 + f.ph) * 0.55, 0.85 + Math.sin(t * 1.9 + f.ph) * 0.18, f.bz + Math.sin(t * 0.9 + f.ph) * 0.45);
+        f.grp.rotation.y = -t * 0.7 - f.ph;
+        const flap = 0.35 + Math.sin(t * 16 + f.ph * 4) * 0.75;
+        f.wl.rotation.z = flap;
+        f.wr.rotation.z = -flap;
+      }
+    });
+  } else {
+    const bugs = [];
+    const bugN = id === "cabin" ? 28 : id === "basic" ? 10 : 16;
+    for (let i = 0;i < bugN; i++) {
+      const bx = (id === "cabin" ? -11 : -6) + i * 173 % (id === "cabin" ? 220 : 120) / 10;
+      const bz = -3.5 + i * 97 % 80 / 10;
+      const m = pxDyn(glowBox(g, 0.08, 0.08, 0.08, "#ffe98a", bx, 0.8, bz));
+      bugs.push({ m, bx, by: 0.65 + i % 4 * 0.28, bz, ph: i * 1.31 });
+    }
+    tickers.push((t) => {
+      for (const b of bugs) {
+        b.m.position.set(b.bx + Math.sin(t * 0.6 + b.ph) * 0.5, b.by + Math.sin(t * 1.4 + b.ph * 2) * 0.22, b.bz + Math.cos(t * 0.5 + b.ph) * 0.45);
+        const s = 0.06 + (0.5 + 0.5 * Math.sin(t * 2.6 + b.ph * 3)) * 0.05;
+        b.m.scale.set(s, s, s);
+      }
+    });
+  }
+  const clouds = [];
+  for (const [cx, cy, cz, cs] of [[-5, 7.8, -4, 0.9], [4, 8.4, -5, 1.05], [0, 9, -7, 0.85], [-9, 8.6, -6, 0.95], [9, 8, -5, 0.85], [-10, 8.8, 8, 0.9], [10, 9, 9, 0.85], [0, 9.4, 13, 1], [-14, 8.4, 1, 0.85], [14, 8.6, 0, 0.9]]) {
+    const cl = pxDyn(new THREE.Group);
+    cl.position.set(cx, cy, cz);
+    cl.scale.setScalar(cs);
+    g.add(cl);
+    const cc = night ? "#3a4468" : "#ffffff";
+    const m1 = box(cl, 1.9, 0.5, 0.9, cc, 0, 0, 0);
+    m1.castShadow = false;
+    const m2 = box(cl, 1.2, 0.55, 0.8, cc, 0.35, 0.4, 0);
+    m2.castShadow = false;
+    const m3 = box(cl, 0.9, 0.45, 0.7, cc, -0.65, 0.3, 0.1);
+    m3.castShadow = false;
+    pxMergeHouseStatic(cl);
+    clouds.push(cl);
+  }
+  tickers.push((t) => {
+    clouds.forEach((cl, i) => {
+      cl.position.x = (cl.position.x + 0.0016 * (i + 1) + 16) % 32 - 16;
+      cl.position.y += Math.sin(t * 0.5 + i * 2) * 0.0006;
+    });
+  });
+  if (night) {
+    glowBox(g, 0.85, 0.85, 0.2, "#f7ead2", 5.6, 6.6, -6.5);
+    glowBox(g, 0.7, 0.7, 0.22, "#232c4e", 5.95, 6.85, -6.5);
+    for (let i = 0;i < 42; i++) {
+      const a = i * 2.39996;
+      const sy = 5 + i * 89 % 40 / 10;
+      glowBox(g, 0.13, 0.13, 0.13, "#ffffff", Math.cos(a) * 21, sy, Math.sin(a) * 21);
+    }
+  } else {
+    glowBox(g, 0.95, 0.95, 0.2, "#ffd94d", 5.7, 6.7, -6.5);
+    glowBox(g, 0.7, 0.7, 0.22, "#ffe98a", 5.7, 6.7, -6.45);
+  }
+  const wallTexFor = (kind) => pixelTex(128, (c, s) => {
+    if (kind === "log") {
+      const tones = ["#b58554", "#a97a4b", "#c08f5c", "#a17345"];
+      const bh = s / 6;
+      for (let r = 0;r < 6; r++) {
+        c.fillStyle = tones[r % tones.length];
+        c.fillRect(0, r * bh, s, bh);
+        c.fillStyle = "rgba(110,74,44,0.85)";
+        c.fillRect(0, r * bh + bh - 4, s, 4);
+        c.fillStyle = "rgba(255,230,190,0.35)";
+        c.fillRect(0, r * bh + 2, s, 3);
+        for (let i = 0;i < 26; i++) {
+          c.fillStyle = "rgba(120,82,48,0.4)";
+          c.fillRect(Math.floor(Math.random() * 32) * 4, r * bh + Math.floor(Math.random() * 4) * 4, 8, 4);
         }
-        else if (kind === "stone") {
-            c.fillStyle = "#8f8b84";
-            c.fillRect(0, 0, s, s);
-            const tones = ["#a8a49c", "#9c988f", "#b2aea4", "#a29e94", "#948f86"];
-            const bh = s / 5;
-            for (let r = 0; r < 5; r++) {
-                let x = r % 2 ? -18 : 0;
-                while (x < s) {
-                    const w = 30 + ((r * 37 + x * 13) % 22);
-                    c.fillStyle = tones[Math.abs(r * 3 + x) % tones.length];
-                    c.fillRect(x + 3, r * bh + 3, w - 6, bh - 6);
-                    c.fillStyle = "rgba(255,255,255,0.22)";
-                    c.fillRect(x + 3, r * bh + 3, w - 6, 4);
-                    x += w;
-                }
-            }
+      }
+    } else if (kind === "stone") {
+      c.fillStyle = "#8f8b84";
+      c.fillRect(0, 0, s, s);
+      const tones = ["#a8a49c", "#9c988f", "#b2aea4", "#a29e94", "#948f86"];
+      const bh = s / 5;
+      for (let r = 0;r < 5; r++) {
+        let x = r % 2 ? -18 : 0;
+        while (x < s) {
+          const w = 30 + (r * 37 + x * 13) % 22;
+          c.fillStyle = tones[Math.abs(r * 3 + x) % tones.length];
+          c.fillRect(x + 3, r * bh + 3, w - 6, bh - 6);
+          c.fillStyle = "rgba(255,255,255,0.22)";
+          c.fillRect(x + 3, r * bh + 3, w - 6, 4);
+          x += w;
         }
-        else if (kind === "castle") {
-            // 大塊石磚＋深灰漿縫＋上下高光陰影，牆面看起來厚實有重量
-            c.fillStyle = "#7e7a8c";
-            c.fillRect(0, 0, s, s);
-            const tones = ["#b8b4c4", "#a8a4b8", "#c2becd", "#9d99ad", "#b0abc0"];
-            const bh = s / 5;
-            for (let r = 0; r < 5; r++) {
-                let x = r % 2 ? -26 : 0;
-                while (x < s) {
-                    const w = 52;
-                    c.fillStyle = tones[Math.abs(r * 2 + x / 13) % tones.length];
-                    c.fillRect(x + 3, r * bh + 3, w - 6, bh - 6);
-                    c.fillStyle = "rgba(255,255,255,0.35)";
-                    c.fillRect(x + 3, r * bh + 3, w - 6, 4);
-                    c.fillStyle = "rgba(70,64,92,0.45)";
-                    c.fillRect(x + 3, r * bh + bh - 8, w - 6, 5);
-                    c.fillStyle = "rgba(90,84,112,0.35)";
-                    c.fillRect(x + 10 + ((r * 17) % 24), r * bh + 10, 10, 5);
-                    x += w;
-                }
-            }
+      }
+    } else if (kind === "castle") {
+      c.fillStyle = "#7e7a8c";
+      c.fillRect(0, 0, s, s);
+      const tones = ["#b8b4c4", "#a8a4b8", "#c2becd", "#9d99ad", "#b0abc0"];
+      const bh = s / 5;
+      for (let r = 0;r < 5; r++) {
+        let x = r % 2 ? -26 : 0;
+        while (x < s) {
+          const w = 52;
+          c.fillStyle = tones[Math.abs(r * 2 + x / 13) % tones.length];
+          c.fillRect(x + 3, r * bh + 3, w - 6, bh - 6);
+          c.fillStyle = "rgba(255,255,255,0.35)";
+          c.fillRect(x + 3, r * bh + 3, w - 6, 4);
+          c.fillStyle = "rgba(70,64,92,0.45)";
+          c.fillRect(x + 3, r * bh + bh - 8, w - 6, 5);
+          c.fillStyle = "rgba(90,84,112,0.35)";
+          c.fillRect(x + 10 + r * 17 % 24, r * bh + 10, 10, 5);
+          x += w;
         }
-        else if (kind === "modern") {
-            c.fillStyle = "#f4f4f2";
-            c.fillRect(0, 0, s, s);
-            c.fillStyle = "rgba(180,188,196,0.55)";
-            for (let x = 0; x <= s; x += 42)
-                c.fillRect(x, 0, 3, s);
-            c.fillRect(0, s / 2, s, 3);
-        }
-        else {
-            c.fillStyle = "#f3e3c8";
-            c.fillRect(0, 0, s, s);
-            for (let i = 0; i < 200; i++) {
-                c.fillStyle = Math.random() > 0.5 ? "rgba(214,188,148,0.5)" : "rgba(255,255,255,0.4)";
-                c.fillRect(Math.floor(Math.random() * 32) * 4, Math.floor(Math.random() * 32) * 4, 4, 4);
-            }
-            c.fillStyle = "rgba(176,138,92,0.5)";
-            for (let y = 0; y < s; y += 32)
-                c.fillRect(0, y, s, 3);
-        }
-    }, 3, 2);
-    // 正面牆（留門洞）＋側牆＋門後暖光
-    const facade = (width, height, tex, trimCol) => {
-        const leftW = doorX - doorW / 2 + width / 2;
-        const rightW = width / 2 - (doorX + doorW / 2);
-        if (leftW > 0.05)
-            texBox(g, leftW, height, 0.3, tex, -width / 2 + leftW / 2, height / 2, FACADE_Z);
-        if (rightW > 0.05)
-            texBox(g, rightW, height, 0.3, tex, width / 2 - rightW / 2, height / 2, FACADE_Z);
-        const topH = height - doorH;
-        if (topH > 0.05)
-            texBox(g, doorW, topH, 0.3, tex, doorX, doorH + topH / 2, FACADE_Z);
-        // 側牆
-        const depth = FACADE_Z - BODY_BACK;
-        texBox(g, 0.3, height, depth, tex, -width / 2 + 0.15, height / 2, FACADE_Z - depth / 2);
-        texBox(g, 0.3, height, depth, tex, width / 2 - 0.15, height / 2, FACADE_Z - depth / 2);
-        // 地基＋門框＋門檻
-        box(g, width + 0.25, 0.32, depth + 0.4, id === "modern" ? "#cfd6de" : "#9a8a76", 0, 0.16, FACADE_Z - depth / 2 + 0.1);
-        box(g, 0.16, doorH + 0.1, 0.36, trimCol, doorX - doorW / 2 - 0.06, doorH / 2, FACADE_Z + 0.03);
-        box(g, 0.16, doorH + 0.1, 0.36, trimCol, doorX + doorW / 2 + 0.06, doorH / 2, FACADE_Z + 0.03);
-        box(g, doorW + 0.42, 0.18, 0.38, trimCol, doorX, doorH + 0.09, FACADE_Z + 0.03);
-        box(g, doorW + 0.5, 0.14, 0.7, id === "modern" ? "#e8ecf0" : "#c9b896", doorX, 0.07, FACADE_Z + 0.42);
-        // 門洞後面：深色＋暖光，開門看得到屋裡的光
-        box(g, doorW + 0.3, doorH + 0.2, 0.15, "#2e2118", doorX, doorH / 2, FACADE_Z - 0.85);
-        const glowTex = pixelTex(64, (c, s) => {
-            const grad = ["#ffdf9e", "#ffd98a", "#f7c873", "#e8a85c"];
-            grad.forEach((col, i) => {
-                c.fillStyle = col;
-                c.fillRect(0, (s / 4) * i, s, s / 4);
-            });
-        });
-        const glow = new THREE.Mesh(new THREE.PlaneGeometry(doorW, doorH), new THREE.MeshBasicMaterial({ map: glowTex }));
-        glow.position.set(doorX, doorH / 2, FACADE_Z - 0.76);
-        g.add(glow);
-    };
-    // 門（hinge 在門軸，開門繞 y 軸轉）
-    const makeDoor = (panelCol, trimCol, opts = {}) => {
-        if (id === "castle") {
-            for (const sx of [-1, 1]) {
-                const pivot = new THREE.Group();
-                pivot.position.set(doorX + sx * (doorW / 2), 0, FACADE_Z + 0.1);
-                g.add(pivot);
-                const panel = box(pivot, doorW / 2, doorH, 0.13, panelCol, -sx * doorW / 4, doorH / 2, 0);
-                panel.userData.who = "door";
-                for (let r = 0; r < 4; r++)
-                    box(pivot, doorW / 2 - 0.14, 0.09, 0.05, trimCol, -sx * doorW / 4, 0.45 + r * 0.58, 0.09);
-                for (let r = 0; r < 4; r++)
-                    for (let cc = 0; cc < 2; cc++)
-                        box(pivot, 0.09, 0.09, 0.05, "#f2c94c", -sx * (0.18 + cc * 0.34), 0.45 + r * 0.58, 0.12);
-                const ring = box(pivot, 0.16, 0.16, 0.06, "#f2c94c", -sx * 0.16, 1.25, 0.12);
-                ring.userData.who = "door";
-                doors.push({ pivot, openAngle: sx * 1.85 });
-            }
-            return;
-        }
-        const pivot = new THREE.Group();
-        pivot.position.set(doorX - doorW / 2, 0, FACADE_Z + 0.1);
+      }
+    } else if (kind === "modern") {
+      c.fillStyle = "#f4f4f2";
+      c.fillRect(0, 0, s, s);
+      c.fillStyle = "rgba(180,188,196,0.55)";
+      for (let x = 0;x <= s; x += 42)
+        c.fillRect(x, 0, 3, s);
+      c.fillRect(0, s / 2, s, 3);
+    } else {
+      c.fillStyle = "#f3e3c8";
+      c.fillRect(0, 0, s, s);
+      for (let i = 0;i < 200; i++) {
+        c.fillStyle = Math.random() > 0.5 ? "rgba(214,188,148,0.5)" : "rgba(255,255,255,0.4)";
+        c.fillRect(Math.floor(Math.random() * 32) * 4, Math.floor(Math.random() * 32) * 4, 4, 4);
+      }
+      c.fillStyle = "rgba(176,138,92,0.5)";
+      for (let y = 0;y < s; y += 32)
+        c.fillRect(0, y, s, 3);
+    }
+  }, 3, 2);
+  const facade = (width, height, tex, trimCol) => {
+    const leftW = doorX - doorW / 2 + width / 2;
+    const rightW = width / 2 - (doorX + doorW / 2);
+    if (leftW > 0.05)
+      texBox(g, leftW, height, 0.3, tex, -width / 2 + leftW / 2, height / 2, FACADE_Z);
+    if (rightW > 0.05)
+      texBox(g, rightW, height, 0.3, tex, width / 2 - rightW / 2, height / 2, FACADE_Z);
+    const topH = height - doorH;
+    if (topH > 0.05)
+      texBox(g, doorW, topH, 0.3, tex, doorX, doorH + topH / 2, FACADE_Z);
+    const depth = FACADE_Z - BODY_BACK;
+    texBox(g, 0.3, height, depth, tex, -width / 2 + 0.15, height / 2, FACADE_Z - depth / 2);
+    texBox(g, 0.3, height, depth, tex, width / 2 - 0.15, height / 2, FACADE_Z - depth / 2);
+    texBox(g, width, height, 0.3, tex, 0, height / 2, BODY_BACK + 0.15);
+    if (id !== "castle") {
+      for (const sx of [-1, 1]) {
+        const wx = sx * (width / 2 + 0.02);
+        const wy = height * 0.58;
+        glowBox(g, 0.08, 0.85, 0.75, winGlow, wx, wy, -3.15);
+        box(g, 0.1, 0.12, 0.95, trimCol, wx, wy + 0.49, -3.15);
+        box(g, 0.1, 0.12, 0.95, trimCol, wx, wy - 0.49, -3.15);
+        box(g, 0.1, 0.85, 0.07, trimCol, wx, wy, -3.15);
+        box(g, 0.1, 0.07, 0.75, trimCol, wx, wy, -3.15);
+      }
+    }
+    for (const sx of [-1, 1]) {
+      const wx = sx * (width / 4);
+      const wy = height * 0.58;
+      glowBox(g, 0.82, 0.92, 0.08, winGlow, wx, wy, BODY_BACK - 0.03);
+      box(g, 1, 0.13, 0.12, trimCol, wx, wy + 0.53, BODY_BACK - 0.04);
+      box(g, 1, 0.13, 0.12, trimCol, wx, wy - 0.53, BODY_BACK - 0.04);
+      box(g, 0.08, 0.92, 0.1, trimCol, wx, wy, BODY_BACK - 0.05);
+      box(g, 0.82, 0.08, 0.1, trimCol, wx, wy, BODY_BACK - 0.05);
+    }
+    box(g, 1.14, 2.18, 0.12, trimCol, 0, 1.09, BODY_BACK - 0.04);
+    box(g, 0.94, 2, 0.13, id === "castle" ? "#5a3a26" : id === "modern" ? "#2b2b33" : "#7a5638", 0, 1, BODY_BACK - 0.06);
+    glowBox(g, 0.4, 0.5, 0.06, winGlow, 0, 1.52, BODY_BACK - 0.13);
+    box(g, 0.12, 0.12, 0.12, "#f2c94c", 0.34, 1, BODY_BACK - 0.15);
+    box(g, 1.5, 0.14, 0.8, id === "modern" ? "#e8ecf0" : "#c9b896", 0, 0.07, BODY_BACK - 0.45);
+    box(g, width + 0.25, 0.32, depth + 0.4, id === "modern" ? "#cfd6de" : "#9a8a76", 0, 0.16, FACADE_Z - depth / 2 + 0.1);
+    box(g, 0.16, doorH + 0.1, 0.36, trimCol, doorX - doorW / 2 - 0.06, doorH / 2, FACADE_Z + 0.03);
+    box(g, 0.16, doorH + 0.1, 0.36, trimCol, doorX + doorW / 2 + 0.06, doorH / 2, FACADE_Z + 0.03);
+    box(g, doorW + 0.42, 0.18, 0.38, trimCol, doorX, doorH + 0.09, FACADE_Z + 0.03);
+    box(g, doorW + 0.5, 0.14, 0.7, id === "modern" ? "#e8ecf0" : "#c9b896", doorX, 0.07, FACADE_Z + 0.42);
+    box(g, doorW + 0.3, doorH + 0.2, 0.15, "#2e2118", doorX, doorH / 2, FACADE_Z - 0.85);
+    const glowTex = pixelTex(64, (c, s) => {
+      const grad = ["#ffdf9e", "#ffd98a", "#f7c873", "#e8a85c"];
+      grad.forEach((col, i) => {
+        c.fillStyle = col;
+        c.fillRect(0, s / 4 * i, s, s / 4);
+      });
+    });
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(doorW, doorH), new THREE.MeshBasicMaterial({ map: glowTex }));
+    glow.position.set(doorX, doorH / 2, FACADE_Z - 0.76);
+    g.add(glow);
+  };
+  const makeDoor = (panelCol, trimCol, opts = {}) => {
+    if (id === "castle") {
+      for (const sx of [-1, 1]) {
+        const pivot = pxDyn(new THREE.Group);
+        pivot.position.set(doorX + sx * (doorW / 2), 0, FACADE_Z + 0.1);
         g.add(pivot);
-        const panel = box(pivot, doorW, doorH, 0.13, panelCol, doorW / 2, doorH / 2, 0);
+        const panel = box(pivot, doorW / 2, doorH, 0.13, panelCol, -sx * doorW / 4, doorH / 2, 0);
         panel.userData.who = "door";
-        // 門板凹凸框
-        box(pivot, doorW - 0.24, doorH * 0.34, 0.05, trimCol, doorW / 2, doorH * 0.28, 0.08);
-        box(pivot, doorW - 0.36, doorH * 0.26, 0.06, panelCol, doorW / 2, doorH * 0.28, 0.09);
-        if (opts.window) {
-            glowBox(pivot, 0.44, 0.52, 0.05, winGlow, doorW / 2, doorH * 0.76, 0.08);
-            box(pivot, 0.54, 0.08, 0.06, trimCol, doorW / 2, doorH * 0.76 + 0.3, 0.08);
-            box(pivot, 0.54, 0.08, 0.06, trimCol, doorW / 2, doorH * 0.76 - 0.3, 0.08);
-            box(pivot, 0.06, 0.52, 0.06, trimCol, doorW / 2, doorH * 0.76, 0.09);
-        }
-        else {
-            box(pivot, doorW - 0.24, doorH * 0.3, 0.05, trimCol, doorW / 2, doorH * 0.74, 0.08);
-            box(pivot, doorW - 0.36, doorH * 0.22, 0.06, panelCol, doorW / 2, doorH * 0.74, 0.09);
-        }
-        if (opts.longHandle) {
-            box(pivot, 0.07, 1.15, 0.07, "#c9d2dc", doorW - 0.16, doorH * 0.48, 0.14);
-            box(pivot, 0.07, 0.07, 0.12, "#8a939e", doorW - 0.16, doorH * 0.48 + 0.55, 0.1);
-            box(pivot, 0.07, 0.07, 0.12, "#8a939e", doorW - 0.16, doorH * 0.48 - 0.55, 0.1);
-        }
-        else {
-            const knob = box(pivot, 0.13, 0.13, 0.13, "#f2c94c", doorW - 0.17, doorH * 0.47, 0.13);
-            knob.userData.who = "door";
-        }
-        if (opts.wreath) {
-            const wy = doorH * 0.62;
-            const wx = doorW / 2;
-            for (const [ox, oy] of [[-0.2, 0.12], [0, 0.24], [0.2, 0.12], [-0.24, -0.1], [0.24, -0.1], [-0.12, -0.26], [0.12, -0.26]])
-                box(pivot, 0.17, 0.17, 0.09, "#3e7a4a", wx + ox, wy + oy, 0.12);
-            box(pivot, 0.1, 0.1, 0.1, "#c93a3a", wx - 0.2, wy + 0.14, 0.16);
-            box(pivot, 0.1, 0.1, 0.1, "#c93a3a", wx + 0.22, wy - 0.08, 0.16);
-            box(pivot, 0.16, 0.12, 0.08, "#e2728a", wx, wy - 0.34, 0.14);
-        }
-        doors.push({ pivot, openAngle: -1.9 });
-    };
-    // 窗戶（發光＋框＋十字格；可加百葉窗／花箱）
-    const windowUnit = (x, y, w, hh, frameCol, opts = {}) => {
-        const wg = new THREE.Group();
-        wg.position.set(x, y, FACADE_Z + 0.17);
-        g.add(wg);
-        glowBox(wg, w, hh, 0.06, winGlow, 0, 0, 0);
-        box(wg, w + 0.18, 0.13, 0.12, frameCol, 0, hh / 2 + 0.05, 0.02);
-        box(wg, w + 0.24, 0.13, 0.18, frameCol, 0, -hh / 2 - 0.05, 0.04);
-        box(wg, 0.13, hh + 0.18, 0.12, frameCol, -w / 2 - 0.05, 0, 0.02);
-        box(wg, 0.13, hh + 0.18, 0.12, frameCol, w / 2 + 0.05, 0, 0.02);
-        box(wg, 0.07, hh, 0.07, frameCol, 0, 0, 0.04);
-        box(wg, w, 0.07, 0.07, frameCol, 0, 0, 0.04);
-        if (opts.arch) {
-            box(wg, w * 0.72, 0.3, 0.08, frameCol, 0, hh / 2 + 0.28, 0);
-            glowBox(wg, w * 0.52, 0.24, 0.06, winGlow, 0, hh / 2 + 0.26, 0.02);
-            box(wg, w * 0.36, 0.22, 0.08, frameCol, 0, hh / 2 + 0.52, 0);
-        }
-        if (opts.shutters) {
-            for (const sx of [-1, 1]) {
-                box(wg, 0.34, hh + 0.1, 0.07, opts.shutters, sx * (w / 2 + 0.32), 0, 0.01);
-                for (let i = 0; i < 4; i++)
-                    box(wg, 0.26, 0.07, 0.09, opts.shutters, sx * (w / 2 + 0.32), -hh / 2 + 0.22 + i * (hh / 3.4), 0.02);
-            }
-        }
-        if (opts.flowerBox) {
-            box(wg, w + 0.1, 0.22, 0.3, "#8a5f36", 0, -hh / 2 - 0.24, 0.14);
-            const cols = ["#e2728a", "#f2c94c", "#ffffff", "#c95d5d"];
-            for (let i = 0; i < 5; i++) {
-                const fx = -w / 2 + 0.14 + i * (w / 4.4);
-                box(wg, 0.2, 0.18, 0.2, "#4e8a54", fx, -hh / 2 - 0.08, 0.16);
-                box(wg, 0.14, 0.14, 0.14, cols[i % cols.length], fx, -hh / 2 + 0.04, 0.18);
-            }
-        }
-    };
-    // 階梯式山牆屋頂（像素風：一層一層縮小）
-    const gableRoof = (width, wallTop, roofCol, roofCol2, gableTex, layers = 5, layerH = 0.34) => {
-        const depth = FACADE_Z - BODY_BACK + 0.85;
-        const cz = FACADE_Z - (FACADE_Z - BODY_BACK) / 2 + 0.18;
-        for (let i = 0; i < layers; i++) {
-            const w = width + 0.85 - i * ((width * 0.82) / layers);
-            const m = box(g, w, layerH, depth, i % 2 ? roofCol2 : roofCol, 0, wallTop + layerH / 2 + i * layerH, cz);
-            m.castShadow = true;
-        }
-        box(g, 0.5, 0.3, depth, roofCol2, 0, wallTop + layers * layerH + 0.1, cz);
-        if (gableTex) {
-            // 正面山牆三角（階梯）
-            for (let i = 0; i < layers - 1; i++) {
-                const w = width - 0.3 - i * ((width * 0.78) / layers);
-                texBox(g, w, layerH, 0.28, gableTex, 0, wallTop + layerH / 2 + i * layerH, FACADE_Z + 0.55);
-            }
-        }
-        return wallTop + layers * layerH + 0.25;
-    };
-    const chimney = (x, baseY, col, smoke = true) => {
-        box(g, 0.62, 1.7, 0.62, col, x, baseY + 0.6, -2.65);
-        box(g, 0.8, 0.22, 0.8, col, x, baseY + 1.5, -2.65);
-        box(g, 0.44, 0.16, 0.44, "#3a2e26", x, baseY + 1.66, -2.65);
-        if (!smoke)
-            return;
-        const puffs = [];
-        const smokeMat = new THREE.MeshLambertMaterial({
-            color: 0xffffff, transparent: true, opacity: 0.75,
-        });
-        for (let i = 0; i < 4; i++) {
-            const p = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), smokeMat);
-            p.castShadow = false;
-            g.add(p);
-            puffs.push(p);
-        }
+        for (let r = 0;r < 4; r++)
+          box(pivot, doorW / 2 - 0.14, 0.09, 0.05, trimCol, -sx * doorW / 4, 0.45 + r * 0.58, 0.09);
+        for (let r = 0;r < 4; r++)
+          for (let cc = 0;cc < 2; cc++)
+            box(pivot, 0.09, 0.09, 0.05, "#f2c94c", -sx * (0.18 + cc * 0.34), 0.45 + r * 0.58, 0.12);
+        const ring = box(pivot, 0.16, 0.16, 0.06, "#f2c94c", -sx * 0.16, 1.25, 0.12);
+        ring.userData.who = "door";
+        doors.push({ pivot, openAngle: sx * 1.85 });
+      }
+      return;
+    }
+    const pivot = pxDyn(new THREE.Group);
+    pivot.position.set(doorX - doorW / 2, 0, FACADE_Z + 0.1);
+    g.add(pivot);
+    const panel = box(pivot, doorW, doorH, 0.13, panelCol, doorW / 2, doorH / 2, 0);
+    panel.userData.who = "door";
+    box(pivot, doorW - 0.24, doorH * 0.34, 0.05, trimCol, doorW / 2, doorH * 0.28, 0.08);
+    box(pivot, doorW - 0.36, doorH * 0.26, 0.06, panelCol, doorW / 2, doorH * 0.28, 0.09);
+    if (opts.window) {
+      glowBox(pivot, 0.44, 0.52, 0.05, winGlow, doorW / 2, doorH * 0.76, 0.08);
+      box(pivot, 0.54, 0.08, 0.06, trimCol, doorW / 2, doorH * 0.76 + 0.3, 0.08);
+      box(pivot, 0.54, 0.08, 0.06, trimCol, doorW / 2, doorH * 0.76 - 0.3, 0.08);
+      box(pivot, 0.06, 0.52, 0.06, trimCol, doorW / 2, doorH * 0.76, 0.09);
+    } else {
+      box(pivot, doorW - 0.24, doorH * 0.3, 0.05, trimCol, doorW / 2, doorH * 0.74, 0.08);
+      box(pivot, doorW - 0.36, doorH * 0.22, 0.06, panelCol, doorW / 2, doorH * 0.74, 0.09);
+    }
+    if (opts.longHandle) {
+      box(pivot, 0.07, 1.15, 0.07, "#c9d2dc", doorW - 0.16, doorH * 0.48, 0.14);
+      box(pivot, 0.07, 0.07, 0.12, "#8a939e", doorW - 0.16, doorH * 0.48 + 0.55, 0.1);
+      box(pivot, 0.07, 0.07, 0.12, "#8a939e", doorW - 0.16, doorH * 0.48 - 0.55, 0.1);
+    } else {
+      const knob = box(pivot, 0.13, 0.13, 0.13, "#f2c94c", doorW - 0.17, doorH * 0.47, 0.13);
+      knob.userData.who = "door";
+    }
+    if (opts.wreath) {
+      const wy = doorH * 0.62;
+      const wx = doorW / 2;
+      for (const [ox, oy] of [[-0.2, 0.12], [0, 0.24], [0.2, 0.12], [-0.24, -0.1], [0.24, -0.1], [-0.12, -0.26], [0.12, -0.26]])
+        box(pivot, 0.17, 0.17, 0.09, "#3e7a4a", wx + ox, wy + oy, 0.12);
+      box(pivot, 0.1, 0.1, 0.1, "#c93a3a", wx - 0.2, wy + 0.14, 0.16);
+      box(pivot, 0.1, 0.1, 0.1, "#c93a3a", wx + 0.22, wy - 0.08, 0.16);
+      box(pivot, 0.16, 0.12, 0.08, "#e2728a", wx, wy - 0.34, 0.14);
+    }
+    doors.push({ pivot, openAngle: -1.9 });
+  };
+  const windowUnit = (x, y, w, hh, frameCol, opts = {}) => {
+    const wg = new THREE.Group;
+    wg.position.set(x, y, FACADE_Z + 0.17);
+    g.add(wg);
+    glowBox(wg, w, hh, 0.06, winGlow, 0, 0, 0);
+    box(wg, w + 0.18, 0.13, 0.12, frameCol, 0, hh / 2 + 0.05, 0.02);
+    box(wg, w + 0.24, 0.13, 0.18, frameCol, 0, -hh / 2 - 0.05, 0.04);
+    box(wg, 0.13, hh + 0.18, 0.12, frameCol, -w / 2 - 0.05, 0, 0.02);
+    box(wg, 0.13, hh + 0.18, 0.12, frameCol, w / 2 + 0.05, 0, 0.02);
+    box(wg, 0.07, hh, 0.07, frameCol, 0, 0, 0.04);
+    box(wg, w, 0.07, 0.07, frameCol, 0, 0, 0.04);
+    if (opts.arch) {
+      box(wg, w * 0.72, 0.3, 0.08, frameCol, 0, hh / 2 + 0.28, 0);
+      glowBox(wg, w * 0.52, 0.24, 0.06, winGlow, 0, hh / 2 + 0.26, 0.02);
+      box(wg, w * 0.36, 0.22, 0.08, frameCol, 0, hh / 2 + 0.52, 0);
+    }
+    if (opts.shutters) {
+      for (const sx of [-1, 1]) {
+        box(wg, 0.34, hh + 0.1, 0.07, opts.shutters, sx * (w / 2 + 0.32), 0, 0.01);
+        for (let i = 0;i < 4; i++)
+          box(wg, 0.26, 0.07, 0.09, opts.shutters, sx * (w / 2 + 0.32), -hh / 2 + 0.22 + i * (hh / 3.4), 0.02);
+      }
+    }
+    if (opts.flowerBox) {
+      box(wg, w + 0.1, 0.22, 0.3, "#8a5f36", 0, -hh / 2 - 0.24, 0.14);
+      const cols = ["#e2728a", "#f2c94c", "#ffffff", "#c95d5d"];
+      for (let i = 0;i < 5; i++) {
+        const fx = -w / 2 + 0.14 + i * (w / 4.4);
+        box(wg, 0.2, 0.18, 0.2, "#4e8a54", fx, -hh / 2 - 0.08, 0.16);
+        box(wg, 0.14, 0.14, 0.14, cols[i % cols.length], fx, -hh / 2 + 0.04, 0.18);
+      }
+    }
+  };
+  const gableRoof = (width, wallTop, roofCol, roofCol2, gableTex, layers = 5, layerH = 0.34) => {
+    const depth = FACADE_Z - BODY_BACK + 0.85;
+    const cz = FACADE_Z - (FACADE_Z - BODY_BACK) / 2 + 0.18;
+    for (let i = 0;i < layers; i++) {
+      const w = width + 0.85 - i * (width * 0.82 / layers);
+      const m = box(g, w, layerH, depth, i % 2 ? roofCol2 : roofCol, 0, wallTop + layerH / 2 + i * layerH, cz);
+      m.castShadow = true;
+    }
+    box(g, 0.5, 0.3, depth, roofCol2, 0, wallTop + layers * layerH + 0.1, cz);
+    if (gableTex) {
+      for (let i = 0;i < layers - 1; i++) {
+        const w = width - 0.3 - i * (width * 0.78 / layers);
+        texBox(g, w, layerH, 0.28, gableTex, 0, wallTop + layerH / 2 + i * layerH, FACADE_Z + 0.55);
+      }
+    }
+    return wallTop + layers * layerH + 0.25;
+  };
+  const chimney = (x, baseY, col, smoke = true) => {
+    box(g, 0.62, 1.7, 0.62, col, x, baseY + 0.6, -2.65);
+    box(g, 0.8, 0.22, 0.8, col, x, baseY + 1.5, -2.65);
+    box(g, 0.44, 0.16, 0.44, "#3a2e26", x, baseY + 1.66, -2.65);
+    if (!smoke)
+      return;
+    const puffs = [];
+    const smokeMat = new THREE.MeshLambertMaterial({
+      color: 16777215,
+      transparent: true,
+      opacity: 0.75
+    });
+    for (let i = 0;i < 4; i++) {
+      const p = pxDyn(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), smokeMat));
+      p.castShadow = false;
+      g.add(p);
+      puffs.push(p);
+    }
+    tickers.push((t) => {
+      puffs.forEach((p, i) => {
+        const k = (t * 0.22 + i / 4) % 1;
+        const s = 0.26 + k * 0.55;
+        p.scale.set(s, s * 0.8, s);
+        p.position.set(x + k * 0.85 + Math.sin(t + i) * 0.06, baseY + 1.85 + k * 1.5, -2.65);
+      });
+    });
+  };
+  const lantern = (x, y, z) => {
+    box(g, 0.1, 0.3, 0.1, "#3a3a42", x, y + 0.22, z);
+    const lamp = pxDyn(glowBox(g, 0.24, 0.3, 0.24, night ? "#ffd98a" : "#ffe9b8", x, y, z));
+    box(g, 0.32, 0.08, 0.32, "#3a3a42", x, y + 0.19, z);
+    box(g, 0.3, 0.07, 0.3, "#3a3a42", x, y - 0.19, z);
+    if (night) {
+      const pt = new THREE.PointLight(16763274, 5, 4.5, 1.8);
+      pt.position.set(x, y, z + 0.4);
+      g.add(pt);
+      tickers.push((t) => {
+        pt.intensity = 4.6 + Math.sin(t * 7 + x * 3) * 0.7;
+        lamp.scale.y = 0.3 + Math.sin(t * 9 + x) * 0.015;
+      });
+    }
+  };
+  if (id === "basic") {
+    const tex = wallTexFor("basic");
+    facade(6.2, 3.1, tex, "#9a6b3f");
+    gableRoof(6.2, 3.1, "#c95d5d", "#b84f4f", tex);
+    chimney(2.1, 4.15, "#b98a7a", false);
+    makeDoor("#8a5f36", "#6e4a2c", { window: true, wreath: true });
+    windowUnit(-1.95, 1.85, 1.15, 1.15, "#8a5f36", { shutters: "#7fa8a0", flowerBox: true });
+    windowUnit(1.95, 1.85, 1.15, 1.15, "#8a5f36", { shutters: "#7fa8a0", flowerBox: true });
+    lantern(doorX - 0.95, 2.35, FACADE_Z + 0.35);
+    box(g, 1.5, 0.14, 0.5, "#a97a4b", doorX, 0.07, FACADE_Z + 0.85);
+  } else if (id === "cabin") {
+    const tex = wallTexFor("log");
+    facade(6.8, 3.3, tex, "#6e4a2c");
+    for (const sx of [-1, 1])
+      for (let i = 0;i < 6; i++)
+        box(g, 0.42, 0.4, 0.42, i % 2 ? "#8a5f36" : "#9c6f42", sx * 3.42, 0.42 + i * 0.52, FACADE_Z + 0.08);
+    gableRoof(6.8, 3.3, "#7a5638", "#6b4a2e", tex, 6, 0.36);
+    chimney(2.3, 4.7, "#8f8b84", true);
+    box(g, 3.4, 0.16, 1.5, "#9c6f42", doorX, 0.08, FACADE_Z + 0.95);
+    for (const sx of [-1, 1]) {
+      box(g, 0.24, 2.55, 0.24, "#6e4a2c", doorX + sx * 1.5, 1.35, FACADE_Z + 1.55);
+      box(g, 0.4, 0.3, 0.4, "#8f8b84", doorX + sx * 1.5, 0.15, FACADE_Z + 1.55);
+    }
+    const porchRoof = box(g, 3.8, 0.18, 1.95, "#7a5638", doorX, 2.78, FACADE_Z + 0.85);
+    porchRoof.rotation.x = 0.16;
+    const porchRoof2 = box(g, 3.8, 0.14, 1.7, "#6b4a2e", doorX, 2.94, FACADE_Z + 0.72);
+    porchRoof2.rotation.x = 0.16;
+    makeDoor("#6e4a2c", "#54381f", { window: true, wreath: true });
+    windowUnit(-2.25, 1.95, 1.2, 1.25, "#6e4a2c", { shutters: "#5a7a4a", flowerBox: true });
+    windowUnit(2.25, 1.95, 1.2, 1.25, "#6e4a2c", { shutters: "#5a7a4a", flowerBox: true });
+    lantern(doorX - 1.5, 2.2, FACADE_Z + 1.55);
+    lantern(doorX + 1.5, 2.2, FACADE_Z + 1.55);
+    for (let r = 0;r < 3; r++)
+      for (let i = 0;i < 3 - (r === 2 ? 1 : 0); i++) {
+        const log = box(g, 0.3, 0.3, 0.95, r % 2 ? "#a97a4b" : "#b98a5e", 3.05 + (i - 1) * 0.34 + r * 0.1, 0.18 + r * 0.32, FACADE_Z + 0.75);
+        log.rotation.y = 0.06 * (i - 1);
+        box(g, 0.24, 0.24, 0.05, "#e8d5b5", 3.05 + (i - 1) * 0.34 + r * 0.1, 0.18 + r * 0.32, FACADE_Z + 1.24);
+      }
+    box(g, 0.58, 0.72, 0.58, "#8a5f36", -3, 0.36, FACADE_Z + 0.8);
+    box(g, 0.64, 0.1, 0.64, "#6e4a2c", -3, 0.62, FACADE_Z + 0.8);
+    box(g, 0.64, 0.1, 0.64, "#6e4a2c", -3, 0.18, FACADE_Z + 0.8);
+  } else if (id === "stone") {
+    const tex = wallTexFor("stone");
+    facade(6.4, 3.25, tex, "#5a4632");
+    gableRoof(6.4, 3.25, "#5a6a7d", "#4c5c6e", tex, 6, 0.35);
+    chimney(-2.2, 4.55, "#8f8b84", true);
+    box(g, doorW + 0.55, 0.3, 0.42, "#8f8b84", doorX, doorH + 0.28, FACADE_Z + 0.06);
+    box(g, doorW + 0.15, 0.28, 0.42, "#9c988f", doorX, doorH + 0.55, FACADE_Z + 0.06);
+    box(g, doorW - 0.45, 0.26, 0.42, "#8f8b84", doorX, doorH + 0.8, FACADE_Z + 0.06);
+    makeDoor("#5a4232", "#42301f", { window: false });
+    windowUnit(-2.05, 1.9, 1.05, 1.3, "#5a4632", { arch: true, flowerBox: true });
+    windowUnit(2.05, 1.9, 1.05, 1.3, "#5a4632", { arch: true, flowerBox: true });
+    glowBox(g, 0.62, 0.62, 0.1, winGlow, 0, 3.95, FACADE_Z + 0.78);
+    box(g, 0.78, 0.13, 0.12, "#5a4632", 0, 4.3, FACADE_Z + 0.78);
+    box(g, 0.78, 0.13, 0.12, "#5a4632", 0, 3.6, FACADE_Z + 0.78);
+    box(g, 0.13, 0.78, 0.12, "#5a4632", -0.36, 3.95, FACADE_Z + 0.78);
+    box(g, 0.13, 0.78, 0.12, "#5a4632", 0.36, 3.95, FACADE_Z + 0.78);
+    lantern(doorX - 1, 2.4, FACADE_Z + 0.4);
+    lantern(doorX + 1, 2.4, FACADE_Z + 0.4);
+    box(g, 0.9, 0.5, 0.12, "#5da85f", -2.9, 0.55, FACADE_Z + 0.18);
+    box(g, 0.7, 0.4, 0.12, "#4e8a54", 2.85, 0.45, FACADE_Z + 0.18);
+    box(g, 0.66, 0.66, 0.66, "#a97a4b", 2.75, 0.33, FACADE_Z + 0.85);
+    box(g, 0.56, 0.56, 0.56, "#b98a5e", 2.7, 0.94, FACADE_Z + 0.82);
+    box(g, 0.58, 0.78, 0.58, "#7a5c3e", -2.8, 0.39, FACADE_Z + 0.85);
+    box(g, 0.64, 0.1, 0.64, "#5a4632", -2.8, 0.66, FACADE_Z + 0.85);
+  } else if (id === "castle") {
+    const tex = wallTexFor("castle");
+    const stoneDark = "#7e7a8c";
+    const stoneMid = "#8a8794";
+    const stoneLight = "#a8a4b6";
+    const purple = "#6a3a7a";
+    const gold = "#f2c94c";
+    facade(6, 4.35, tex, purple);
+    box(g, 6.35, 0.3, 3.55, "#5a4470", 0, 4.48, FACADE_Z - 1.42);
+    box(g, 6.5, 0.18, 3.7, stoneMid, 0, 4.32, FACADE_Z - 1.42);
+    for (const sx of [-1, 1]) {
+      for (const bz of [-3.02, -4.38]) {
+        box(g, 0.5, 3.9, 0.62, stoneMid, sx * 3.08, 1.95, bz);
+        box(g, 0.62, 0.5, 0.78, stoneDark, sx * 3.1, 0.25, bz);
+        box(g, 0.58, 0.34, 0.72, stoneLight, sx * 3.09, 3.55, bz);
+      }
+      glowBox(g, 0.09, 1, 0.58, winGlow, sx * 3.16, 2.55, -3.7);
+      box(g, 0.12, 0.16, 0.78, purple, sx * 3.16, 3.12, -3.7);
+      box(g, 0.12, 0.16, 0.78, purple, sx * 3.16, 1.98, -3.7);
+      glowBox(g, 0.09, 0.62, 0.44, winGlow, sx * 3.16, 3.55, -2.45);
+    }
+    for (let i = 0;i < 8; i++)
+      box(g, 0.52, 0.58, 0.44, stoneLight, -2.72 + i * 0.78, 4.78, FACADE_Z + 0.06);
+    for (const sx of [-1, 1])
+      for (let i = 0;i < 4; i++)
+        box(g, 0.44, 0.58, 0.52, stoneLight, sx * 3.02, 4.78, FACADE_Z - 0.75 - i * 0.82);
+    for (let i = 0;i < 8; i++)
+      box(g, 0.52, 0.58, 0.44, stoneLight, -2.72 + i * 0.78, 4.78, BODY_BACK + 0.28);
+    for (const sx of [-1, 1]) {
+      box(g, 1.62, 0.24, 0.2, stoneMid, sx * 2.3, 1.3, FACADE_Z + 0.18);
+      box(g, 1.62, 0.24, 0.2, stoneMid, sx * 2.3, 3.18, FACADE_Z + 0.18);
+    }
+    box(g, 6.3, 0.3, 0.26, stoneDark, 0, 4.22, FACADE_Z + 0.18);
+    box(g, 6.18, 0.1, 0.22, gold, 0, 3.36, FACADE_Z + 0.18);
+    const flags = [];
+    texBox(g, 3.3, 1.25, 2.3, tex, 0, 5.2, FACADE_Z - 1.65);
+    box(g, 3.55, 0.26, 2.55, stoneMid, 0, 5.92, FACADE_Z - 1.65);
+    for (let i = 0;i < 4; i++)
+      box(g, 0.46, 0.46, 0.4, stoneLight, -1.28 + i * 0.85, 6.24, FACADE_Z - 0.62);
+    for (const wx of [-0.85, 0.85]) {
+      glowBox(g, 0.46, 0.78, 0.1, winGlow, wx, 5.22, FACADE_Z - 0.46);
+      box(g, 0.62, 0.14, 0.12, purple, wx, 5.68, FACADE_Z - 0.46);
+      box(g, 0.36, 0.24, 0.1, stoneLight, wx, 5.86, FACADE_Z - 0.46);
+    }
+    box(g, 0.58, 0.92, 0.1, "#a02c3a", 0, 5.14, FACADE_Z - 0.46);
+    box(g, 0.38, 0.62, 0.11, gold, 0, 5.22, FACADE_Z - 0.45);
+    box(g, 0.26, 0.34, 0.1, "#a02c3a", 0, 4.58, FACADE_Z - 0.46);
+    const keepRoofCols = ["#7a3a8a", "#6a2f7a", "#8a459a", "#6a2f7a", "#7a3a8a"];
+    for (let i = 0;i < 5; i++) {
+      const w = 2.85 - i * 0.52;
+      box(g, w, 0.36, w * 0.82, keepRoofCols[i], 0, 6.05 + i * 0.34, FACADE_Z - 1.65);
+    }
+    box(g, 0.14, 0.6, 0.14, "#5a4632", 0, 7.72, FACADE_Z - 1.65);
+    glowBox(g, 0.24, 0.24, 0.24, gold, 0, 8.08, FACADE_Z - 1.65);
+    const keepFlag = pxDyn(new THREE.Group);
+    keepFlag.position.set(0, 7.84, FACADE_Z - 1.65);
+    g.add(keepFlag);
+    box(keepFlag, 0.85, 0.44, 0.05, "#a02c3a", 0.48, 0, 0);
+    box(keepFlag, 0.34, 0.26, 0.06, gold, 0.62, 0, 0);
+    flags.push(keepFlag);
+    for (const sx of [-1, 1]) {
+      const tx = sx * 3.6;
+      const tz = FACADE_Z - 0.45;
+      texBox(g, 2, 5, 2.15, tex, tx, 2.5, tz);
+      box(g, 2.34, 0.55, 2.48, stoneDark, tx, 0.28, tz);
+      box(g, 2.2, 0.36, 2.34, stoneMid, tx, 0.72, tz);
+      box(g, 2.18, 0.24, 2.32, stoneMid, tx, 1.78, tz);
+      box(g, 2.18, 0.24, 2.32, stoneMid, tx, 3.42, tz);
+      box(g, 2.34, 0.32, 2.48, stoneDark, tx, 5.08, tz);
+      box(g, 2.2, 0.14, 2.34, gold, tx, 4.86, tz);
+      for (const cx of [-0.92, 0.92])
+        for (let i = 0;i < 6; i++)
+          box(g, 0.3, 0.44, 0.16, i % 2 ? stoneLight : "#c4c0ce", tx + cx, 1.15 + i * 0.68, tz + 1.1);
+      for (let i = 0;i < 4; i++)
+        box(g, 0.44, 0.52, 0.42, stoneLight, tx - 0.84 + i * 0.56, 5.48, tz + 1);
+      for (let i = 0;i < 3; i++)
+        box(g, 0.42, 0.52, 0.44, stoneLight, tx + sx * 1, 5.48, tz + 0.45 - i * 0.72);
+      const roofCols = ["#7a3a8a", "#6a2f7a", "#8a459a", "#6a2f7a", "#7a3a8a"];
+      for (let i = 0;i < 5; i++) {
+        const w = 2.3 - i * 0.4;
+        box(g, w, 0.38, w, roofCols[i], tx, 5.45 + i * 0.36, tz);
+      }
+      box(g, 0.14, 0.65, 0.14, "#5a4632", tx, 7.32, tz);
+      glowBox(g, 0.24, 0.24, 0.24, gold, tx, 7.72, tz);
+      const flag = pxDyn(new THREE.Group);
+      flag.position.set(tx, 7.46, tz);
+      g.add(flag);
+      box(flag, 0.78, 0.42, 0.05, sx < 0 ? "#a02c3a" : purple, sx * 0.45, 0, 0);
+      box(flag, 0.32, 0.24, 0.06, gold, sx * 0.58, 0, 0);
+      flags.push(flag);
+      glowBox(g, 0.44, 0.72, 0.1, winGlow, tx, 4.32, tz + 1.1);
+      box(g, 0.62, 0.14, 0.13, purple, tx, 4.74, tz + 1.1);
+      box(g, 0.4, 0.22, 0.11, stoneLight, tx, 4.92, tz + 1.1);
+      box(g, 0.62, 0.13, 0.16, stoneMid, tx, 3.9, tz + 1.12);
+      glowBox(g, 0.09, 0.8, 0.46, winGlow, tx + sx * 1.02, 3.6, tz);
+      box(g, 0.12, 0.14, 0.64, purple, tx + sx * 1.02, 4.06, tz);
+      glowBox(g, 0.09, 0.6, 0.4, winGlow, tx + sx * 1.02, 2.1, tz + 0.3);
+      const bannerCol = sx < 0 ? "#a02c3a" : purple;
+      box(g, 0.78, 0.1, 0.1, "#5a4632", tx, 3.28, tz + 1.22);
+      box(g, 0.64, 1.05, 0.07, bannerCol, tx, 2.72, tz + 1.22);
+      box(g, 0.64, 0.13, 0.08, gold, tx, 3.18, tz + 1.22);
+      box(g, 0.34, 0.44, 0.08, gold, tx, 2.82, tz + 1.23);
+      box(g, 0.42, 0.3, 0.07, bannerCol, tx, 2.06, tz + 1.22);
+      box(g, 0.14, 0.18, 0.08, gold, tx - 0.2, 1.86, tz + 1.22);
+      box(g, 0.14, 0.18, 0.08, gold, tx + 0.2, 1.86, tz + 1.22);
+    }
+    tickers.push((t) => {
+      flags.forEach((f, i) => {
+        f.rotation.y = Math.sin(t * 2.6 + i * 1.7) * 0.28;
+        f.rotation.z = Math.sin(t * 3.4 + i) * 0.07;
+      });
+    });
+    for (const sx of [-1, 1]) {
+      const px = doorX + sx * 1.22;
+      box(g, 0.66, 1.15, 0.72, stoneMid, px, 0.58, FACADE_Z + 0.32);
+      box(g, 0.56, 1.15, 0.62, stoneLight, px, 1.72, FACADE_Z + 0.28);
+      box(g, 0.48, 0.95, 0.54, stoneMid, px, 2.76, FACADE_Z + 0.24);
+      box(g, 0.62, 0.24, 0.68, stoneDark, px, 3.34, FACADE_Z + 0.26);
+      glowBox(g, 0.16, 0.16, 0.16, gold, px, 3.58, FACADE_Z + 0.3);
+    }
+    box(g, doorW + 1.15, 0.36, 0.62, stoneDark, doorX, doorH + 0.34, FACADE_Z + 0.22);
+    box(g, doorW + 0.72, 0.32, 0.56, stoneMid, doorX, doorH + 0.66, FACADE_Z + 0.2);
+    box(g, doorW + 0.28, 0.28, 0.5, stoneLight, doorX, doorH + 0.95, FACADE_Z + 0.18);
+    box(g, 0.78, 0.98, 0.14, "#a02c3a", 0, 3.86, FACADE_Z + 0.34);
+    box(g, 0.56, 0.76, 0.15, gold, 0, 3.86, FACADE_Z + 0.35);
+    box(g, 0.26, 0.44, 0.16, purple, 0, 3.9, FACADE_Z + 0.36);
+    box(g, 0.4, 0.3, 0.14, "#a02c3a", 0, 3.28, FACADE_Z + 0.34);
+    box(g, 3.6, 0.14, 1.3, stoneMid, doorX, 0.07, FACADE_Z + 0.95);
+    box(g, 2.9, 0.14, 0.95, stoneLight, doorX, 0.19, FACADE_Z + 0.82);
+    box(g, 3.6, 0.07, 0.14, gold, doorX, 0.05, FACADE_Z + 1.58).castShadow = false;
+    for (const sx of [-1, 1]) {
+      const px = sx * 2.32;
+      box(g, 0.72, 0.55, 0.72, stoneMid, px, 0.28, FACADE_Z + 1.3);
+      box(g, 0.84, 0.16, 0.84, stoneDark, px, 0.62, FACADE_Z + 1.3);
+      box(g, 0.78, 0.58, 0.78, "#3e7a4a", px, 0.98, FACADE_Z + 1.3);
+      box(g, 0.56, 0.5, 0.56, "#478a54", px, 1.48, FACADE_Z + 1.3);
+      box(g, 0.34, 0.42, 0.34, "#529a60", px, 1.92, FACADE_Z + 1.3);
+      glowBox(g, 0.13, 0.13, 0.13, "#e2728a", px - 0.3, 1.2, FACADE_Z + 1.68);
+      glowBox(g, 0.13, 0.13, 0.13, gold, px + 0.28, 1.55, FACADE_Z + 1.58);
+    }
+    makeDoor("#5a3a26", "#42301f", { studs: true });
+    windowUnit(-1.98, 2.28, 0.85, 1.55, purple);
+    windowUnit(1.98, 2.28, 0.85, 1.55, purple);
+    windowUnit(-1.98, 3.72, 0.55, 0.62, purple);
+    windowUnit(1.98, 3.72, 0.55, 0.62, purple);
+    for (const wx of [-1.98, 1.98]) {
+      box(g, 1.15, 0.18, 0.16, stoneLight, wx, 3.14, FACADE_Z + 0.2);
+      box(g, 0.8, 0.14, 0.14, stoneLight, wx, 4.08, FACADE_Z + 0.2);
+    }
+    for (const sx of [-1, 1]) {
+      const tx = doorX + sx * 1.22;
+      box(g, 0.13, 0.8, 0.13, "#5a4232", tx, 2.1, FACADE_Z + 0.72);
+      box(g, 0.32, 0.24, 0.32, "#3a3a42", tx, 2.6, FACADE_Z + 0.72);
+      const flame = pxDyn(glowBox(g, 0.32, 0.52, 0.32, "#f28c4b", tx, 2.96, FACADE_Z + 0.72));
+      const core = pxDyn(glowBox(g, 0.18, 0.37, 0.18, "#ffd94d", tx, 2.98, FACADE_Z + 0.72));
+      const bx = sx * 1.32;
+      box(g, 0.5, 0.62, 0.5, stoneMid, bx, 0.31, 1.85);
+      box(g, 0.66, 0.18, 0.66, stoneDark, bx, 0.7, 1.85);
+      box(g, 0.54, 0.16, 0.54, "#3a3a42", bx, 0.86, 1.85);
+      const bFlame = pxDyn(glowBox(g, 0.36, 0.44, 0.36, "#f28c4b", bx, 1.14, 1.85));
+      const bCore = pxDyn(glowBox(g, 0.2, 0.32, 0.2, "#ffd94d", bx, 1.16, 1.85));
+      if (night) {
+        const pt = new THREE.PointLight(16751181, 6, 5, 1.8);
+        pt.position.set(tx, 3, FACADE_Z + 1.2);
+        g.add(pt);
+        const bp = new THREE.PointLight(16751181, 4, 4, 1.8);
+        bp.position.set(bx, 1.25, 1.85);
+        g.add(bp);
         tickers.push((t) => {
-            puffs.forEach((p, i) => {
-                const k = (t * 0.22 + i / 4) % 1;
-                const s = 0.26 + k * 0.55;
-                p.scale.set(s, s * 0.8, s);
-                p.position.set(x + k * 0.85 + Math.sin(t + i) * 0.06, baseY + 1.85 + k * 1.5, -2.65);
-            });
+          pt.intensity = 5.4 + Math.sin(t * 11 + sx * 4) * 1.1;
+          bp.intensity = 3.6 + Math.sin(t * 12 + sx * 6) * 0.8;
         });
-    };
-    const lantern = (x, y, z) => {
-        box(g, 0.1, 0.3, 0.1, "#3a3a42", x, y + 0.22, z);
-        const lamp = glowBox(g, 0.24, 0.3, 0.24, night ? "#ffd98a" : "#ffe9b8", x, y, z);
-        box(g, 0.32, 0.08, 0.32, "#3a3a42", x, y + 0.19, z);
-        box(g, 0.3, 0.07, 0.3, "#3a3a42", x, y - 0.19, z);
-        if (night) {
-            const pt = new THREE.PointLight(0xffc98a, 5, 4.5, 1.8);
-            pt.position.set(x, y, z + 0.4);
-            g.add(pt);
-            tickers.push((t) => {
-                pt.intensity = 4.6 + Math.sin(t * 7 + x * 3) * 0.7;
-                lamp.scale.y = 0.3 + Math.sin(t * 9 + x) * 0.015;
-            });
-        }
-    };
-    // ── 各房屋外觀 ──
-    if (id === "basic") {
-        const tex = wallTexFor("basic");
-        facade(6.2, 3.1, tex, "#9a6b3f");
-        gableRoof(6.2, 3.1, "#c95d5d", "#b84f4f", tex);
-        chimney(2.1, 4.15, "#b98a7a", false);
-        makeDoor("#8a5f36", "#6e4a2c", { window: true, wreath: true });
-        windowUnit(-1.95, 1.85, 1.15, 1.15, "#8a5f36", { shutters: "#7fa8a0", flowerBox: true });
-        windowUnit(1.95, 1.85, 1.15, 1.15, "#8a5f36", { shutters: "#7fa8a0", flowerBox: true });
-        lantern(doorX - 0.95, 2.35, FACADE_Z + 0.35);
-        box(g, 1.5, 0.14, 0.5, "#a97a4b", doorX, 0.07, FACADE_Z + 0.85);
+      }
+      tickers.push((t) => {
+        const f = 1 + Math.sin(t * 13 + sx * 5) * 0.14;
+        flame.scale.set(0.32 * f, 0.52 * (2 - f), 0.32 * f);
+        core.scale.set(0.18 * f, 0.37 * (2 - f), 0.18 * f);
+        const bf = 1 + Math.sin(t * 14 + sx * 7) * 0.16;
+        bFlame.scale.set(0.36 * bf, 0.44 * (2 - bf), 0.36 * bf);
+        bCore.scale.set(0.2 * bf, 0.32 * (2 - bf), 0.2 * bf);
+      });
     }
-    else if (id === "cabin") {
-        const tex = wallTexFor("log");
-        facade(6.8, 3.3, tex, "#6e4a2c");
-        // 原木牆角端頭
-        for (const sx of [-1, 1])
-            for (let i = 0; i < 6; i++)
-                box(g, 0.42, 0.4, 0.42, i % 2 ? "#8a5f36" : "#9c6f42", sx * 3.42, 0.42 + i * 0.52, FACADE_Z + 0.08);
-        gableRoof(6.8, 3.3, "#7a5638", "#6b4a2e", tex, 6, 0.36);
-        chimney(2.3, 4.7, "#8f8b84", true);
-        // 門廊：柱子＋斜頂＋木地板
-        box(g, 3.4, 0.16, 1.5, "#9c6f42", doorX, 0.08, FACADE_Z + 0.95);
-        for (const sx of [-1, 1]) {
-            box(g, 0.24, 2.55, 0.24, "#6e4a2c", doorX + sx * 1.5, 1.35, FACADE_Z + 1.55);
-            box(g, 0.4, 0.3, 0.4, "#8f8b84", doorX + sx * 1.5, 0.15, FACADE_Z + 1.55);
-        }
-        const porchRoof = box(g, 3.8, 0.18, 1.95, "#7a5638", doorX, 2.78, FACADE_Z + 0.85);
-        porchRoof.rotation.x = 0.16;
-        const porchRoof2 = box(g, 3.8, 0.14, 1.7, "#6b4a2e", doorX, 2.94, FACADE_Z + 0.72);
-        porchRoof2.rotation.x = 0.16;
-        makeDoor("#6e4a2c", "#54381f", { window: true, wreath: true });
-        windowUnit(-2.25, 1.95, 1.2, 1.25, "#6e4a2c", { shutters: "#5a7a4a", flowerBox: true });
-        windowUnit(2.25, 1.95, 1.2, 1.25, "#6e4a2c", { shutters: "#5a7a4a", flowerBox: true });
-        lantern(doorX - 1.5, 2.2, FACADE_Z + 1.55);
-        lantern(doorX + 1.5, 2.2, FACADE_Z + 1.55);
-        // 柴堆＋木桶
-        for (let r = 0; r < 3; r++)
-            for (let i = 0; i < 3 - (r === 2 ? 1 : 0); i++) {
-                const log = box(g, 0.3, 0.3, 0.95, r % 2 ? "#a97a4b" : "#b98a5e", 3.05 + (i - 1) * 0.34 + r * 0.1, 0.18 + r * 0.32, FACADE_Z + 0.75);
-                log.rotation.y = 0.06 * (i - 1);
-                box(g, 0.24, 0.24, 0.05, "#e8d5b5", 3.05 + (i - 1) * 0.34 + r * 0.1, 0.18 + r * 0.32, FACADE_Z + 1.24);
-            }
-        box(g, 0.58, 0.72, 0.58, "#8a5f36", -3.0, 0.36, FACADE_Z + 0.8);
-        box(g, 0.64, 0.1, 0.64, "#6e4a2c", -3.0, 0.62, FACADE_Z + 0.8);
-        box(g, 0.64, 0.1, 0.64, "#6e4a2c", -3.0, 0.18, FACADE_Z + 0.8);
+  } else {
+    const tex = wallTexFor("modern");
+    facade(6.6, 3.5, tex, "#3a3a42");
+    const glassMat = new THREE.MeshLambertMaterial({
+      color: new THREE.Color(night ? "#ffd98a" : "#a8d4f0"),
+      transparent: true,
+      opacity: night ? 0.92 : 0.78
+    });
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), glassMat);
+    glass.scale.set(2.5, 2.9, 0.16);
+    glass.position.set(1.95, 1.85, FACADE_Z + 0.22);
+    g.add(glass);
+    for (let i = 0;i < 4; i++)
+      box(g, 0.09, 2.9, 0.1, "#3a3a42", 0.85 + i * 0.74, 1.85, FACADE_Z + 0.32);
+    box(g, 2.6, 0.1, 0.12, "#3a3a42", 1.95, 3.32, FACADE_Z + 0.32);
+    box(g, 2.6, 0.1, 0.12, "#3a3a42", 1.95, 0.42, FACADE_Z + 0.32);
+    box(g, 2.6, 0.09, 0.1, "#3a3a42", 1.95, 1.85, FACADE_Z + 0.32);
+    for (let i = 0;i < 5; i++)
+      box(g, 0.17, 3.5, 0.12, i % 2 ? "#b98a5e" : "#a97a4b", -2.95 + i * 0.3, 1.75, FACADE_Z + 0.2);
+    box(g, 7.3, 0.32, 4.1, "#3a3a42", 0, 3.66, FACADE_Z - 1.55);
+    box(g, 7, 0.18, 3.8, "#e8ecf0", 0, 3.9, FACADE_Z - 1.55);
+    box(g, 2.6, 0.3, 1.5, "#7fc8e8", 1.9, 4.05, FACADE_Z - 1.7);
+    box(g, 2.75, 0.14, 1.65, "#ffffff", 1.9, 3.95, FACADE_Z - 1.7);
+    const roofBush = box(g, 1.5, 0.5, 0.6, "#4e7d4a", -2.2, 4.2, FACADE_Z - 1.3);
+    roofBush.castShadow = true;
+    box(g, 1.2, 0.42, 0.55, "#5da85f", -0.6, 4.16, FACADE_Z - 2.2);
+    texBox(g, 2.7, 1.5, 2.6, tex, -1.85, 4.55, FACADE_Z - 1.7);
+    glowBox(g, 2, 0.85, 0.1, night ? "#ffd98a" : "#a8d4f0", -1.85, 4.6, FACADE_Z - 0.36);
+    box(g, 3, 0.24, 2.9, "#3a3a42", -1.85, 5.42, FACADE_Z - 1.7);
+    texBox(g, 2.3, 2.15, 2.7, tex, 4.55, 1.08, FACADE_Z - 0.9);
+    box(g, 2.55, 0.24, 2.95, "#3a3a42", 4.55, 2.28, FACADE_Z - 0.9);
+    for (let i = 0;i < 4; i++)
+      box(g, 1.85, 0.4, 0.1, i % 2 ? "#9aa4ae" : "#aeb8c2", 4.55, 0.35 + i * 0.44, FACADE_Z + 0.48);
+    for (let i = 0;i < 4; i++) {
+      const slab = box(g, 2.1, 0.06, 0.85, "#d8dee6", 4.55, 0.03, 0.15 + i * 0.95);
+      slab.castShadow = false;
     }
-    else if (id === "stone") {
-        const tex = wallTexFor("stone");
-        facade(6.4, 3.25, tex, "#5a4632");
-        gableRoof(6.4, 3.25, "#5a6a7d", "#4c5c6e", tex, 6, 0.35);
-        chimney(-2.2, 4.55, "#8f8b84", true);
-        // 拱門框（階梯拱）
-        box(g, doorW + 0.55, 0.3, 0.42, "#8f8b84", doorX, doorH + 0.28, FACADE_Z + 0.06);
-        box(g, doorW + 0.15, 0.28, 0.42, "#9c988f", doorX, doorH + 0.55, FACADE_Z + 0.06);
-        box(g, doorW - 0.45, 0.26, 0.42, "#8f8b84", doorX, doorH + 0.8, FACADE_Z + 0.06);
-        makeDoor("#5a4232", "#42301f", { window: false });
-        windowUnit(-2.05, 1.9, 1.05, 1.3, "#5a4632", { arch: true, flowerBox: true });
-        windowUnit(2.05, 1.9, 1.05, 1.3, "#5a4632", { arch: true, flowerBox: true });
-        // 山牆圓窗
-        glowBox(g, 0.62, 0.62, 0.1, winGlow, 0, 3.95, FACADE_Z + 0.78);
-        box(g, 0.78, 0.13, 0.12, "#5a4632", 0, 4.3, FACADE_Z + 0.78);
-        box(g, 0.78, 0.13, 0.12, "#5a4632", 0, 3.6, FACADE_Z + 0.78);
-        box(g, 0.13, 0.78, 0.12, "#5a4632", -0.36, 3.95, FACADE_Z + 0.78);
-        box(g, 0.13, 0.78, 0.12, "#5a4632", 0.36, 3.95, FACADE_Z + 0.78);
-        lantern(doorX - 1.0, 2.4, FACADE_Z + 0.4);
-        lantern(doorX + 1.0, 2.4, FACADE_Z + 0.4);
-        // 苔蘚＋木箱木桶
-        box(g, 0.9, 0.5, 0.12, "#5da85f", -2.9, 0.55, FACADE_Z + 0.18);
-        box(g, 0.7, 0.4, 0.12, "#4e8a54", 2.85, 0.45, FACADE_Z + 0.18);
-        box(g, 0.66, 0.66, 0.66, "#a97a4b", 2.75, 0.33, FACADE_Z + 0.85);
-        box(g, 0.56, 0.56, 0.56, "#b98a5e", 2.7, 0.94, FACADE_Z + 0.82);
-        box(g, 0.58, 0.78, 0.58, "#7a5c3e", -2.8, 0.39, FACADE_Z + 0.85);
-        box(g, 0.64, 0.1, 0.64, "#5a4632", -2.8, 0.66, FACADE_Z + 0.85);
+    glowBox(g, 2.2, 0.09, 0.09, night ? "#ffd98a" : "#fff3d0", doorX, doorH + 0.42, FACADE_Z + 0.3);
+    box(g, 2.5, 0.16, 1.15, "#3a3a42", doorX, doorH + 0.58, FACADE_Z + 0.55);
+    makeDoor("#3a3a42", "#2b2b33", { longHandle: true });
+    windowUnit(-2.55, 2.35, 0.85, 0.85, "#3a3a42");
+    lantern(doorX + 0.95, 2.3, FACADE_Z + 0.35);
+    for (const px of [doorX - 1.15, doorX + 1.15]) {
+      box(g, 0.52, 0.62, 0.52, "#e8ecf0", px, 0.31, FACADE_Z + 0.85);
+      box(g, 0.62, 0.85, 0.62, "#4e7d4a", px, 1.05, FACADE_Z + 0.85);
+      box(g, 0.45, 0.5, 0.45, "#5da85f", px, 1.68, FACADE_Z + 0.85);
     }
-    else if (id === "castle") {
-        // 加厚版城堡：寬深雙塔＋中央主塔＋扶壁門樓＋繞圈城垛，
-        // 正面有石帶、塔身有基座/腰帶/簷口，側面有扶壁和窗，不再是一片薄牆。
-        const tex = wallTexFor("castle");
-        const stoneDark = "#7e7a8c";
-        const stoneMid = "#8a8794";
-        const stoneLight = "#a8a4b6";
-        const purple = "#6a3a7a";
-        const gold = "#f2c94c";
-        facade(6.0, 4.35, tex, purple);
-        // 主體屋頂板（蓋住頂部，不再中空）＋側牆扶壁＋側窗
-        box(g, 6.35, 0.3, 3.55, "#5a4470", 0, 4.48, FACADE_Z - 1.42);
-        box(g, 6.5, 0.18, 3.7, stoneMid, 0, 4.32, FACADE_Z - 1.42);
-        for (const sx of [-1, 1]) {
-            for (const bz of [-3.02, -4.38]) {
-                box(g, 0.5, 3.9, 0.62, stoneMid, sx * 3.08, 1.95, bz);
-                box(g, 0.62, 0.5, 0.78, stoneDark, sx * 3.1, 0.25, bz);
-                box(g, 0.58, 0.34, 0.72, stoneLight, sx * 3.09, 3.55, bz);
-            }
-            // 側牆發光窗（右側給預設鏡頭看、左側拖曳旋轉也看得到）
-            glowBox(g, 0.09, 1.0, 0.58, winGlow, sx * 3.16, 2.55, -3.7);
-            box(g, 0.12, 0.16, 0.78, purple, sx * 3.16, 3.12, -3.7);
-            box(g, 0.12, 0.16, 0.78, purple, sx * 3.16, 1.98, -3.7);
-            glowBox(g, 0.09, 0.62, 0.44, winGlow, sx * 3.16, 3.55, -2.45);
-        }
-        // 城垛繞一圈：正面＋兩側＋背面
-        for (let i = 0; i < 8; i++)
-            box(g, 0.52, 0.58, 0.44, stoneLight, -2.72 + i * 0.78, 4.78, FACADE_Z + 0.06);
-        for (const sx of [-1, 1])
-            for (let i = 0; i < 4; i++)
-                box(g, 0.44, 0.58, 0.52, stoneLight, sx * 3.02, 4.78, FACADE_Z - 0.75 - i * 0.82);
-        for (let i = 0; i < 8; i++)
-            box(g, 0.52, 0.58, 0.44, stoneLight, -2.72 + i * 0.78, 4.78, BODY_BACK + 0.28);
-        // 正面石帶（腰線＋簷口），把立面切出層次
-        for (const sx of [-1, 1]) {
-            box(g, 1.62, 0.24, 0.2, stoneMid, sx * 2.3, 1.3, FACADE_Z + 0.18);
-            box(g, 1.62, 0.24, 0.2, stoneMid, sx * 2.3, 3.18, FACADE_Z + 0.18);
-        }
-        box(g, 6.3, 0.3, 0.26, stoneDark, 0, 4.22, FACADE_Z + 0.18);
-        box(g, 6.18, 0.1, 0.22, gold, 0, 3.36, FACADE_Z + 0.18);
-        // 中央主塔（退在城垛後面，給剪影加深度）＋階梯尖頂＋旗
-        const flags = [];
-        texBox(g, 3.3, 1.25, 2.3, tex, 0, 5.2, FACADE_Z - 1.65);
-        box(g, 3.55, 0.26, 2.55, stoneMid, 0, 5.92, FACADE_Z - 1.65);
-        for (let i = 0; i < 4; i++)
-            box(g, 0.46, 0.46, 0.4, stoneLight, -1.28 + i * 0.85, 6.24, FACADE_Z - 0.62);
-        for (const wx of [-0.85, 0.85]) {
-            glowBox(g, 0.46, 0.78, 0.1, winGlow, wx, 5.22, FACADE_Z - 0.46);
-            box(g, 0.62, 0.14, 0.12, purple, wx, 5.68, FACADE_Z - 0.46);
-            box(g, 0.36, 0.24, 0.1, stoneLight, wx, 5.86, FACADE_Z - 0.46);
-        }
-        box(g, 0.58, 0.92, 0.1, "#a02c3a", 0, 5.14, FACADE_Z - 0.46);
-        box(g, 0.38, 0.62, 0.11, gold, 0, 5.22, FACADE_Z - 0.45);
-        box(g, 0.26, 0.34, 0.1, "#a02c3a", 0, 4.58, FACADE_Z - 0.46);
-        const keepRoofCols = ["#7a3a8a", "#6a2f7a", "#8a459a", "#6a2f7a", "#7a3a8a"];
-        for (let i = 0; i < 5; i++) {
-            const w = 2.85 - i * 0.52;
-            box(g, w, 0.36, w * 0.82, keepRoofCols[i], 0, 6.05 + i * 0.34, FACADE_Z - 1.65);
-        }
-        box(g, 0.14, 0.6, 0.14, "#5a4632", 0, 7.72, FACADE_Z - 1.65);
-        glowBox(g, 0.24, 0.24, 0.24, gold, 0, 8.08, FACADE_Z - 1.65);
-        const keepFlag = new THREE.Group();
-        keepFlag.position.set(0, 7.84, FACADE_Z - 1.65);
-        g.add(keepFlag);
-        box(keepFlag, 0.85, 0.44, 0.05, "#a02c3a", 0.48, 0, 0);
-        box(keepFlag, 0.34, 0.26, 0.06, gold, 0.62, 0, 0);
-        flags.push(keepFlag);
-        // 雙塔：加寬加深、階梯基座、腰帶、簷口、繞邊城垛、五層尖頂
-        for (const sx of [-1, 1]) {
-            const tx = sx * 3.6;
-            const tz = FACADE_Z - 0.45;
-            texBox(g, 2.0, 5.0, 2.15, tex, tx, 2.5, tz);
-            box(g, 2.34, 0.55, 2.48, stoneDark, tx, 0.28, tz);
-            box(g, 2.2, 0.36, 2.34, stoneMid, tx, 0.72, tz);
-            box(g, 2.18, 0.24, 2.32, stoneMid, tx, 1.78, tz);
-            box(g, 2.18, 0.24, 2.32, stoneMid, tx, 3.42, tz);
-            box(g, 2.34, 0.32, 2.48, stoneDark, tx, 5.08, tz);
-            box(g, 2.2, 0.14, 2.34, gold, tx, 4.86, tz);
-            // 塔身正面兩角的隅石（交錯淺色塊）
-            for (const cx of [-0.92, 0.92])
-                for (let i = 0; i < 6; i++)
-                    box(g, 0.3, 0.44, 0.16, i % 2 ? stoneLight : "#c4c0ce", tx + cx, 1.15 + i * 0.68, tz + 1.1);
-            // 城垛：正面四垛＋外側三垛
-            for (let i = 0; i < 4; i++)
-                box(g, 0.44, 0.52, 0.42, stoneLight, tx - 0.84 + i * 0.56, 5.48, tz + 1.0);
-            for (let i = 0; i < 3; i++)
-                box(g, 0.42, 0.52, 0.44, stoneLight, tx + sx * 1.0, 5.48, tz + 0.45 - i * 0.72);
-            const roofCols = ["#7a3a8a", "#6a2f7a", "#8a459a", "#6a2f7a", "#7a3a8a"];
-            for (let i = 0; i < 5; i++) {
-                const w = 2.3 - i * 0.4;
-                box(g, w, 0.38, w, roofCols[i], tx, 5.45 + i * 0.36, tz);
-            }
-            box(g, 0.14, 0.65, 0.14, "#5a4632", tx, 7.32, tz);
-            glowBox(g, 0.24, 0.24, 0.24, gold, tx, 7.72, tz);
-            const flag = new THREE.Group();
-            flag.position.set(tx, 7.46, tz);
-            g.add(flag);
-            box(flag, 0.78, 0.42, 0.05, sx < 0 ? "#a02c3a" : purple, sx * 0.45, 0, 0);
-            box(flag, 0.32, 0.24, 0.06, gold, sx * 0.58, 0, 0);
-            flags.push(flag);
-            // 塔窗：上小窗＋下長窗，都有紫框和石楣
-            glowBox(g, 0.44, 0.72, 0.1, winGlow, tx, 4.32, tz + 1.1);
-            box(g, 0.62, 0.14, 0.13, purple, tx, 4.74, tz + 1.1);
-            box(g, 0.4, 0.22, 0.11, stoneLight, tx, 4.92, tz + 1.1);
-            box(g, 0.62, 0.13, 0.16, stoneMid, tx, 3.9, tz + 1.12);
-            // 塔身外側窗
-            glowBox(g, 0.09, 0.8, 0.46, winGlow, tx + sx * 1.02, 3.6, tz);
-            box(g, 0.12, 0.14, 0.64, purple, tx + sx * 1.02, 4.06, tz);
-            glowBox(g, 0.09, 0.6, 0.4, winGlow, tx + sx * 1.02, 2.1, tz + 0.3);
-            // 塔前垂旗（紅／紫配金邊，垂到腰帶上方）
-            const bannerCol = sx < 0 ? "#a02c3a" : purple;
-            box(g, 0.78, 0.1, 0.1, "#5a4632", tx, 3.28, tz + 1.22);
-            box(g, 0.64, 1.05, 0.07, bannerCol, tx, 2.72, tz + 1.22);
-            box(g, 0.64, 0.13, 0.08, gold, tx, 3.18, tz + 1.22);
-            box(g, 0.34, 0.44, 0.08, gold, tx, 2.82, tz + 1.23);
-            box(g, 0.42, 0.3, 0.07, bannerCol, tx, 2.06, tz + 1.22);
-            box(g, 0.14, 0.18, 0.08, gold, tx - 0.2, 1.86, tz + 1.22);
-            box(g, 0.14, 0.18, 0.08, gold, tx + 0.2, 1.86, tz + 1.22);
-        }
-        tickers.push((t) => {
-            flags.forEach((f, i) => {
-                f.rotation.y = Math.sin(t * 2.6 + i * 1.7) * 0.28;
-                f.rotation.z = Math.sin(t * 3.4 + i) * 0.07;
-            });
-        });
-        // 門樓：扶壁柱（階梯收分）＋三層拱框＋大盾徽
-        for (const sx of [-1, 1]) {
-            const px = doorX + sx * 1.22;
-            box(g, 0.66, 1.15, 0.72, stoneMid, px, 0.58, FACADE_Z + 0.32);
-            box(g, 0.56, 1.15, 0.62, stoneLight, px, 1.72, FACADE_Z + 0.28);
-            box(g, 0.48, 0.95, 0.54, stoneMid, px, 2.76, FACADE_Z + 0.24);
-            box(g, 0.62, 0.24, 0.68, stoneDark, px, 3.34, FACADE_Z + 0.26);
-            glowBox(g, 0.16, 0.16, 0.16, gold, px, 3.58, FACADE_Z + 0.3);
-        }
-        box(g, doorW + 1.15, 0.36, 0.62, stoneDark, doorX, doorH + 0.34, FACADE_Z + 0.22);
-        box(g, doorW + 0.72, 0.32, 0.56, stoneMid, doorX, doorH + 0.66, FACADE_Z + 0.2);
-        box(g, doorW + 0.28, 0.28, 0.5, stoneLight, doorX, doorH + 0.95, FACADE_Z + 0.18);
-        box(g, 0.78, 0.98, 0.14, "#a02c3a", 0, 3.86, FACADE_Z + 0.34);
-        box(g, 0.56, 0.76, 0.15, gold, 0, 3.86, FACADE_Z + 0.35);
-        box(g, 0.26, 0.44, 0.16, purple, 0, 3.9, FACADE_Z + 0.36);
-        box(g, 0.4, 0.3, 0.14, "#a02c3a", 0, 3.28, FACADE_Z + 0.34);
-        // 門前石階平台＋兩側錐形灌木石盆
-        box(g, 3.6, 0.14, 1.3, stoneMid, doorX, 0.07, FACADE_Z + 0.95);
-        box(g, 2.9, 0.14, 0.95, stoneLight, doorX, 0.19, FACADE_Z + 0.82);
-        box(g, 3.6, 0.07, 0.14, gold, doorX, 0.05, FACADE_Z + 1.58).castShadow = false;
-        for (const sx of [-1, 1]) {
-            const px = sx * 2.32;
-            box(g, 0.72, 0.55, 0.72, stoneMid, px, 0.28, FACADE_Z + 1.3);
-            box(g, 0.84, 0.16, 0.84, stoneDark, px, 0.62, FACADE_Z + 1.3);
-            box(g, 0.78, 0.58, 0.78, "#3e7a4a", px, 0.98, FACADE_Z + 1.3);
-            box(g, 0.56, 0.5, 0.56, "#478a54", px, 1.48, FACADE_Z + 1.3);
-            box(g, 0.34, 0.42, 0.34, "#529a60", px, 1.92, FACADE_Z + 1.3);
-            glowBox(g, 0.13, 0.13, 0.13, "#e2728a", px - 0.3, 1.2, FACADE_Z + 1.68);
-            glowBox(g, 0.13, 0.13, 0.13, gold, px + 0.28, 1.55, FACADE_Z + 1.58);
-        }
-        makeDoor("#5a3a26", "#42301f", { studs: true });
-        windowUnit(-1.98, 2.28, 0.85, 1.55, purple);
-        windowUnit(1.98, 2.28, 0.85, 1.55, purple);
-        windowUnit(-1.98, 3.72, 0.55, 0.62, purple);
-        windowUnit(1.98, 3.72, 0.55, 0.62, purple);
-        for (const wx of [-1.98, 1.98]) {
-            box(g, 1.15, 0.18, 0.16, stoneLight, wx, 3.14, FACADE_Z + 0.2);
-            box(g, 0.8, 0.14, 0.14, stoneLight, wx, 4.08, FACADE_Z + 0.2);
-        }
-        // 火把（裝在扶壁柱正面）＋紅毯兩側火盆
-        for (const sx of [-1, 1]) {
-            const tx = doorX + sx * 1.22;
-            box(g, 0.13, 0.8, 0.13, "#5a4232", tx, 2.1, FACADE_Z + 0.72);
-            box(g, 0.32, 0.24, 0.32, "#3a3a42", tx, 2.6, FACADE_Z + 0.72);
-            const flame = glowBox(g, 0.32, 0.52, 0.32, "#f28c4b", tx, 2.96, FACADE_Z + 0.72);
-            const core = glowBox(g, 0.18, 0.37, 0.18, "#ffd94d", tx, 2.98, FACADE_Z + 0.72);
-            const bx = sx * 1.32;
-            box(g, 0.5, 0.62, 0.5, stoneMid, bx, 0.31, 1.85);
-            box(g, 0.66, 0.18, 0.66, stoneDark, bx, 0.7, 1.85);
-            box(g, 0.54, 0.16, 0.54, "#3a3a42", bx, 0.86, 1.85);
-            const bFlame = glowBox(g, 0.36, 0.44, 0.36, "#f28c4b", bx, 1.14, 1.85);
-            const bCore = glowBox(g, 0.2, 0.32, 0.2, "#ffd94d", bx, 1.16, 1.85);
-            if (night) {
-                const pt = new THREE.PointLight(0xff9a4d, 6, 5, 1.8);
-                pt.position.set(tx, 3.0, FACADE_Z + 1.2);
-                g.add(pt);
-                const bp = new THREE.PointLight(0xff9a4d, 4, 4, 1.8);
-                bp.position.set(bx, 1.25, 1.85);
-                g.add(bp);
-                tickers.push((t) => {
-                    pt.intensity = 5.4 + Math.sin(t * 11 + sx * 4) * 1.1;
-                    bp.intensity = 3.6 + Math.sin(t * 12 + sx * 6) * 0.8;
-                });
-            }
-            tickers.push((t) => {
-                const f = 1 + Math.sin(t * 13 + sx * 5) * 0.14;
-                flame.scale.set(0.32 * f, 0.52 * (2 - f), 0.32 * f);
-                core.scale.set(0.18 * f, 0.37 * (2 - f), 0.18 * f);
-                const bf = 1 + Math.sin(t * 14 + sx * 7) * 0.16;
-                bFlame.scale.set(0.36 * bf, 0.44 * (2 - bf), 0.36 * bf);
-                bCore.scale.set(0.2 * bf, 0.32 * (2 - bf), 0.2 * bf);
-            });
-        }
+  }
+  const slab = (w, d, color, x, z, y = 0.04, hgt = 0.08) => {
+    const m = box(g, w, hgt, d, color, x, y, z);
+    m.castShadow = false;
+    return m;
+  };
+  const flat = (m) => {
+    m.castShadow = false;
+    return m;
+  };
+  const sidePathCol = id === "castle" ? "#cfc8d8" : id === "modern" ? "#e8dcc0" : id === "stone" ? "#b8b4ac" : "#d8cbb2";
+  for (const sx of [-1, 1])
+    slab(1.7, 1.7, sidePathCol, sx * 8.35, 0.5, 0.035, 0.07);
+  const topiary = (x, z, s = 1, pot = "#c9971c") => {
+    box(g, 0.72 * s, 0.55 * s, 0.72 * s, pot, x, 0.28 * s, z);
+    flat(box(g, 0.8 * s, 0.62 * s, 0.8 * s, "#3e7a4a", x, 0.88 * s, z));
+    flat(box(g, 0.58 * s, 0.54 * s, 0.58 * s, "#478a54", x, 1.42 * s, z));
+    flat(box(g, 0.36 * s, 0.46 * s, 0.36 * s, "#529a60", x, 1.9 * s, z));
+    glowBox(g, 0.13, 0.13, 0.13, "#e2728a", x - 0.3 * s, 1.05 * s, z + 0.36 * s);
+    glowBox(g, 0.13, 0.13, 0.13, "#f2c94c", x + 0.28 * s, 1.5 * s, z + 0.28 * s);
+  };
+  const hedge = (w, d, x, z) => {
+    flat(box(g, w, 0.72, d, night ? "#35603f" : "#4e8a54", x, 0.36, z));
+    flat(box(g, w * 0.94, 0.28, d * 0.9, night ? "#3e6b4a" : "#5da85f", x, 0.84, z));
+  };
+  const palm = (x, z, s) => {
+    const pg = new THREE.Group;
+    pg.position.set(x, 0, z);
+    pg.scale.setScalar(s);
+    g.add(pg);
+    for (let i = 0;i < 5; i++)
+      box(pg, 0.34 - i * 0.03, 0.62, 0.34 - i * 0.03, "#a97a4b", i * 0.17, 0.35 + i * 0.58, 0);
+    const topX = 0.72;
+    const topY = 3.25;
+    box(pg, 0.3, 0.3, 0.3, "#8a5f36", topX - 0.25, topY - 0.25, 0.2);
+    box(pg, 0.3, 0.3, 0.3, "#8a5f36", topX + 0.1, topY - 0.3, -0.25);
+    for (let i = 0;i < 6; i++) {
+      const holder = new THREE.Group;
+      holder.position.set(topX, topY, 0);
+      holder.rotation.y = i / 6 * Math.PI * 2;
+      pg.add(holder);
+      const frond = flat(box(holder, 1.85, 0.12, 0.46, i % 2 ? "#4e9a54" : "#5da85f", 0.85, 0.12, 0));
+      frond.rotation.z = -0.32;
     }
-    else {
-        // 現代豪宅：錯落方盒＋大玻璃＋平屋頂花園＋車庫
-        const tex = wallTexFor("modern");
-        facade(6.6, 3.5, tex, "#3a3a42");
-        // 右側玻璃盒（二樓挑高）
-        const glassMat = new THREE.MeshLambertMaterial({
-            color: new THREE.Color(night ? "#ffd98a" : "#a8d4f0"),
-            transparent: true, opacity: night ? 0.92 : 0.78,
-        });
-        const glass = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), glassMat);
-        glass.scale.set(2.5, 2.9, 0.16);
-        glass.position.set(1.95, 1.85, FACADE_Z + 0.22);
-        g.add(glass);
-        for (let i = 0; i < 4; i++)
-            box(g, 0.09, 2.9, 0.1, "#3a3a42", 0.85 + i * 0.74, 1.85, FACADE_Z + 0.32);
-        box(g, 2.6, 0.1, 0.12, "#3a3a42", 1.95, 3.32, FACADE_Z + 0.32);
-        box(g, 2.6, 0.1, 0.12, "#3a3a42", 1.95, 0.42, FACADE_Z + 0.32);
-        box(g, 2.6, 0.09, 0.1, "#3a3a42", 1.95, 1.85, FACADE_Z + 0.32);
-        // 木格柵牆面（門左側）
-        for (let i = 0; i < 5; i++)
-            box(g, 0.17, 3.5, 0.12, i % 2 ? "#b98a5e" : "#a97a4b", -2.95 + i * 0.3, 1.75, FACADE_Z + 0.2);
-        // 平屋頂＋屋頂花園＋泳池邊
-        box(g, 7.3, 0.32, 4.1, "#3a3a42", 0, 3.66, FACADE_Z - 1.55);
-        box(g, 7.0, 0.18, 3.8, "#e8ecf0", 0, 3.9, FACADE_Z - 1.55);
-        box(g, 2.6, 0.3, 1.5, "#7fc8e8", 1.9, 4.05, FACADE_Z - 1.7);
-        box(g, 2.75, 0.14, 1.65, "#ffffff", 1.9, 3.95, FACADE_Z - 1.7);
-        const roofBush = box(g, 1.5, 0.5, 0.6, "#4e7d4a", -2.2, 4.2, FACADE_Z - 1.3);
-        roofBush.castShadow = true;
-        box(g, 1.2, 0.42, 0.55, "#5da85f", -0.6, 4.16, FACADE_Z - 2.2);
-        // 二樓小方盒（左上錯落）
-        texBox(g, 2.7, 1.5, 2.6, tex, -1.85, 4.55, FACADE_Z - 1.7);
-        glowBox(g, 2.0, 0.85, 0.1, night ? "#ffd98a" : "#a8d4f0", -1.85, 4.6, FACADE_Z - 0.36);
-        box(g, 3.0, 0.24, 2.9, "#3a3a42", -1.85, 5.42, FACADE_Z - 1.7);
-        // 車庫（右側獨立盒）＋車道
-        texBox(g, 2.3, 2.15, 2.7, tex, 4.55, 1.08, FACADE_Z - 0.9);
-        box(g, 2.55, 0.24, 2.95, "#3a3a42", 4.55, 2.28, FACADE_Z - 0.9);
-        for (let i = 0; i < 4; i++)
-            box(g, 1.85, 0.4, 0.1, i % 2 ? "#9aa4ae" : "#aeb8c2", 4.55, 0.35 + i * 0.44, FACADE_Z + 0.48);
-        for (let i = 0; i < 4; i++) {
-            const slab = box(g, 2.1, 0.06, 0.85, "#d8dee6", 4.55, 0.03, 0.15 + i * 0.95);
-            slab.castShadow = false;
-        }
-        // 門廊燈條＋門牌燈
-        glowBox(g, 2.2, 0.09, 0.09, night ? "#ffd98a" : "#fff3d0", doorX, doorH + 0.42, FACADE_Z + 0.3);
-        box(g, 2.5, 0.16, 1.15, "#3a3a42", doorX, doorH + 0.58, FACADE_Z + 0.55);
-        makeDoor("#3a3a42", "#2b2b33", { longHandle: true });
-        windowUnit(-2.55, 2.35, 0.85, 0.85, "#3a3a42");
-        lantern(doorX + 0.95, 2.3, FACADE_Z + 0.35);
-        // 造型盆栽
-        for (const px of [doorX - 1.15, doorX + 1.15]) {
-            box(g, 0.52, 0.62, 0.52, "#e8ecf0", px, 0.31, FACADE_Z + 0.85);
-            box(g, 0.62, 0.85, 0.62, "#4e7d4a", px, 1.05, FACADE_Z + 0.85);
-            box(g, 0.45, 0.5, 0.45, "#5da85f", px, 1.68, FACADE_Z + 0.85);
-        }
+  };
+  const column = (x, z, hgt = 3.1) => {
+    box(g, 0.82, 0.36, 0.82, "#b8b0a0", x, 0.18, z);
+    box(g, 0.56, hgt - 0.7, 0.56, "#e8e2d4", x, 0.36 + (hgt - 0.7) / 2, z);
+    box(g, 0.64, 0.18, 0.64, "#f2c94c", x, hgt - 0.42, z);
+    box(g, 0.84, 0.32, 0.84, "#b8b0a0", x, hgt - 0.16, z);
+  };
+  const knight = (x, z, face = 1) => {
+    box(g, 0.88, 0.5, 0.88, "#b8b0a0", x, 0.25, z);
+    box(g, 1, 0.14, 1, "#e8e2d4", x, 0.57, z);
+    box(g, 0.2, 0.54, 0.24, "#8a939e", x - 0.16, 0.91, z);
+    box(g, 0.2, 0.54, 0.24, "#8a939e", x + 0.16, 0.91, z);
+    box(g, 0.58, 0.68, 0.38, "#aeb8c2", x, 1.52, z);
+    box(g, 0.62, 0.16, 0.42, "#f2c94c", x, 1.24, z);
+    box(g, 0.18, 0.58, 0.2, "#9aa4ae", x - 0.4, 1.5, z);
+    box(g, 0.18, 0.58, 0.2, "#9aa4ae", x + 0.4, 1.5, z);
+    box(g, 0.44, 0.46, 0.44, "#c3ccd6", x, 2.08, z);
+    box(g, 0.34, 0.1, 0.06, "#3a3a42", x, 2.1, z + face * 0.23);
+    box(g, 0.14, 0.3, 0.5, "#a02c3a", x, 2.44, z - face * 0.04);
+    box(g, 0.52, 0.68, 0.09, "#6a3a7a", x - 0.42, 1.42, z + face * 0.28);
+    box(g, 0.34, 0.48, 0.1, "#f2c94c", x - 0.42, 1.46, z + face * 0.29);
+    box(g, 0.09, 0.95, 0.09, "#d8dee6", x + 0.46, 1.25, z + face * 0.24);
+    box(g, 0.3, 0.08, 0.08, "#f2c94c", x + 0.46, 1.66, z + face * 0.24);
+  };
+  const fountain = (x, z, s = 1) => {
+    box(g, 2.5 * s, 0.42 * s, 2.5 * s, "#b8b0a0", x, 0.21 * s, z);
+    box(g, 2.7 * s, 0.16 * s, 2.7 * s, "#e8e2d4", x, 0.5 * s, z);
+    flat(box(g, 2.15 * s, 0.1, 2.15 * s, night ? "#2e6a8a" : "#7fc8e8", x, 0.58 * s, z));
+    box(g, 0.36 * s, 0.95 * s, 0.36 * s, "#e8e2d4", x, 1 * s, z);
+    box(g, 1.05 * s, 0.16 * s, 1.05 * s, "#e8e2d4", x, 1.52 * s, z);
+    flat(box(g, 0.85 * s, 0.08, 0.85 * s, night ? "#2e6a8a" : "#7fc8e8", x, 1.63 * s, z));
+    glowBox(g, 0.2 * s, 0.34 * s, 0.2 * s, "#f2c94c", x, 1.88 * s, z);
+    const drops = [];
+    for (let i = 0;i < 8; i++)
+      drops.push(pxDyn(glowBox(g, 0.09, 0.16, 0.09, "#a8dcf2", x, 1.3 * s, z)));
+    tickers.push((t) => {
+      drops.forEach((d, i) => {
+        const a = i / drops.length * Math.PI * 2;
+        const k = (t * 0.9 + i / drops.length) % 1;
+        d.position.set(x + Math.cos(a) * (0.16 + k * 0.62) * s, (1.68 - k * k * 1.02) * s, z + Math.sin(a) * (0.16 + k * 0.62) * s);
+      });
+    });
+  };
+  const bannerPole = (x, z, col) => {
+    box(g, 0.16, 3.6, 0.16, "#5a4632", x, 1.8, z);
+    box(g, 0.7, 0.4, 0.7, "#b8b0a0", x, 0.2, z);
+    glowBox(g, 0.2, 0.2, 0.2, "#f2c94c", x, 3.72, z);
+    const banner = pxDyn(new THREE.Group);
+    banner.position.set(x, 3.5, z);
+    g.add(banner);
+    flat(box(banner, 0.72, 1.5, 0.07, col, 0, -0.78, 0));
+    flat(box(banner, 0.72, 0.15, 0.08, "#f2c94c", 0, -0.12, 0.01));
+    flat(box(banner, 0.34, 0.55, 0.08, "#f2c94c", 0, -0.78, 0.01));
+    flat(box(banner, 0.44, 0.3, 0.07, col, 0, -1.66, 0));
+    tickers.push((t) => {
+      banner.rotation.x = Math.sin(t * 1.7 + x) * 0.09;
+      banner.rotation.y = Math.sin(t * 1.3 + z) * 0.12;
+    });
+  };
+  const fireBasin = (x, z, s = 1) => {
+    box(g, 0.5 * s, 0.62 * s, 0.5 * s, "#b8b0a0", x, 0.31 * s, z);
+    box(g, 0.68 * s, 0.2 * s, 0.68 * s, "#3a3a42", x, 0.72 * s, z);
+    const flame = pxDyn(glowBox(g, 0.38 * s, 0.5 * s, 0.38 * s, "#f28c4b", x, 1.06 * s, z));
+    const core = pxDyn(glowBox(g, 0.21 * s, 0.36 * s, 0.21 * s, "#ffd94d", x, 1.08 * s, z));
+    if (night) {
+      const pt = new THREE.PointLight(16751181, 4, 4.5, 1.8);
+      pt.position.set(x, 1.3 * s, z);
+      g.add(pt);
     }
-    return {
-        group: g,
-        doors,
-        doorX,
-        facadeZ: FACADE_Z,
-        tick: (t) => tickers.forEach((fn) => fn(t)),
-    };
+    tickers.push((t) => {
+      const f = 1 + Math.sin(t * 13 + x * 4 + z) * 0.15;
+      flame.scale.set(0.38 * s * f, 0.5 * s * (2 - f), 0.38 * s * f);
+      core.scale.set(0.21 * s * f, 0.36 * s * (2 - f), 0.21 * s * f);
+    });
+  };
+  const roseBed = (x, z, w, d, col) => {
+    flat(box(g, w, 0.2, d, "#e8e2d4", x, 0.1, z));
+    flat(box(g, w - 0.24, 0.16, d - 0.24, night ? "#35603f" : "#4e8a54", x, 0.26, z));
+    const nx = Math.max(2, Math.floor(w / 0.55));
+    const nz = Math.max(2, Math.floor(d / 0.55));
+    for (let ix = 0;ix < nx; ix++)
+      for (let iz = 0;iz < nz; iz++)
+        flat(box(g, 0.24, 0.24, 0.24, (ix * 5 + iz * 3) % 7 === 0 ? "#ffffff" : col, x - w / 2 + 0.42 + ix * ((w - 0.84) / Math.max(1, nx - 1)), 0.46, z - d / 2 + 0.42 + iz * ((d - 0.84) / Math.max(1, nz - 1))));
+  };
+  const mountain = (x, z, w, d, hgt) => {
+    const cols = night ? ["#4a4e5e", "#565b6e", "#62687e", "#6e748c"] : ["#8a8794", "#9a97a2", "#a8a4b0", "#b8b4c0"];
+    const layers = 4;
+    for (let i = 0;i < layers; i++) {
+      const k = 1 - i * 0.22;
+      const m = box(g, w * k, hgt / layers, d * k, cols[i] ?? "#9a97a2", x, hgt / layers * (i + 0.5) - 0.08, z);
+      m.castShadow = false;
+      m.receiveShadow = false;
+    }
+    if (hgt > 3.4) {
+      const cap = box(g, w * 0.3, 0.42, d * 0.3, night ? "#c9d4ea" : "#ffffff", x, hgt - 0.02, z);
+      cap.castShadow = false;
+      cap.receiveShadow = false;
+      const cap2 = box(g, w * 0.18, 0.34, d * 0.18, night ? "#dbe4f4" : "#ffffff", x, hgt + 0.3, z);
+      cap2.castShadow = false;
+      cap2.receiveShadow = false;
+    }
+  };
+  const crystal = (x, z, col, s = 1) => {
+    const c1 = glowBox(g, 0.3 * s, 0.85 * s, 0.3 * s, col, x, 0.42 * s, z);
+    c1.rotation.z = 0.18;
+    const c2 = glowBox(g, 0.22 * s, 0.6 * s, 0.22 * s, col, x + 0.3 * s, 0.3 * s, z + 0.12 * s);
+    c2.rotation.z = -0.28;
+    const c3 = glowBox(g, 0.18 * s, 0.45 * s, 0.18 * s, "#ffffff", x - 0.28 * s, 0.22 * s, z - 0.08 * s);
+    c3.rotation.x = 0.22;
+    rock(x, z + 0.3 * s, 0.7 * s);
+  };
+  const mushroom = (x, z, s = 1) => {
+    box(g, 0.11 * s, 0.22 * s, 0.11 * s, "#f3e3c8", x, 0.11 * s, z);
+    box(g, 0.3 * s, 0.16 * s, 0.3 * s, "#c93a3a", x, 0.29 * s, z);
+    box(g, 0.09 * s, 0.06 * s, 0.09 * s, "#ffffff", x + 0.06 * s, 0.39 * s, z);
+  };
+  const stump = (x, z, s = 1) => {
+    box(g, 0.52 * s, 0.44 * s, 0.52 * s, "#8a5f36", x, 0.22 * s, z);
+    box(g, 0.56 * s, 0.09 * s, 0.56 * s, "#e8d5b5", x, 0.48 * s, z);
+    box(g, 0.3 * s, 0.05 * s, 0.3 * s, "#c9a87c", x, 0.54 * s, z);
+  };
+  const logPile = (x, z, rotY = 0) => {
+    const pg = new THREE.Group;
+    pg.position.set(x, 0, z);
+    pg.rotation.y = rotY;
+    g.add(pg);
+    for (let r = 0;r < 3; r++)
+      for (let i = 0;i < 3 - (r === 2 ? 1 : 0); i++) {
+        box(pg, 0.32, 0.32, 1.15, r % 2 ? "#a97a4b" : "#b98a5e", (i - 1) * 0.36 + r * 0.1, 0.18 + r * 0.34, 0);
+        box(pg, 0.25, 0.25, 0.06, "#e8d5b5", (i - 1) * 0.36 + r * 0.1, 0.18 + r * 0.34, 0.6);
+      }
+  };
+  const woodLamp = (x, z) => {
+    box(g, 0.15, 1.5, 0.15, "#6e4a2c", x, 0.75, z);
+    box(g, 0.5, 0.12, 0.12, "#6e4a2c", x, 1.52, z);
+    glowBox(g, 0.26, 0.32, 0.26, night ? "#ffd98a" : "#fff3d0", x, 1.28, z);
+    box(g, 0.4, 0.09, 0.4, "#54381f", x, 1.49, z);
+  };
+  const umbrella = (x, z, col, s = 1) => {
+    const umb = new THREE.Group;
+    umb.position.set(x, 0, z);
+    umb.rotation.z = 0.14;
+    umb.scale.setScalar(s);
+    g.add(umb);
+    box(umb, 0.08, 1.9, 0.08, "#e8ecf0", 0, 0.95, 0);
+    flat(box(umb, 2.1, 0.15, 2.1, col, 0, 1.92, 0));
+    flat(box(umb, 1.5, 0.15, 1.5, "#ffffff", 0, 2.07, 0));
+    flat(box(umb, 0.85, 0.15, 0.85, col, 0, 2.22, 0));
+  };
+  const lounger = (x, z, rotY, col) => {
+    const lg = new THREE.Group;
+    lg.position.set(x, 0.06, z);
+    lg.rotation.y = rotY;
+    g.add(lg);
+    flat(box(lg, 0.72, 0.14, 1.7, "#ffffff", 0, 0.22, 0));
+    flat(box(lg, 0.6, 0.09, 1.5, col, 0, 0.32, 0.05));
+    const back = flat(box(lg, 0.72, 0.13, 0.85, "#ffffff", 0, 0.52, -0.95));
+    back.rotation.x = -0.62;
+    const backPad = flat(box(lg, 0.6, 0.09, 0.72, col, 0, 0.58, -0.93));
+    backPad.rotation.x = -0.62;
+    box(lg, 0.6, 0.18, 0.12, "#c9d2dc", 0, 0.09, 0.7);
+    box(lg, 0.6, 0.18, 0.12, "#c9d2dc", 0, 0.09, -0.55);
+  };
+  const hayBale = (x, z, rotY = 0) => {
+    const hb = new THREE.Group;
+    hb.position.set(x, 0, z);
+    hb.rotation.y = rotY;
+    g.add(hb);
+    box(hb, 1.15, 0.95, 0.95, "#e8c96a", 0, 0.48, 0);
+    box(hb, 1.2, 0.14, 1, "#d9b84f", 0, 0.72, 0);
+    box(hb, 1.2, 0.14, 1, "#d9b84f", 0, 0.26, 0);
+    box(hb, 0.16, 1, 1, "#c9a83e", -0.34, 0.5, 0);
+    box(hb, 0.16, 1, 1, "#c9a83e", 0.34, 0.5, 0);
+  };
+  if (id === "basic") {
+    for (let i = 0;i < 7; i++)
+      slab(1.15, 0.72, "#d8cbb2", doorX + (i % 2 ? 0.14 : -0.14), 5.9 + i * 1.05, 0.035, 0.07);
+    flowers(-3.4, 7.6);
+    flowers(3.6, 9.2);
+    flowers(-4.8, 11.8);
+    roundTree(-7.8, 10.2, 1.1);
+    roundTree(8.4, 12.8, 0.95);
+    pine(11.5, 7.2, 0.9);
+    bush(-6.2, 7.4, 0.9);
+    bush(6.4, 10.6, 0.85);
+    hayBale(12.2, 10.8, 0.4);
+    rock(-10.5, 13.5, 0.9);
+    gardenBed(11.2, 2.6);
+    box(g, 0.42, 0.42, 0.42, "#6ab6d9", 10.1, 0.21, 1.5);
+    box(g, 0.5, 0.1, 0.12, "#4a9ec9", 9.78, 0.34, 1.5);
+    roundTree(14.2, -2.8, 1);
+    bush(12.8, 5.2, 0.9);
+    flowers(10.6, -1.2);
+    fenceRun(13.2, 6.2, 5.2, 0);
+    hayBale(-11.2, 1.2, 0.2);
+    hayBale(-12.8, -1.8, -0.5);
+    hayBale(-10.4, -3.6, 0.9);
+    slab(2.6, 2, night ? "#2e5a7d" : "#6fc7dd", -14.2, 3.4, 0.05, 0.07);
+    slab(0.55, 0.55, "#5da85f", -14.7, 3.1, 0.11, 0.05);
+    slab(0.45, 0.45, "#4e9a54", -13.7, 3.8, 0.11, 0.05);
+    pine(-15.2, -4.6, 1.05);
+    bush(-9.6, 5.4, 0.85);
+    for (let i = 0;i < 3; i++)
+      slab(1.05, 0.68, "#d8cbb2", i % 2 ? 0.12 : -0.12, -6.3 - i * 0.95, 0.035, 0.07);
+    for (const sx of [-1, 1])
+      box(g, 0.13, 1.7, 0.13, "#8a5f36", sx * 2.3, 0.85, -9.6);
+    box(g, 4.7, 0.05, 0.05, "#ffffff", 0, 1.66, -9.6);
+    const clothCols = ["#e2728a", "#ffffff", "#6ab6d9", "#f2c94c"];
+    clothCols.forEach((col, i) => {
+      flat(box(g, 0.72, 0.85, 0.06, col, -1.65 + i * 1.1, 1.2, -9.6));
+    });
+    logPile(-4.8, -8.6, 0.3);
+    roundTree(6.2, -10.4, 1.05);
+    pine(-7.4, -11.4, 1);
+    bush(4.4, -8.2, 0.9);
+    flowers(-3.2, -11.6);
+  } else if (id === "cabin") {
+    for (let i = 0;i < 11; i++)
+      slab(1.6, 0.9, i % 2 ? "#b98a5e" : "#a97a4b", doorX + (i % 2 ? 0.06 : -0.06), 5.8 + i * 0.95, 0.035, 0.07);
+    const frontPines = [
+      [-5.6, 6.8, 0.95],
+      [5.8, 7.4, 1],
+      [-6, 9.8, 1.1],
+      [6.2, 10.4, 0.95],
+      [-5.7, 12.6, 1.05],
+      [5.9, 13.2, 1.15],
+      [-6.2, 15.4, 1.25],
+      [6.4, 16, 1.15],
+      [-8.8, 8.2, 1.3],
+      [9, 9, 1.4],
+      [-9.2, 12, 1.2],
+      [9.4, 13.2, 1.3],
+      [-12.5, 10.5, 1.5],
+      [12.8, 11.5, 1.4],
+      [-13, 15.5, 1.4],
+      [13.2, 16, 1.45],
+      [-8.6, 16.8, 1.25],
+      [8.8, 17.2, 1.3]
+    ];
+    for (const [px, pz, ps] of frontPines)
+      pine(px, pz, ps);
+    roundTree(-6.4, 14.6, 1);
+    roundTree(7.6, 6.4, 0.8);
+    woodLamp(doorX - 1.5, 8.4);
+    woodLamp(doorX + 1.5, 11.6);
+    mushroom(-2.6, 9.4);
+    mushroom(-2.35, 9.7, 0.75);
+    mushroom(2.8, 12.8, 1.1);
+    stump(3, 8.8);
+    stump(-3.1, 13.8, 0.85);
+    for (const sx of [-1, 1]) {
+      box(g, 0.34, 3.1, 0.34, "#6e4a2c", doorX + sx * 1.7, 1.55, 16.2);
+      box(g, 0.5, 0.4, 0.5, "#8f8b84", doorX + sx * 1.7, 0.2, 16.2);
+    }
+    const archBeam = box(g, 4.1, 0.34, 0.36, "#7a5638", doorX, 3.24, 16.2);
+    archBeam.rotation.z = 0.02;
+    box(g, 3.4, 0.26, 0.3, "#8a5f36", doorX, 2.92, 16.2);
+    glowBox(g, 0.28, 0.36, 0.28, night ? "#ffd98a" : "#fff3d0", doorX, 2.55, 16.2);
+    box(g, 0.42, 0.1, 0.42, "#54381f", doorX, 2.78, 16.2);
+    slab(2.5, 15.5, night ? "#2e5a7d" : "#4a9ec9", 14.6, 0.5, 0.04, 0.08);
+    slab(1.5, 15.5, night ? "#35688f" : "#6fc7dd", 14.6, 0.5, 0.09, 0.06);
+    for (let i = 0;i < 6; i++)
+      slab(0.7, 0.34, "#ffffff", 14.1 + i % 2 * 0.9, -5.8 + i * 2.5, 0.14, 0.05);
+    for (let i = 0;i < 7; i++)
+      flat(box(g, 0.52, 0.13, 1.7, i % 2 ? "#a97a4b" : "#b98a5e", 12.9 + i * 0.57, 0.34, 0.5));
+    for (const rz of [-0.28, 1.28]) {
+      box(g, 4.2, 0.1, 0.1, "#7a5c3e", 14.6, 0.95, rz);
+      for (const rx of [12.8, 14.6, 16.4])
+        box(g, 0.12, 0.62, 0.12, "#7a5c3e", rx, 0.66, rz);
+    }
+    const streamPines = [
+      [10.6, -4.6, 1.3],
+      [11, 4.8, 1.2],
+      [17.8, -3.4, 1.45],
+      [17.6, 4.2, 1.3],
+      [10.8, -7.6, 1.15],
+      [17.9, 7.4, 1.2],
+      [11.2, 7.8, 1.05]
+    ];
+    for (const [px, pz, ps] of streamPines)
+      pine(px, pz, ps);
+    rock(12.6, -2.6, 1);
+    rock(16.7, 2.8, 1.1);
+    rock(12.9, 3.4, 0.8);
+    rock(16.5, -4.4, 0.85);
+    mushroom(11.8, -1.6, 1.1);
+    mushroom(17, 6.2);
+    bush(10.9, 1.9, 0.95);
+    woodLamp(11.6, -0.9);
+    const tent = new THREE.Group;
+    tent.position.set(-13.2, 0, 2.8);
+    tent.rotation.y = 0.5;
+    g.add(tent);
+    for (let i = 0;i < 4; i++) {
+      const w = 2.3 - i * 0.52;
+      box(tent, w, 0.42, 2.5, i % 2 ? "#d98a4b" : "#e09a55", 0, 0.24 + i * 0.4, 0);
+    }
+    box(tent, 0.85, 1.05, 0.1, "#54381f", 0, 0.55, 1.27);
+    box(tent, 0.6, 0.8, 0.11, "#2e2118", 0, 0.42, 1.28);
+    glowBox(tent, 0.2, 0.26, 0.2, night ? "#ffd98a" : "#fff3d0", 0.75, 0.16, 1.45);
+    for (let i = 0;i < 8; i++) {
+      const a = i / 8 * Math.PI * 2;
+      box(g, 0.3, 0.26, 0.3, i % 2 ? "#9a97a2" : "#8a8794", -11.4 + Math.cos(a) * 0.55, 0.13, 0.6 + Math.sin(a) * 0.55);
+    }
+    const campFlame = pxDyn(glowBox(g, 0.44, 0.64, 0.44, "#f28c4b", -11.4, 0.54, 0.6));
+    const campCore = pxDyn(glowBox(g, 0.25, 0.46, 0.25, "#ffd94d", -11.4, 0.56, 0.6));
+    if (night) {
+      const pt = new THREE.PointLight(16751181, 5, 5.5, 1.8);
+      pt.position.set(-11.4, 0.95, 0.6);
+      g.add(pt);
+      tickers.push((t) => {
+        pt.intensity = 4.5 + Math.sin(t * 11) * 0.9;
+      });
+    }
+    tickers.push((t) => {
+      const f = 1 + Math.sin(t * 12.5) * 0.15;
+      campFlame.scale.set(0.44 * f, 0.64 * (2 - f), 0.44 * f);
+      campCore.scale.set(0.25 * f, 0.46 * (2 - f), 0.25 * f);
+    });
+    stump(-10.5, 1.7);
+    stump(-12.4, -0.4, 0.9);
+    logPile(-11.2, -2.8, 0.2);
+    logPile(-14.6, -1.2, -0.4);
+    for (const [ox, oz] of [[-1.1, -0.7], [1.1, -0.7], [-1.1, 0.7], [1.1, 0.7]])
+      box(g, 0.16, 1.7, 0.16, "#6e4a2c", -15.6 + ox, 0.85, -4.4 + oz);
+    const shedRoof = box(g, 2.9, 0.16, 2.1, "#7a5638", -15.6, 1.85, -4.4);
+    shedRoof.rotation.z = 0.1;
+    logPile(-15.6, -4.4, 0);
+    stump(-10.2, -4.2, 1.1);
+    const axe = box(g, 0.08, 0.85, 0.08, "#a97a4b", -10.2, 0.95, -4.2);
+    axe.rotation.z = 0.5;
+    box(g, 0.3, 0.22, 0.06, "#8a939e", -10.42, 1.28, -4.2);
+    const campPines = [
+      [-16.8, 3.6, 1.4],
+      [-10.4, 5.6, 1.2],
+      [-17.2, -0.6, 1.3],
+      [-12.8, 6.4, 1.15]
+    ];
+    for (const [px, pz, ps] of campPines)
+      pine(px, pz, ps);
+    bush(-9.8, -1.8, 1);
+    mushroom(-12.6, 5.2, 1.1);
+    mushroom(-15, 0.8);
+    for (let i = 0;i < 5; i++)
+      slab(1.5, 0.85, i % 2 ? "#b98a5e" : "#a97a4b", i % 2 ? 0.06 : -0.06, -6.2 - i * 0.92, 0.035, 0.07);
+    const backPines = [
+      [-13.5, -9.5, 1.5],
+      [-9.8, -10.5, 1.35],
+      [-6.2, -9.2, 1.25],
+      [-2.8, -10.8, 1.45],
+      [2.9, -10.6, 1.4],
+      [6.4, -9.4, 1.3],
+      [10, -10.6, 1.5],
+      [13.6, -9.6, 1.4],
+      [-11.5, -13.5, 1.6],
+      [-7.5, -14.2, 1.5],
+      [-3.6, -13.8, 1.65],
+      [0.4, -14.4, 1.55],
+      [4.4, -13.9, 1.6],
+      [8.3, -14.3, 1.5],
+      [12.2, -13.6, 1.65],
+      [-9.5, -17.2, 1.7],
+      [-4.8, -17.6, 1.6],
+      [0.2, -17.4, 1.75],
+      [5.2, -17.7, 1.65],
+      [9.8, -17.3, 1.7]
+    ];
+    for (const [px, pz, ps] of backPines)
+      pine(px, pz, ps);
+    roundTree(-5.4, -12.2, 1.35);
+    roundTree(7.6, -12.4, 1.25);
+    rock(-3.4, -8.4, 1);
+    rock(4.2, -8.8, 0.9);
+    mushroom(-2.2, -9.8, 1.15);
+    mushroom(3.4, -12.6);
+    mushroom(-6.8, -11.2, 0.85);
+    woodLamp(1.6, -8.2);
+  } else if (id === "stone") {
+    for (let i = 0;i < 11; i++)
+      slab(1.7, 0.88, i % 2 ? "#b8b4ac" : "#a8a49c", doorX + (i % 2 ? 0.05 : -0.05), 5.8 + i * 0.95, 0.04, 0.08);
+    for (const sx of [-1, 1]) {
+      flat(box(g, 4.6, 0.55, 7.5, "#9c988f", sx * 5.6, 0.2, 9.6));
+      flat(box(g, 3.6, 0.55, 5.8, "#a8a49c", sx * 6.1, 0.68, 10.2));
+      flat(box(g, 2.5, 0.55, 4, "#b2aea4", sx * 6.6, 1.16, 10.8));
+      rock(sx * 4.6, 6.9, 1.25);
+      rock(sx * 8.6, 13.6, 1.4);
+      pine(sx * 6.6, 11.2, 1);
+      crystal(sx * 4.9, 12.9, sx < 0 ? "#6ad9c9" : "#b89ae8", 0.9);
+    }
+    pine(-11.2, 8.6, 1.15);
+    pine(11.6, 9.4, 1.05);
+    mountain(-14.5, 15, 7.5, 6, 3.6);
+    mountain(14.8, 15.4, 7, 6, 3.2);
+    lampPost(doorX - 1.6, 8.6);
+    lampPost(doorX + 1.6, 12.2);
+    mushroom(-3.2, 7.4);
+    mushroom(3.4, 10.6, 0.85);
+    for (let i = 0;i < 4; i++) {
+      const w = 5.2 - i * 0.85;
+      flat(box(g, w, 1.35, 12.5 - i * 1.4, ["#8a8794", "#9a97a2", "#a8a4b0", "#b8b4c0"][i] ?? "#9a97a2", 17.6 - i * 0.32, 0.6 + i * 1.28, 0.5));
+    }
+    pine(16.9, -3.6, 0.95);
+    pine(17.3, 4.6, 0.85);
+    const falls = flat(box(g, 0.3, 4.9, 1.7, night ? "#35688f" : "#6fc7dd", 14.85, 2.5, 0.5));
+    falls.castShadow = false;
+    flat(box(g, 0.34, 4.9, 0.55, "#ffffff", 14.82, 2.5, 0.1));
+    flat(box(g, 0.34, 4.9, 0.4, "#dff4ff", 14.82, 2.5, 0.95));
+    slab(3.6, 3.4, night ? "#2e5a7d" : "#4a9ec9", 12.9, 0.5, 0.06, 0.09);
+    slab(2.2, 2, night ? "#35688f" : "#6fc7dd", 13.2, 0.5, 0.12, 0.06);
+    slab(1.5, 2.3, "#ffffff", 14.3, 0.5, 0.16, 0.05);
+    rock(11.4, -1.9, 1.15);
+    rock(11.8, 3, 0.95);
+    rock(14.9, 3.6, 1);
+    crystal(11.2, -3.4, "#6ad9c9", 1.15);
+    crystal(15.2, -2.8, "#b89ae8", 0.9);
+    pine(10.8, 5.6, 1.1);
+    lampPost(10.4, -0.6);
+    mountain(-14.8, 0.4, 8, 8.5, 3.3);
+    box(g, 0.35, 2, 1.9, "#2e2a33", -11.15, 1, 0.4);
+    box(g, 0.3, 1.6, 1.4, "#17141d", -11.05, 0.8, 0.4);
+    for (const sz of [-1, 1])
+      box(g, 0.3, 2.3, 0.3, "#6e4a2c", -10.95, 1.15, 0.4 + sz * 1.05);
+    box(g, 0.32, 0.34, 2.5, "#7a5638", -10.95, 2.42, 0.4);
+    glowBox(g, 0.24, 0.3, 0.24, night ? "#ffd98a" : "#fff3d0", -10.8, 2.05, 0.4);
+    for (const rz of [-0.32, 1.12])
+      slab(3.4, 0.14, "#8a939e", -9.3, rz, 0.1, 0.07);
+    for (let i = 0;i < 6; i++)
+      slab(0.34, 1.9, "#6e4a2c", -10.7 + i * 0.58, 0.4, 0.05, 0.06);
+    const cart = new THREE.Group;
+    cart.position.set(-9.2, 0.12, 0.4);
+    g.add(cart);
+    box(cart, 1.15, 0.62, 0.95, "#7a5638", 0, 0.52, 0);
+    box(cart, 1.25, 0.14, 1.05, "#5a4232", 0, 0.88, 0);
+    glowBox(cart, 0.34, 0.4, 0.34, "#6ad9c9", -0.24, 1.05, 0.1);
+    glowBox(cart, 0.28, 0.34, 0.28, "#b89ae8", 0.26, 1.02, -0.14);
+    box(cart, 0.3, 0.3, 0.3, "#9a97a2", 0.05, 0.98, 0.26);
+    for (const [ox, oz] of [[-0.42, -0.42], [0.42, -0.42], [-0.42, 0.42], [0.42, 0.42]])
+      box(cart, 0.3, 0.3, 0.14, "#3a3a42", ox, 0.15, oz);
+    crystal(-11.6, 3.6, "#6ad9c9", 1.2);
+    crystal(-10.8, -2.9, "#f2c94c", 0.95);
+    crystal(-16.8, 4.8, "#b89ae8", 1.05);
+    box(g, 0.6, 0.78, 0.6, "#7a5c3e", -10.3, 0.39, 2.6);
+    box(g, 0.66, 0.1, 0.66, "#5a4632", -10.3, 0.66, 2.6);
+    box(g, 0.56, 0.56, 0.56, "#a97a4b", -10.5, 0.28, -2);
+    rock(-12.4, 5.6, 1.1);
+    rock(-16.2, -4.2, 1.25);
+    pine(-11, 6.2, 1.05);
+    pine(-17.4, -2.2, 0.95);
+    lampPost(-9.6, 1.9);
+    for (let i = 0;i < 5; i++)
+      slab(1.6, 0.85, i % 2 ? "#b8b4ac" : "#a8a49c", i % 2 ? 0.05 : -0.05, -6.2 - i * 0.92, 0.04, 0.08);
+    mountain(-9.5, -14.6, 10.5, 6.5, 6.2);
+    mountain(1.5, -16, 12.5, 7, 7.6);
+    mountain(11.8, -14.2, 9, 6, 5.4);
+    mountain(-16.8, -11.5, 6.5, 5.5, 4.2);
+    mountain(17.2, -11.8, 6.5, 5.5, 4.6);
+    pine(-5.6, -9.8, 1.2);
+    pine(5.8, -10.2, 1.15);
+    pine(-10.8, -10.6, 1.05);
+    pine(11.2, -10.4, 1.1);
+    rock(-3.6, -8.8, 1.3);
+    rock(3.9, -9.2, 1.15);
+    rock(-7.8, -12, 1);
+    rock(8.2, -12.2, 0.95);
+    crystal(-5, -11.8, "#6ad9c9", 1);
+    crystal(6.6, -12, "#b89ae8", 0.9);
+    lampPost(1.7, -8.4);
+  } else if (id === "castle") {
+    slab(8.6, 12.6, "#cfc8d8", doorX, 11.4, 0.045, 0.09);
+    slab(7.8, 12.6, "#ddd6e6", doorX, 11.4, 0.075, 0.05);
+    slab(2.5, 10.6, "#a02c3a", doorX, 10.6, 0.12, 0.07);
+    slab(0.18, 10.6, "#f2c94c", doorX - 1.38, 10.6, 0.12, 0.07);
+    slab(0.18, 10.6, "#f2c94c", doorX + 1.38, 10.6, 0.12, 0.07);
+    for (const sx of [-1, 1]) {
+      for (const cz of [8.2, 11.2, 14.2])
+        column(sx * 4.6, cz, 3);
+      knight(sx * 2.15, 6.3, 1);
+      fireBasin(sx * 1.95, 9.2);
+      fireBasin(sx * 1.95, 12.6);
+      topiary(sx * 6, 8.2, 0.95);
+      topiary(sx * 6, 14.2, 0.95);
+      hedge(0.9, 4.6, sx * 7.3, 11.2);
+      roseBed(sx * 9.3, 8, 3.6, 3, sx < 0 ? "#c93a5e" : "#e2728a");
+      roseBed(sx * 9.3, 12.6, 3.6, 3, sx < 0 ? "#e2728a" : "#c93a5e");
+      topiary(sx * 9.3, 10.3, 1.25);
+      bannerPole(sx * 5.4, 15.4, sx < 0 ? "#a02c3a" : "#6a3a7a");
+      lampPost(sx * 2.9, 15);
+      hedge(3.4, 0.9, sx * 8.6, 16.4);
+      topiary(sx * 12.6, 9.8, 1.35);
+      topiary(sx * 12.6, 14.8, 1.15);
+      roseBed(sx * 14.6, 12.3, 3.2, 4.6, "#9b7ec9");
+    }
+    fountain(doorX, 16.9, 1.3);
+    hedge(5.6, 0.9, 12.8, -4.6);
+    hedge(5.6, 0.9, 12.8, 5.6);
+    hedge(0.9, 4.2, 10.2, -2.4);
+    hedge(0.9, 4.2, 15.4, 3.4);
+    roseBed(12.8, -2.2, 4.2, 2.6, "#c93a5e");
+    roseBed(12.8, 3.6, 4.2, 2.6, "#e2728a");
+    fountain(12.8, 0.7, 0.95);
+    topiary(10.2, -5.2, 1.2);
+    topiary(15.4, -5.2, 1.2);
+    topiary(10.2, 6.2, 1.2);
+    topiary(15.4, 6.2, 1.2);
+    knight(17.2, -1.8, 1);
+    knight(17.2, 3.2, 1);
+    for (const bz of [-3.6, 4.8]) {
+      box(g, 1.7, 0.18, 0.6, "#e8e2d4", 17, 0.48, bz);
+      box(g, 0.24, 0.42, 0.55, "#b8b0a0", 16.4, 0.21, bz);
+      box(g, 0.24, 0.42, 0.55, "#b8b0a0", 17.6, 0.21, bz);
+      box(g, 1.7, 0.5, 0.14, "#e8e2d4", 17, 0.85, bz - 0.28);
+    }
+    lampPost(10, 0.7);
+    bannerPole(16.8, 6.8, "#a02c3a");
+    const pavX = -13.6;
+    const pavZ = 0.5;
+    slab(5.6, 5.6, "#cfc8d8", pavX, pavZ, 0.05, 0.1);
+    slab(4.9, 4.9, "#ddd6e6", pavX, pavZ, 0.09, 0.06);
+    for (const [ox, oz] of [[-1.9, -1.9], [1.9, -1.9], [-1.9, 1.9], [1.9, 1.9], [-1.9, 0], [1.9, 0]])
+      column(pavX + ox, pavZ + oz, 2.9);
+    box(g, 5.2, 0.34, 5.2, "#e8e2d4", pavX, 3.08, pavZ);
+    flat(box(g, 5.3, 0.13, 5.3, "#f2c94c", pavX, 2.86, pavZ));
+    box(g, 4.3, 0.42, 4.3, "#7a3a8a", pavX, 3.46, pavZ);
+    box(g, 3.2, 0.42, 3.2, "#6a2f7a", pavX, 3.86, pavZ);
+    box(g, 2.1, 0.42, 2.1, "#8a459a", pavX, 4.26, pavZ);
+    box(g, 1, 0.4, 1, "#7a3a8a", pavX, 4.64, pavZ);
+    glowBox(g, 0.3, 0.42, 0.3, "#f2c94c", pavX, 5.05, pavZ);
+    box(g, 1.5, 0.16, 0.9, "#e8e2d4", pavX, 0.78, pavZ);
+    box(g, 0.24, 0.7, 0.7, "#b8b0a0", pavX - 0.55, 0.39, pavZ);
+    box(g, 0.24, 0.7, 0.7, "#b8b0a0", pavX + 0.55, 0.39, pavZ);
+    glowBox(g, 0.22, 0.34, 0.22, "#f2c94c", pavX, 1.05, pavZ);
+    hedge(5.6, 0.9, -13.6, -4.6);
+    hedge(5.6, 0.9, -13.6, 5.6);
+    roseBed(-10.6, -3.4, 2.8, 2.4, "#c93a5e");
+    roseBed(-10.6, 4.4, 2.8, 2.4, "#e2728a");
+    topiary(-10.2, -5.6, 1.2);
+    topiary(-17, -5.6, 1.2);
+    topiary(-10.2, 6.6, 1.2);
+    topiary(-17, 6.6, 1.2);
+    knight(-17.4, 0.5, 1);
+    lampPost(-10, 0.5);
+    bannerPole(-16.8, 6.8, "#6a3a7a");
+    slab(5.4, 11.6, "#cfc8d8", 0, -11.2, 0.05, 0.1);
+    slab(2.35, 11.4, "#a02c3a", 0, -11.2, 0.13, 0.07);
+    slab(0.16, 11.4, "#f2c94c", -1.28, -11.2, 0.13, 0.07);
+    slab(0.16, 11.4, "#f2c94c", 1.28, -11.2, 0.13, 0.07);
+    slab(4.6, 3.4, "#cfc8d8", 0, -17.7, 0.05, 0.1);
+    for (const sx of [-1, 1]) {
+      for (const cz of [-7.6, -10.1, -12.6, -15.1])
+        column(sx * 2.75, cz, 3.3);
+      box(g, 0.62, 0.36, 8.7, "#e8e2d4", sx * 2.75, 3.48, -11.35);
+      flat(box(g, 0.66, 0.12, 8.7, "#f2c94c", sx * 2.75, 3.24, -11.35));
+      hedge(0.85, 8.6, sx * 5.35, -11.3);
+      for (const pz of [-8.85, -11.35, -13.85])
+        topiary(sx * 4.15, pz, 1);
+      knight(sx * 2, -6.55, -1);
+      fireBasin(sx * 1.8, -9.25);
+      fireBasin(sx * 1.8, -13.45);
+      lampPost(sx * 3.7, -6.3);
+      roseBed(sx * 8.6, -10.5, 3.4, 5.4, sx < 0 ? "#c93a5e" : "#9b7ec9");
+      topiary(sx * 8.6, -15.6, 1.3);
+      bannerPole(sx * 6.6, -16.6, sx < 0 ? "#a02c3a" : "#6a3a7a");
+    }
+    box(g, 6.4, 0.52, 0.74, "#e8e2d4", 0, 3.72, -15.65);
+    flat(box(g, 6.4, 0.14, 0.78, "#f2c94c", 0, 3.42, -15.65));
+    box(g, 5, 0.44, 0.66, "#e8e2d4", 0, 4.2, -15.65);
+    box(g, 3.6, 0.44, 0.6, "#b8b0a0", 0, 4.62, -15.65);
+    box(g, 2.1, 0.44, 0.54, "#e8e2d4", 0, 5.04, -15.65);
+    glowBox(g, 0.42, 0.42, 0.42, "#f2c94c", 0, 5.52, -15.65);
+    for (const [bx, bw, bh, bc] of [
+      [0, 0.95, 1.65, "#a02c3a"],
+      [-1.85, 0.68, 1.25, "#6a3a7a"],
+      [1.85, 0.68, 1.25, "#6a3a7a"]
+    ]) {
+      const banner = pxDyn(new THREE.Group);
+      banner.position.set(bx, 3.42, -15.22);
+      g.add(banner);
+      flat(box(banner, bw, bh, 0.07, bc, 0, -bh / 2, 0));
+      flat(box(banner, bw, 0.14, 0.08, "#f2c94c", 0, -0.1, 0.01));
+      flat(box(banner, bw * 0.45, bh * 0.4, 0.08, "#f2c94c", 0, -bh * 0.48, 0.01));
+      tickers.push((t) => {
+        banner.rotation.x = Math.sin(t * 1.7 + bx) * 0.09;
+      });
+    }
+    fountain(0, -17.85, 1.05);
+  } else {
+    const sand = night ? "#c9b48a" : "#f0dcb0";
+    const shallow = night ? "#2e6a8a" : "#6fc7dd";
+    slab(39.6, 7.6, sand, 0, 16.1, 0.035, 0.07);
+    slab(7.2, 25.5, sand, 16.3, 0.4, 0.05, 0.07);
+    slab(39.6, 5.6, sand, 0, -17.1, 0.035, 0.07);
+    slab(39.6, 2.6, shallow, 0, 18.8, 0.09, 0.06);
+    slab(2.8, 25.5, shallow, 18.6, 0.4, 0.1, 0.06);
+    slab(39.6, 2.4, shallow, 0, -18.8, 0.09, 0.06);
+    for (let i = 0;i < 7; i++)
+      slab(1.7, 0.34, "#ffffff", -15 + i * 5.1, 17.9 + i % 2 * 0.7, 0.14, 0.05);
+    for (let i = 0;i < 5; i++)
+      slab(0.34, 1.6, "#ffffff", 17.6 + i % 2 * 0.8, -8.5 + i * 4.4, 0.15, 0.05);
+    slab(4.4, 7.6, "#d9b98a", doorX, 8.9, 0.05, 0.1);
+    for (let i = 0;i < 8; i++)
+      slab(4.4, 0.14, "#c4a26e", doorX, 5.6 + i * 0.95, 0.11, 0.04);
+    palm(-6.2, 8.2, 1.1);
+    palm(5.8, 9.2, 1);
+    palm(-10.5, 13.2, 1.15);
+    palm(9.6, 13.8, 1.05);
+    palm(14.8, 16.4, 0.95);
+    palm(-15.2, 16.2, 1);
+    umbrella(-5.2, 15.2, "#4a9ec9");
+    lounger(-6.1, 16, 0.25, "#4a9ec9");
+    lounger(-4.2, 16.1, -0.15, "#e2728a");
+    umbrella(3.4, 15.6, "#e2728a");
+    lounger(2.5, 16.4, 0.1, "#f2c94c");
+    lounger(4.4, 16.5, -0.2, "#4a9ec9");
+    umbrella(10.8, 15.4, "#f2c94c", 0.92);
+    lounger(10.8, 16.3, 0, "#5da8a0");
+    for (const sx of [-1, 1])
+      box(g, 0.13, 2.1, 0.13, "#e8ecf0", -11.5 + sx * 2.4, 1.05, 10.2);
+    const net = flat(box(g, 4.8, 0.85, 0.06, "#ffffff", -11.5, 1.55, 10.2));
+    net.castShadow = false;
+    flat(box(g, 4.8, 0.12, 0.08, "#4a9ec9", -11.5, 2.02, 10.2));
+    box(g, 0.46, 0.46, 0.46, "#ffffff", -10.2, 0.3, 11.6);
+    box(g, 0.48, 0.18, 0.48, "#e2728a", -10.2, 0.32, 11.6);
+    for (const [bx, bc, rz] of [[5.3, "#4a9ec9", 0.22], [5.82, "#f2c94c", 0.3], [6.34, "#e2728a", 0.38]]) {
+      const board = flat(box(g, 0.48, 1.85, 0.09, bc, bx, 0.9, 6.4));
+      board.rotation.z = rz;
+      const stripe = flat(box(g, 0.15, 1.68, 0.1, "#ffffff", bx - Math.sin(rz) * 0.1, 0.9, 6.42));
+      stripe.rotation.z = rz;
+    }
+    lampPost(doorX - 2.6, 7.2);
+    lampPost(doorX + 2.6, 11.4);
+    const barX = 13.2;
+    const barZ = -4.6;
+    slab(5.4, 4.6, "#d9b98a", barX, barZ, 0.06, 0.1);
+    for (const [ox, oz] of [[-2.1, -1.6], [2.1, -1.6], [-2.1, 1.6], [2.1, 1.6]])
+      box(g, 0.18, 2.5, 0.18, "#8a5f36", barX + ox, 1.25, barZ + oz);
+    box(g, 5.4, 0.34, 4.4, "#c9a86a", barX, 2.72, barZ);
+    box(g, 4.5, 0.34, 3.6, "#d9b98a", barX, 3.05, barZ);
+    box(g, 3.4, 0.34, 2.7, "#c9a86a", barX, 3.38, barZ);
+    box(g, 3.6, 1.05, 0.85, "#ffffff", barX, 0.55, barZ + 0.9);
+    box(g, 3.8, 0.14, 1, "#5da8a0", barX, 1.14, barZ + 0.9);
+    const bottleCols = ["#6ad9c9", "#e2728a", "#f2c94c", "#9b7ec9", "#6ab6d9"];
+    bottleCols.forEach((col, i) => {
+      glowBox(g, 0.17, 0.42, 0.17, col, barX - 1.3 + i * 0.65, 1.45, barZ + 0.75);
+    });
+    for (let i = 0;i < 3; i++) {
+      const sx = barX - 1.2 + i * 1.2;
+      box(g, 0.52, 0.14, 0.52, "#e2728a", sx, 0.78, barZ + 2);
+      box(g, 0.14, 0.72, 0.14, "#8a939e", sx, 0.38, barZ + 2);
+    }
+    palm(10.6, -7.4, 1.05);
+    palm(16.4, -1.2, 0.95);
+    for (const cz of [2.6, 5.6]) {
+      slab(3.2, 2.4, "#d9b98a", 13.4, cz, 0.06, 0.1);
+      for (const [ox, oz] of [[-1.35, -0.95], [1.35, -0.95], [-1.35, 0.95], [1.35, 0.95]])
+        box(g, 0.14, 2, 0.14, "#ffffff", 13.4 + ox, 1, cz + oz);
+      flat(box(g, 3.1, 0.14, 2.3, "#ffffff", 13.4, 2.08, cz));
+      flat(box(g, 2.5, 0.34, 1.7, "#f4f6f8", 13.4, 0.34, cz));
+      flat(box(g, 2.5, 0.16, 0.85, "#5da8a0", 13.4, 0.56, cz + 0.4));
+      box(g, 0.62, 0.2, 0.5, "#ffffff", 12.75, 0.6, cz - 0.5);
+      box(g, 0.62, 0.2, 0.5, "#ffffff", 14.05, 0.6, cz - 0.5);
+    }
+    const lx = 16.6;
+    const lz = -10.8;
+    rock(lx - 1, lz + 0.8, 1.15);
+    rock(lx + 1, lz + 0.6, 0.9);
+    for (let i = 0;i < 5; i++) {
+      const w = 1.5 - i * 0.11;
+      box(g, w, 0.92, w, i % 2 ? "#ffffff" : "#4a9ec9", lx, 0.46 + i * 0.92, lz);
+    }
+    box(g, 1.45, 0.22, 1.45, "#3a3a42", lx, 4.72, lz);
+    glowBox(g, 0.75, 0.75, 0.75, night ? "#ffd98a" : "#fff3d0", lx, 5.2, lz);
+    box(g, 1.2, 0.42, 1.2, "#4a9ec9", lx, 5.8, lz);
+    box(g, 0.7, 0.42, 0.7, "#3a86b8", lx, 6.2, lz);
+    glowBox(g, 0.2, 0.2, 0.2, "#f2c94c", lx, 6.56, lz);
+    box(g, 0.5, 0.92, 0.1, "#5a4232", lx, 0.48, lz + 0.78);
+    const boat = pxDyn(new THREE.Group);
+    boat.position.set(18.6, 0.2, 5.2);
+    boat.rotation.y = 0.5;
+    g.add(boat);
+    box(boat, 1.15, 0.42, 2.5, "#ffffff", 0, 0.21, 0);
+    box(boat, 0.9, 0.36, 2.1, "#d8dee6", 0, 0.52, 0);
+    box(boat, 0.72, 0.3, 0.7, "#ffffff", 0, 0.55, 1.35);
+    box(boat, 0.72, 0.3, 0.7, "#ffffff", 0, 0.55, -1.35);
+    box(boat, 0.1, 2.1, 0.1, "#8a939e", 0, 1.55, 0);
+    flat(box(boat, 0.07, 1.35, 0.95, "#ffffff", 0, 1.75, 0.52));
+    flat(box(boat, 0.07, 0.95, 0.62, "#a8dcf2", 0, 1.55, -0.42));
+    box(boat, 0.42, 0.26, 0.05, "#e2728a", 0.24, 2.55, 0);
+    tickers.push((t) => {
+      boat.position.y = 0.2 + Math.sin(t * 1.25) * 0.07;
+      boat.rotation.z = Math.sin(t * 1.05) * 0.045;
+    });
+    box(g, 0.14, 1.35, 0.14, "#e8ecf0", 11.2, 0.68, 8.6);
+    box(g, 0.78, 0.24, 0.16, "#ffffff", 11.2, 1.62, 8.6);
+    box(g, 0.78, 0.24, 0.16, "#ffffff", 11.2, 0.94, 8.6);
+    box(g, 0.24, 0.92, 0.16, "#ffffff", 10.93, 1.28, 8.6);
+    box(g, 0.24, 0.92, 0.16, "#ffffff", 11.47, 1.28, 8.6);
+    for (const [ox, oy] of [[-0.27, 0.34], [0.27, 0.34], [-0.27, -0.34], [0.27, -0.34]])
+      box(g, 0.26, 0.26, 0.18, "#e2728a", 11.2 + ox, 1.28 + oy, 8.6);
+    slab(8.6, 11.6, "#e3d5b8", -13.4, 0.5, 0.05, 0.1);
+    slab(5.6, 8.2, "#ffffff", -14.2, 0.5, 0.1, 0.1);
+    slab(5, 7.6, night ? "#2e6a8a" : "#4ec9dd", -14.2, 0.5, 0.16, 0.08);
+    slab(4.2, 6.8, night ? "#35688f" : "#7fdcef", -14.2, 0.5, 0.21, 0.05);
+    const ripples = [];
+    for (let i = 0;i < 4; i++) {
+      const r = pxDyn(glowBox(g, 1.5, 0.04, 0.3, "#ffffff", -14.2, 0.26, -2.4 + i * 1.9));
+      r.castShadow = false;
+      ripples.push(r);
+    }
+    tickers.push((t) => {
+      ripples.forEach((r, i) => {
+        r.position.x = -14.2 + Math.sin(t * 0.9 + i * 1.6) * 1.1;
+      });
+    });
+    for (const sx of [-1, 1])
+      box(g, 0.09, 0.85, 0.09, "#c9d2dc", -11.9 + sx * 0.28, 0.5, 4.35);
+    box(g, 0.65, 0.08, 0.3, "#c9d2dc", -11.9, 0.32, 4.35);
+    box(g, 0.7, 0.55, 0.7, "#e8ecf0", -14.2, 0.32, -4.6);
+    flat(box(g, 0.62, 0.12, 1.7, "#ffffff", -14.2, 0.72, -3.9));
+    umbrella(-10.6, -2.6, "#5da8a0");
+    lounger(-10.6, -1.4, Math.PI / 2, "#5da8a0");
+    lounger(-10.6, 0.6, Math.PI / 2, "#e2728a");
+    umbrella(-10.6, 3.2, "#e2728a", 0.92);
+    lounger(-10.6, 4.3, Math.PI / 2, "#f2c94c");
+    palm(-17.6, -4.8, 1.1);
+    palm(-17.8, 5.8, 1);
+    palm(-10.2, 6.4, 0.9);
+    slab(15.5, 6.4, "#d9b98a", 0, -9.4, 0.05, 0.1);
+    for (let i = 0;i < 6; i++)
+      slab(15.5, 0.14, "#c4a26e", 0, -12.2 + i * 1.1, 0.11, 0.04);
+    box(g, 3.1, 0.75, 3.1, "#ffffff", -4.6, 0.4, -9.4);
+    slab(2.6, 2.6, night ? "#2e6a8a" : "#4ec9dd", -4.6, -9.4, 0.82, 0.08);
+    slab(2, 2, night ? "#35688f" : "#7fdcef", -4.6, -9.4, 0.88, 0.05);
+    for (const [ox, oz] of [[-0.7, -0.5], [0.5, 0.6], [0.75, -0.65], [-0.45, 0.7]])
+      glowBox(g, 0.3, 0.1, 0.3, "#ffffff", -4.6 + ox, 0.94, -9.4 + oz);
+    box(g, 3.4, 0.55, 1.1, "#f4f6f8", 3.8, 0.34, -10.6);
+    box(g, 3.4, 0.85, 0.32, "#e8ecf0", 3.8, 0.72, -11.15);
+    box(g, 1.5, 0.22, 0.85, "#5da8a0", 3, 0.66, -10.55);
+    box(g, 1.5, 0.22, 0.85, "#e2728a", 4.6, 0.66, -10.55);
+    box(g, 1.9, 0.14, 0.95, "#ffffff", 3.8, 0.42, -9);
+    box(g, 1.6, 0.36, 0.7, "#d8dee6", 3.8, 0.18, -9);
+    glowBox(g, 0.2, 0.3, 0.2, "#f2c94c", 3.4, 0.66, -9);
+    box(g, 0.34, 0.1, 0.26, "#3a3a42", 4.25, 0.55, -9);
+    lounger(7.6, -9.2, -0.4, "#4a9ec9");
+    umbrella(8.4, -10.2, "#4a9ec9", 0.95);
+    for (const sx of [-1, 1])
+      box(g, 0.14, 2.7, 0.14, "#3a3a42", sx * 7.2, 1.35, -12.2);
+    for (let i = 0;i <= 12; i++) {
+      const lx2 = -7.2 + i * 1.2;
+      const sag = Math.sin(i / 12 * Math.PI) * 0.55;
+      glowBox(g, 0.15, 0.19, 0.15, night ? "#ffd98a" : "#fff3d0", lx2, 2.62 - sag, -12.2);
+    }
+    palm(-8.6, -8.2, 1.05);
+    palm(10.2, -8.6, 1.1);
+    palm(-12.5, -13.8, 1);
+    palm(12.8, -13.6, 1.05);
+    lampPost(-7.4, -6.8);
+    lampPost(7.4, -6.8);
+  }
+  pxMergeHouseStatic(g);
+  return {
+    group: g,
+    doors,
+    doorX,
+    facadeZ: FACADE_Z,
+    tick: (t) => tickers.forEach((fn) => fn(t))
+  };
 }
-// ── 室內基礎裝潢：專屬裝飾（家具互動點不動）──
-// 回傳新增障礙，讓人物寵物走路避開。
+
 function pxBuildHouseInteriorDecor(house, h, room) {
     const { box, pixelTex } = h;
     const obstacles = [];
@@ -9900,7 +11210,6 @@ function pxLookName(look){
 }
 function drawScenes(){
   var eff = pxEffectiveLook();
-  $("home-look-name").textContent = pxLookName(eff);
   var shopLook = pxPreviewLook || eff;
   $("shop-look-name").textContent = pxLookName(shopLook);
   /* 試看不顯示說明條；離開商店／出小屋自動回復原造型 */
@@ -14986,10 +16295,13 @@ $("me-leave").addEventListener("click", function(){
 });
 
 
-/* ===== 明亮遊戲大廳：像素木屋外觀＋進屋轉場 =====
-   外觀沿用屋內同一套人物/寵物模型（px3BuildModels）與木屋配色
-   （奶油木牆、木色邊框、粉色窗簾），點「我的小屋」時人物與寵物
-   走進門，黑色圓形遮罩擴張蓋滿，再張開露出屋內 3D 小屋。 */
+/* ===== 明亮遊戲大廳：360 環景小島＋進屋轉場 =====
+   外觀沿用屋內同一套人物/寵物模型（px3BuildModels）；五種房屋
+   各有依稀有度分級的四面環境（簡單草原/森林/山地/皇宮花園/
+   海邊度假村），左右拖拉 360 度環景、雙指縮放看整座島。
+   點畫面不會進屋（防誤觸），按大圓鈕「我的小屋」時鏡頭轉回
+   正面，人物與寵物走進門，黑色圓形遮罩擴張蓋滿，再張開
+   露出屋內 3D 小屋。 */
 function lobbySync(){
   var p = getPlayer();
   var ava = $("res-ava");
@@ -15023,18 +16335,44 @@ function lobbyInit(){
   renderer.setClearColor(0x000000, 0);
   mount.appendChild(renderer.domElement);
   renderer.domElement.style.display = "block";
+  renderer.domElement.style.touchAction = "none";
 
   var scene = new THREE.Scene();
-  var camera = new THREE.PerspectiveCamera(40, 1.3, 0.1, 80);
-  var camDist = 11, enterZoom = 0;
+  scene.background = new THREE.Color(houseCfg(houseEffectiveId()).sky);
+  scene.fog = new THREE.Fog(scene.background.clone(), 36, 95);
+  var camera = new THREE.PerspectiveCamera(42, 1.3, 0.1, 220);
+
+  /* 360 環景鏡頭（同模擬測試小屋）：左右拖拉繞一圈、上下拖拉俯仰、
+     雙指/滾輪縮放。縮到最小要看得到整座環景小島：距離上限 38
+     （城堡 42），之前固定距離、房子太大。 */
+  var cam = { yaw:0.36, pitch:0.3, dist:13 };
+  var yawGoal = null, pitchGoal = null, distGoal = null;
+  function clampNum(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+  function maxDist(){ return extId === "castle" ? 42 : 38; }
+  function fitDist(){
+    var w = mount.clientWidth || 1, h = mount.clientHeight || 1;
+    var a = w / h;
+    if (extId === "castle")
+      return a < 0.55 ? 24 : a < 0.8 ? 20.5 : a < 1.2 ? 16 : 13.5;
+    return a < 0.55 ? 20.5 : a < 0.8 ? 16.5 : a < 1.2 ? 13 : 11;
+  }
+  function applyCam(){
+    var ty = extId === "castle" ? 2.15 : 1.5;
+    var cp = Math.cos(cam.pitch);
+    camera.position.set(
+      cam.dist * cp * Math.sin(cam.yaw),
+      ty + cam.dist * Math.sin(cam.pitch),
+      -0.7 + cam.dist * cp * Math.cos(cam.yaw));
+    camera.lookAt(0, ty, -0.7);
+  }
 
   scene.add(new THREE.HemisphereLight(0xfff6e0, 0x9fc98a, 1.15));
   var sun = new THREE.DirectionalLight(0xffe8c4, 2.2);
   sun.position.set(5, 9, 6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.left = -8; sun.shadow.camera.right = 8;
-  sun.shadow.camera.top = 8; sun.shadow.camera.bottom = -8;
+  sun.shadow.camera.left = -9; sun.shadow.camera.right = 9;
+  sun.shadow.camera.top = 9; sun.shadow.camera.bottom = -9;
   sun.shadow.camera.far = 30; sun.shadow.bias = -0.0004;
   scene.add(sun);
   var fill = new THREE.DirectionalLight(0xdfeaff, 0.5);
@@ -15080,276 +16418,20 @@ function lobbyInit(){
     parent.add(m);
     return m;
   }
-  function speck(g, s, colors, n, px){
-    for (var i = 0; i < n; i++) {
-      g.fillStyle = colors[i % colors.length];
-      g.fillRect(Math.floor(Math.random() * (s / px)) * px,
-        Math.floor(Math.random() * (s / px)) * px, px, px);
-    }
-  }
 
-  /* ── 草地與石板路 ── */
-  var grassTex = pixelTex(128, function(g, s){
-    g.fillStyle = "#7ec96a"; g.fillRect(0, 0, s, s);
-    speck(g, s, ["rgba(70,150,60,.55)", "rgba(160,225,130,.6)",
-      "rgba(95,180,80,.55)"], 320, 4);
-  }, 7, 5);
-  var ground = texBox(scene, 19, 0.2, 13.5, grassTex, 0, -0.1, 0.9);
-  ground.castShadow = false;
-  for (var si = 0; si < 6; si++) {
-    var stone = box(scene, 0.92, 0.07, 0.56, si % 2 ? "#d8cbb2" : "#e4d8bf",
-      (si % 2 ? 0.09 : -0.09), 0.035, 2.15 + si * 0.64);
-    stone.castShadow = false;
-  }
-
-  /* ── 木屋外觀（呼應屋內：奶油木牆／木框／粉窗簾／木地板色門廊） ── */
-  var house = new THREE.Group();
-  scene.add(house);
-  var wallTex = pixelTex(128, function(g, s){
-    g.fillStyle = "#f0dfc2"; g.fillRect(0, 0, s, s);
-    speck(g, s, ["rgba(214,188,148,.55)", "rgba(255,255,255,.35)"], 240, 4);
-    g.fillStyle = "rgba(176,138,92,.6)";
-    for (var y = 0; y < s; y += 32) g.fillRect(0, y, s, 3);
-  }, 3, 2);
-  var sideTex = pixelTex(128, function(g, s){
-    g.fillStyle = "#e8d3ae"; g.fillRect(0, 0, s, s);
-    speck(g, s, ["rgba(200,170,125,.55)", "rgba(255,255,255,.3)"], 240, 4);
-    g.fillStyle = "rgba(165,128,85,.6)";
-    for (var y = 0; y < s; y += 32) g.fillRect(0, y, s, 3);
-  }, 3, 2);
-  /* 前牆（留門洞） */
-  texBox(house, 2.4, 3.0, 0.24, wallTex, -1.7, 1.5, 0.2);
-  texBox(house, 2.4, 3.0, 0.24, wallTex, 1.7, 1.5, 0.2);
-  texBox(house, 1.0, 0.95, 0.24, wallTex, 0, 2.525, 0.2);
-  /* 側牆與後牆 */
-  texBox(house, 0.24, 3.0, 3.2, sideTex, -2.9, 1.5, -1.4);
-  texBox(house, 0.24, 3.0, 3.2, sideTex, 2.9, 1.5, -1.4);
-  texBox(house, 5.8, 3.0, 0.24, sideTex, 0, 1.5, -3.0);
-  /* 屋內暗面（進門時不透光） */
-  var inner = box(house, 1.3, 2.2, 0.1, "#2a1c10", 0, 1.1, -0.62);
-  inner.castShadow = false;
-  /* 木框柱與橫樑（屋內同色 #9a6b3f） */
-  [-2.9, -0.56, 0.56, 2.9].forEach(function(x){
-    box(house, 0.26, 3.0, 0.3, "#9a6b3f", x, 1.5, 0.22);
-  });
-  box(house, 6.05, 0.28, 0.34, "#9a6b3f", 0, 3.02, 0.22);
-  box(house, 6.05, 0.24, 0.34, "#9a6b3f", 0, 0.12, 0.22);
-
-  /* 窗戶：天空玻璃＋粉色窗簾＋花箱（跟屋內窗一樣） */
-  function frontWindow(x){
-    var g = new THREE.Group();
-    g.position.set(x, 1.78, 0.34);
-    house.add(g);
-    box(g, 1.24, 1.24, 0.1, "#9a6b3f", 0, 0, 0);
-    box(g, 1.06, 1.06, 0.12, "#a5d6f2", 0, 0, 0.01);
-    box(g, 0.34, 0.34, 0.13, "#ffe98a", 0.26, 0.28, 0.015);
-    box(g, 0.44, 0.16, 0.13, "#ffffff", -0.22, 0.3, 0.015);
-    box(g, 0.3, 0.2, 0.13, "#8fce7a", -0.3, -0.42, 0.015);
-    box(g, 0.36, 0.26, 0.13, "#7ec96a", 0.28, -0.38, 0.015);
-    box(g, 0.07, 1.06, 0.14, "#9a6b3f", 0, 0, 0.02);
-    box(g, 1.06, 0.07, 0.14, "#9a6b3f", 0, 0, 0.02);
-    box(g, 0.24, 1.16, 0.16, "#e8b4b8", -0.56, 0.02, 0.03);
-    box(g, 0.24, 1.16, 0.16, "#e8b4b8", 0.56, 0.02, 0.03);
-    box(g, 1.34, 0.1, 0.2, "#9a6b3f", 0, 0.66, 0.03);
-    /* 花箱 */
-    box(g, 1.2, 0.2, 0.3, "#8a5a33", 0, -0.74, 0.1);
-    var cols = ["#f27d9b", "#ffd34d", "#ff9d6c", "#f27d9b", "#c9a0e8"];
-    for (var i = 0; i < 5; i++) {
-      box(g, 0.16, 0.14, 0.16, "#5da85f", -0.44 + i * 0.22, -0.6, 0.1);
-      box(g, 0.13, 0.13, 0.13, cols[i], -0.44 + i * 0.22, -0.48, 0.12);
-    }
-  }
-  frontWindow(-1.72);
-  frontWindow(1.72);
-
-  /* 大門（可開，鉸鏈在左邊） */
-  var doorPivot = new THREE.Group();
-  doorPivot.position.set(-0.5, 0, 0.24);
-  house.add(doorPivot);
-  var doorTex = pixelTex(128, function(g, s){
-    var tones = ["#a9713f", "#9a6535", "#b27c46", "#9a6535"];
-    for (var i = 0; i < 4; i++) {
-      g.fillStyle = tones[i];
-      g.fillRect(i * s / 4, 0, s / 4, s);
-    }
-    speck(g, s, ["rgba(110,70,35,.4)", "rgba(230,190,140,.35)"], 140, 4);
-    g.fillStyle = "#6e4520";
-    for (var x = 0; x <= s; x += 32) g.fillRect(x - 1, 0, 3, s);
-  }, 1, 1);
-  texBox(doorPivot, 1.0, 2.05, 0.12, doorTex, 0.5, 1.025, 0);
-  box(doorPivot, 0.42, 0.42, 0.05, "#9a6b3f", 0.5, 1.58, 0.07);
-  box(doorPivot, 0.3, 0.3, 0.06, "#ffe9a8", 0.5, 1.58, 0.075);
-  box(doorPivot, 0.09, 0.09, 0.09, "#ffd34d", 0.86, 1.02, 0.1);
-  box(doorPivot, 0.84, 0.09, 0.04, "#6e4520", 0.5, 0.32, 0.07);
+  /* ── 房屋外觀：五種都用模擬測試小屋的環景小島模型（初始小屋
+     簡單草原、木屋森林、石頭屋山地、城堡皇宮花園、豪宅海邊
+     度假村），買/試看哪間就換哪間，天空色跟著環境走 ── */
   var doorOpen = 0, doorTarget = 0; /* 0 關門、1 全開 */
-  var extHouse = null, extId = "basic", basicYard = null;
+  var extHouse = null, extId = "";
   function applyDoor(){
-    doorPivot.rotation.y = doorOpen * 1.85;
     if (extHouse) extHouse.doors.forEach(function(d){
       d.pivot.rotation.y = d.openAngle * doorOpen;
     });
   }
-
-  /* 門廊木地板（屋內地板色）＋台階＋門燈 */
-  var deckTex = pixelTex(128, function(g, s){
-    var tones = ["#c99a63", "#bf8f57", "#d2a36b", "#c4945e"];
-    for (var r = 0; r < 4; r++) {
-      g.fillStyle = tones[r];
-      g.fillRect(0, r * s / 4, s, s / 4);
-    }
-    speck(g, s, ["rgba(140,95,50,.35)", "rgba(230,190,140,.35)"], 200, 4);
-    g.fillStyle = "#8a5f36";
-    for (var y = 0; y < s; y += 32) g.fillRect(0, y, s, 3);
-  }, 3, 2);
-  texBox(house, 3.6, 0.24, 1.5, deckTex, 0, 0.0, 1.05);
-  box(house, 1.7, 0.12, 0.42, "#b98a55", 0, 0.06, 1.98);
-  [-0.86, 0.86].forEach(function(x){
-    box(house, 0.09, 0.3, 0.09, "#4a3220", x, 2.32, 0.42);
-    box(house, 0.2, 0.26, 0.2, "#ffe9a8", x, 2.08, 0.42);
-    box(house, 0.26, 0.07, 0.26, "#9a6b3f", x, 2.25, 0.42);
-  });
-
-  /* 階梯像素屋頂 */
-  var roofCols = ["#b27c46", "#a06a38", "#b98a55", "#a9713f"];
-  for (var ri = 0; ri < 7; ri++) {
-    var rw = 6.6 - ri * 0.8;
-    texBox(house, rw, 0.27, 4.05, pixelTex(128, function(g, s){
-      g.fillStyle = roofCols[ri % roofCols.length];
-      g.fillRect(0, 0, s, s);
-      speck(g, s, ["rgba(90,55,25,.4)", "rgba(255,225,180,.3)"], 180, 4);
-      g.fillStyle = "rgba(90,55,25,.55)";
-      for (var x = 0; x < s; x += 32) g.fillRect(x, 0, 3, s);
-      g.fillRect(0, s - 5, s, 5);
-    }, Math.max(2, Math.round(rw)), 2), 0, 3.28 + ri * 0.25, -1.32);
-  }
-  box(house, 1.35, 0.22, 4.15, "#8a5a33", 0, 5.12, -1.32);
-  /* 閣樓小窗 */
-  box(house, 0.56, 0.56, 0.1, "#9a6b3f", 0, 3.85, 0.74);
-  box(house, 0.42, 0.42, 0.12, "#ffe9a8", 0, 3.85, 0.75);
-  box(house, 0.06, 0.42, 0.13, "#9a6b3f", 0, 3.85, 0.76);
-  /* 煙囪＋像素煙 */
-  box(house, 0.62, 1.7, 0.62, "#b06a4e", 2.05, 4.45, -2.0);
-  box(house, 0.78, 0.18, 0.78, "#8a5a33", 2.05, 5.36, -2.0);
-  var smokes = [];
-  for (var smi = 0; smi < 5; smi++) {
-    var sm = new THREE.Mesh(boxGeo, new THREE.MeshLambertMaterial({
-      color:0xffffff, transparent:true, opacity:0.75 }));
-    sm.position.set(2.05, 5.6, -2.0);
-    scene.add(sm);
-    smokes.push({ m:sm, off:smi / 5 });
-  }
-
-  /* ── 院子：樹、灌木、柵欄、花、信箱、木牌 ── */
-  function tree(x, z, sc){
-    var g = new THREE.Group();
-    g.position.set(x, 0, z); g.scale.setScalar(sc);
-    scene.add(g);
-    box(g, 0.42, 1.5, 0.42, "#8a5a33", 0, 0.75, 0);
-    box(g, 0.3, 0.7, 0.3, "#96602f", 0.28, 1.55, 0);
-    var greens = ["#5da85f", "#4c9450", "#6fb96a", "#57a55c"];
-    var blobs = [[0,2.35,0,1.9],[0,3.15,0,1.45],[0,3.85,0,0.95],
-      [-0.85,2.6,0.2,1.05],[0.85,2.7,-0.15,1.05],[0.1,2.5,0.85,1.0],
-      [-0.15,2.55,-0.85,1.0]];
-    blobs.forEach(function(b, i){
-      box(g, b[3], b[3] * 0.82, b[3], greens[i % greens.length], b[0], b[1], b[2]);
-    });
-    [[-0.7,2.9,0.75],[0.75,3.2,0.55],[0.2,3.7,0.5],[-0.45,2.2,0.85],
-     [0.9,2.35,0.45]].forEach(function(a){
-      box(g, 0.17, 0.17, 0.17, "#e05a4e", a[0], a[1], a[2]);
-    });
-    return g;
-  }
-  tree(-4.45, -0.7, 1.18);
-  tree(4.5, -1.25, 1.3);
-  tree(-4.9, 2.9, 0.78);
-  function bush(x, z, sc){
-    var g = new THREE.Group();
-    g.position.set(x, 0, z); g.scale.setScalar(sc);
-    scene.add(g);
-    box(g, 0.95, 0.62, 0.8, "#57a55c", 0, 0.31, 0);
-    box(g, 0.7, 0.5, 0.62, "#6fb96a", -0.18, 0.68, 0.08);
-    box(g, 0.55, 0.42, 0.5, "#4c9450", 0.32, 0.62, -0.1);
-    [[-0.3,0.72,0.36],[0.25,0.85,0.28],[0.05,0.5,0.42]].forEach(function(f){
-      box(g, 0.14, 0.14, 0.14, "#f27d9b", f[0], f[1], f[2]);
-    });
-  }
-  bush(-3.45, 0.75, 1.05); bush(3.45, 0.75, 1.05);
-  bush(-3.15, 3.6, 0.85); bush(3.6, 3.15, 0.9);
-  function fence(x0, x1, z){
-    var n = Math.round((x1 - x0) / 0.62);
-    for (var i = 0; i <= n; i++)
-      box(scene, 0.13, 0.78, 0.09, "#e8d9bd", x0 + i * 0.62, 0.39, z);
-    box(scene, x1 - x0 + 0.2, 0.11, 0.07, "#dcc9a4", (x0 + x1) / 2, 0.62, z - 0.03);
-    box(scene, x1 - x0 + 0.2, 0.11, 0.07, "#dcc9a4", (x0 + x1) / 2, 0.3, z - 0.03);
-  }
-  fence(-5.6, -3.55, 2.35);
-  fence(3.55, 5.6, 2.35);
-  var flowerCols = ["#f27d9b", "#ffd34d", "#ffffff", "#c9a0e8", "#ff9d6c"];
-  var seed = 7;
-  function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-  for (var fi = 0; fi < 42; fi++) {
-    var fx = -5.4 + rnd() * 10.8, fz = 1.9 + rnd() * 3.6;
-    if (Math.abs(fx) < 1.0 && fz > 1.8) fx += fx < 0 ? -1.3 : 1.3;
-    box(scene, 0.05, 0.24, 0.05, "#4c9450", fx, 0.12, fz).castShadow = false;
-    box(scene, 0.15, 0.13, 0.15, flowerCols[fi % flowerCols.length],
-      fx, 0.3, fz).castShadow = false;
-  }
-  for (var gi = 0; gi < 36; gi++) {
-    var gx = -5.8 + rnd() * 11.6, gz = 0.6 + rnd() * 5.2;
-    if (Math.abs(gx) < 0.95 && gz > 1.7) continue;
-    box(scene, 0.2, 0.2, 0.2, gi % 2 ? "#6fb96a" : "#57a55c",
-      gx, 0.1, gz).castShadow = false;
-  }
-  /* 信箱與木牌 */
-  var mb = new THREE.Group(); mb.position.set(2.3, 0, 4.75); scene.add(mb);
-  box(mb, 0.12, 0.95, 0.12, "#8a5a33", 0, 0.48, 0);
-  box(mb, 0.52, 0.4, 0.72, "#e05a4e", 0, 1.12, 0);
-  box(mb, 0.56, 0.14, 0.76, "#c94a3e", 0, 1.38, 0);
-  box(mb, 0.4, 0.26, 0.05, "#fff3d9", 0, 1.12, 0.38);
-  box(mb, 0.06, 0.34, 0.06, "#ffd34d", 0.3, 1.3, 0.2);
-  var sign = new THREE.Group(); sign.position.set(-2.55, 0, 4.95);
-  sign.rotation.y = 0.35; scene.add(sign);
-  box(sign, 0.13, 1.05, 0.13, "#8a5a33", 0, 0.52, 0);
-  box(sign, 0.95, 0.52, 0.09, "#c99a63", 0, 1.18, 0);
-  box(sign, 0.7, 0.12, 0.05, "#8a5a33", 0, 1.28, 0.06);
-  box(sign, 0.5, 0.12, 0.05, "#8a5a33", -0.08, 1.05, 0.06);
-
-  /* ── 天空：像素太陽與雲 ── */
-  var sunBox = box(scene, 1.15, 1.15, 0.18, "#ffd94d", -4.35, 5.65, -6.5);
-  sunBox.castShadow = false;
-  var sunIn = box(scene, 0.8, 0.8, 0.2, "#ffe98a", -4.35, 5.65, -6.48);
-  sunIn.castShadow = false;
-  var clouds = [];
-  function cloud(x, y, z, sc, speed){
-    var g = new THREE.Group();
-    g.position.set(x, y, z); g.scale.setScalar(sc);
-    scene.add(g);
-    [[0,0,0,1.7,0.55],[ -0.85,-0.08,0,1.0,0.42],[0.85,-0.06,0,1.1,0.46],
-     [0.15,0.36,0,1.0,0.5]].forEach(function(b){
-      var m = box(g, b[3], b[4], 0.55, "#ffffff", b[0], b[1], b[2]);
-      m.castShadow = false; m.receiveShadow = false;
-    });
-    clouds.push({ g:g, speed:speed });
-  }
-  cloud(-2.6, 5.55, -5.6, 1.0, 0.14);
-  cloud(2.8, 6.05, -6.2, 1.25, 0.1);
-  cloud(5.6, 5.5, -5.2, 0.8, 0.18);
-  cloud(-6.2, 6.2, -6.4, 0.9, 0.12);
-
-  /* ── 房屋外觀切換：初始小屋＝上面這組院子（不動），
-     買了其他房屋就換上測試小屋的外觀模型（門/院子/裝飾全套） ── */
-  basicYard = new THREE.Group();
-  scene.children.slice().forEach(function(c){
-    if (!c.isLight) basicYard.add(c);
-  });
-  scene.add(basicYard);
-  /* 靜態院子合併：房屋/樹/花草依材質合成；門、雲、煙排除（會動） */
-  pxMergeStatic(basicYard, [doorPivot]
-    .concat(clouds.map(function(c){ return c.g; }),
-            smokes.map(function(sm){ return sm.m; })));
   function syncExterior(){
     var id = houseEffectiveId();
-    if (id === extId && (id === "basic" || extHouse)) return;
+    if (id === extId && extHouse) return;
     extId = id;
     if (extHouse) {
       scene.remove(extHouse.group);
@@ -15363,12 +16445,13 @@ function lobbyInit(){
       });
       extHouse = null;
     }
-    basicYard.visible = id === "basic";
-    if (id !== "basic") {
-      extHouse = pxBuildHouseExterior(houseCfg(id),
-        { box: box, texBox: texBox, pixelTex: pixelTex }, false);
-      scene.add(extHouse.group);
-    }
+    var cfg = houseCfg(id);
+    scene.background.set(cfg.sky);
+    scene.fog.color.set(cfg.sky);
+    extHouse = pxBuildHouseExterior(cfg,
+      { box: box, texBox: texBox, pixelTex: pixelTex }, false);
+    scene.add(extHouse.group);
+    cam.dist = clampNum(cam.dist, 4.2, maxDist());
     doorOpen = 0; doorTarget = 0; applyDoor();
   }
 
@@ -15397,14 +16480,9 @@ function lobbyInit(){
     scene.add(person.obj); scene.add(pet.obj);
     place(person); place(pet);
   }
-  function deckY(z){
-    if (z >= 2.0) return 0;
-    if (z <= 1.72) return 0.12;
-    return 0.12 * (2.0 - z) / 0.28;
-  }
   function place(a){
     if (!a.obj) return;
-    a.obj.position.set(a.x, extId === "basic" ? deckY(a.z) : 0, a.z);
+    a.obj.position.set(a.x, 0, a.z);
     a.obj.rotation.y = a.yaw;
   }
   function lerpAngle(a, b, t){
@@ -15485,31 +16563,124 @@ function lobbyInit(){
     }
   }
 
+  /* ── 環景操作：拖拉繞圈、雙指縮放；點畫面不進屋（防誤觸），
+     進屋只按下面大圓鈕「我的小屋」 ── */
+  var pointers = new Map();
+  var pinchDist = 0;
+  var el = renderer.domElement;
+  el.addEventListener("pointerdown", function(e){
+    if (lobby.entering) return;
+    try { el.setPointerCapture(e.pointerId); } catch(err) {}
+    pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if (pointers.size === 2) {
+      var pts = Array.from(pointers.values());
+      pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+    if (lobby._kick) lobby._kick();
+  });
+  el.addEventListener("pointermove", function(e){
+    var prev = pointers.get(e.pointerId);
+    if (!prev || lobby.entering) return;
+    var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+    pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if (pointers.size === 1) {
+      yawGoal = null; pitchGoal = null;
+      cam.yaw -= dx * 0.005;
+      cam.pitch = clampNum(cam.pitch + dy * 0.004, 0.1, 1.15);
+    } else if (pointers.size === 2) {
+      var pts = Array.from(pointers.values());
+      var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchDist > 0 && d > 0) {
+        distGoal = null;
+        cam.dist = clampNum(cam.dist * (pinchDist / d), 4.2, maxDist());
+      }
+      pinchDist = d;
+    }
+  });
+  function pointerEnd(e){ pointers.delete(e.pointerId); pinchDist = 0; }
+  el.addEventListener("pointerup", pointerEnd);
+  el.addEventListener("pointercancel", pointerEnd);
+  el.addEventListener("wheel", function(e){
+    e.preventDefault();
+    if (lobby.entering) return;
+    distGoal = null;
+    cam.dist = clampNum(cam.dist * (e.deltaY > 0 ? 1.08 : 0.93),
+      4.2, maxDist());
+    if (lobby._kick) lobby._kick();
+  }, { passive:false });
+  $("lobby-scene").addEventListener("keydown", function(e){
+    if (lobby.entering) return;
+    var handled = true;
+    if (e.key === "ArrowLeft") yawGoal = (yawGoal == null ? cam.yaw : yawGoal) + Math.PI / 6;
+    else if (e.key === "ArrowRight") yawGoal = (yawGoal == null ? cam.yaw : yawGoal) - Math.PI / 6;
+    else if (e.key === "ArrowUp") pitchGoal = clampNum(cam.pitch + 0.15, 0.1, 1.15);
+    else if (e.key === "ArrowDown") pitchGoal = clampNum(cam.pitch - 0.15, 0.1, 1.15);
+    else if (e.key === "+" || e.key === "=") distGoal = clampNum(cam.dist * 0.8, 4.2, maxDist());
+    else if (e.key === "-" || e.key === "_") distGoal = clampNum(cam.dist * 1.25, 4.2, maxDist());
+    else handled = false;
+    if (handled) { e.preventDefault(); if (lobby._kick) lobby._kick(); }
+  });
+
+  /* 環景鈕：轉到下一個正方位，場景正好在房子後方中央；
+     方位名稱依房屋環境（同模擬測試小屋） */
+  $("lobby-rotate").addEventListener("click", function(){
+    if (lobby.entering) return;
+    syncExterior();
+    var curDeg = (yawGoal == null ? cam.yaw : yawGoal) * 180 / Math.PI;
+    yawGoal = (Math.floor((curDeg + 45) / 90) + 1) * 90 * Math.PI / 180;
+    var deg = ((Math.round(yawGoal * 180 / Math.PI) % 360) + 360) % 360;
+    var env = houseCfg(extId).env;
+    var fg, bg;
+    if (deg < 45 || deg >= 315) { fg = env.front; bg = env.back; }
+    else if (deg < 135) { fg = env.right; bg = env.left; }
+    else if (deg < 225) { fg = env.back; bg = env.front; }
+    else { fg = env.left; bg = env.right; }
+    toast("前面是" + fg + "，房子後面是" + bg);
+    if (lobby._kick) lobby._kick();
+  });
+  /* 縮放鈕：拉遠看整座小島／拉回原本距離 */
+  $("lobby-zoom").addEventListener("click", function(){
+    if (lobby.entering) return;
+    syncExterior();
+    var fit = fitDist();
+    distGoal = cam.dist > fit + 2.5 ? fit : maxDist();
+    toast(distGoal === maxDist()
+      ? houseCfg(extId).name + "的" + houseCfg(extId).env.label + "，整座島看光光"
+      : "拉回房子前面了");
+    if (lobby._kick) lobby._kick();
+  });
+  /* 正面鈕：鏡頭轉回房子正面 */
+  $("lobby-front").addEventListener("click", function(){
+    if (lobby.entering) return;
+    syncExterior();
+    yawGoal = Math.round(cam.yaw / (Math.PI * 2)) * Math.PI * 2;
+    pitchGoal = 0.3;
+    distGoal = fitDist();
+    toast("回到房子正面了");
+    if (lobby._kick) lobby._kick();
+  });
+
   /* ── 進屋動畫狀態 ── */
   var enterPath = null;
   lobby._beginEnter = function(){
     syncExterior();
-    if (extHouse) {
-      var dx = extHouse.doorX, fz = extHouse.facadeZ;
-      enterPath = {
-        person: [[dx, 2.6], [dx, 0.4], [dx, fz + 0.45], [dx, fz - 0.75]],
-        pet: [[dx + 0.66, 2.95], [dx + 0.36, 1.2], [dx + 0.14, fz + 1.0],
-              [dx, fz - 0.25]],
-        pi: 0, ti: 0, petDelay: 0.32, doorWait: 0
-      };
-    } else {
-      enterPath = {
-        person: [[0, 2.5], [0, 1.2], [0, 0.1], [0, -0.95]],
-        pet: [[0.66, 2.85], [0.36, 1.55], [0.14, 0.4], [0, -0.45]],
-        pi: 0, ti: 0, petDelay: 0.32, doorWait: 0
-      };
-    }
+    var dx = extHouse ? extHouse.doorX : 0;
+    var fz = extHouse ? extHouse.facadeZ : -1.6;
+    enterPath = {
+      person: [[dx, 2.6], [dx, 0.4], [dx, fz + 0.45], [dx, fz - 0.75]],
+      pet: [[dx + 0.66, 2.95], [dx + 0.36, 1.2], [dx + 0.14, fz + 1.0],
+            [dx, fz - 0.25]],
+      pi: 0, ti: 0, petDelay: 0.32, doorWait: 0
+    };
+    /* 鏡頭同時轉回正面、拉近看開門（從背面按進屋也會繞回來） */
+    yawGoal = Math.round(cam.yaw / (Math.PI * 2)) * Math.PI * 2;
+    pitchGoal = 0.24;
+    distGoal = fitDist() * 0.92;
     person.pause = 0; pet.pause = 0;
   };
   lobby._resetYard = function(){
     enterPath = null;
     doorTarget = 0; doorOpen = 0; applyDoor();
-    enterZoom = 0;
     person.x = -1.55; person.z = 3.35; person.yaw = 0.3;
     person.tx = person.x; person.tz = person.z; person.pause = 1.2;
     pet.x = 1.05; pet.z = 3.9; pet.yaw = -0.35;
@@ -15519,7 +16690,6 @@ function lobbyInit(){
   };
   function updateEnter(dt){
     if (!enterPath) return;
-    enterZoom = Math.min(1.25, enterZoom + dt * 0.55);
     var ep = enterPath;
     if (ep.pi < ep.person.length) {
       if (walkToward(person, ep.person[ep.pi][0], ep.person[ep.pi][1], 1.8, dt))
@@ -15530,12 +16700,8 @@ function lobbyInit(){
       if (walkToward(pet, ep.pet[ep.ti][0], ep.pet[ep.ti][1], 1.95, dt))
         ep.ti++;
     } else pet.moving = false;
-    if (extHouse) {
-      var fz2 = extHouse.facadeZ;
-      doorTarget = (person.z < fz2 + 1.4 && pet.z > fz2 + 0.25) ? 1 : 0;
-    } else {
-      doorTarget = (person.z < 1.95 && pet.z > 0.02) ? 1 : 0;
-    }
+    var fz2 = extHouse ? extHouse.facadeZ : -1.6;
+    doorTarget = (person.z < fz2 + 1.4 && pet.z > fz2 + 0.25) ? 1 : 0;
     if (ep.pi >= ep.person.length && ep.ti >= ep.pet.length &&
         doorOpen < 0.08) {
       ep.doorWait += dt;
@@ -15554,7 +16720,7 @@ function lobbyInit(){
     }
   }
 
-  var lastSize = "";
+  var lastSize = "", lastFit = 0;
   function resize(force){
     var w = mount.clientWidth, h = mount.clientHeight;
     if (!w || !h) return;
@@ -15565,14 +16731,20 @@ function lobbyInit(){
     renderer.domElement.style.width = w + "px";
     renderer.domElement.style.height = h + "px";
     camera.aspect = w / h;
-    camDist = camera.aspect < 0.85 ? 13.2 :
-      camera.aspect < 1.05 ? 11.8 : camera.aspect < 1.35 ? 10.6 : 9.8;
     camera.updateProjectionMatrix();
+    /* 場景比例改變（鍵盤/加入狀態）：距離等比調整，保留自己的縮放 */
+    var f = fitDist();
+    if (lastFit && f !== lastFit)
+      cam.dist = clampNum(cam.dist * (f / lastFit), 4.2, maxDist());
+    lastFit = f;
   }
   window.addEventListener("resize", resize);
   /* 大廳一屏 flex 佈局：場景高度會隨加入狀態/鍵盤改變，跟著重算畫布 */
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(resize).observe(mount);
+  syncExterior();
   resize();
+  cam.dist = fitDist();
+  lastFit = cam.dist;
   buildModels();
   lobby._resetYard();
 
@@ -15609,8 +16781,11 @@ function lobbyInit(){
       }
     }
     prevRafT = now;
-    /* 大廳是環境動畫，約 30fps 就夠，省一半 GPU；進屋動畫全速 */
-    if (!lobby.entering && now - lastRender < 30) return;
+    /* 大廳是環境動畫，約 30fps 就夠，省一半 GPU；進屋/拖拉/鏡頭
+       移動中全速，跟手不卡 */
+    var camMoving = pointers.size > 0 || yawGoal != null ||
+      pitchGoal != null || distGoal != null;
+    if (!lobby.entering && !camMoving && now - lastRender < 30) return;
     var dt = Math.min(0.085, (now - last) / 1000);
     last = now; lastRender = now;
     var t = now / 1000;
@@ -15623,27 +16798,29 @@ function lobbyInit(){
     doorOpen += (doorTarget - doorOpen) * Math.min(1, dt * 5.2);
     applyDoor();
     if (extHouse && !lobby.reduced) extHouse.tick(t);
-    clouds.forEach(function(c){
-      c.g.position.x += c.speed * dt;
-      if (c.g.position.x > 8.5) c.g.position.x = -8.5;
-    });
-    smokes.forEach(function(s){
-      var k = lobby.reduced ? s.off : ((t * 0.16 + s.off) % 1);
-      s.m.position.set(2.05 + k * 0.55, 5.62 + k * 1.15, -2.0);
-      var sc = 0.22 + k * 0.4;
-      s.m.scale.set(sc, sc * 0.8, sc);
-      s.m.material.opacity = 0.72 * (1 - k);
-      s.m.rotation.y = k * 1.4;
-    });
-    var sway = lobby.reduced ? 0 : Math.sin(t * 0.18) * 0.28;
-    /* 城堡雙塔比較寬高，鏡頭拉遠；其他付費房屋也稍微拉遠看全貌 */
-    var distPad = extId === "castle" ? 3.6 : extId !== "basic" ? 1.5 : 0;
-    camera.position.set(sway,
-      3.55 + (extId === "castle" ? 0.55 : 0) +
-        (lobby.reduced ? 0 : Math.sin(t * 0.23) * 0.07),
-      camDist + distPad - enterZoom);
-    camera.lookAt(0, extId === "castle" ? 2.05 : 1.52,
-      extId === "basic" ? -0.4 : -0.9);
+    /* 環景／縮放按鈕的平滑移動 */
+    if (yawGoal != null) {
+      cam.yaw = lerpAngle(cam.yaw, yawGoal, Math.min(1, dt * 3.4));
+      if (Math.abs(((yawGoal - cam.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < 0.004) {
+        cam.yaw = yawGoal;
+        yawGoal = null;
+      }
+    }
+    if (pitchGoal != null) {
+      cam.pitch += (pitchGoal - cam.pitch) * Math.min(1, dt * 3.4);
+      if (Math.abs(pitchGoal - cam.pitch) < 0.003) {
+        cam.pitch = pitchGoal;
+        pitchGoal = null;
+      }
+    }
+    if (distGoal != null) {
+      cam.dist += (distGoal - cam.dist) * Math.min(1, dt * 3.2);
+      if (Math.abs(distGoal - cam.dist) < 0.03) {
+        cam.dist = distGoal;
+        distGoal = null;
+      }
+    }
+    applyCam();
     renderer.render(scene, camera);
   }
   lobby._kick();
@@ -15708,10 +16885,7 @@ function lobbyEnter(){
   }
   lobby._beginEnter();
 }
-$("lobby-scene").addEventListener("click", lobbyEnter);
-$("lobby-scene").addEventListener("keydown", function(e){
-  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); lobbyEnter(); }
-});
+/* 點畫面不進屋（防誤觸）：進屋只按大圓鈕「我的小屋」 */
 lobbyInit();
 lobbySync();
 document.addEventListener("visibilitychange", function(){
