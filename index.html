@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.14-11 -->
+<!-- app-version: 2026.12.14-12 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -370,10 +370,6 @@ a.qa{text-decoration:none}
 #house-bubble.on{opacity:1;transform:translate(-50%,0)}
 #house-bubble::after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;
   background:rgba(255,255,255,.94);transform:translateX(-50%) rotate(45deg)}
-.house-hint{position:absolute;top:calc(74px + env(safe-area-inset-top,0px));left:50%;
-  transform:translateX(-50%);z-index:4;background:rgba(60,40,20,.45);color:#fff7e8;
-  font-size:12.5px;font-weight:700;border-radius:999px;padding:6px 14px;white-space:nowrap;
-  pointer-events:none}
 /* 互動按鈕：左右靠邊圖示欄，不擋場景主體 */
 #house-controls{position:absolute;inset:0;z-index:5;display:none;pointer-events:none}
 #house-controls.on{display:block}
@@ -400,7 +396,6 @@ a.qa{text-decoration:none}
   -webkit-backdrop-filter:blur(8px);font-weight:900;font-size:13.5px;border-radius:999px;
   padding:11px 13px;min-height:48px;margin-left:auto;flex:none;white-space:nowrap}
 #house-overlay.wardrobe-open #house-controls,
-#house-overlay.wardrobe-open .house-hint,
 #house-overlay.wardrobe-open #house-toggle{display:none}
 #house-overlay.wardrobe-open #house-bubble{top:calc(76px + env(safe-area-inset-top,0px))}
 /* 衣櫃：底部毛玻璃抽屜 */
@@ -1754,7 +1749,7 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.14-11</p>
+    <p class="app-ver">版本 2026.12.14-12</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -1775,7 +1770,6 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
     <div class="house-title">我的小屋 <span id="house-look-name"></span></div>
     <button id="house-toggle" type="button" aria-expanded="true">▲ 收起</button>
   </div>
-  <div class="house-hint" id="house-status">拖曳旋轉・雙指縮放・點人物或寵物互動</div>
   <div id="house-bubble" aria-live="polite"></div>
   <div id="house-controls" class="on">
     <div class="house-rail left">
@@ -18466,7 +18460,9 @@ function houseSay(text, ms){
   house3d.bubbleTimer = setTimeout(function(){ b.classList.remove("on"); }, Math.min(ms || 3200, 2600));
 }
 function houseStatus(text){
-  var h = $("house-status"); if (h) h.textContent = text;
+  /* 上方動作描述膠囊已拿掉：動作狀態文字不再顯示（emoji 泡泡照常）。
+     只有載入失敗這類錯誤改用 toast 提醒，避免畫面壞了沒人知道。 */
+  if (/載入失敗|重新載入中/.test(String(text || ""))) toast(text);
 }
 function disposeHouseScene(release){
   if (house3d.scene) { house3d.scene.dispose(!!release); house3d.scene = null; }
