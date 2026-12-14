@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.14-7 -->
+<!-- app-version: 2026.12.14-8 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1754,7 +1754,7 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.14-7</p>
+    <p class="app-ver">版本 2026.12.14-8</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -17650,7 +17650,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
    沒有外部音檔、零網路負荷。大廳（屋外）環境音清楚、音樂輕一點；
    進屋後環境音變悶變小（像隔著牆），音樂變主角。切換房屋／進出屋
    交叉淡入淡出。左上角開關，預設開、第一次點畫面才開始播（瀏覽器
-   規定）；只在大廳和小屋裡播，切到其他分頁自動淡出。 */
+   規定）；商店、排行榜等其他頁面也持續播，切頁不中斷。 */
 var PX_HOUSE_SOUND = {
   basic: { ambient: "草原微風和鳥鳴", music: "烏克麗麗小調" },
   cabin: { ambient: "森林溪流（屋內是壁爐柴火）", music: "木吉他指彈" },
@@ -18185,12 +18185,11 @@ try { houseSoundOn = localStorage.getItem(LS_SOUND) !== "off"; } catch(e) {}
 var houseAudio = null;
 var houseSoundStarted = false;
 function houseSoundScene(){
-  /* 回傳目前該播的場景：小屋開著＝屋內，大廳＝屋外，其他分頁不播 */
+  /* 回傳目前該播的場景：小屋開著＝屋內；大廳、商店、排行榜等
+     其他頁面都用屋外同一場景，切頁不換場景，音樂連續播不中斷 */
   if (typeof house3d !== "undefined" && house3d.open)
     return { id: houseEffectiveId(), inside: true };
-  if (document.body.classList.contains("lobby-on"))
-    return { id: houseEffectiveId(), inside: false };
-  return null;
+  return { id: houseEffectiveId(), inside: false };
 }
 function houseSoundSync(){
   var sc = houseSoundScene();
