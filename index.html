@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.14-8 -->
+<!-- app-version: 2026.12.14-9 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1754,7 +1754,7 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.14-8</p>
+    <p class="app-ver">版本 2026.12.14-9</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -17761,7 +17761,8 @@ class HouseAudio {
       return;
     }
     this.ensureCtx();
-    this.ctx?.resume();
+    const p = this.ctx?.resume();
+    if (p && p.catch) p.catch(() => {});
     this.startScene();
   }
   setScene(houseId, inside) {
@@ -17858,6 +17859,8 @@ class HouseAudio {
     let step = 0;
     let nextTime = ctx.currentTime + 0.15;
     const tick = () => {
+      if (ctx.state !== "running") return; /* 還沒解鎖先不排音，解鎖後 interval 會接上 */
+      if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.05;
       while (nextTime < ctx.currentTime + 0.7) {
         this.playStep(song, step, nextTime, stepDur, musBus);
         step++;
@@ -18177,6 +18180,113 @@ class HouseAudio {
       osc.stop(t + 0.34);
     });
   }
+  /* 開關門：門閂喀噠＋木門吱呀，關門最後輕輕砰一聲。
+     城堡／石頭屋的門比較沉，現代豪宅比較輕、少一點吱呀。 */
+  door(opening, retried) {
+    const ctx = this.ctx;
+    if (!ctx || !this.master || !this.noiseBuf)
+      return;
+    if (ctx.state !== "running") {
+      /* 第一次點就進屋時 context 還在解鎖中：解鎖成功且還來得及就補播，
+         太久才解鎖（下一次點畫面）就不補，免得門聲遲到嚇人 */
+      if (!retried) {
+        const calledAt = Date.now();
+        const p = ctx.resume();
+        if (p && p.then)
+          p.then(() => {
+            if (Date.now() - calledAt < 800)
+              this.door(opening, true);
+          }).catch(() => {});
+      }
+      return;
+    }
+    const heavy = this.houseId === "castle" || this.houseId === "stone";
+    const soft = this.houseId === "modern";
+    const t = ctx.currentTime + 0.02;
+    const dur = opening ? 0.55 : 0.4;
+    const click = (at, vol) => {
+      const src = ctx.createBufferSource();
+      src.buffer = this.noiseBuf;
+      src.loop = true;
+      src.loopStart = Math.random() * 1.5;
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = heavy ? 1200 : 1900;
+      bp.Q.value = 2.2;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, at);
+      g.gain.linearRampToValueAtTime(vol, at + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.07);
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(this.master);
+      src.start(at);
+      src.stop(at + 0.1);
+    };
+    /* 吱呀：鋸齒波過窄帶濾波，音高跟著門開合滑動，帶一點不規則抖動 */
+    const creak = ctx.createOscillator();
+    creak.type = "sawtooth";
+    const f0 = heavy ? 105 : 165;
+    const f1 = heavy ? 185 : 295;
+    const wob = pxAudioRand(0.92, 1.08);
+    creak.frequency.setValueAtTime((opening ? f0 : f1) * wob, t);
+    creak.frequency.linearRampToValueAtTime(
+      (opening ? f0 + (f1 - f0) * 0.55 : f1 - (f1 - f0) * 0.4) * wob,
+      t + dur * 0.45);
+    creak.frequency.linearRampToValueAtTime(
+      (opening ? f1 : f0) * wob, t + dur);
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = heavy ? 480 : 720;
+    bp.Q.value = 5;
+    const cg = ctx.createGain();
+    const creakVol = soft ? 0.012 : heavy ? 0.04 : 0.03;
+    cg.gain.setValueAtTime(0, t);
+    cg.gain.linearRampToValueAtTime(creakVol, t + dur * 0.25);
+    cg.gain.setValueAtTime(creakVol * 0.8, t + dur * 0.7);
+    cg.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.05);
+    creak.connect(bp);
+    bp.connect(cg);
+    cg.connect(this.master);
+    creak.start(t);
+    creak.stop(t + dur + 0.1);
+    /* 門扇帶起的風聲 */
+    const whoosh = ctx.createBufferSource();
+    whoosh.buffer = this.noiseBuf;
+    whoosh.loop = true;
+    whoosh.loopStart = Math.random() * 1.5;
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 520;
+    const wg = ctx.createGain();
+    wg.gain.setValueAtTime(0, t);
+    wg.gain.linearRampToValueAtTime(0.018, t + dur * 0.5);
+    wg.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.04);
+    whoosh.connect(lp);
+    lp.connect(wg);
+    wg.connect(this.master);
+    whoosh.start(t);
+    whoosh.stop(t + dur + 0.1);
+    if (opening) {
+      click(t, 0.05); /* 先開門閂，門才吱呀打開 */
+    } else {
+      /* 關上：砰一聲＋門閂扣上 */
+      const at = t + dur;
+      const thud = ctx.createOscillator();
+      thud.type = "sine";
+      thud.frequency.setValueAtTime(heavy ? 82 : 96, at);
+      thud.frequency.exponentialRampToValueAtTime(52, at + 0.16);
+      const tg = ctx.createGain();
+      tg.gain.setValueAtTime(0, at);
+      tg.gain.linearRampToValueAtTime(heavy ? 0.2 : 0.14, at + 0.012);
+      tg.gain.exponentialRampToValueAtTime(0.0001, at + 0.24);
+      thud.connect(tg);
+      tg.connect(this.master);
+      thud.start(at);
+      thud.stop(at + 0.3);
+      click(at + 0.03, 0.045);
+    }
+  }
 }
 
 var LS_SOUND = "aerobic_house_sound_v1";
@@ -18228,6 +18338,16 @@ function houseSoundToggle(){
     toast(houseSoundOn
       ? "聲音打開了：" + cfg.name + "是" + snd.ambient + "，配" + snd.music
       : "聲音關掉了");
+}
+/* 開關門聲：聲音關著就不播；還沒解鎖過就順便啟動（進屋那一下
+   本身就是手勢），跟背景音樂共用同一個 AudioContext */
+function houseDoorSound(opening){
+  if (!houseSoundOn) return;
+  if (!houseSoundStarted) {
+    houseSoundStarted = true;
+    houseSoundSync();
+  }
+  if (houseAudio) houseAudio.door(opening);
 }
 var house3d = { open:false, look:null, sig:"", scene:null, renderer:null,
   ctxLostAt:0, bubbleTimer:null,
@@ -18343,8 +18463,12 @@ function openHouse(usePreview){
   houseStatus("拖曳旋轉・雙指縮放・點人物或寵物互動");
   syncHouseLook();
   houseSoundSync();
+  /* 商店試看沒有院子開門動畫，進屋這一刻補開門聲；
+     大廳進屋的門聲由院子動畫自己播，不重複 */
+  if (usePreview) houseDoorSound(true);
 }
 function closeHouse(){
+  var wasOpen = house3d.open;
   house3d.open = false;
   wardrobeState.open = false;
   wardResetQueue();
@@ -18362,6 +18486,7 @@ function closeHouse(){
   if (typeof pxPrevKick === "function") pxPrevKick();
   if (typeof lobby !== "undefined" && lobby._kick) lobby._kick();
   houseSoundSync();
+  if (wasOpen) houseDoorSound(false); /* 出屋，門在身後關上 */
 }
 function houseApi(){ return house3d.scene ? house3d.scene.api : null; }
 $("house-enter-home").addEventListener("click", function(){ lobbyEnter(); });
@@ -18389,13 +18514,26 @@ $("house-act-wardrobe").addEventListener("click", openWardrobe);
 $("lobby-sound").addEventListener("click", houseSoundToggle);
 $("house-sound").addEventListener("click", houseSoundToggle);
 houseSoundSync();
-/* 聲音預設開：第一次點畫面就開始播（瀏覽器規定要有手勢） */
-window.addEventListener("pointerdown", function(){
-  if (!houseSoundStarted) {
-    houseSoundStarted = true;
-    houseSoundSync();
-  }
-}, { once: true });
+/* 聲音預設開：點畫面就開始播（瀏覽器規定要有手勢）。
+   iOS 的 pointerdown／滑動不算解鎖手勢，AudioContext 會停在
+   suspended 且 resume() 靜默失敗；舊版只聽一次 pointerdown，
+   第一次觸摸就把機會用掉，之後怎麼點都沒聲音，要關掉重開才好。
+   改成持續監聽 click／touchend 等真正的解鎖手勢：只要聲音開著
+   而 context 還沒 running，每次點畫面都再試一次；已經在播就跳過。
+   被系統中斷（來電、切背景）後，下一次點畫面也會自動恢復。 */
+function houseSoundUnlock(){
+  if (!houseSoundOn) return;
+  if (houseSoundStarted && houseAudio && houseAudio.ctx &&
+      houseAudio.ctx.state === "running" && houseAudio.scene) return;
+  houseSoundStarted = true;
+  houseSoundSync();
+}
+window.addEventListener("click", houseSoundUnlock);
+window.addEventListener("touchend", houseSoundUnlock, { passive: true });
+window.addEventListener("keydown", houseSoundUnlock);
+window.addEventListener("pointerdown", function(e){
+  if (e.pointerType && e.pointerType !== "touch") houseSoundUnlock();
+});
 document.addEventListener("visibilitychange", function(){
   if (!houseSoundStarted || !houseAudio) return;
   var sc = houseSoundScene();
@@ -18810,7 +18948,13 @@ function lobbyInit(){
         ep.ti++;
     } else pet.moving = false;
     var fz2 = extHouse ? extHouse.facadeZ : -1.6;
-    doorTarget = (person.z < fz2 + 1.4 && pet.z > fz2 + 0.25) ? 1 : 0;
+    var newDoorTarget = (person.z < fz2 + 1.4 && pet.z > fz2 + 0.25) ? 1 : 0;
+    if (newDoorTarget !== doorTarget) {
+      doorTarget = newDoorTarget;
+      /* 門開始動的那一刻出聲：走近開門、都進去後關門 */
+      if (typeof houseDoorSound === "function")
+        houseDoorSound(doorTarget === 1);
+    }
     if (ep.pi >= ep.person.length && ep.ti >= ep.pet.length &&
         doorOpen < 0.08) {
       ep.doorWait += dt;
@@ -18981,6 +19125,8 @@ function lobbyEnter(){
     }
   }, 8000);
   if (!lobby.ready || lobby.failed || lobby.reduced) {
+    /* 沒有院子開門動畫時，進屋這一刻補開門聲 */
+    if (typeof houseDoorSound === "function") houseDoorSound(true);
     lobbyIris(true, function(){
       lobby.opened = true;
       openHouse(false);
