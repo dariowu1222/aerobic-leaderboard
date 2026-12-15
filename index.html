@@ -940,6 +940,15 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 .score-table{font-size:15.5px}
 .score-table td{padding:11px 2px;border-bottom:2px dashed #f0e2c8;color:#5d4630;font-weight:700}
 .score-table td:last-child{color:#0b7a55;font-weight:900}
+/* 名次怎麼算：下拉收合，預設只露標題列 */
+.rules-fold summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.rules-fold summary::-webkit-details-marker{display:none}
+.rules-fold summary h3{margin:0;flex:1;min-width:0}
+.rules-fold .fold-arrow{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(180deg,#ffd34d,#ffb84d);border:2px solid rgba(255,255,255,.95);box-shadow:0 4px 12px rgba(200,120,20,.35);color:#7a5200;transition:transform .25s ease}
+.rules-fold .fold-arrow svg{width:20px;height:20px}
+.rules-fold[open] .fold-arrow{transform:rotate(180deg)}
+.rules-fold[open] summary{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.rules-fold .fold-arrow{transition:none}}
 
 /* ===== 商店：金幣橫幅＋商品卡（3D 旋轉預覽不變） ===== */
 .coin-hero{background:radial-gradient(circle at 50% -20%,#ffe98a 0%,#ffd34d 45%,#ffb84d 100%);
@@ -1658,8 +1667,8 @@ body.scene-full #lobby-sound span{display:none}
       <div class="lb-head"><h3 id="lb-title">今日榜</h3><span class="pill" id="lb-range"></span></div>
       <div class="rows" id="lb-rows"><div class="empty">載入中…</div></div>
     </div>
-    <div class="card">
-      <h3><span class="sec-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8L12 3Z"/></svg></span>名次怎麼算</h3>
+    <details class="card rules-fold">
+      <summary><h3><span class="sec-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8L12 3Z"/></svg></span>名次怎麼算</h3><span class="fold-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg></span></summary>
       <table class="score-table">
         <tr><td>排名</td><td>直接比步數，步數越多越前面</td></tr>
         <tr><td>捷徑自動上傳</td><td>步數全額計算</td></tr>
@@ -1670,7 +1679,7 @@ body.scene-full #lobby-sound span{display:none}
         <tr><td>單日一萬步、累計十萬步</td><td>各 +100 金幣</td></tr>
       </table>
       <p class="note info-src">每日前五名、每週前五名自動發金幣，不用按領取，隔天打開排行榜就入帳。金幣可以到「商店」買人物與寵物造型、頭像框和稱號牌；基本造型免費選，大廳小屋看得到。當週第一名不用買也不用領，自動戴皇冠框、掛冠軍稱號，人物穿冠軍金裝、寵物披冠軍披風；不在第一名時自動換回原本的造型。不比卡路里，體重不會出現在排行榜上。同一天的上傳以最後一次為準（覆寫當日紀錄），所以捷徑每天傳的是「今日總量」，不是增量。</p>
-    </div>
+    </details>
   </section>
 
   <!-- ===== 商店 ===== -->
@@ -1724,11 +1733,6 @@ body.scene-full #lobby-sound span{display:none}
       </div><!-- /panel-frame -->
 
       <div class="msg" id="shop-msg"></div>
-
-      <div class="card">
-        <h3><span class="sec-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/></svg></span>最近的金幣紀錄</h3>
-        <div class="ledger" id="shop-ledger"><div class="empty">載入中…</div></div>
-      </div>
     </div>
   </section>
 
@@ -8155,17 +8159,6 @@ function renderShop(){
   renderHouseCatalog();
   drawScenes();
   if (wardrobeState.open) renderWardrobe();
-  var recent = sd.recent;
-  $("shop-ledger").innerHTML = recent.length ? recent.map(function(r){
-    var amt = Number(r.amount) || 0;
-    var when = r.period_key && r.period_key !== "once" ? r.period_key : "";
-    return '<div class="li"><div class="why">' + esc(reasonZh(r.reason)) +
-      (when ? '<div class="when">' + esc(when) + "</div>" : "") + "</div>" +
-      '<div class="amt ' + (amt >= 0 ? "plus" : "minus") + '">' +
-      (amt >= 0 ? "+" : "") + amt.toLocaleString() + " 金幣</div></div>";
-  }).join("") : '<div class="empty">' + (getPlayer() && getPlayer().token
-    ? "還沒有金幣紀錄。每日前五名、每週前五名自動發金幣，明天打開就入帳。"
-    : "加入排行榜後，這裡會顯示你的金幣紀錄。") + "</div>";
 }
 function loadShop(force){
   var p = getPlayer();
