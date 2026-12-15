@@ -970,8 +970,8 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 .pod.pod3 .ped{height:54px;background:linear-gradient(180deg,#eda97a,#cf7f4a)}
 .pod.me .pname{color:#0b6b4a}
 /* 前三名：像素角色＋寵物靜態站立（3D 快照），微浮動＋閃光，不亂跑 */
-/* 容器比例＝畫布 320x384（5:6），高度由寬度推，角色不拉伸 */
-.pod-fig{position:relative;width:min(100%,116px);aspect-ratio:5/6;margin-bottom:2px}
+/* 容器比例＝畫布 320x400（4:5），高度由寬度推，角色不拉伸、頭頂留空 */
+.pod-fig{position:relative;width:min(100%,116px);aspect-ratio:4/5;margin-bottom:2px}
 .pod.pod1 .pod-fig{width:min(100%,140px)}
 .pod-fig::before{content:"";position:absolute;inset:2% -6% 8%;border-radius:50%;
   background:radial-gradient(circle at 50% 44%,rgba(255,255,255,.75),rgba(255,255,255,0) 64%)}
@@ -1035,9 +1035,10 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 .rules-fold .fold-arrow{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(180deg,#ffd34d,#ffb84d);border:2px solid rgba(255,255,255,.95);box-shadow:0 4px 12px rgba(200,120,20,.35);color:#7a5200;transition:transform .25s ease}
 .rules-fold .fold-arrow svg{width:20px;height:20px}
 .rules-fold[open] .fold-arrow{transform:rotate(180deg)}
-/* 卡片右上角有說明驚嘆號（34px＋right:12px）時，標題列右邊留距，
-   收回箭頭落在驚嘆號左邊不重疊；整列 summary 本來就可點收回 */
-.rules-fold.has-info summary{padding-right:46px}
+/* 下拉箭頭貼最右邊，驚嘆號排在箭頭左邊（JS 把 ! 移進 summary，
+   收合時也看得到、點得到，不被 details 藏起來），兩者不重疊 */
+.rules-fold .info-btn-inline{position:static;flex:none;width:36px;height:36px;min-height:36px}
+.rules-fold .info-pop{top:72px}
 .rules-fold[open] summary{margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){.rules-fold .fold-arrow{transition:none}}
 
@@ -1554,12 +1555,12 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
 .res-ava{width:clamp(34px,9.5vw,40px);height:auto;aspect-ratio:1}
 .start-btn{width:min(46vw,27dvh,196px);aspect-ratio:1}
 .start-btn .big{font-size:clamp(26px,8.5vw,34px)}
-/* 排行榜頒獎台：角色圖 5:6 不拉伸，字體/台高跟著螢幕縮 */
+/* 排行榜頒獎台：角色圖 4:5 不拉伸，字體/台高跟著螢幕縮 */
 .podium{padding:clamp(44px,12vw,50px) clamp(6px,2.6vw,10px) 0}
 .podium-in{gap:clamp(4px,1.6vw,6px)}
-.pod-fig{width:min(100%,clamp(92px,29vw,116px));aspect-ratio:5/6}
+.pod-fig{width:min(100%,clamp(92px,29vw,116px));aspect-ratio:4/5}
 .pod.pod1 .pod-fig{width:min(100%,clamp(108px,35vw,140px))}
-.pod-fig canvas{width:100%;height:auto;aspect-ratio:5/6}
+.pod-fig canvas{width:100%;height:auto;aspect-ratio:4/5}
 .pod-fig .rk{width:clamp(28px,8.2vw,32px);height:auto;aspect-ratio:1;
   font-size:clamp(14px,4.2vw,16px)}
 .pod-fig .crown{width:clamp(32px,9.5vw,38px);height:auto;aspect-ratio:1;
@@ -2153,7 +2154,7 @@ body.scene-full #lobby-sound span{display:none}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.15-6</p>
+    <p class="app-ver">版本 2026.12.15-7</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -7241,6 +7242,7 @@ function initInfoPops(){
     btn.setAttribute("aria-label", "看說明");
     btn.setAttribute("aria-expanded", "false");
     btn.addEventListener("click", function(ev){
+      ev.preventDefault();   /* ! 在 summary 裡時不要順便收合/展開 */
       ev.stopPropagation();
       var willOpen = pop.hidden;
       document.querySelectorAll(".info-pop").forEach(function(q){ q.hidden = true; });
@@ -7249,9 +7251,24 @@ function initInfoPops(){
       pop.hidden = !willOpen;
       btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
     });
-    pop.addEventListener("click", function(ev){ ev.stopPropagation(); });
-    host.appendChild(btn);
-    host.appendChild(pop);
+    var foldSummary = host.classList.contains("rules-fold")
+      ? host.querySelector("summary") : null;
+    pop.addEventListener("click", function(ev){
+      ev.stopPropagation();
+      /* 提示框在 summary 裡時，點字不要收合（連結照常開） */
+      if (foldSummary && !(ev.target.closest && ev.target.closest("a")))
+        ev.preventDefault();
+    });
+    if (foldSummary) {
+      /* 名次怎麼算：! 排在下拉箭頭左邊、箭頭貼最右；提示框也進
+         summary，details 收合時才顯示得出來（絕對定位相對卡片） */
+      btn.classList.add("info-btn-inline");
+      foldSummary.insertBefore(btn, foldSummary.querySelector(".fold-arrow"));
+      foldSummary.appendChild(pop);
+    } else {
+      host.appendChild(btn);
+      host.appendChild(pop);
+    }
   });
   document.addEventListener("click", function(){
     document.querySelectorAll(".info-pop").forEach(function(q){ q.hidden = true; });
@@ -7581,7 +7598,7 @@ function podFigHtml(r, i, champ){
     '<span class="spark s2" aria-hidden="true">✦</span>' +
     '<span class="spark s3" aria-hidden="true">✦</span>' +
     (champ ? CROWN_SVG : "") +
-    '<canvas width="320" height="384" data-pod-fig="' + i + '" role="img" ' +
+    '<canvas width="320" height="400" data-pod-fig="' + i + '" role="img" ' +
       'aria-label="' + esc(r.nickname) + '的像素角色與寵物"></canvas>' +
     '<div class="pod-shadow" aria-hidden="true"></div>' +
     '<span class="rk r' + (i + 1) + '">' + medal + "</span></div>";
@@ -7592,8 +7609,8 @@ function podFig2D(canvas, look){
   var g = canvas.getContext("2d");
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, canvas.width, canvas.height);
-  drawPerson(g, 118, 376, 7.4, look);
-  drawPet(g, 240, 376, 5.6, look.pet, look.petacc);
+  drawPerson(g, 118, 392, 7.4, look);
+  drawPet(g, 240, 392, 5.6, look.pet, look.petacc);
 }
 function podFigDraw(canvas, look){
   var sig = JSON.stringify(look);
@@ -7610,9 +7627,9 @@ function podFigDraw(canvas, look){
     var models = px3BuildModels(px3Cfg(look), pxPrevBox);
     var grp = new THREE.Group();
     models.person.position.set(-0.44, 0, 0);
-    models.person.rotation.y = 0.3;
+    models.person.rotation.y = 0.22;
     models.pet.position.set(0.52, 0, 0.22);
-    models.pet.rotation.y = -0.32;
+    models.pet.rotation.y = -0.24;
     grp.add(models.person); grp.add(models.pet);
     var scene = pxPrev.scene;
     if (pxPrev.current) { scene.remove(pxPrev.current); pxPrev.current = null; }
@@ -7622,12 +7639,14 @@ function podFigDraw(canvas, look){
     var size = new THREE.Vector3(), center = new THREE.Vector3();
     bb.getSize(size); bb.getCenter(center);
     var aspect = canvas.width / canvas.height;
-    var fitH = Math.max(size.y, size.x / aspect) * 1.06;
+    /* 拉遠構圖：邊距 1.06→1.22，寬度含深度一起算（轉身不裁邊），
+       整個人含頭髮完整入框；俯角壓低（0.14→0.05）不從頭頂壓扁 */
+    var fitH = Math.max(size.y, Math.hypot(size.x, size.z) / aspect) * 1.22;
     var dist = (fitH / 2) / Math.tan(34 * Math.PI / 360);
     pxPrev.renderer.setSize(canvas.width, canvas.height);
     pxPrev.camera.aspect = aspect;
     pxPrev.camera.updateProjectionMatrix();
-    pxPrev.camera.position.set(center.x, center.y + dist * 0.14, dist * 0.98);
+    pxPrev.camera.position.set(center.x, center.y + dist * 0.05, dist * 0.98);
     pxPrev.camera.lookAt(center.x, center.y, 0);
     pxPrev.renderer.render(scene, pxPrev.camera);
     /* 驗證真的有畫出東西（部分 iPhone Safari 會清掉 WebGL 畫布） */
