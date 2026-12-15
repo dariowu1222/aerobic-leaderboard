@@ -20209,18 +20209,6 @@ function houseSoundToggle(){
   houseSoundOn = !houseSoundOn;
   houseSoundStarted = true;
   houseSoundSync();
-  var sc = houseSoundScene();
-  var cfg = houseCfg(sc ? sc.id : houseEffectiveId());
-  var snd = PX_HOUSE_SOUND[cfg.id];
-  if (typeof house3d !== "undefined" && house3d.open)
-    houseStatus(houseSoundOn
-      ? "聲音打開了：" + cfg.name + "是" + snd.ambient + "，配" + snd.music +
-        "。切換房子聲音會跟著換，屋外環境音清楚、屋裡音樂變主角。"
-      : "聲音關掉了，按左上角聲音可以再打開。");
-  else
-    toast(houseSoundOn
-      ? "聲音打開了：" + cfg.name + "是" + snd.ambient + "，配" + snd.music
-      : "聲音關掉了");
 }
 /* 開關門聲：聲音關著就不播；還沒解鎖過就順便啟動（進屋那一下
    本身就是手勢），跟背景音樂共用同一個 AudioContext */
