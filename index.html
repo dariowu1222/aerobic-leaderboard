@@ -1043,6 +1043,9 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 .rules-fold .fold-arrow{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(180deg,#ffd34d,#ffb84d);border:2px solid rgba(255,255,255,.95);box-shadow:0 4px 12px rgba(200,120,20,.35);color:#7a5200;transition:transform .25s ease}
 .rules-fold .fold-arrow svg{width:20px;height:20px}
 .rules-fold[open] .fold-arrow{transform:rotate(180deg)}
+/* 卡片右上角有說明驚嘆號（34px＋right:12px）時，標題列右邊留距，
+   收回箭頭落在驚嘆號左邊不重疊；整列 summary 本來就可點收回 */
+.rules-fold.has-info summary{padding-right:46px}
 .rules-fold[open] summary{margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){.rules-fold .fold-arrow{transition:none}}
 
@@ -1304,7 +1307,8 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 #month-modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
   padding:14px;background:rgba(4,10,30,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #month-modal.on{display:flex}
-.month-card{width:min(96vw,440px);max-height:90dvh;overflow-y:auto;border-radius:28px;
+.month-card{width:min(100%,440px);max-height:90dvh;overflow-y:auto;overflow-x:hidden;
+  touch-action:pan-y;overscroll-behavior:contain;border-radius:28px;
   color:#fff7e8;padding:18px 16px 14px;animation:payIn .28s cubic-bezier(.3,1.4,.5,1);
   border:3px solid rgba(255,211,77,.75);
   background:
@@ -1371,15 +1375,15 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
   font-weight:900;font-size:14.5px;color:#cfd6ff;background:rgba(255,247,232,.1);
   border:1.5px solid rgba(255,211,77,.4);touch-action:manipulation}
 .month-gender button.on{background:linear-gradient(165deg,#ffd34d,#ffb84d);color:#4a2c00;border-color:#ffd34d}
-.month-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
-.month-node{position:relative;border-radius:16px;padding:7px 3px 6px;min-height:82px;
+.month-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
+.month-node{position:relative;min-width:0;border-radius:16px;padding:7px 3px 6px;min-height:82px;
   display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;
   background:rgba(255,247,232,.07);border:1.5px solid rgba(190,200,212,.35);
   color:#e6e9ff;font-weight:800;touch-action:manipulation;transition:transform .1s}
 .month-node:active{transform:scale(.95)}
 .month-node canvas{width:100%;max-width:62px;height:auto;display:block}
 .month-node-day{position:absolute;top:4px;left:7px;font-size:11.5px;font-weight:900;color:#aeb8ec}
-.month-node-label{font-size:11.5px;line-height:1.25;text-align:center;font-weight:900}
+.month-node-label{max-width:100%;font-size:11.5px;line-height:1.25;text-align:center;font-weight:900}
 .month-node-coin{display:flex;align-items:center;justify-content:center;height:46px}
 .month-node-coin .coin-ic{width:34px;height:34px}
 .month-node-check{position:absolute;top:3px;right:6px;font-size:13px;font-weight:900;color:#7dffb0}
@@ -1871,15 +1875,15 @@ body.scene-full #lobby-sound span{display:none}
         <p><b>已設定完成</b>，每天 <b class="sc-time">23:59</b> 自動上傳，你不用動手。</p>
       </div>
       <div class="today-actions">
-        <a class="btn btn-mint sc-run-link" id="home-sc-btn" href="shortcuts://run-shortcut?name=%E6%AF%8F%E6%97%A5%E5%81%A5%E5%BA%B7%E6%95%B8%E6%93%9A%E8%87%AA%E5%8B%95%E4%B8%8A%E5%82%B3%202">
+        <a class="btn btn-mint sc-run-link" id="home-sc-btn" target="_top" href="shortcuts://run-shortcut?name=%E6%AF%8F%E6%97%A5%E5%81%A5%E5%BA%B7%E6%95%B8%E6%93%9A%E8%87%AA%E5%8B%95%E4%B8%8A%E5%82%B3%202">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg>
           <span id="home-sc-label">捷徑自動上傳</span>
         </a>
         <button class="btn btn-ghost" data-goto="upload">手動填步數</button>
       </div>
-      <p class="sc-hint info-src" id="home-sc-hint">按「立即上傳步數」會跳去捷徑 App 執行「每日健康數據自動上傳 2」，跑完回來看排行榜就會更新。按了沒反應的話，檢查捷徑名稱是不是叫這個（不一樣就改名成「每日健康數據自動上傳 2」），或<a href="shortcuts://">開啟捷徑 App</a>手動跑一次。</p>
+      <p class="sc-hint info-src" id="home-sc-hint">按「立即上傳步數」會跳去捷徑 App 執行「每日健康數據自動上傳 2」，跑完回來看排行榜就會更新。按了沒反應的話，檢查捷徑名稱是不是叫這個（不一樣就改名成「每日健康數據自動上傳 2」），或<a href="shortcuts://" target="_top">開啟捷徑 App</a>手動跑一次。</p>
       <div class="sc-small-row hidden" id="sc-small-row">
-        <a class="sc-small-link" href="shortcuts://">打不開？開啟捷徑 App</a>
+        <a class="sc-small-link" href="shortcuts://" target="_top">打不開？開啟捷徑 App</a>
         <button class="sc-small-link" id="sc-reinstall" type="button">重新安裝捷徑</button>
       </div>
     </div>
@@ -6933,6 +6937,7 @@ var APIKEY = "sb_publishable_KyAGYLk425xRirqrXdB44Q_rZAsL2xp";
 var LS_PLAYER = "aerobic_player_v1", LS_WEIGHT = "aerobic_weight_kg";
 var LS_SHORTCUT = "aerobic_shortcut_installed_v1";
 var SC_RUN_URL = "shortcuts://run-shortcut?name=" + encodeURIComponent("每日健康數據自動上傳 2");
+var scRunPending = false; /* 剛按立即上傳跳去捷徑，回來時強制刷新步數 */
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -7214,8 +7219,7 @@ function renderShortcut(){
   }
 }
 function scRunFeedback(el, labelEl){
-  /* 不 preventDefault：真連結 shortcuts://run-shortcut 交給系統啟動捷徑，
-     同時給看得見的反應，避免按了像沒反應 */
+  /* 給看得見的反應，避免按了像沒反應；跳轉由呼叫端用 location.assign */
   el.classList.add("sc-pressed");
   toast("正在開啟捷徑「每日健康數據自動上傳 2」…");
   var orig = labelEl ? labelEl.textContent : null;
@@ -7226,12 +7230,26 @@ function scRunFeedback(el, labelEl){
   }, 2600);
 }
 $("home-sc-btn").addEventListener("click", function(ev){
+  ev.preventDefault();
   if (!scInstalled()) {
-    ev.preventDefault();
     $("sc-setup").scrollIntoView({ behavior:"smooth", block:"start" });
     return;
   }
   scRunFeedback(this, $("home-sc-label"));
+  /* in-app webview 的 iframe 裡點 <a href="shortcuts://…"> 會被
+     靜默擋掉（按了沒跳、步數沒更新）；改用 location.assign 跳轉，
+     系統才會接手開啟捷徑 App 執行。名稱含空格已 URL 編碼。 */
+  scRunPending = true;
+  window.location.assign(SC_RUN_URL);
+});
+/* 其他 shortcuts:// 連結（打不開？開啟捷徑 App、說明裡的連結）
+   同樣改 location.assign 跳轉，避免 iframe 擋 scheme */
+document.addEventListener("click", function(ev){
+  var a = ev.target.closest ? ev.target.closest('a[href^="shortcuts://"]')
+                             : null;
+  if (!a || a.id === "home-sc-btn") return;
+  ev.preventDefault();
+  window.location.assign(a.getAttribute("href"));
 });
 $("sc-confirm-btn").addEventListener("click", function(){
   var p = getPlayer();
@@ -7620,7 +7638,7 @@ function loadBoard(force){
 
 
 /* ---------- today summary (home) ---------- */
-function loadToday(){
+function loadToday(force){
   var p = getPlayer();
   if (!p || !p.token) {
     todayRow = { steps:0, km:0 };
@@ -7633,7 +7651,7 @@ function loadToday(){
   loadCoins();
   refreshWeekLeader();
   backfillRewards(); /* 補領沒開遊戲那幾天達標的每日＋月目標 */
-  api("/leaderboard?range=today").then(function(data){
+  api("/leaderboard?range=today", { force: !!force }).then(function(data){
     var rows = sortBySteps(data.rows), idx = -1;
     maybeMarkScFromRows(rows);
     for (var i = 0; i < rows.length; i++) if (rows[i].nickname === p.nickname) { idx = i; break; }
@@ -8033,7 +8051,7 @@ function renderMonth(){
     var k = showReward.set ? show.key : showReward.key;
     showCanvas = '<canvas width="288" height="216" data-pxprev="' + g + ":" + k +
       '" data-pxprev-clear="1" data-pxprev-ground="#46539e" ' +
-      'data-pxprev-zoom="1.32" role="img" ' +
+      'data-pxprev-zoom="0.92" role="img" ' +
       'aria-label="' + esc(showName) + '旋轉預覽"></canvas>';
   }
   var genderPills = showReward.set
@@ -8064,14 +8082,14 @@ function renderMonth(){
     } else if (r.set) {
       inner = '<canvas width="144" height="108" data-pxprev="set:' +
         monthSetKey() + '" data-pxprev-clear="1" ' +
-        'data-pxprev-ground="#46539e" data-pxprev-zoom="1.18" ' +
+        'data-pxprev-ground="#46539e" data-pxprev-zoom="0.98" ' +
         'aria-hidden="true"></canvas>';
       label = "月光套裝";
     } else {
       var item2 = pxItem(r.group, r.key);
       inner = '<canvas width="144" height="108" data-pxprev="' + r.group +
         ":" + r.key + '" data-pxprev-clear="1" ' +
-        'data-pxprev-ground="#46539e" data-pxprev-zoom="1.18" ' +
+        'data-pxprev-ground="#46539e" data-pxprev-zoom="0.98" ' +
         'aria-hidden="true"></canvas>';
       label = item2 ? item2.name : r.key;
     }
@@ -8178,6 +8196,11 @@ $("up-btn").addEventListener("click", function(){
 var shopState = null;
 var wardrobeState = { open:false, cat:"human", group:"hairdo", tryGroup:null, tryKey:null };
 var wardFx = null, wardQueue = [], wardBusy = false, wardToken = 0, wardOpenedAt = 0;
+/* 連點換裝合併：佇列裡的切換先全部套用造型狀態、暫停小屋場景重建，
+   最後只重建一次。以前每點一下就把整個小屋（房間＋家具＋人物寵物）
+   同步重建一次，連點 8 下就是 8 次重建疊在一起，主執行緒長時間被
+   佔住、記憶體峰值衝高，iPhone WebView 就被系統回收閃退。 */
+var houseHoldRebuild = 0;
 var payState = { onOk:null, onCancel:null };
 var COIN_SVG = '<svg class="coin-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffb84d" stroke="#b8860b" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#b8860b" stroke-width="1.4"/><text x="12" y="15.6" text-anchor="middle" font-size="8.5" font-weight="900" fill="#7a5200">金</text></svg>';
 
@@ -13278,6 +13301,27 @@ function pxPrevCacheSet(sig, entry){
   }
   pxPrev.cache.set(sig, entry);
 }
+/* 進小屋前釋放商店預覽的模型快取：那些合併幾何的 GPU buffer 一直
+   留在預覽 context 裡，跟大廳＋小屋場景疊在一起就是記憶體峰值，
+   iPhone WebView 峰值一高就被系統回收閃退。回商店時預覽會自己重建。 */
+function pxPrevReleaseCache(){
+  if (!pxPrev.cache.size) return;
+  var shared = new Set(pxPrev.matCache.values());
+  if (pxPrev.scene && pxPrev.current) pxPrev.scene.remove(pxPrev.current);
+  pxPrev.current = null;
+  pxPrev.cache.forEach(function(entry){
+    if (!entry || !entry.obj) return;
+    entry.obj.traverse(function(o){
+      if (o.geometry && o.geometry !== pxPrev.boxGeo) o.geometry.dispose();
+      var ms = Array.isArray(o.material) ? o.material
+        : (o.material ? [o.material] : []);
+      ms.forEach(function(m){
+        if (!shared.has(m)) { if (m.map) m.map.dispose(); m.dispose(); }
+      });
+    });
+  });
+  pxPrev.cache.clear();
+}
 function pxPrevModel(group, key){
   if (group === "house") {
     var hsig = "house:" + key;
@@ -13868,8 +13912,7 @@ function showPayLack(o, coins){
     cls: "lack", icon: PAY_COIN_NO, title: "金幣不足",
     body: "「<b>" + esc(o.label) + "</b>」要 <b>" + o.price.toLocaleString() +
       " 金幣</b>，你現在有 <b>" + coins.toLocaleString() + " 金幣</b>，還差 <b>" +
-      lack.toLocaleString() + " 金幣</b>。<br><span class=\"no\">不能支付，金幣沒有被扣。</span><br>" +
-      "每日前五名、每週前五名自動發金幣，多走幾天就夠了。",
+      lack.toLocaleString() + " 金幣</b>。",
     okText: "去走路賺金幣", cancelText: "知道了",
     onOk: function(){
       closePay();
@@ -14340,23 +14383,27 @@ function wardApply(group, item, dir){
     pxPreviewName = item.name;
     drawScenes();
   }
-  if (typeof house3d !== "undefined" && house3d.pos)
+  if (typeof house3d !== "undefined" && house3d.pos && !houseHoldRebuild)
     house3d.pos.swapIn = null; /* 已被新場景吃掉或造型沒變，清掉防殘留 */
   wardSetName(group, item.key, dir);
   renderWardrobe();
   /* 剛開衣櫃/切分頁時鏡頭還在移動，重建會打斷 tween，補一次對焦 */
   if (Date.now() - wardOpenedAt < 1100) focusWardrobe();
 }
-function wardDoStep(group, dir){
+function wardNextItem(group, dir){
   var sec = pxSection(group);
-  if (!sec || !sec.items.length) return;
+  if (!sec || !sec.items.length) return null;
   var items = pxItemsDedup(sec);
   var cur = wardDisplayedKey(group);
   var idx = -1;
   items.forEach(function(it, i){ if (it.key === cur) idx = i; });
   /* 目前沒穿整套時，套裝列從第一套（往前）或最後一套（往後）開始 */
-  var item = idx < 0 ? items[dir > 0 ? 0 : items.length - 1]
-                     : items[(idx + dir + items.length) % items.length];
+  return idx < 0 ? items[dir > 0 ? 0 : items.length - 1]
+                 : items[(idx + dir + items.length) % items.length];
+}
+function wardDoStep(group, dir){
+  var item = wardNextItem(group, dir);
+  if (!item) return;
   wardrobeState.group = group;
   wardBusy = true;
   var token = wardToken;
@@ -14370,7 +14417,23 @@ function wardDoStep(group, dir){
   }
   setTimeout(function(){
     if (token !== wardToken || !wardrobeState.open) return;
-    wardApply(group, item, dir);
+    /* 動畫期間又連點了幾下：把佇列全部套用完（造型狀態照順序走），
+       小屋場景只在最後重建一次，不再一下一次全屋重建。 */
+    houseHoldRebuild++;
+    try {
+      wardApply(group, item, dir);
+      while (wardQueue.length && token === wardToken &&
+             wardrobeState.open) {
+        var q = wardQueue.shift();
+        var qItem = wardNextItem(q.group, q.dir);
+        if (!qItem) continue;
+        wardrobeState.group = q.group;
+        wardApply(q.group, qItem, q.dir);
+      }
+    } finally {
+      houseHoldRebuild--;
+    }
+    drawScenes(); /* 統一重建一次，帶最後一下的切入動畫 */
     setTimeout(function(){
       if (token !== wardToken) return;
       wardBusy = false;
@@ -14596,9 +14659,26 @@ function fitPerson(look){
   var entry = { obj:person, cy:center.y,
     fitH:size.y * 1.06 + 0.14,
     fitW:Math.max(size.x, size.z) * 1.15 + 0.2 };
-  if (Object.keys(fitState.models).length > 40) fitState.models = {};
+  if (Object.keys(fitState.models).length > 24) fitReleaseModels();
   fitState.models[sig] = entry;
   return entry;
+}
+/* 試衣間模型快取釋放：合併幾何要真的 dispose，只丟 JS 參照的話
+   GPU buffer 還留在 context 裡，試越多套累積越多。共用方塊幾何與
+   共用材質（pxPrev 的）不動。 */
+function fitReleaseModels(){
+  if (fitState.scene && fitState.person)
+    fitState.scene.remove(fitState.person);
+  Object.keys(fitState.models).forEach(function(k){
+    var entry = fitState.models[k];
+    if (!entry || !entry.obj) return;
+    entry.obj.traverse(function(o){
+      if (o.geometry && o.geometry !== pxPrev.boxGeo) o.geometry.dispose();
+    });
+  });
+  fitState.models = {};
+  fitState.person = null;
+  fitState.builtSig = "";
 }
 function fitStage(){
   var scene = new THREE.Scene();
@@ -14712,7 +14792,8 @@ function fitKick(){
   }
 }
 /* 縮圖分批渲染（每批 3 張、批間讓出主執行緒），同造型快取；
-   渲染完釋放縮圖 renderer 的 WebGL context，不長期佔用。 */
+   縮圖 renderer 全程共用一個（240×320 小畫布），不再每批建立又
+   銷毀 WebGL context——context 反覆建立/銷毀是 WebView 閃退主因之一。 */
 function fitRenderThumbs(items){
   var token = ++fitState.thumbToken;
   var queue = items.slice();
@@ -14722,13 +14803,7 @@ function fitRenderThumbs(items){
            (a.key === sel.key && a.group === sel.group ? 1 : 0);
   });
   var renderer = null, i = 0;
-  function cleanup(){
-    if (renderer) {
-      renderer.dispose();
-      if (renderer.forceContextLoss) renderer.forceContextLoss();
-      renderer = null;
-    }
-  }
+  function cleanup(){ renderer = null; } /* 共用 renderer 不銷毀 */
   function putThumb(item, url){
     var ph = document.querySelector(
       '[data-fit-thumb="' + item.group + ":" + item.key + '"]');
@@ -14751,11 +14826,15 @@ function fitRenderThumbs(items){
       if (!fitState.failed && typeof THREE !== "undefined" && pxPrevInit()) {
         try {
           if (!renderer) {
-            renderer = new THREE.WebGLRenderer(
-              { antialias:true, preserveDrawingBuffer:true });
-            renderer.setSize(240, 320);
-            renderer.setPixelRatio(1);
-            renderer.outputColorSpace = THREE.SRGBColorSpace;
+            if (!fitState.thumbRenderer) {
+              fitState.thumbRenderer = new THREE.WebGLRenderer(
+                { antialias:true, preserveDrawingBuffer:true });
+              fitState.thumbRenderer.setSize(240, 320);
+              fitState.thumbRenderer.setPixelRatio(1);
+              fitState.thumbRenderer.outputColorSpace =
+                THREE.SRGBColorSpace;
+            }
+            renderer = fitState.thumbRenderer;
           }
           var rar = pxRarity(item.price, item.tier);
           var scene = fitStage();
@@ -14788,7 +14867,7 @@ function fitRenderThumbs(items){
         } catch (e2) { url = null; }
       }
       if (url) {
-        if (Object.keys(fitState.thumbs).length > 90) fitState.thumbs = {};
+        if (Object.keys(fitState.thumbs).length > 48) fitState.thumbs = {};
         fitState.thumbs[sig] = url;
         putThumb(item, url);
       }
@@ -14914,13 +14993,10 @@ function closeFit(){
   if (fitState.raf) cancelAnimationFrame(fitState.raf);
   fitState.raf = 0;
   $("fit-room").classList.remove("on");
+  /* 保留 renderer/context 下次開試衣間重用，不反覆建立/銷毀；
+     畫布縮到 1×1 釋放繪圖 buffer，重開時 fitTick 會自動還原尺寸。 */
   if (fitState.renderer) {
-    fitState.renderer.dispose();
-    if (fitState.renderer.forceContextLoss)
-      fitState.renderer.forceContextLoss();
-    fitState.renderer = null; fitState.scene = null;
-    fitState.camera = null; fitState.person = null; fitState.builtSig = "";
-    $("fit-mount").innerHTML = "";
+    try { fitState.renderer.setSize(1, 1, false); } catch (e) {}
   }
   var a = (typeof houseApi === "function") ? houseApi() : null;
   if (a && a.resume) a.resume();
@@ -14937,12 +15013,7 @@ function fitForceClose(){
   var room = $("fit-room");
   if (room) room.classList.remove("on");
   if (fitState.renderer) {
-    fitState.renderer.dispose();
-    if (fitState.renderer.forceContextLoss)
-      fitState.renderer.forceContextLoss();
-    fitState.renderer = null; fitState.scene = null;
-    fitState.camera = null; fitState.person = null; fitState.builtSig = "";
-    $("fit-mount").innerHTML = "";
+    try { fitState.renderer.setSize(1, 1, false); } catch (e) {}
   }
   if (typeof house3d !== "undefined" && house3d.pos)
     house3d.pos.paused = false;
@@ -17461,7 +17532,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       box(yarnToy, 0.2, 0.14, 0.38, isCat ? "#ef8ba3" : "#7fbdb4", 0, 0.12, 0);
       box(yarnToy, 0.45, 0.04, 0.09, yc, 0.38, 0.03, 0.18);
     }
-    yarnToy.position.set(1.95, 0, 2.35);
+    yarnToy.position.set(1.3, 0, 2.35);
     room.add(yarnToy);
   }
 
@@ -17696,7 +17767,9 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     { kind:"bed", label:isDog ? "狗床" : "貓窩", x:-3.55, z:2.35, face:0.4,
       msg:`${PET.name}窩進自己的睡床，準備睡一下。` });
   if (!isDog)
-    usePoints.push({ kind:"play", label:"毛線球", x:1.5, z:2.35,
+    /* 站在球旁邊面朝球（球心 x=1.3）：前爪在球緣前撥球，
+       身體不壓球。舊站位 x=1.5 面朝 +x，球正好在屁股底下穿模。 */
+    usePoints.push({ kind:"play", label:"毛線球", x:0.72, z:2.35,
       face:Math.PI / 2, msg:`${PET.name}用爪子撥弄毛線球，玩得不亦樂乎。` });
   if (isDog && boneToy)
     usePoints.push({ kind:"play", label:"大骨頭", x:0.95, z:3.15,
@@ -19195,8 +19268,11 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     if (fountainStream)
       fountainStream.scale.y = 0.3 * (1 + Math.sin(t * 7) * 0.12);
     if (yarnToy && C.mode === "use" && C.use && C.use.kind === "play") {
-      yarnToy.position.x = 1.3 + Math.sin(t * 8) * 0.045;
-      yarnToy.rotation.z = Math.sin(t * 8) * 0.16;
+      /* 球在爪前滾：爪子往前撥（sin 正）時球被推開一點，
+         滾動方向跟位移一致（往 +x 滾 rotation.z 為負） */
+      const roll = Math.sin(t * 8);
+      yarnToy.position.x = 1.3 + roll * 0.055;
+      yarnToy.rotation.z = -roll * 0.24;
     } else if (yarnToy) {
       yarnToy.position.x = 1.3;
       yarnToy.rotation.z = 0;
@@ -19768,7 +19844,7 @@ class HouseAudio {
       g.gain.setValueAtTime(vel, time + hold);
     g.gain.exponentialRampToValueAtTime(0.0001, end);
     const partials = voice === "bass" ? [["sine", 1, 1], ["triangle", 1, 0.5]] : voice === "piano" ? [["sine", 1, 1], ["sine", 2, 0.35], ["sine", 3, 0.12]] : voice === "rhodes" ? [["sine", 1, 1], ["triangle", 1, 0.4], ["sine", 2, 0.15]] : voice === "harp" ? [["triangle", 1, 1], ["square", 2, 0.08]] : [["triangle", 1, 1], ["sine", 2, 0.3]];
-    partials.forEach(([type, mult, amp]) => {
+    partials.forEach(([type, mult, amp], pi) => {
       const osc = ctx.createOscillator();
       osc.type = type;
       osc.frequency.value = freq * mult;
@@ -19776,6 +19852,12 @@ class HouseAudio {
       og.gain.value = amp;
       osc.connect(og);
       og.connect(g);
+      /* 播完就把節點從音訊圖斷開：以前每個音符都留一個 gain 永久
+         接在音樂 bus 上，聲音開越久節點越多，越播越吃資源。 */
+      osc.onended = () => {
+        try { og.disconnect(); } catch {}
+        if (pi === 0) { try { g.disconnect(); } catch {} }
+      };
       osc.start(time);
       osc.stop(end + 0.05);
     });
@@ -19889,6 +19971,7 @@ class HouseAudio {
     const p = ctx.createStereoPanner();
     p.pan.value = pxAudioRand(-0.7, 0.7);
     p.connect(dest);
+    window.setTimeout(() => { try { p.disconnect(); } catch {} }, 2500);
     return p;
   }
   bird(dest, vol) {
@@ -19912,6 +19995,7 @@ class HouseAudio {
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
       osc.connect(g);
       g.connect(out);
+      osc.onended = () => { try { g.disconnect(); } catch {} };
       osc.start(t);
       osc.stop(t + 0.16);
       t += pxAudioRand(0.14, 0.2);
@@ -19946,6 +20030,9 @@ class HouseAudio {
       osc.connect(lp);
       lp.connect(g);
       g.connect(out);
+      osc.onended = () => {
+        try { g.disconnect(); lp.disconnect(); vibG.disconnect(); } catch {}
+      };
       osc.start(t);
       vib.start(t);
       osc.stop(t + 0.45);
@@ -19974,6 +20061,9 @@ class HouseAudio {
     src.connect(bp);
     bp.connect(g);
     g.connect(this.panner(dest));
+    src.onended = () => {
+      try { g.disconnect(); bp.disconnect(); } catch {}
+    };
     src.start(t);
     src.stop(t + 0.12);
   }
@@ -19992,6 +20082,7 @@ class HouseAudio {
     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
     osc.connect(g);
     g.connect(this.panner(dest));
+    osc.onended = () => { try { g.disconnect(); } catch {} };
     osc.start(t);
     osc.stop(t + 0.2);
   }
@@ -20011,6 +20102,7 @@ class HouseAudio {
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
       osc.connect(g);
       g.connect(out);
+      osc.onended = () => { try { g.disconnect(); } catch {} };
       osc.start(t);
       osc.stop(t + 0.34);
     });
@@ -20068,6 +20160,9 @@ class HouseAudio {
       src.connect(bp);
       bp.connect(g);
       g.connect(this.master);
+      src.onended = () => {
+        try { g.disconnect(); bp.disconnect(); } catch {}
+      };
       src.start(at);
       src.stop(at + 0.12);
     };
@@ -20108,6 +20203,12 @@ class HouseAudio {
     bp.connect(am);
     am.connect(cg);
     cg.connect(this.master);
+    creak.onended = () => {
+      try {
+        cg.disconnect(); am.disconnect(); bp.disconnect();
+        lfoGain.disconnect();
+      } catch {}
+    };
     creak.start(t);
     creak.stop(t + dur + 0.1);
     lfo.start(t);
@@ -20129,6 +20230,9 @@ class HouseAudio {
     whoosh.connect(wbp);
     wbp.connect(wg);
     wg.connect(this.master);
+    whoosh.onended = () => {
+      try { wg.disconnect(); wbp.disconnect(); } catch {}
+    };
     whoosh.start(t);
     whoosh.stop(t + dur + 0.1);
     if (opening) {
@@ -20148,6 +20252,7 @@ class HouseAudio {
       tg.gain.exponentialRampToValueAtTime(0.0001, at + 0.28);
       thud.connect(tg);
       tg.connect(this.master);
+      thud.onended = () => { try { tg.disconnect(); } catch {} };
       thud.start(at);
       thud.stop(at + 0.34);
       const knock = ctx.createBufferSource();
@@ -20165,6 +20270,9 @@ class HouseAudio {
       knock.connect(kbp);
       kbp.connect(kg);
       kg.connect(this.master);
+      knock.onended = () => {
+        try { kg.disconnect(); kbp.disconnect(); } catch {}
+      };
       knock.start(at);
       knock.stop(at + 0.2);
       click(at + 0.04, 0.26);
@@ -20268,9 +20376,13 @@ function disposeHouseScene(release){
 }
 function syncHouseLook(){
   if (!house3d.open || !house3d.look) return;
+  if (houseHoldRebuild > 0) return; /* 連點合併中，釋放時統一重建一次 */
   var sig = JSON.stringify(house3d.look) + "|" +
     JSON.stringify(furnHouseState()) + "|" + houseEffectiveId();
-  if (house3d.scene && sig === house3d.sig) return;
+  if (house3d.scene && sig === house3d.sig) {
+    house3d.pos.swapIn = null; /* 造型沒變不重建，切入動畫不要殘留到下次 */
+    return;
+  }
   disposeHouseScene(false); /* 換裝重用 renderer，只換場景模型 */
   try {
     house3d.scene = buildPixelHouseScene($("house-stage"), px3Cfg(house3d.look),
@@ -20336,6 +20448,9 @@ function openHouse(usePreview){
   }
   $("house-fallback").classList.remove("on");
   houseStatus("拖曳旋轉・雙指縮放・點人物或寵物互動");
+  /* 建小屋場景前先放掉商店預覽/試衣間的模型快取，壓低記憶體峰值 */
+  if (typeof pxPrevReleaseCache === "function") pxPrevReleaseCache();
+  if (typeof fitReleaseModels === "function") fitReleaseModels();
   syncHouseLook();
   houseSoundSync();
   /* 商店試看沒有院子開門動畫，進屋這一刻補開門聲；
@@ -20356,7 +20471,13 @@ function closeHouse(){
   house3d.pos.cam = null;
   $("house-close").textContent = "← 返回";
   $("house-overlay").classList.remove("on", "wardrobe-open");
-  disposeHouseScene(true);
+  /* 出屋只釋放場景模型、保留 renderer/context 下次進屋重用：
+     反覆建立/銷毀 WebGL context 本身就是 iPhone WebView 閃退的
+     常見原因。畫布縮到 1×1 把繪圖 buffer 還給系統，不佔記憶體。 */
+  disposeHouseScene(false);
+  if (house3d.renderer) {
+    try { house3d.renderer.setSize(1, 1, false); } catch (e) {}
+  }
   if (pxCatalogDirty) renderPxCatalog();
   drawScenes();
   if (typeof pxPrevKick === "function") pxPrevKick();
@@ -21049,8 +21170,13 @@ document.addEventListener("visibilitychange", function(){
   if (document.hidden) return;
   if (lobby._kick) lobby._kick();
   if (typeof pxPrevKick === "function") pxPrevKick();
-  /* 回到 App 就更新今日步數，任務/月目標達標自動領取跟上 */
-  if ($("view-home").classList.contains("on")) loadToday();
+  /* 回到 App 就更新今日步數（不限大廳分頁：立即上傳在捷徑分頁按，
+     回來也要看到新步數），任務/月目標達標自動領取跟上 */
+  if (scRunPending) {
+    scRunPending = false;
+    loadToday(true); /* 繞過 20 秒快取，不然回來看到的還是舊步數 */
+    setTimeout(function(){ loadToday(true); }, 3500);
+  } else loadToday();
 });
 
 /* ---------- init ---------- */
