@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.14-15 -->
+<!-- app-version: 2026.12.15-1 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1904,7 +1904,7 @@ body.scene-full #lobby-sound span{display:none}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.14-15</p>
+    <p class="app-ver">版本 2026.12.15-1</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -8406,6 +8406,12 @@ var PX_SECTIONS = [
     { key:"set_lady_head", name:"淑女套裝-頭", tier:"shop", setOnly:true, price:400, hair:"hair_long", hat:"set_lady_head" },
     { key:"set_napo_head", name:"拿破崙套裝-頭", tier:"shop", setOnly:true, price:800, hair:"hair_short", hat:"set_napo_head" },
     { key:"set_armor_head", name:"盔甲套裝-頭", tier:"shop", setOnly:true, price:800, hair:"hair_buzz", hat:"set_armor_head" },
+    { key:"set_royal_head", name:"皇家舞會套裝-頭", tier:"shop", setOnly:true, price:900, hair:"hair_long", hat:"set_royal_head" },
+    { key:"set_elf_head", name:"森林精靈套裝-頭", tier:"shop", setOnly:true, price:600, hair:"hair_long", hat:"set_elf_head" },
+    { key:"set_ninja_head", name:"忍者套裝-頭", tier:"shop", setOnly:true, price:500, hair:"hair_short", hat:"set_ninja_head" },
+    { key:"set_wizard_head", name:"巫師套裝-頭", tier:"shop", setOnly:true, price:700, hair:"hair_long", hat:"set_wizard_head" },
+    { key:"set_pharaoh_head", name:"埃及法老套裝-頭", tier:"shop", setOnly:true, price:900, hair:"hair_short", hat:"set_pharaoh_head" },
+    { key:"set_santa_head", name:"聖誕老人套裝-頭", tier:"shop", setOnly:true, price:500, hair:"hair_short", hat:"set_santa_head" },
     { key:"set_moon_m_head", name:"月光騎士套裝-頭", tier:"month", setOnly:true, price:800, hair:"hair_short", hat:"set_moon_m_head" },
     { key:"set_moon_f_head", name:"月光公主套裝-頭", tier:"month", setOnly:true, price:800, hair:"hair_long", hat:"set_moon_f_head" }
   ]},
@@ -8432,6 +8438,12 @@ var PX_SECTIONS = [
     { key:"set_lady_head", name:"淑女套裝-頭", tier:"shop", price:400 },
     { key:"set_napo_head", name:"拿破崙套裝-頭", tier:"shop", price:800 },
     { key:"set_armor_head", name:"盔甲套裝-頭", tier:"shop", price:800 },
+    { key:"set_royal_head", name:"皇家舞會套裝-頭", tier:"shop", price:900 },
+    { key:"set_elf_head", name:"森林精靈套裝-頭", tier:"shop", price:600 },
+    { key:"set_ninja_head", name:"忍者套裝-頭", tier:"shop", price:500 },
+    { key:"set_wizard_head", name:"巫師套裝-頭", tier:"shop", price:700 },
+    { key:"set_pharaoh_head", name:"埃及法老套裝-頭", tier:"shop", price:900 },
+    { key:"set_santa_head", name:"聖誕老人套裝-頭", tier:"shop", price:500 },
     { key:"set_moon_m_head", name:"月光騎士套裝-頭", tier:"month", price:800 },
     { key:"set_moon_f_head", name:"月光公主套裝-頭", tier:"month", price:800 }
   ]},
@@ -8446,6 +8458,12 @@ var PX_SECTIONS = [
     { key:"set_lady_acc", name:"淑女套裝-配件", tier:"shop", setOnly:true, price:300 },
     { key:"set_napo_acc", name:"拿破崙套裝-配件", tier:"shop", setOnly:true, price:600 },
     { key:"set_armor_acc", name:"盔甲套裝-配件", tier:"shop", setOnly:true, price:600 },
+    { key:"set_royal_acc", name:"皇家舞會套裝-配件", tier:"shop", setOnly:true, price:600 },
+    { key:"set_elf_acc", name:"森林精靈套裝-配件", tier:"shop", setOnly:true, price:400 },
+    { key:"set_ninja_acc", name:"忍者套裝-配件", tier:"shop", setOnly:true, price:400 },
+    { key:"set_wizard_acc", name:"巫師套裝-配件", tier:"shop", setOnly:true, price:400 },
+    { key:"set_pharaoh_acc", name:"埃及法老套裝-配件", tier:"shop", setOnly:true, price:600 },
+    { key:"set_santa_acc", name:"聖誕老人套裝-配件", tier:"shop", setOnly:true, price:300 },
     { key:"glasses_star", name:"星星眼鏡", tier:"month", price:200 },
     { key:"set_moon_m_acc", name:"月光騎士套裝-配件", tier:"month", setOnly:true, price:800 },
     { key:"set_moon_f_acc", name:"月光公主套裝-配件", tier:"month", setOnly:true, price:800 }
@@ -8458,6 +8476,13 @@ var PX_SECTIONS = [
     { key:"outfit_suit", name:"西裝", tier:"shop", price:300 },
     { key:"outfit_cathoodie", name:"貓咪連帽衣", tier:"shop", price:400 },
     { key:"outfit_christmas", name:"聖誕裝", tier:"shop", price:500 },
+    { key:"outfit_kimono", name:"櫻花和服", tier:"shop", price:900 },
+    { key:"outfit_gardener", name:"園藝裝", tier:"shop", price:350 },
+    { key:"outfit_fisher", name:"釣魚裝", tier:"shop", price:400 },
+    { key:"outfit_chef", name:"廚師裝", tier:"shop", price:500 },
+    { key:"outfit_astronaut", name:"太空裝", tier:"shop", price:1200 },
+    { key:"outfit_athlete", name:"田徑選手裝", tier:"shop", price:450 },
+    { key:"outfit_tang", name:"新年唐裝", tier:"shop", price:650 },
     { key:"outfit_champion", name:"冠軍金裝", tier:"weekly" },
     { key:"set_noble_body", name:"古歐洲貴族套裝-身體", tier:"shop", setOnly:true, price:900 },
     { key:"set_greek_body", name:"希臘套裝-身體", tier:"shop", setOnly:true, price:800 },
@@ -8465,6 +8490,12 @@ var PX_SECTIONS = [
     { key:"set_lady_body", name:"淑女套裝-身體", tier:"shop", setOnly:true, price:700 },
     { key:"set_napo_body", name:"拿破崙套裝-身體", tier:"shop", setOnly:true, price:1200 },
     { key:"set_armor_body", name:"盔甲套裝-身體", tier:"shop", setOnly:true, price:1200 },
+    { key:"set_royal_body", name:"皇家舞會套裝-身體", tier:"shop", setOnly:true, price:1300 },
+    { key:"set_elf_body", name:"森林精靈套裝-身體", tier:"shop", setOnly:true, price:900 },
+    { key:"set_ninja_body", name:"忍者套裝-身體", tier:"shop", setOnly:true, price:900 },
+    { key:"set_wizard_body", name:"巫師套裝-身體", tier:"shop", setOnly:true, price:1000 },
+    { key:"set_pharaoh_body", name:"埃及法老套裝-身體", tier:"shop", setOnly:true, price:1200 },
+    { key:"set_santa_body", name:"聖誕老人套裝-身體", tier:"shop", setOnly:true, price:800 },
     { key:"outfit_moonwalk", name:"月光健走裝", tier:"month", price:500 },
     { key:"set_moon_m_body", name:"月光騎士套裝-身體", tier:"month", setOnly:true, price:1400 },
     { key:"set_moon_f_body", name:"月光公主套裝-身體", tier:"month", setOnly:true, price:1400 }
@@ -8476,6 +8507,12 @@ var PX_SECTIONS = [
     { key:"set_lady", name:"淑女套裝", tier:"shop", price:1400 },
     { key:"set_napo", name:"拿破崙套裝", tier:"shop", price:2600 },
     { key:"set_armor", name:"盔甲套裝", tier:"shop", price:2600 },
+    { key:"set_royal", name:"皇家舞會套裝", tier:"shop", price:2800 },
+    { key:"set_elf", name:"森林精靈套裝", tier:"shop", price:1900 },
+    { key:"set_ninja", name:"忍者套裝", tier:"shop", price:1800 },
+    { key:"set_wizard", name:"巫師套裝", tier:"shop", price:2100 },
+    { key:"set_pharaoh", name:"埃及法老套裝", tier:"shop", price:2700 },
+    { key:"set_santa", name:"聖誕老人套裝", tier:"shop", price:1600 },
     { key:"set_moon_m", name:"月光騎士套裝", tier:"month", price:3000 },
     { key:"set_moon_f", name:"月光公主套裝", tier:"month", price:3000 }
   ]},
@@ -8505,7 +8542,7 @@ var PX_SECTIONS = [
     { key:"petacc_champcape", name:"冠軍披風", tier:"weekly" }
   ]}
 ];
-/* 六套套裝：整套一起賣、一起穿，不拆賣。後端仍是頭／身體／配件
+/* 套裝：整套一起賣、一起穿，不拆賣。後端仍是頭／身體／配件
    三件商品，買整套＝一次買齊還沒擁有的三件；單件只留在目錄裡供
    造型查詢與擁有判斷，不在頭髮／衣服／配件分頁與衣櫃箭頭出現。 */
 var PX_SETS = [
@@ -8521,6 +8558,18 @@ var PX_SETS = [
     desc:"雙角帽金邊飾章，深藍軍禮服紅領金肩章、白交叉肩帶，勳章在胸前發亮。" },
   { id:"armor",  name:"盔甲套裝", total:2600, c1:"#5d6a7a", c2:"#232a33",
     desc:"紅羽鋼盔、金邊胸甲與肩甲，紅披風扣環與盾形胸針，騎士本人。" },
+  { id:"royal", name:"皇家舞會套裝", total:2800, c1:"#2e4a8a", c2:"#16264d",
+    desc:"寶藍絲絨禮服滾金邊、水晶皇冠與寶石項鍊，背後大蝴蝶結。男生款是寶藍燕尾禮服。" },
+  { id:"elf", name:"森林精靈套裝", total:1900, c1:"#3e7a4a", c2:"#1e4028",
+    desc:"翠綠葉紋長袍、尖耳朵配金葉額飾，背後半透明小翅膀，走進森林就是精靈。" },
+  { id:"ninja", name:"忍者套裝", total:1800, c1:"#2e3a5a", c2:"#141c30",
+    desc:"深藍忍者服紅腰帶、額頭護額，背後斜背一把忍者刀，臉露出來不遮、帥氣又可愛。" },
+  { id:"wizard", name:"巫師套裝", total:2100, c1:"#5a3a8a", c2:"#2e1e48",
+    desc:"紫色星月長袍、尖尖巫師帽垂著星星，寬袖與星星項鍊，魔法學院優等生。" },
+  { id:"pharaoh", name:"埃及法老套裝", total:2700, c1:"#2e5aa8", c2:"#1c3866",
+    desc:"藍金條紋頭巾、寬金項圈與白金長袍，胸前荷魯斯之眼，法老的威嚴與可愛兼具。" },
+  { id:"santa", name:"聖誕老人套裝", total:1600, c1:"#c93a3a", c2:"#6e1f1f",
+    desc:"紅帽白毛球、紅衣白毛邊黑腰帶，背後禮物大包包，雪花胸針閃閃發亮。" },
   { id:"moon_m", name:"月光騎士套裝", total:3000, month:true, c1:"#2c3868", c2:"#141a3d",
     desc:"月目標限定（男生款）：銀藍盔甲配金月牙冠飾與深藍披風，月亮勳章在胸前。" },
   { id:"moon_f", name:"月光公主套裝", total:3000, month:true, c1:"#6a5aa8", c2:"#2c2150",
@@ -8570,6 +8619,650 @@ function pxWornSetId(look){
         look.glasses === "set_" + id + "_acc") return id;
   }
   return null;
+}
+/* 新增服裝規格（模擬屋試衣間原模型原配色搬入，2026-12-15）：
+   單件 7 件整件穿（頭飾/配件/背後細節都算衣服的一部分），
+   新套裝 6 套照既有三件式（頭/身體/配件）整套賣不拆。 */
+var PX_SPEC = {
+  kimono: {
+      top: "#f6c9d4", topDark: "#e8a7b8", bottom: "#f9dbe2", shoes: "#b85c74",
+      sleeve: "wide", sleeveColor: "#f6c9d4", cuff: "#ffffff",
+      skirt: true, longSkirt: true, hem: "#ffffff",
+      belt: "#c93a4a", beltBuckle: "#f2c94c", collar: "#ffffff",
+      motifs: [
+        { kind: "crossCollar", color: "#ffffff" },
+        { kind: "flower", color: "#e2728a", color2: "#ffffff" },
+      ],
+      head: { kind: "hairpin", color: "#e2728a", color2: "#f2c94c" },
+      back: { kind: "bow", color: "#c93a4a", color2: "#f2c94c" },
+      male: { top: "#3a4a7a", topDark: "#2e3a62", bottom: "#5a6a8a", skirt: false, longSkirt: false, sleeveColor: "#3a4a7a" },
+    },
+  gardener: {
+      top: "#fdf6ea", topDark: "#e8dcc4", bottom: "#5da85f", shoes: "#8a5f36",
+      sleeve: "none", boots: "#c93a4a",
+      motifs: [
+        { kind: "suspenders", color: "#5da85f" },
+        { kind: "leaf", color: "#4c8a4e", color2: "#7fc96b" },
+        { kind: "pocket", color: "#4c8a4e" },
+      ],
+      head: { kind: "strawHat", color: "#f2d38a", color2: "#e2728a" },
+      back: { kind: "backpack", color: "#e8a13e", color2: "#5da85f" },
+      female: { bottom: "#e88ca0", boots: "#5da8a0" },
+    },
+  fisher: {
+      top: "#5da8a0", topDark: "#4c9189", bottom: "#8a7a5a", shoes: "#4a3a2a",
+      sleeve: "long", sleeveColor: "#f2c94c", boots: "#3a5a4a",
+      motifs: [
+        { kind: "vest", color: "#4c9189", color2: "#f2c94c" },
+        { kind: "fish", color: "#8ec9ee", color2: "#ffffff" },
+        { kind: "pocket", color: "#3e7a6e" },
+      ],
+      head: { kind: "fisherCap", color: "#4c9189", color2: "#f2c94c" },
+      back: { kind: "backpack", color: "#8a7a5a", color2: "#5da8a0" },
+      female: { top: "#7fc8bc", sleeveColor: "#f4a7b9" },
+    },
+  chef: {
+      top: "#ffffff", topDark: "#e8e2d4", bottom: "#3a3a42", shoes: "#2b211c",
+      sleeve: "long", cuff: "#e8e2d4",
+      motifs: [
+        { kind: "buttons", color: "#3a3a42" },
+        { kind: "apron", color: "#f6e3d3", color2: "#e2728a" },
+      ],
+      head: { kind: "chefHat", color: "#ffffff", color2: "#e8e2d4" },
+      acc: [{ kind: "neckerchief", color: "#c93a4a" }],
+      female: { bottom: "#e2728a", skirt: true },
+    },
+  astronaut: {
+      top: "#f4f6f8", topDark: "#c9d4e8", bottom: "#e8edf5", shoes: "#c93a4a",
+      sleeve: "long", cuff: "#5d8ac9", boots: "#8d99a8",
+      belt: "#5d8ac9", beltBuckle: "#f2c94c",
+      motifs: [
+        { kind: "planet", color: "#5d8ac9", color2: "#f2c94c" },
+        { kind: "stripes", color: "#c93a4a", color2: "#5d8ac9" },
+      ],
+      head: { kind: "spaceHelmet", color: "#c9d4e8", color2: "#f2c94c" },
+      back: { kind: "oxygen", color: "#c9d4e8", color2: "#5d8ac9" },
+      female: { cuff: "#e88ca0", belt: "#e88ca0" },
+    },
+  athlete: {
+      top: "#ffffff", topDark: "#e8e2d4", bottom: "#c93a4a", shoes: "#f28c4b",
+      sleeve: "none", shorts: true,
+      motifs: [
+        { kind: "stripes", color: "#c93a4a", color2: "#c93a4a" },
+        { kind: "number", color: "#c93a4a" },
+      ],
+      head: { kind: "headband", color: "#c93a4a", color2: "#ffffff" },
+      acc: [{ kind: "medal", color: "#ffd94d", color2: "#c93a4a" }],
+      female: { top: "#fdeef2", bottom: "#e2728a" },
+    },
+  tang: {
+      top: "#c93a3a", topDark: "#a82e2e", bottom: "#3a2a2a", shoes: "#2b211c",
+      sleeve: "long", cuff: "#f2c94c", collar: "#f2c94c",
+      motifs: [
+        { kind: "trimV", color: "#f2c94c" },
+        { kind: "flower", color: "#ffd94d", color2: "#f28c4b" },
+      ],
+      acc: [{ kind: "brooch", color: "#ffd94d", color2: "#c93a4a" }],
+      female: { top: "#e2728a", topDark: "#c95d7c", bottom: "#f4a7b9", skirt: true, longSkirt: true },
+    },
+  royal: { set: true,
+      top: "#2e4a8a", topDark: "#223a6e", bottom: "#3a5aa8", shoes: "#f2c94c",
+      sleeve: "puff", skirt: true, longSkirt: true, hem: "#f2c94c",
+      belt: "#f2c94c", beltBuckle: "#8ec9ee", collar: "#ffffff",
+      motifs: [
+        { kind: "lace", color: "#ffffff" },
+        { kind: "star", color: "#ffd94d" },
+        { kind: "gem", color: "#8ec9ee", color2: "#ffffff" },
+      ],
+      head: { kind: "tiara", color: "#f2c94c", color2: "#8ec9ee" },
+      acc: [{ kind: "pendant", color: "#8ec9ee", color2: "#f2c94c" }],
+      back: { kind: "bow", color: "#223a6e", color2: "#f2c94c" },
+      male: { bottom: "#223a6e", skirt: false, longSkirt: false, sleeve: "long" },
+    },
+  elf: { set: true,
+      top: "#3e7a4a", topDark: "#2e5e38", bottom: "#4c8a4e", shoes: "#6b4a2f",
+      sleeve: "wide", sleeveColor: "#3e7a4a", cuff: "#a8cc72",
+      skirt: true, longSkirt: true, hem: "#a8cc72",
+      belt: "#6b4a2f", beltBuckle: "#ffd34d",
+      motifs: [
+        { kind: "leaf", color: "#a8cc72", color2: "#dff0c8" },
+        { kind: "trimV", color: "#a8cc72" },
+      ],
+      head: { kind: "elfCirclet", color: "#f2c94c", color2: "#7fae4c" },
+      acc: [{ kind: "pendant", color: "#7fc96b", color2: "#f2c94c" }],
+      back: { kind: "wings", color: "#c8ecd8", color2: "#7fc96b" },
+      female: { top: "#5da85f", bottom: "#7fc96b" },
+    },
+  ninja: { set: true,
+      top: "#2e3a5a", topDark: "#22304a", bottom: "#2e3a5a", shoes: "#1c2438",
+      sleeve: "long", cuff: "#c93a4a", boots: "#1c2438",
+      belt: "#c93a4a", beltBuckle: "#f2c94c",
+      motifs: [
+        { kind: "crossCollar", color: "#1c2438" },
+        { kind: "star", color: "#c9d4e8" },
+      ],
+      head: { kind: "ninjaBand", color: "#c9d4e8", color2: "#c93a4a" },
+      acc: [{ kind: "scarf", color: "#c93a4a" }],
+      back: { kind: "katana", color: "#3a3a42", color2: "#c93a4a" },
+      female: { top: "#5a2e4a", topDark: "#482238", bottom: "#5a2e4a" },
+    },
+  wizard: { set: true,
+      top: "#5a3a8a", topDark: "#482e6e", bottom: "#4a2e72", shoes: "#2e1e48",
+      sleeve: "wide", sleeveColor: "#5a3a8a", cuff: "#ffd94d",
+      skirt: true, longSkirt: true, hem: "#ffd94d",
+      cape: { color: "#3a2660", trim: "#ffd94d" },
+      belt: "#8a5f36", beltBuckle: "#ffd94d",
+      motifs: [
+        { kind: "moon", color: "#ffd94d" },
+        { kind: "star", color: "#fff3d6" },
+      ],
+      head: { kind: "wizardHat", color: "#5a3a8a", color2: "#ffd94d" },
+      acc: [{ kind: "pendant", color: "#ffd94d", color2: "#8a76c9" }],
+      female: { top: "#7a4a9e", bottom: "#6a3e8a" },
+    },
+  pharaoh: { set: true,
+      top: "#f7f2e4", topDark: "#e3dac4", bottom: "#f2c94c", shoes: "#c9962e",
+      sleeve: "none", skirt: true, longSkirt: true, hem: "#2e5aa8",
+      belt: "#2e5aa8", beltBuckle: "#ffd34d", shoulders: "#f2c94c",
+      motifs: [
+        { kind: "eye", color: "#2e5aa8", color2: "#f2c94c" },
+        { kind: "stripes", color: "#2e5aa8", color2: "#f2c94c" },
+      ],
+      head: { kind: "nemes", color: "#2e5aa8", color2: "#f2c94c" },
+      acc: [{ kind: "pendant", color: "#2e5aa8", color2: "#ffd34d" }],
+      female: { top: "#fdf6ea", bottom: "#e8a7b8" },
+    },
+  santa: { set: true,
+      top: "#c93a3a", topDark: "#a82e2e", bottom: "#c93a3a", shoes: "#2b211c",
+      sleeve: "long", cuff: "#ffffff", boots: "#2b211c",
+      belt: "#2b211c", beltBuckle: "#ffd94d", collar: "#ffffff",
+      motifs: [
+        { kind: "snowflake", color: "#ffffff" },
+        { kind: "trimV", color: "#ffffff" },
+      ],
+      head: { kind: "santaHat", color: "#c93a3a", color2: "#ffffff" },
+      acc: [{ kind: "brooch", color: "#ffffff", color2: "#8ec9ee" }],
+      back: { kind: "sack", color: "#2e7d4f", color2: "#f2c94c" },
+      female: { skirt: true, longSkirt: true, bottom: "#c93a3a" },
+    },
+};
+function pxDrawMotifs(box, pBody, spec) {
+  const F = 0.175; // 胸前 z
+  const star = (x, y, c, s) => { s = s || 1;
+    box(pBody, 0.07 * s, 0.2 * s, 0.03, c, x, y, F);
+    box(pBody, 0.2 * s, 0.07 * s, 0.03, c, x, y, F);
+    box(pBody, 0.08 * s, 0.08 * s, 0.035, c, x, y, F);
+  };
+  const flower = (x, y, c, c2, s) => { s = s || 1;
+    for (const [dx, dy] of [[0, 0.09], [-0.09, 0.03], [0.09, 0.03], [-0.06, -0.07], [0.06, -0.07]])
+      box(pBody, 0.09 * s, 0.09 * s, 0.03, c, x + dx * s, y + dy * s, F);
+    box(pBody, 0.07 * s, 0.07 * s, 0.04, c2, x, y, F);
+  };
+  for (const m of spec.motifs ?? []) {
+    const c = m.color;
+    const c2 = m.color2 ?? "#ffffff";
+    switch (m.kind) {
+      case "heart":
+        box(pBody, 0.09, 0.09, 0.03, c, -0.07, 0.98, F);
+        box(pBody, 0.09, 0.09, 0.03, c, 0.07, 0.98, F);
+        box(pBody, 0.16, 0.09, 0.03, c, 0, 0.9, F);
+        box(pBody, 0.08, 0.08, 0.03, c, 0, 0.82, F);
+        break;
+      case "star":
+        star(0.14, 1.0, c, 0.9);
+        star(-0.16, 0.88, c2, 0.65);
+        break;
+      case "moon":
+        box(pBody, 0.09, 0.26, 0.03, c, -0.16, 0.97, F);
+        box(pBody, 0.16, 0.08, 0.03, c, -0.12, 1.08, F);
+        box(pBody, 0.16, 0.08, 0.03, c, -0.12, 0.86, F);
+        star(0.14, 0.92, c2, 0.7);
+        break;
+      case "flower":
+        flower(-0.14, 1.02, c, c2);
+        flower(0.15, 0.88, c, c2, 0.8);
+        break;
+      case "leaf":
+        for (const [x, y, r] of [[-0.13, 1.0, 0.6], [0.12, 0.9, -0.6], [0, 0.82, 0.2]]) {
+          const leaf = box(pBody, 0.09, 0.18, 0.03, c, x, y, F);
+          leaf.rotation.z = r;
+          box(pBody, 0.04, 0.1, 0.035, c2, x, y, F);
+        }
+        break;
+      case "fish":
+        box(pBody, 0.2, 0.11, 0.03, c, 0.1, 1.04, F);
+        const tail = box(pBody, 0.1, 0.14, 0.03, c, 0.24, 1.04, F);
+        tail.rotation.z = 0.6;
+        box(pBody, 0.04, 0.04, 0.04, "#2b211c", 0.04, 1.06, F);
+        break;
+      case "planet":
+        box(pBody, 0.18, 0.18, 0.03, c, -0.12, 1.0, F);
+        box(pBody, 0.1, 0.1, 0.035, "#8ec9ee", -0.15, 1.03, F);
+        const ring = box(pBody, 0.34, 0.05, 0.03, c2, -0.12, 0.98, F);
+        ring.rotation.z = -0.35;
+        star(0.16, 0.88, c2, 0.65);
+        break;
+      case "sash":
+        for (let i = 0; i < 5; i++)
+          box(pBody, 0.17, 0.1, 0.035, c, -0.18 + i * 0.09, 1.1 - i * 0.09, F);
+        box(pBody, 0.09, 0.09, 0.04, "#ffd94d", -0.2, 1.12, F);
+        break;
+      case "vest":
+        box(pBody, 0.2, 0.46, 0.035, c2, 0, 0.94, 0.165);
+        box(pBody, 0.15, 0.46, 0.04, c, -0.18, 0.94, F);
+        box(pBody, 0.15, 0.46, 0.04, c, 0.18, 0.94, F);
+        for (let i = 0; i < 3; i++)
+          box(pBody, 0.05, 0.05, 0.045, "#454b57", 0, 1.04 - i * 0.14, F);
+        // 金懷錶鏈
+        box(pBody, 0.05, 0.05, 0.04, "#ffd34d", 0.12, 0.86, F);
+        box(pBody, 0.05, 0.05, 0.04, "#ffd34d", 0.17, 0.8, F);
+        box(pBody, 0.09, 0.09, 0.04, "#f2c94c", 0.19, 0.73, F);
+        break;
+      case "buttons":
+        for (const sx of [-1, 1])
+          for (let i = 0; i < 3; i++)
+            box(pBody, 0.055, 0.055, 0.04, c, 0.09 * sx, 1.06 - i * 0.13, F);
+        break;
+      case "crossCollar": {
+        const l = box(pBody, 0.09, 0.4, 0.035, c, -0.1, 1.0, F);
+        l.rotation.z = 0.55;
+        const r = box(pBody, 0.09, 0.4, 0.035, c, 0.1, 1.0, F);
+        r.rotation.z = -0.55;
+        break;
+      }
+      case "stripes":
+        box(pBody, 0.54, 0.09, 0.345, c, 0, 1.08, 0);
+        box(pBody, 0.54, 0.05, 0.345, c2, 0, 0.99, 0);
+        break;
+      case "apron":
+        box(pBody, 0.4, 0.34, 0.035, c, 0, 0.82, 0.165);
+        box(pBody, 0.4, 0.06, 0.04, c2, 0, 0.97, F);
+        box(pBody, 0.16, 0.12, 0.04, "#ffffff", 0, 0.76, F);
+        box(pBody, 0.04, 0.12, 0.045, "#8d99a8", 0.04, 0.8, F);
+        break;
+      case "armor":
+        box(pBody, 0.54, 0.08, 0.345, c, 0, 1.15, 0);
+        box(pBody, 0.08, 0.44, 0.345, c, -0.23, 0.94, 0);
+        box(pBody, 0.08, 0.44, 0.345, c, 0.23, 0.94, 0);
+        box(pBody, 0.07, 0.36, 0.04, "#7d8a99", 0, 0.94, F);
+        box(pBody, 0.13, 0.13, 0.045, c2, 0, 1.02, F);
+        box(pBody, 0.06, 0.06, 0.05, "#ff8fab", 0, 1.02, F);
+        break;
+      case "number":
+        box(pBody, 0.11, 0.3, 0.035, c, 0, 0.88, F);
+        box(pBody, 0.1, 0.08, 0.035, c, -0.08, 1.0, F);
+        box(pBody, 0.24, 0.07, 0.035, c, 0, 0.72, F);
+        break;
+      case "suspenders":
+        box(pBody, 0.1, 0.48, 0.04, c, -0.15, 0.94, F);
+        box(pBody, 0.1, 0.48, 0.04, c, 0.15, 0.94, F);
+        box(pBody, 0.54, 0.2, 0.345, c, 0, 0.72, 0);
+        box(pBody, 0.07, 0.07, 0.045, "#f2c94c", -0.15, 0.8, F);
+        box(pBody, 0.07, 0.07, 0.045, "#f2c94c", 0.15, 0.8, F);
+        break;
+      case "pocket":
+        box(pBody, 0.15, 0.13, 0.04, c, -0.15, 0.84, F);
+        box(pBody, 0.15, 0.13, 0.04, c, 0.15, 0.84, F);
+        break;
+      case "trimV": {
+        const l = box(pBody, 0.06, 0.42, 0.035, c, -0.12, 0.98, F);
+        l.rotation.z = 0.5;
+        const r = box(pBody, 0.06, 0.42, 0.035, c, 0.12, 0.98, F);
+        r.rotation.z = -0.5;
+        for (let i = 0; i < 3; i++)
+          box(pBody, 0.05, 0.05, 0.04, c, 0, 1.02 - i * 0.12, F);
+        break;
+      }
+      case "lace":
+        box(pBody, 0.42, 0.09, 0.04, c, 0, 1.13, F);
+        for (const x of [-0.16, -0.05, 0.05, 0.16])
+          box(pBody, 0.06, 0.06, 0.04, c, x, 1.05, F);
+        break;
+      case "beltSash":
+        box(pBody, 0.57, 0.14, 0.35, c, 0, 0.82, 0);
+        break;
+      case "snowflake":
+        star(-0.15, 1.02, c, 0.85);
+        star(0.16, 0.9, c, 0.6);
+        break;
+      case "eye":
+        box(pBody, 0.3, 0.07, 0.035, c, 0, 1.04, F);
+        box(pBody, 0.2, 0.06, 0.035, c, 0, 0.93, F);
+        box(pBody, 0.1, 0.14, 0.04, c, 0, 0.98, F);
+        box(pBody, 0.05, 0.07, 0.045, c2, 0, 0.98, F);
+        const tear = box(pBody, 0.05, 0.16, 0.035, c, -0.08, 0.84, F);
+        tear.rotation.z = 0.2;
+        break;
+      case "gem":
+        box(pBody, 0.12, 0.12, 0.04, c, 0, 0.9, F);
+        box(pBody, 0.06, 0.06, 0.045, c2, 0, 0.92, F);
+        break;
+    }
+  }
+}
+function pxDrawHeadwear(box, pHead, head) {
+  const c = head.color;
+  const c2 = head.color2 ?? "#f2c94c";
+  const c3 = head.color3 ?? "#c0392b";
+  const g = new THREE.Group();
+  pHead.add(g);
+  switch (head.kind) {
+    case "wigCrown":
+      box(g, 0.68, 0.24, 0.62, c, 0, 0.58, -0.02);
+      box(g, 0.64, 0.62, 0.15, c, 0, 0.26, -0.3);
+      for (const sx of [-1, 1]) {
+        box(g, 0.17, 0.58, 0.42, c, 0.35 * sx, 0.26, -0.04);
+        box(g, 0.19, 0.14, 0.44, "#cfc4ae", 0.35 * sx, 0.12, -0.04);
+        box(g, 0.19, 0.14, 0.44, "#cfc4ae", 0.35 * sx, 0.34, -0.04);
+      }
+      box(g, 0.46, 0.13, 0.46, c2, 0, 0.76, -0.02);
+      for (const x of [-0.17, 0, 0.17])
+        box(g, 0.11, 0.18, 0.11, c2, x, 0.9, 0.14);
+      box(g, 0.11, 0.11, 0.05, c3, 0, 0.76, 0.22);
+      break;
+    case "laurel":
+      box(g, 0.64, 0.09, 0.58, c2, 0, 0.52, -0.01);
+      for (const [x, y, z, r] of [
+        [-0.3, 0.6, 0.12, 0.7], [-0.18, 0.68, 0.2, 0.4], [0, 0.71, 0.22, 0],
+        [0.18, 0.68, 0.2, -0.4], [0.3, 0.6, 0.12, -0.7],
+        [-0.34, 0.58, -0.14, 0.9], [0.34, 0.58, -0.14, -0.9],
+      ]) {
+        const leaf = box(g, 0.11, 0.2, 0.07, c, x, y, z);
+        leaf.rotation.z = r;
+        box(g, 0.06, 0.1, 0.075, "#a8cc72", x, y + 0.04, z);
+      }
+      box(g, 0.1, 0.1, 0.05, "#ffd34d", 0, 0.52, 0.29);
+      break;
+    case "topHat":
+      box(g, 0.88, 0.06, 0.8, "#15181f", 0, 0.56, 0);
+      box(g, 0.52, 0.56, 0.5, c, 0, 0.87, -0.02);
+      box(g, 0.54, 0.06, 0.52, "#3a3f4a", 0, 1.16, -0.02);
+      box(g, 0.54, 0.13, 0.52, c2, 0, 0.65, -0.02);
+      box(g, 0.1, 0.1, 0.04, "#ffd34d", 0.16, 0.65, 0.25);
+      break;
+    case "ladyHat":
+      box(g, 1.06, 0.06, 0.96, c, 0, 0.54, 0.02);
+      box(g, 1.06, 0.04, 0.96, "#e8cdb4", 0, 0.5, 0.02);
+      box(g, 0.56, 0.28, 0.52, c, 0, 0.7, -0.02);
+      box(g, 0.58, 0.11, 0.54, c2, 0, 0.6, -0.02);
+      box(g, 0.16, 0.16, 0.1, c3, 0.3, 0.72, 0.2);
+      box(g, 0.12, 0.12, 0.1, "#ffd34d", 0.42, 0.64, 0.16);
+      box(g, 0.07, 0.07, 0.11, "#ffffff", 0.3, 0.72, 0.21);
+      break;
+    case "bicorne": {
+      box(g, 0.62, 0.36, 0.52, c, 0, 0.68, -0.02);
+      for (const sx of [-1, 1]) {
+        const wing = box(g, 0.46, 0.34, 0.5, c, 0.44 * sx, 0.74, -0.02);
+        wing.rotation.z = -0.55 * sx;
+        const tip = box(g, 0.2, 0.2, 0.48, c, 0.62 * sx, 0.92, -0.02);
+        tip.rotation.z = -0.55 * sx;
+      }
+      box(g, 1.14, 0.08, 0.54, c2, 0, 0.52, -0.02);
+      box(g, 0.18, 0.18, 0.05, c2, 0, 0.72, 0.25);
+      box(g, 0.09, 0.09, 0.055, c3, 0, 0.72, 0.26);
+      box(g, 0.13, 0.13, 0.05, c3, 0.38, 0.62, 0.25);
+      break;
+    }
+    case "helmet":
+      box(g, 0.68, 0.32, 0.62, c, 0, 0.57, -0.02);
+      box(g, 0.7, 0.09, 0.64, c3, 0, 0.43, -0.02);
+      for (const sx of [-1, 1])
+        box(g, 0.13, 0.36, 0.42, "#8d99a8", 0.34 * sx, 0.2, -0.02);
+      box(g, 0.11, 0.36, 0.52, c2, 0, 0.9, -0.04);
+      box(g, 0.09, 0.26, 0.44, "#a8232e", -0.12, 0.84, -0.04);
+      box(g, 0.09, 0.26, 0.44, "#a8232e", 0.12, 0.84, -0.04);
+      box(g, 0.1, 0.1, 0.05, "#ffd34d", 0, 0.52, 0.3);
+      break;
+    case "tiara":
+      box(g, 0.52, 0.09, 0.5, c, 0, 0.6, 0);
+      for (const [x, h] of [[-0.18, 0.16], [0, 0.26], [0.18, 0.16]])
+        box(g, 0.1, h, 0.1, c, x, 0.64 + h / 2, 0.16);
+      box(g, 0.11, 0.11, 0.05, c2, 0, 0.62, 0.26);
+      box(g, 0.07, 0.07, 0.05, "#f28bb4", -0.18, 0.6, 0.26);
+      box(g, 0.07, 0.07, 0.05, "#f28bb4", 0.18, 0.6, 0.26);
+      break;
+    case "elfCirclet":
+      for (const sx of [-1, 1]) {
+        const ear = box(g, 0.3, 0.11, 0.09, "#ffd9b8", 0.42 * sx, 0.36, -0.02);
+        ear.rotation.z = 0.45 * sx;
+        const tip = box(g, 0.16, 0.09, 0.08, "#ffd9b8", 0.58 * sx, 0.46, -0.02);
+        tip.rotation.z = 0.45 * sx;
+        const leaf = box(g, 0.09, 0.17, 0.06, c2, 0.3 * sx, 0.58, 0.14);
+        leaf.rotation.z = -0.6 * sx;
+      }
+      box(g, 0.62, 0.07, 0.56, c, 0, 0.52, -0.01);
+      box(g, 0.1, 0.14, 0.05, "#7fc96b", 0, 0.46, 0.28);
+      break;
+    case "ninjaBand":
+      box(g, 0.64, 0.15, 0.58, c2, 0, 0.49, -0.01);
+      box(g, 0.34, 0.13, 0.05, c, 0, 0.49, 0.29);
+      box(g, 0.07, 0.07, 0.055, "#5a6a8a", 0, 0.49, 0.3);
+      for (const sx of [-1, 1]) {
+        const tail = box(g, 0.1, 0.34, 0.05, c2, 0.2 * sx, 0.3, -0.32);
+        tail.rotation.z = 0.25 * sx;
+        tail.rotation.x = 0.2;
+      }
+      break;
+    case "wizardHat":
+      box(g, 0.98, 0.06, 0.92, c, 0, 0.54, 0);
+      box(g, 0.56, 0.3, 0.54, c, 0, 0.72, -0.02);
+      box(g, 0.44, 0.28, 0.44, c, 0.04, 0.98, -0.02);
+      box(g, 0.32, 0.26, 0.34, c, 0.12, 1.22, -0.02);
+      const tip = box(g, 0.2, 0.24, 0.24, c, 0.26, 1.4, -0.02);
+      tip.rotation.z = -0.5;
+      box(g, 0.58, 0.11, 0.56, c2, 0, 0.6, -0.02);
+      box(g, 0.09, 0.09, 0.05, c2, -0.14, 0.86, 0.26);
+      box(g, 0.07, 0.07, 0.05, "#fff3d6", 0.16, 1.06, 0.21);
+      box(g, 0.12, 0.12, 0.06, c2, 0.44, 1.28, 0);
+      break;
+    case "nemes":
+      box(g, 0.7, 0.22, 0.64, c, 0, 0.58, -0.02);
+      for (const x of [-0.22, 0, 0.22])
+        box(g, 0.1, 0.23, 0.65, c2, x, 0.58, -0.02);
+      for (const sx of [-1, 1]) {
+        box(g, 0.19, 0.66, 0.52, c, 0.39 * sx, 0.16, -0.04);
+        box(g, 0.2, 0.1, 0.53, c2, 0.39 * sx, 0.3, -0.04);
+        box(g, 0.2, 0.1, 0.53, c2, 0.39 * sx, 0.02, -0.04);
+      }
+      box(g, 0.68, 0.72, 0.13, c, 0, 0.14, -0.34);
+      box(g, 0.69, 0.1, 0.14, c2, 0, 0.3, -0.34);
+      box(g, 0.12, 0.18, 0.07, c2, 0, 0.66, 0.28);
+      box(g, 0.07, 0.07, 0.08, "#c0392b", 0, 0.72, 0.28);
+      break;
+    case "santaHat":
+      box(g, 0.66, 0.15, 0.6, c2, 0, 0.53, -0.01);
+      box(g, 0.58, 0.3, 0.54, c, 0, 0.74, -0.02);
+      box(g, 0.42, 0.28, 0.44, c, 0.14, 0.98, -0.02);
+      const flop = box(g, 0.28, 0.34, 0.34, c, 0.34, 1.06, -0.02);
+      flop.rotation.z = -0.7;
+      box(g, 0.2, 0.2, 0.2, c2, 0.52, 0.92, -0.02);
+      box(g, 0.13, 0.13, 0.13, "#f6e3d3", 0.58, 0.86, 0.04);
+      break;
+    case "hairpin":
+      for (const [dx, dy] of [[0, 0.08], [-0.08, 0.02], [0.08, 0.02], [-0.05, -0.06], [0.05, -0.06]])
+        box(g, 0.09, 0.09, 0.07, c, 0.3 + dx, 0.6 + dy, 0.16);
+      box(g, 0.07, 0.07, 0.08, c2, 0.3, 0.6, 0.17);
+      box(g, 0.04, 0.16, 0.04, c2, 0.36, 0.42, 0.16);
+      box(g, 0.07, 0.07, 0.06, c, 0.36, 0.32, 0.16);
+      break;
+    case "strawHat":
+      box(g, 1.02, 0.05, 0.94, c, 0, 0.54, 0.02);
+      box(g, 0.56, 0.24, 0.52, c, 0, 0.67, -0.02);
+      box(g, 0.58, 0.1, 0.54, c2, 0, 0.59, -0.02);
+      box(g, 0.12, 0.12, 0.08, c2, 0.3, 0.6, 0.18);
+      break;
+    case "fisherCap":
+      box(g, 0.64, 0.2, 0.58, c, 0, 0.58, -0.02);
+      box(g, 0.56, 0.05, 0.36, c, 0, 0.5, 0.42);
+      box(g, 0.64, 0.07, 0.58, c2, 0, 0.47, -0.02);
+      box(g, 0.14, 0.09, 0.05, "#8ec9ee", 0, 0.6, 0.28);
+      break;
+    case "chefHat":
+      box(g, 0.62, 0.17, 0.56, c, 0, 0.57, -0.01);
+      box(g, 0.7, 0.34, 0.62, c, 0, 0.82, -0.02);
+      box(g, 0.52, 0.22, 0.48, c, 0, 1.06, -0.02);
+      box(g, 0.62, 0.07, 0.56, c2, 0, 0.5, -0.01);
+      break;
+    case "spaceHelmet":
+      // 頭盔框：正面完全開放，臉看得清清楚楚
+      box(g, 0.74, 0.13, 0.68, c, 0, 0.67, -0.02);
+      box(g, 0.74, 0.13, 0.68, c, 0, -0.04, -0.02);
+      for (const sx of [-1, 1]) {
+        box(g, 0.11, 0.66, 0.62, c, 0.37 * sx, 0.31, -0.02);
+        box(g, 0.12, 0.12, 0.12, c2, 0.37 * sx, 0.6, 0.26);
+        box(g, 0.07, 0.07, 0.13, "#ffd94d", 0.37 * sx, 0.6, 0.27);
+      }
+      box(g, 0.74, 0.66, 0.11, c, 0, 0.31, -0.34);
+      box(g, 0.76, 0.07, 0.7, c2, 0, -0.12, -0.02);
+      break;
+    case "headband":
+      box(g, 0.64, 0.14, 0.58, c, 0, 0.49, -0.01);
+      box(g, 0.64, 0.05, 0.58, c2, 0, 0.49, -0.01);
+      box(g, 0.1, 0.1, 0.1, c, 0.34, 0.49, -0.1);
+      for (const dy of [0, -0.14]) {
+        const tail = box(g, 0.08, 0.26, 0.04, c, 0.4, 0.34 + dy, -0.16);
+        tail.rotation.z = -0.3;
+      }
+      break;
+  }
+}
+function pxDrawAccessories(box, pBody, pHead, accs) {
+  for (const a of accs) {
+    const c = a.color;
+    const c2 = a.color2 ?? "#f2c94c";
+    switch (a.kind) {
+      case "pendant":
+        for (const [x, y] of [[-0.17, 1.14], [-0.1, 1.07], [0.1, 1.07], [0.17, 1.14]])
+          box(pBody, 0.06, 0.06, 0.04, c2, x, y, 0.18);
+        box(pBody, 0.14, 0.17, 0.05, c, 0, 0.99, 0.19);
+        box(pBody, 0.06, 0.07, 0.055, "#ffffff", 0, 1.01, 0.19);
+        break;
+      case "pearl":
+        for (const [x, y] of [[-0.18, 1.13], [-0.1, 1.06], [0, 1.03], [0.1, 1.06], [0.18, 1.13]]) {
+          box(pBody, 0.075, 0.075, 0.045, c, x, y, 0.185);
+          box(pBody, 0.03, 0.03, 0.05, "#f6d9e2", x, y + 0.01, 0.185);
+        }
+        box(pBody, 0.13, 0.11, 0.05, c2, -0.08, 0.94, 0.19);
+        box(pBody, 0.13, 0.11, 0.05, c2, 0.08, 0.94, 0.19);
+        box(pBody, 0.08, 0.08, 0.055, "#ffd34d", 0, 0.94, 0.19);
+        break;
+      case "monocle": {
+        const g = new THREE.Group();
+        g.position.set(0.15, 0.27, 0.3);
+        pHead.add(g);
+        box(g, 0.22, 0.04, 0.03, c, 0, 0.11, 0);
+        box(g, 0.22, 0.04, 0.03, c, 0, -0.11, 0);
+        box(g, 0.04, 0.26, 0.03, c, -0.11, 0, 0);
+        box(g, 0.04, 0.26, 0.03, c, 0.11, 0, 0);
+        box(g, 0.035, 0.3, 0.03, c, 0.13, -0.26, -0.02);
+        box(g, 0.07, 0.07, 0.04, "#ffd34d", 0.13, -0.44, -0.02);
+        break;
+      }
+      case "medal":
+        box(pBody, 0.08, 0.18, 0.04, c2, -0.06, 1.1, 0.185);
+        box(pBody, 0.08, 0.18, 0.04, "#2e5aa8", 0.06, 1.1, 0.185);
+        box(pBody, 0.17, 0.17, 0.05, c, 0, 0.96, 0.19);
+        box(pBody, 0.09, 0.09, 0.055, "#f2a93e", 0, 0.96, 0.19);
+        break;
+      case "shield":
+        box(pBody, 0.34, 0.1, 0.36, c2, 0, 1.16, 0);
+        box(pBody, 0.2, 0.24, 0.05, c, 0, 1.0, 0.19);
+        box(pBody, 0.13, 0.17, 0.055, c2, 0, 1.01, 0.19);
+        box(pBody, 0.08, 0.1, 0.05, c, 0, 0.85, 0.19);
+        break;
+      case "bowtie":
+        box(pBody, 0.13, 0.11, 0.05, c, -0.09, 1.13, 0.19);
+        box(pBody, 0.13, 0.11, 0.05, c, 0.09, 1.13, 0.19);
+        box(pBody, 0.08, 0.09, 0.055, "#2e323b", 0, 1.13, 0.19);
+        break;
+      case "scarf":
+        box(pBody, 0.52, 0.15, 0.38, c, 0, 1.15, 0);
+        box(pBody, 0.52, 0.05, 0.38, "#ffffff", 0, 1.2, 0);
+        box(pBody, 0.13, 0.3, 0.05, c, 0.16, 0.95, 0.18);
+        box(pBody, 0.13, 0.06, 0.055, "#ffffff", 0.16, 0.82, 0.18);
+        break;
+      case "neckerchief":
+        box(pBody, 0.4, 0.1, 0.36, c, 0, 1.16, 0);
+        box(pBody, 0.2, 0.14, 0.05, c, 0, 1.06, 0.18);
+        box(pBody, 0.11, 0.12, 0.05, c, 0, 0.96, 0.18);
+        break;
+      case "brooch":
+        for (const [dx, dy] of [[0, 0.07], [-0.07, 0], [0.07, 0], [0, -0.07]])
+          box(pBody, 0.08, 0.08, 0.045, c, -0.16 + dx, 1.04 + dy, 0.19);
+        box(pBody, 0.07, 0.07, 0.05, c2, -0.16, 1.04, 0.19);
+        break;
+    }
+  }
+}
+function pxDrawBack(box, pBody, back) {
+  const c = back.color;
+  const c2 = back.color2 ?? "#f2c94c";
+  switch (back.kind) {
+    case "bow":
+      box(pBody, 0.24, 0.2, 0.1, c, -0.18, 0.82, -0.24);
+      box(pBody, 0.24, 0.2, 0.1, c, 0.18, 0.82, -0.24);
+      box(pBody, 0.13, 0.15, 0.12, c2, 0, 0.82, -0.25);
+      box(pBody, 0.13, 0.3, 0.07, c, -0.13, 0.58, -0.26);
+      box(pBody, 0.13, 0.3, 0.07, c, 0.13, 0.58, -0.26);
+      break;
+    case "tailcoat":
+      box(pBody, 0.22, 0.52, 0.07, c, -0.14, 0.48, -0.22);
+      box(pBody, 0.22, 0.52, 0.07, c, 0.14, 0.48, -0.22);
+      box(pBody, 0.5, 0.08, 0.07, c, 0, 0.72, -0.22);
+      break;
+    case "backpack":
+      box(pBody, 0.44, 0.52, 0.22, c, 0, 0.92, -0.29);
+      box(pBody, 0.46, 0.14, 0.24, c2, 0, 1.14, -0.29);
+      box(pBody, 0.28, 0.22, 0.06, c2, 0, 0.82, -0.42);
+      box(pBody, 0.1, 0.1, 0.07, "#ffffff", 0, 0.84, -0.42);
+      break;
+    case "oxygen":
+      box(pBody, 0.5, 0.56, 0.18, c, 0, 0.94, -0.27);
+      for (const sx of [-1, 1]) {
+        box(pBody, 0.16, 0.5, 0.16, "#e8edf5", 0.14 * sx, 0.96, -0.38);
+        box(pBody, 0.1, 0.1, 0.1, c2, 0.14 * sx, 1.26, -0.38);
+      }
+      box(pBody, 0.2, 0.14, 0.05, c2, 0, 0.82, -0.38);
+      box(pBody, 0.07, 0.07, 0.055, "#c93a4a", -0.05, 0.82, -0.38);
+      box(pBody, 0.07, 0.07, 0.055, "#7fc96b", 0.05, 0.82, -0.38);
+      break;
+    case "katana": {
+      const blade = box(pBody, 0.09, 0.95, 0.07, c, 0, 1.02, -0.27);
+      blade.rotation.z = 0.65;
+      const guard = box(pBody, 0.16, 0.07, 0.1, "#f2c94c", 0.3, 1.32, -0.27);
+      guard.rotation.z = 0.65;
+      const grip = box(pBody, 0.09, 0.3, 0.08, c2, 0.42, 1.44, -0.27);
+      grip.rotation.z = 0.65;
+      break;
+    }
+    case "quiver": {
+      const q = box(pBody, 0.18, 0.55, 0.18, c, 0.1, 0.95, -0.28);
+      q.rotation.z = 0.35;
+      for (const dx of [-0.05, 0.05]) {
+        const arrow = box(pBody, 0.04, 0.3, 0.04, "#8a5f36", 0.24 + dx, 1.32, -0.28);
+        arrow.rotation.z = 0.35;
+        box(pBody, 0.09, 0.09, 0.05, c2, 0.3 + dx, 1.46, -0.28);
+      }
+      break;
+    }
+    case "sack":
+      box(pBody, 0.56, 0.6, 0.34, c, 0, 0.88, -0.36);
+      box(pBody, 0.44, 0.24, 0.3, c, 0, 1.26, -0.36);
+      box(pBody, 0.3, 0.12, 0.24, c2, 0, 1.42, -0.36);
+      box(pBody, 0.2, 0.2, 0.2, "#e2728a", -0.16, 1.5, -0.36);
+      box(pBody, 0.16, 0.16, 0.16, "#5d8ac9", 0.14, 1.52, -0.36);
+      box(pBody, 0.21, 0.05, 0.21, "#ffffff", -0.16, 1.5, -0.36);
+      break;
+    case "wings":
+      for (const sx of [-1, 1]) {
+        const upper = box(pBody, 0.52, 0.34, 0.05, c, 0.44 * sx, 1.12, -0.24);
+        upper.rotation.z = 0.55 * sx;
+        const lower = box(pBody, 0.42, 0.28, 0.05, c, 0.4 * sx, 0.8, -0.24);
+        lower.rotation.z = -0.35 * sx;
+        box(pBody, 0.09, 0.09, 0.06, c2, 0.52 * sx, 1.18, -0.25);
+      }
+      break;
+  }
 }
 var PX_DEFAULT_LOOK = {
   person:"person_male", hairdo:"hairdo_short",
@@ -11611,7 +12304,20 @@ function drawPerson(g, cx, gy, u, look){
     set_armor_body:   { main:"#aeb9c6", pants:"#8d99a8", shoes:"#5d6a7a", sleeve:"#aeb9c6" },
     outfit_moonwalk:  { main:"#3d4f9e", pants:"#232a4a", shoes:"#ffd34d", sleeve:"#3d4f9e" },
     set_moon_m_body:  { main:"#2c3868", pants:"#3a4468", shoes:"#c9d4e8", sleeve:"#2c3868" },
-    set_moon_f_body:  { main:"#6a5aa8", pants:null, shoes:"#ffd34d", sleeve:"#6a5aa8" }
+    set_moon_f_body:  { main:"#6a5aa8", pants:null, shoes:"#ffd34d", sleeve:"#6a5aa8" },
+    outfit_kimono:    { main:"#f6c9d4", pants:null, shoes:"#b85c74", sleeve:"#f6c9d4" },
+    outfit_gardener:  { main:"#fdf6ea", pants:"#5da85f", shoes:"#8a5f36", sleeve:null },
+    outfit_fisher:    { main:"#5da8a0", pants:"#8a7a5a", shoes:"#4a3a2a", sleeve:"#f2c94c" },
+    outfit_chef:      { main:"#ffffff", pants:"#3a3a42", shoes:"#2b211c", sleeve:"#ffffff" },
+    outfit_astronaut: { main:"#f4f6f8", pants:"#e8edf5", shoes:"#c93a4a", sleeve:"#f4f6f8" },
+    outfit_athlete:   { main:"#ffffff", pants:"#c93a4a", shoes:"#f28c4b", sleeve:null },
+    outfit_tang:      { main:"#c93a3a", pants:"#3a2a2a", shoes:"#2b211c", sleeve:"#c93a3a" },
+    set_royal_body:   { main:"#2e4a8a", pants:null, shoes:"#f2c94c", sleeve:"#2e4a8a" },
+    set_elf_body:     { main:"#3e7a4a", pants:null, shoes:"#6b4a2f", sleeve:"#3e7a4a" },
+    set_ninja_body:   { main:"#2e3a5a", pants:"#2e3a5a", shoes:"#1c2438", sleeve:"#2e3a5a" },
+    set_wizard_body:  { main:"#5a3a8a", pants:null, shoes:"#2e1e48", sleeve:"#5a3a8a" },
+    set_pharaoh_body: { main:"#f7f2e4", pants:null, shoes:"#c9962e", sleeve:null },
+    set_santa_body:   { main:"#c93a3a", pants:"#c93a3a", shoes:"#2b211c", sleeve:"#c93a3a" }
   }[outfit] || { main:"#3aa7a3", pants:"#3b5bdb", shoes:"#f4f6f8", sleeve:"#3aa7a3" };
 
   if (outfit === "outfit_champion") {           /* 披風 */
@@ -11635,7 +12341,10 @@ function drawPerson(g, cx, gy, u, look){
     r(-7.4, 22, 5.4, 12, "#23272f"); r(2, 22, 5.4, 12, "#23272f");
   }
   if (outfit === "outfit_dress" || outfit === "set_greek_body" ||
-      outfit === "set_lady_body" || outfit === "set_moon_f_body") { /* 裙裝 */
+      outfit === "set_lady_body" || outfit === "set_moon_f_body" ||
+      outfit === "outfit_kimono" || outfit === "set_royal_body" ||
+      outfit === "set_elf_body" || outfit === "set_wizard_body" ||
+      outfit === "set_pharaoh_body") { /* 裙裝 */
     r(-4, 29, 3, 5, skin); r(1, 29, 3, 5, skin);
     r(-6, 16, 12, 5, O.main); r(-7, 21, 14, 4, O.main); r(-8, 25, 16, 5, O.main);
     if (outfit === "outfit_dress") {
@@ -11925,6 +12634,30 @@ function drawPerson(g, cx, gy, u, look){
     r(-0.6, 15.8, 1.2, 3.6, "#ffd34d"); r(-1.8, 17, 3.6, 1.2, "#ffd34d");
     r(-7.4, 10.4, 1.2, 2.6, "#ffd34d"); r(6.2, 10.4, 1.2, 2.6, "#ffd34d");
   }
+  /* 新增服裝 2D 簡筆：腰帶、頭飾色帶、配件（完整模型在 3D 商店卡/小屋） */
+  (function(){
+    var m = /^(?:outfit_|set_)([a-z_]+?)(?:_body)?$/.exec(outfit || "");
+    var sp = m && PX_SPEC[m[1]];
+    var hm = /^set_([a-z_]+)_head$/.exec(look.hat || "");
+    var hsp = hm && PX_SPEC[hm[1]] && PX_SPEC[hm[1]].set
+      ? PX_SPEC[hm[1]] : (sp && !sp.set ? sp : null);
+    var gm = /^set_([a-z_]+)_acc$/.exec(look.glasses || "");
+    var gsp = gm && PX_SPEC[gm[1]] && PX_SPEC[gm[1]].set
+      ? PX_SPEC[gm[1]] : (sp && !sp.set ? sp : null);
+    if (sp && sp.belt) {
+      r(-6.2, 23.6, 12.4, 1.9, sp.belt);
+      if (sp.beltBuckle) r(-1.1, 23.7, 2.2, 1.7, sp.beltBuckle);
+    }
+    if (gsp && gsp.acc && gsp.acc[0]) {
+      r(-1.3, 15.4, 2.6, 2.6, gsp.acc[0].color);
+      r(-0.6, 16.1, 1.2, 1.2, gsp.acc[0].color2 || "#ffffff");
+    }
+    if (hsp && hsp.head) {
+      r(-6.8, -0.8, 13.6, 3.4, hsp.head.color);
+      r(-6.8, 2.2, 13.6, 1.3, hsp.head.color2 || "#f2c94c");
+      r(-1, -2.2, 2, 1.6, hsp.head.color2 || "#f2c94c");
+    }
+  })();
   /* 帽子 */
   if (look.hat === "hat_cap") {
     r(-6.2, -0.6, 12.4, 3.6, "#d94f4f"); r(-7.4, 2.8, 14.8, 1.3, "#b83a3a");
@@ -12476,7 +13209,8 @@ function pxPrevModel(group, key){
     cy = 1.45; fitH = 1.35; groundR = 0.8;
     /* 高帽類（禮帽/雙角帽/盔甲羽飾/貴族小冠）拉遠取景，帽頂不被裁掉 */
     if (["set_gentle_head", "set_napo_head", "set_armor_head",
-         "set_noble_head"].indexOf(look.hat) >= 0) {
+         "set_noble_head", "set_wizard_head", "set_pharaoh_head",
+         "set_santa_head"].indexOf(look.hat) >= 0) {
       cy = 1.74; fitH = 2.05;
     }
   } else {
@@ -13750,7 +14484,14 @@ function px3Cfg(look){
     set_gentle_body:"gentle", set_lady_body:"lady",
     set_napo_body:"napo", set_armor_body:"armor",
     outfit_moonwalk:"moonwalk",
-    set_moon_m_body:"moonm", set_moon_f_body:"moonf" };
+    set_moon_m_body:"moonm", set_moon_f_body:"moonf",
+    outfit_kimono:"kimono", outfit_gardener:"gardener",
+    outfit_fisher:"fisher", outfit_chef:"chef",
+    outfit_astronaut:"astronaut", outfit_athlete:"athlete",
+    outfit_tang:"tang",
+    set_royal_body:"royal", set_elf_body:"elf", set_ninja_body:"ninja",
+    set_wizard_body:"wizard", set_pharaoh_body:"pharaoh",
+    set_santa_body:"santa" };
   function strip(k){ return String(k||"").replace(/^(hat|glasses|petacc)_/, ""); }
   return {
     pet: px3Find(PX3_PETS, petMap[look.pet] || "ragdoll"),
@@ -14080,6 +14821,19 @@ function px3BuildModels(cfg, box){
   const pBody = new THREE.Group();
   person.add(pBody);
   const TW = FEMALE ? 0.5 : 0.58; /* 軀幹寬：男生肩寬、女生窄身 */
+  /* 新增服裝規格（單件整件／新套裝身體）：男女配色差異在規格裡 */
+  const SPEC_RAW = PX_SPEC[OUTFIT] || null;
+  const SPEC = SPEC_RAW ? Object.assign({}, SPEC_RAW,
+    FEMALE ? SPEC_RAW.female : SPEC_RAW.male) : null;
+  /* 套裝頭/配件看帽子/配件槽（混搭也畫得出來）；單件頭飾跟著衣服 */
+  const headSpecOf = (key, suffix) => {
+    const m = /^set_([a-z_]+)_/.exec(key || "");
+    const sp = m && PX_SPEC[m[1]];
+    return sp && sp.set ? sp[suffix] : null;
+  };
+  const HEAD_SPEC = headSpecOf(hat, "head") ||
+    (SPEC && !SPEC.set ? SPEC.head : null);
+  const ACC_SPEC = headSpecOf(glasses, "acc");
   // 衣服配色（daily 用人物自己的顏色，其他套裝固定配色）
   const OUT = (() => {
     switch (OUTFIT) {
@@ -14116,6 +14870,9 @@ function px3BuildModels(cfg, box){
       case "moonf":
         return { top: "#6a5aa8", topDark: "#4a3d80", bottom: "#8a76c9", shoes: "#ffd34d", skirt: true, sleeve: "puff" };
       default:
+        if (SPEC) return { top: SPEC.top, topDark: SPEC.topDark,
+          bottom: SPEC.bottom, shoes: SPEC.shoes, skirt: !!SPEC.skirt,
+          sleeve: SPEC.sleeve };
         return { top: PERSON.top, topDark: PERSON.topDark, bottom: PERSON.bottom, shoes: PERSON.shoes, skirt: !!PERSON.skirt, sleeve: "long" };
     }
   })();
@@ -14126,7 +14883,7 @@ function px3BuildModels(cfg, box){
     if (OUT.skirt) {
       box(g, 0.15, 0.5, 0.17, PERSON.skin, 0, -0.27, 0);
       box(g, 0.19, 0.14, 0.2, "#ffffff", 0, -0.48, 0); // 襪子
-    } else if (OUTFIT === "sport") {
+    } else if (OUTFIT === "sport" || (SPEC && SPEC.shorts)) {
       box(g, 0.21, 0.24, 0.23, OUT.bottom, 0, -0.12, 0); // 短褲
       box(g, 0.17, 0.34, 0.19, PERSON.skin, 0, -0.4, 0);
       box(g, 0.19, 0.1, 0.2, "#ffffff", 0, -0.52, 0);
@@ -14155,6 +14912,8 @@ function px3BuildModels(cfg, box){
         box(g, 0.07, 0.07, 0.03, "#ffd34d", 0, -0.4, 0.12); // 月牙釘
       }
     }
+    if (SPEC && SPEC.boots)
+      box(g, 0.21, 0.26, 0.23, SPEC.boots, 0, -0.42, 0); // 長靴
     box(g, 0.2, 0.11, 0.3, "#f2f2f2", 0, -0.58, 0.045);
     box(g, 0.2, 0.05, 0.3, OUT.shoes, 0, -0.63, 0.045);
     return g;
@@ -14167,8 +14926,13 @@ function px3BuildModels(cfg, box){
     box(pBody, 0.66, 0.16, 0.46, OUT.bottom, 0, 0.58, 0);
     box(pBody, 0.7, 0.14, 0.5, OUTFIT === "dress" ? "#f9c9d6" : OUT.bottom, 0, 0.46, 0);
     box(pBody, 0.72, 0.06, 0.52,
-        (OUTFIT === "greek" || OUTFIT === "moonf") ? "#d9a92e" : "#ffffff",
+        (SPEC && SPEC.hem) ? SPEC.hem
+        : (OUTFIT === "greek" || OUTFIT === "moonf") ? "#d9a92e" : "#ffffff",
         0, 0.38, 0);
+    if (SPEC && SPEC.longSkirt) {
+      box(pBody, 0.82, 0.15, 0.58, OUT.bottom, 0, 0.3, 0);
+      box(pBody, 0.88, 0.07, 0.62, SPEC.hem || "#ffffff", 0, 0.21, 0);
+    }
     if (OUTFIT === "greek") {
       // 裙褶豎線＋金腰帶垂帶
       for (const fx of [-0.24, -0.12, 0, 0.12, 0.24])
@@ -14196,6 +14960,14 @@ function px3BuildModels(cfg, box){
       }
     }
   }
+  if (SPEC && SPEC.cape) {
+    const cape1 = box(pBody, 0.62, 0.55, 0.07, SPEC.cape.color, 0, 0.92, -0.24);
+    cape1.rotation.x = 0.14;
+    const cape2 = box(pBody, 0.68, 0.45, 0.07, SPEC.cape.color, 0, 0.48, -0.32);
+    cape2.rotation.x = 0.22;
+    box(pBody, 0.68, 0.09, 0.07, SPEC.cape.trim, 0, 0.28, -0.38);
+  }
+  if (SPEC && SPEC.back) pxDrawBack(box, pBody, SPEC.back);
   // 冠軍披風（背後）
   if (OUTFIT === "champion") {
     const cape1 = box(pBody, 0.62, 0.55, 0.07, "#c93a4a", 0, 0.92, -0.24);
@@ -14245,7 +15017,22 @@ function px3BuildModels(cfg, box){
   }
   box(pBody, TW, 0.54, 0.32, OUT.top, 0, 0.92, 0);
   box(pBody, TW + 0.02, 0.12, 0.34, OUT.topDark, 0, 0.68, 0);
-  box(pBody, 0.3, 0.1, 0.05, "#f6e3d3", 0, 1.16, 0.15);
+  box(pBody, 0.3, 0.1, 0.05,
+      (SPEC && SPEC.collar) ? SPEC.collar : "#f6e3d3", 0, 1.16, 0.15);
+  if (SPEC) {
+    if (SPEC.belt) {
+      box(pBody, TW + 0.03, 0.12, 0.35, SPEC.belt, 0, 0.75, 0);
+      if (SPEC.beltBuckle)
+        box(pBody, 0.15, 0.1, 0.04, SPEC.beltBuckle, 0, 0.75, 0.18);
+    }
+    if (SPEC.shoulders)
+      for (const sx of [-1, 1]) {
+        box(pBody, 0.26, 0.13, 0.32, SPEC.shoulders, 0.37 * sx, 1.15, 0);
+        box(pBody, 0.26, 0.05, 0.32, SPEC.beltBuckle || "#f2c94c",
+            0.37 * sx, 1.08, 0);
+      }
+    pxDrawMotifs(box, pBody, SPEC);
+  }
   // 各套衣服的胸前細節
   if (OUTFIT === "daily") {
     // 像素愛心
@@ -14426,13 +15213,18 @@ function px3BuildModels(cfg, box){
     const g = new THREE.Group();
     g.position.set((TW / 2 + 0.07) * sx, 1.12, 0);
     pBody.add(g);
-    if (OUT.sleeve === "none") {
-      box(g, 0.19, 0.16, 0.21, OUT.top, 0.02 * sx, -0.06, 0); // 肩帶
+    const sleeveCol = (SPEC && SPEC.sleeveColor) ? SPEC.sleeveColor : OUT.top;
+    if (OUT.sleeve === "wide") {
+      box(g, 0.27, 0.52, 0.3, sleeveCol, 0.06 * sx, -0.24, 0); // 寬袖
+      if (SPEC && SPEC.cuff)
+        box(g, 0.29, 0.1, 0.32, SPEC.cuff, 0.06 * sx, -0.48, 0);
+    } else if (OUT.sleeve === "none") {
+      box(g, 0.19, 0.16, 0.21, sleeveCol, 0.02 * sx, -0.06, 0); // 肩帶
       box(g, 0.15, 0.36, 0.17, PERSON.skin, 0.02 * sx, -0.3, 0);
       if (OUTFIT === "greek")
         box(g, 0.18, 0.08, 0.2, "#d9a92e", 0.02 * sx, -0.22, 0); // 金臂環
     } else if (OUT.sleeve === "puff") {
-      box(g, 0.23, 0.2, 0.25, OUT.top, 0.03 * sx, -0.08, 0); // 泡泡袖
+      box(g, 0.23, 0.2, 0.25, sleeveCol, 0.03 * sx, -0.08, 0); // 泡泡袖
       if (OUTFIT === "noble") {
         box(g, 0.17, 0.3, 0.19, OUT.top, 0.02 * sx, -0.3, 0); // 長袖
         box(g, 0.21, 0.12, 0.23, "#ffffff", 0.02 * sx, -0.46, 0); // 蕾絲袖口
@@ -14444,7 +15236,9 @@ function px3BuildModels(cfg, box){
       } else
         box(g, 0.15, 0.32, 0.17, PERSON.skin, 0.02 * sx, -0.34, 0);
     } else {
-      box(g, 0.17, 0.46, 0.19, OUT.top, 0.02 * sx, -0.2, 0);
+      box(g, 0.17, 0.46, 0.19, sleeveCol, 0.02 * sx, -0.2, 0);
+      if (SPEC && SPEC.cuff)
+        box(g, 0.19, 0.1, 0.21, SPEC.cuff, 0.02 * sx, -0.42, 0);
       if (OUTFIT === "christmas" || OUTFIT === "champion" || OUTFIT === "pajama")
         box(g, 0.19, 0.1, 0.21, "#ffffff", 0.02 * sx, -0.42, 0); // 袖口
       if (OUTFIT === "cat")
@@ -14688,8 +15482,10 @@ function px3BuildModels(cfg, box){
     box(pHead, 0.04, 0.05, 0.02, "#b85c5c", 0.08, 0.1, 0.27);
   }
 
-  // 帽子
-  if (hat === "cap") {
+  // 帽子（新增服裝自帶頭飾時不疊帽子槽）
+  if (HEAD_SPEC) {
+    pxDrawHeadwear(box, pHead, HEAD_SPEC);
+  } else if (hat === "cap") {
     const g = new THREE.Group();
     g.position.set(0, 0.6, 0.02);
     g.rotation.x = -0.06;
@@ -14882,7 +15678,9 @@ function px3BuildModels(cfg, box){
     box(g, 0.09, 0.09, 0.04, "#d94f7e", 0, 0.05, 0.26);
   }
   // 眼鏡／套裝配件
-  if (glasses === "round") {
+  if (ACC_SPEC) {
+    pxDrawAccessories(box, pBody, pHead, ACC_SPEC);
+  } else if (glasses === "round") {
     const g = new THREE.Group();
     g.position.set(0, 0.27, 0.3);
     pHead.add(g);
@@ -15042,6 +15840,8 @@ function px3BuildModels(cfg, box){
     }
   }
 
+  if (SPEC && !SPEC.set && SPEC.acc)
+    pxDrawAccessories(box, pBody, pHead, SPEC.acc);
   pxMergeDirect(pet, [petEyeL, petEyeR]);
   pxMergeDirect(person, [pEyeL, pEyeR]);
   return { pet: pet, person: person, petBody: petBody, petHead: petHead,
