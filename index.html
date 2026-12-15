@@ -1674,24 +1674,6 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
 body.scene-full{overflow:hidden}
 body.scene-full .lobby-scene{position:fixed;inset:0;z-index:55;
   width:100%;height:100dvh;flex:none;border:0;border-radius:0;box-shadow:none}
-/* 進/出全螢幕四邊拉大/收回（JS 動 top/left/right/bottom，約 .4s）：
-   動畫期間場景 fixed 浮到最上層，width/height 改 auto 四邊 inset
-   才同時生效；畫布 ResizeObserver 跟著每一幀的新尺寸重算，內容
-   真的被拉開、露出更多外景，不是 transform scale 放大像素。
-   放大時大廳 UI 留在底下被四邊蓋過去，結束才掛 scene-full 藏起；
-   縮回時先拿掉 scene-full，底下大廳隨著四邊收回逐漸露出來。
-   場景離開版面流的位置由 .scene-spacer 佔住，dock 不會跳。 */
-body.scene-anim .lobby-scene{position:fixed;z-index:56;width:auto;height:auto;flex:none;
-  border:3px solid rgba(255,255,255,.85);will-change:top,left,right,bottom}
-.scene-spacer{flex:none;visibility:hidden}
-/* 放大動畫中按鈕已是「縮小」狀態，圖示跟著換 */
-body.scene-anim-in .scene-expand .ic-expand{display:none}
-body.scene-anim-in .scene-expand .ic-shrink{display:block}
-/* 縮回動畫中場景內 chrome 維持全螢幕樣子（步數藏起、進屋鈕在、
-   聲音小圓鈕），跟著四邊一起收回，不在起跑瞬間跳變 */
-body.scene-anim-out .scene-steps{display:none}
-@media (prefers-reduced-motion:reduce){
-  .scene-expand,.scene-enter{transition:none}}
 body.scene-full .mail-entry,
 body.scene-full .side-col,
 body.scene-full .lobby-dock,
@@ -1702,25 +1684,19 @@ body.scene-full .lobby-res,
 body.scene-full #view-home .hero{visibility:hidden}
 /* 右側任務列稍微下移，避開右上角全螢幕鍵 */
 .side-col{top:46%}
-body.scene-full .scene-enter,body.scene-anim-out .scene-enter{display:inline-flex}
-/* 四邊拉滿的瞬間進屋鈕淡入上浮，不硬跳出來 */
-body.scene-full .scene-enter{animation:sceneEnterIn .28s ease-out}
-@keyframes sceneEnterIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}
-  to{opacity:1;transform:translateX(-50%) translateY(0)}}
-@media (prefers-reduced-motion:reduce){
-  body.scene-full .scene-enter{animation:none}}
-body.scene-full .scene-expand,body.scene-anim-out .scene-expand{
+body.scene-full .scene-enter{display:inline-flex}
+body.scene-full .scene-expand{
   right:calc(10px + env(safe-area-inset-right,0px));
   top:calc(10px + env(safe-area-inset-top,0px))}
 body.scene-full .scene-expand .ic-expand{display:none}
 body.scene-full .scene-expand .ic-shrink{display:block}
 /* 全螢幕聲音只留小圓圖示，不擋景 */
-body.scene-full #lobby-sound,body.scene-anim-out #lobby-sound{
+body.scene-full #lobby-sound{
   left:calc(10px + env(safe-area-inset-left,0px));
   top:calc(10px + env(safe-area-inset-top,0px));
   width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;
   justify-content:center}
-body.scene-full #lobby-sound span,body.scene-anim-out #lobby-sound span{display:none}
+body.scene-full #lobby-sound span{display:none}
 
 /* ===== 個人頁：左上只留圓形頭像，點開海報式個人頁 ===== */
 #view-home .lobby-res{gap:8px}
@@ -20955,7 +20931,7 @@ document.addEventListener("keydown", function(e){
   if (typeof fitState !== "undefined" && fitState.open) { closeFit(); return; }
   if (house3d.open && wardrobeState.open) { closeWardrobe(); return; }
   if (house3d.open) { closeHouse(); return; }
-  if (typeof sceneFullOn !== "undefined" && sceneFullOn) setSceneFull(false, true);
+  if (typeof sceneFullOn !== "undefined" && sceneFullOn) setSceneFull(false);
 });
 
 pxSanitizeLook(); /* 未加入先換回基本款；已加入等後端 owned 回來再對帳 */
@@ -21849,7 +21825,6 @@ function lobbyIris(cover, cb){
 }
 function lobbyEnter(){
   if (lobby.entering || house3d.open) return;
-  if (typeof sceneFullAnim !== "undefined" && sceneFullAnim) return; /* 四邊拉大/收回中先不進屋 */
   lobby.entering = true;
   lobby.opened = false;
   $("view-home").classList.add("entering");
@@ -21881,40 +21856,14 @@ function lobbyEnter(){
   }
   lobby._beginEnter();
 }
-/* 場景全螢幕切換：全螢幕時場景 fixed 撐滿（CSS body.scene-full），
-   畫布由 ResizeObserver 跟著重算、鏡頭距離等比調整；縮小就拿掉
-   class，版面完全回到原本封面。進屋子走跟大圓鈕同一條 lobbyEnter
-   開門動畫，出屋回到全螢幕院子，再按縮小回封面。
-   animate=true（按全螢幕/縮小鍵、Esc）時做四邊拉大/收回動畫：
-   場景容器 top/left/right/bottom 從封面位置動到四邊貼齊全螢幕
-   （縮回反向），約 0.4 秒 ease-out；不用 transform scale，畫布
-   每一幀跟著新尺寸重算，內容是真的被拉開、露出更多外景。
-   放大時大廳 UI 留在底下被四邊蓋過去，動畫結束才掛 scene-full
-   把它藏起；縮回時先拿掉 scene-full，底下大廳隨四邊收回露出來。
-   場景 fixed 離開版面流期間用 spacer 佔住封面位置，dock 不跳。
-   切分頁離開大廳呼叫時不帶 animate，直接切換不播動畫。 */
-var sceneFullAnim = null;
-var sceneFullOn = false; /* 目標狀態：放大動畫中 scene-full 還沒掛上 */
-var sceneSpacer = null;
-function sceneSpacerRemove(){
-  if (sceneSpacer) { sceneSpacer.remove(); sceneSpacer = null; }
-}
-function setSceneFull(on, animate){
-  var scene = $("lobby-scene");
+/* 場景全螢幕切換：直接切換、沒有動畫。全螢幕時場景 fixed 撐滿
+   （CSS body.scene-full），畫布由 ResizeObserver 跟著重算、鏡頭
+   距離等比調整；縮小就拿掉 class，版面完全回到原本封面。
+   進屋子走跟大圓鈕同一條 lobbyEnter 開門動畫，出屋回到全螢幕
+   院子，再按縮小回封面。切分頁離開大廳也會呼叫來收回。 */
+var sceneFullOn = false;
+function setSceneFull(on){
   on = !!on;
-  var reduced = (typeof lobby !== "undefined" && lobby.reduced) ||
-    !!(window.matchMedia &&
-       window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  var from = null, fromRadius = 0, fromBorder = 0;
-  if (animate && scene && scene.animate && !reduced && sceneFullOn !== on) {
-    from = scene.getBoundingClientRect(); /* 含進行中動畫的目前視覺位置 */
-    var cs0 = getComputedStyle(scene);
-    fromRadius = parseFloat(cs0.borderTopLeftRadius) || 0;
-    fromBorder = parseFloat(cs0.borderTopWidth) || 0;
-    if (!from.width || !from.height) from = null;
-  }
-  /* 量到目前位置後才取消舊動畫，新動畫從那裡接著拉，不跳 */
-  if (sceneFullAnim) { sceneFullAnim.cancel(); sceneFullAnim = null; }
   sceneFullOn = on;
   var b = $("scene-expand");
   if (b) {
@@ -21924,82 +21873,12 @@ function setSceneFull(on, animate){
     var t = b.querySelector(".scene-expand-txt");
     if (t) t.textContent = on ? "縮小" : "全螢幕";
   }
-  if (!from) { /* 直接切換：切分頁、reduced motion、或量不到位置 */
-    document.body.classList.remove("scene-anim", "scene-anim-in", "scene-anim-out");
-    sceneSpacerRemove();
-    document.body.classList.toggle("scene-full", on);
-    if (typeof lobby !== "undefined" && lobby._kick) lobby._kick();
-    return;
-  }
-  /* 量目標矩形：放大＝全螢幕實際尺寸（暫掛 scene-full 量，含 dvh，
-     同步完成不閃畫面）；縮回＝拿掉 scene-full 讓場景回封面版面量 */
-  var vw = window.innerWidth, vh = window.innerHeight;
-  var to, toRadius, toBorder, coverH;
-  if (on) {
-    document.body.classList.remove("scene-anim", "scene-anim-in", "scene-anim-out");
-    sceneSpacerRemove();
-    coverH = scene.getBoundingClientRect().height; /* 封面高度（中途反向也準） */
-    document.body.classList.add("scene-full");
-    var rf = scene.getBoundingClientRect();
-    document.body.classList.remove("scene-full");
-    to = { top: rf.top, left: rf.left, right: rf.right, bottom: rf.bottom };
-    toRadius = 0; toBorder = 0;
-  } else {
-    document.body.classList.remove("scene-full", "scene-anim",
-      "scene-anim-in", "scene-anim-out");
-    sceneSpacerRemove();
-    var rc = scene.getBoundingClientRect();
-    var cs1 = getComputedStyle(scene);
-    to = { top: rc.top, left: rc.left, right: rc.right, bottom: rc.bottom };
-    toRadius = parseFloat(cs1.borderTopLeftRadius) || 0;
-    toBorder = parseFloat(cs1.borderTopWidth) || 0;
-    coverH = to.bottom - to.top;
-  }
-  /* 佔住封面位置：場景改 fixed 後 dock/信箱/任務列維持原位 */
-  sceneSpacerRemove();
-  sceneSpacer = document.createElement("div");
-  sceneSpacer.className = "scene-spacer";
-  sceneSpacer.style.height = coverH + "px";
-  scene.parentNode.insertBefore(sceneSpacer, scene.nextSibling);
-  document.body.classList.add("scene-anim", on ? "scene-anim-in" : "scene-anim-out");
-  var coverShadow =
-    "0 18px 42px rgba(80,55,15,.28), inset 0 0 0 2px rgba(154,107,63,.25)";
-  var fullShadow =
-    "0 0 0 rgba(80,55,15,0), inset 0 0 0 0 rgba(154,107,63,0)";
-  function frame(rect, radius, border, shadow){
-    return {
-      top: rect.top + "px",
-      left: rect.left + "px",
-      right: (vw - rect.right) + "px",
-      bottom: (vh - rect.bottom) + "px",
-      borderRadius: radius + "px",
-      borderWidth: border + "px",
-      boxShadow: shadow
-    };
-  }
-  var anim = scene.animate([
-    frame(from, fromRadius, fromBorder, on ? coverShadow : fullShadow),
-    frame(to, toRadius, toBorder, on ? fullShadow : coverShadow)
-  ], { duration: 400, easing: "cubic-bezier(.22,.61,.36,1)", fill: "forwards" });
-  sceneFullAnim = anim;
-  anim.onfinish = function(){
-    if (sceneFullAnim !== anim) return; /* 已被下一次切換接手 */
-    sceneFullAnim = null;
-    /* 同一幀內交回 CSS：放大掛 scene-full（inset:0）、縮回場景
-       回封面版面，跟最後一幀位置一致，不跳 */
-    document.body.classList.toggle("scene-full", on);
-    document.body.classList.remove("scene-anim", "scene-anim-in", "scene-anim-out");
-    sceneSpacerRemove();
-    anim.cancel(); /* 清掉 fill forwards */
-    if (typeof lobby !== "undefined" && lobby._kick) lobby._kick();
-  };
-  /* oncancel 不收尾：cancel 只來自下一次 setSceneFull 接手，
-     那次會自己處理 class/spacer，這裡清了會跟新動畫打架 */
+  document.body.classList.toggle("scene-full", on);
   if (typeof lobby !== "undefined" && lobby._kick) lobby._kick();
 }
 $("scene-expand").addEventListener("click", function(){
   if (lobby.entering) return;
-  setSceneFull(!sceneFullOn, true);
+  setSceneFull(!sceneFullOn);
 });
 $("scene-enter").addEventListener("click", function(){ lobbyEnter(); });
 /* 點畫面不進屋（防誤觸）：進屋只按大圓鈕「我的小屋」 */
