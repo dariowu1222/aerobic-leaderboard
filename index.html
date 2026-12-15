@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.15-2 -->
+<!-- app-version: 2026.12.15-3 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -690,16 +690,10 @@ a.qa{text-decoration:none}
 body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 72%,#ffe9c4 100%) fixed,#fff3d9}
 #view-home{color:#4a3220}
 #view-home .lobby-res{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}
-.res-player{display:flex;align-items:center;gap:7px;background:rgba(255,252,244,.92);
-  border:2px solid rgba(255,255,255,.9);border-radius:999px;padding:4px 12px 4px 4px;
-  box-shadow:0 5px 16px rgba(90,60,20,.18);min-height:50px;flex:1 1 auto;min-width:0}
 .res-ava{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;
   justify-content:center;font-size:21px;font-weight:900;color:#fff;
   background:linear-gradient(150deg,#ffb84d,#f28c4b);border:3px solid #fff;
   box-shadow:0 0 0 2px #ffb84d}
-#view-home #top-pill{background:none;border:0;padding:0;font-size:15px;color:#8a5a33;
-  font-weight:700;min-height:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#view-home #top-pill b{color:#4a3220;font-size:16.5px}
 .res-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,252,244,.92);
   border:2px solid rgba(255,255,255,.9);border-radius:999px;padding:8px 12px;flex:none;
   font-size:15.5px;font-weight:900;color:#4a3220;min-height:50px;white-space:nowrap;
@@ -833,8 +827,6 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
   .dock-side{width:78px;height:78px;font-size:15px}
   .lobby-dock{margin-top:-50px}
   .res-pill{padding:7px 10px;font-size:14.5px}
-  #view-home #top-pill{font-size:14px}
-  #view-home #top-pill b{font-size:15.5px}
 }
 @media (prefers-reduced-motion:reduce){
   .dock-btn{transition:none}
@@ -1468,7 +1460,7 @@ body.lobby-on .wrap{height:100dvh;display:flex;flex-direction:column;
     calc(var(--tabh) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 6px)}
 #view-home.on{display:flex;flex-direction:column;flex:1;min-height:0}
 #view-home .lobby-res{flex:none}
-.res-player,.res-pill{min-height:46px}
+.res-pill{min-height:46px}
 .res-ava{width:36px;height:36px;font-size:19px}
 #view-home .hero{flex:none;margin:9px 2px 8px}
 #view-home .hero h2{font-size:clamp(23px,6.2vw,30px);line-height:1.15}
@@ -1648,6 +1640,129 @@ body.scene-full #lobby-sound{left:calc(10px + env(safe-area-inset-left,0px));
   width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;
   justify-content:center}
 body.scene-full #lobby-sound span{display:none}
+
+/* ===== 個人頁：左上只留圓形頭像，點開海報式個人頁 ===== */
+#view-home .lobby-res{gap:8px}
+.res-ava-btn{flex:none;margin-right:auto;width:50px;height:50px;padding:0;
+  border-radius:50%;touch-action:manipulation;transition:transform .1s;
+  box-shadow:0 6px 18px rgba(90,60,20,.28)}
+.res-ava-btn:active{transform:scale(.92)}
+.res-ava-btn .res-ava{width:100%;height:100%;aspect-ratio:auto;font-size:23px;
+  border:3px solid #fff;box-shadow:0 0 0 2px #ffb84d,inset 0 -4px 0 rgba(190,110,30,.35)}
+#profile-modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;
+  justify-content:center;padding:14px;background:rgba(20,40,50,.55);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#profile-modal.on{display:flex}
+.pf-card{position:relative;width:min(100%,440px);max-height:92dvh;overflow-y:auto;
+  overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;border-radius:30px;
+  background:linear-gradient(175deg,#fffdf6,#fff3d9);border:3px solid #fff;color:#4a3220;
+  box-shadow:0 24px 60px rgba(60,35,10,.5);animation:payIn .28s cubic-bezier(.3,1.4,.5,1);
+  padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.pf-close{position:absolute;top:12px;right:12px;z-index:6;width:44px;height:44px;
+  border-radius:50%;border:2px solid rgba(255,255,255,.95);
+  background:rgba(255,250,238,.9);color:#6b4423;font-size:19px;font-weight:900;
+  box-shadow:0 6px 16px rgba(90,60,20,.3);touch-action:manipulation}
+.pf-close:active{transform:scale(.92)}
+.pf-hero{position:relative;overflow:hidden;text-align:center;
+  padding:26px 16px 52px;
+  background:
+    radial-gradient(90px 34px at 16% 30%,rgba(255,255,255,.85),transparent 70%),
+    radial-gradient(120px 40px at 84% 20%,rgba(255,255,255,.75),transparent 70%),
+    linear-gradient(180deg,#8fd4f2 0%,#cdeebd 68%,#a8dd8f 100%)}
+.pf-rays{position:absolute;left:50%;top:54%;width:560px;height:560px;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:.5;
+  background:repeating-conic-gradient(from 0deg,rgba(255,244,200,.55) 0deg 8deg,transparent 8deg 18deg);
+  -webkit-mask-image:radial-gradient(circle,black 0%,transparent 62%);
+  mask-image:radial-gradient(circle,black 0%,transparent 62%);
+  animation:monthRays 34s linear infinite}
+.pf-ribbon{position:absolute;top:14px;left:14px;z-index:3;
+  background:linear-gradient(120deg,#ffd34d,#ffb84d);color:#4a2c00;font-weight:900;
+  font-size:14.5px;border-radius:999px;padding:7px 14px;border:2px solid #fff;
+  box-shadow:0 6px 16px rgba(160,100,10,.4);font-variant-numeric:tabular-nums}
+.pf-fig{position:relative;z-index:2;width:min(58vw,208px);margin:0 auto}
+.pf-fig canvas{width:100%;height:auto;aspect-ratio:5/6;display:block;
+  filter:drop-shadow(0 10px 14px rgba(60,90,40,.35))}
+.pf-ground{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);
+  width:78%;height:26px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(70,130,60,.45),transparent 70%)}
+.pf-id{position:relative;z-index:3;text-align:center;margin-top:-40px;padding:0 18px}
+.pf-ava{display:flex;justify-content:center}
+.pf-ava .ava{width:84px;height:84px}
+.pf-ava .ava .face{font-size:36px;background:linear-gradient(150deg,#ffb84d,#f28c4b);
+  color:#fff;border:3px solid #fff;box-shadow:0 8px 20px rgba(90,60,20,.35)}
+.pf-ava .ava.frame_silver .face,.pf-ava .ava.frame_gold .face,
+.pf-ava .ava.frame_crown .face{border-width:3px}
+.pf-ava .ava .crown{width:36px;height:36px;top:-18px}
+.pf-name{margin:8px 0 0;font-size:clamp(30px,8.6vw,38px);font-weight:900;
+  line-height:1.15;color:#43301e;overflow-wrap:anywhere}
+.pf-plate{margin-top:7px}
+.pf-plate .plate{margin-left:0;font-size:14.5px;padding:5px 15px}
+.pf-sub{margin:7px 0 0;color:#8a6a45;font-size:14.5px;font-weight:800}
+.pf-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 16px 0}
+.pf-stat{border-radius:20px;padding:13px 14px 11px;border:2px solid rgba(255,255,255,.95);
+  box-shadow:0 6px 16px rgba(90,60,20,.13)}
+.pf-stat .k{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:900}
+.pf-stat .k svg{width:19px;height:19px;flex:none}
+.pf-stat .v{font-size:clamp(25px,7vw,31px);font-weight:900;line-height:1.2;
+  font-variant-numeric:tabular-nums}
+.pf-stat .v .u{font-size:14px;font-weight:800;margin-left:3px;opacity:.75}
+.pf-stat .s{font-size:12.5px;font-weight:800;opacity:.78;font-variant-numeric:tabular-nums}
+.pf-stat.today{background:linear-gradient(160deg,#e2f8ee,#c9f2dd);color:#0b5c40}
+.pf-stat.week{background:linear-gradient(160deg,#e3f2fd,#cde7fa);color:#1d5a86}
+.pf-stat.coins{background:linear-gradient(160deg,#fff3d9,#ffe3ae);color:#8a5a10}
+.pf-stat.total{background:linear-gradient(160deg,#f3e8fd,#e6d5fb);color:#5b3a8a}
+.pf-month{margin:12px 16px 0;border-radius:20px;padding:13px 15px;color:#fff7e8;
+  background:linear-gradient(165deg,#3d4f9e,#232a5e);
+  border:2px solid rgba(255,211,77,.8);box-shadow:0 10px 24px rgba(25,30,80,.35)}
+.pf-month-top{display:flex;align-items:center;gap:9px}
+.pf-month-top svg{width:26px;height:26px;color:#ffd34d;flex:none;
+  filter:drop-shadow(0 0 6px rgba(255,211,77,.8))}
+.pf-month-top b{font-size:17px;font-weight:900}
+.pf-month-top span{margin-left:auto;font-size:15px;font-weight:900;color:#ffd98a;
+  font-variant-numeric:tabular-nums}
+.pf-month-bar{height:12px;border-radius:999px;background:rgba(255,247,232,.18);
+  margin-top:9px;overflow:hidden}
+.pf-month-bar i{display:block;height:100%;border-radius:999px;transition:width .5s;
+  background:linear-gradient(90deg,#8ec4ff,#ffd34d 70%,#ffb84d)}
+.pf-month p{margin:8px 0 0;font-size:13px;font-weight:800;color:#dfe4ff;
+  font-variant-numeric:tabular-nums}
+.pf-sec{padding:16px 16px 0}
+.pf-sec h4{margin:0 0 9px;font-size:16.5px;font-weight:900;color:#43301e}
+.pf-chips{display:flex;flex-wrap:wrap;gap:7px}
+.pf-chip{display:inline-flex;align-items:center;gap:5px;border-radius:999px;
+  padding:7px 13px;font-size:14px;font-weight:900;background:#fff;
+  border:2px solid #f0e2c8;color:#6b4423}
+.pf-chip.cur{background:linear-gradient(120deg,#ffd34d,#ffb84d);color:#4a2c00;
+  border-color:#fff;box-shadow:0 4px 12px rgba(200,120,20,.35)}
+.pf-chip small{font-size:11.5px;font-weight:900;opacity:.8}
+.pf-badges{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px}
+.pf-badge{text-align:center;color:#b09a78}
+.pf-badge .medal{width:58px;height:58px;margin:0 auto;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:#f3e9d4;border:2px dashed #dcc9a4;color:#c4ab7f}
+.pf-badge .medal svg{width:28px;height:28px}
+.pf-badge .bl{margin-top:5px;font-size:12px;font-weight:900;line-height:1.3}
+.pf-badge.got{color:#6b4423}
+.pf-badge.got .medal{border:2px solid #fff;color:#fff;
+  background:radial-gradient(circle at 50% 30%,#ffd98a,#f0a13c 78%);
+  box-shadow:0 6px 16px rgba(200,120,20,.4),inset 0 -4px 0 rgba(160,90,10,.45)}
+.pf-badge.got.green .medal{background:radial-gradient(circle at 50% 30%,#5ff0bc,#17b982 78%);
+  box-shadow:0 6px 16px rgba(23,185,130,.4),inset 0 -4px 0 rgba(6,110,78,.45)}
+.pf-badge.got.blue .medal{background:radial-gradient(circle at 50% 30%,#9fdcff,#3a8ac9 78%);
+  box-shadow:0 6px 16px rgba(58,138,201,.4),inset 0 -4px 0 rgba(30,90,140,.45)}
+.pf-badge.got.purple .medal{background:radial-gradient(circle at 50% 30%,#d3b8ff,#8a5fc9 78%);
+  box-shadow:0 6px 16px rgba(138,95,201,.4),inset 0 -4px 0 rgba(90,50,150,.45)}
+.pf-back{display:block;width:calc(100% - 32px);margin:18px 16px 0;min-height:56px;
+  border-radius:999px;border:0;font-size:18px;font-weight:900;color:#4a2c00;
+  background:linear-gradient(165deg,#ffd34d,#ffb84d);
+  box-shadow:inset 0 -4px 0 rgba(217,140,30,.55),0 10px 22px rgba(200,120,20,.3);
+  touch-action:manipulation}
+.pf-back:active{transform:scale(.97)}
+.pf-empty{padding:6px 22px 0;text-align:center;color:#7a5c3d;font-size:15.5px;
+  font-weight:700;line-height:1.7}
+@media (prefers-reduced-motion:reduce){
+  .pf-rays{animation:none}.pf-card{animation:none}
+  .res-ava-btn,.pf-close,.pf-back{transition:none}}
 </style>
 </head>
 <body class="lobby-on not-joined">
@@ -1657,10 +1772,10 @@ body.scene-full #lobby-sound span{display:none}
   <section class="view on" id="view-home">
     <!-- 頂部資源列 -->
     <div class="lobby-res">
-      <div class="res-player">
+      <button class="res-ava-btn" id="profile-entry" type="button"
+        aria-label="開啟個人頁" aria-haspopup="dialog">
         <span class="res-ava" id="res-ava" aria-hidden="true">玩</span>
-        <span class="pill" id="top-pill">尚未加入</span>
-      </div>
+      </button>
       <span class="res-pill" aria-label="我的金幣">
         <svg class="coin-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffb84d" stroke="#b8860b" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#b8860b" stroke-width="1.4"/><text x="12" y="15.6" text-anchor="middle" font-size="8.5" font-weight="900" fill="#7a5200">金</text></svg>
         <span id="home-coins">--</span>
@@ -2008,7 +2123,7 @@ body.scene-full #lobby-sound span{display:none}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.15-2</p>
+    <p class="app-ver">版本 2026.12.15-3</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -2222,6 +2337,13 @@ body.scene-full #lobby-sound span{display:none}
     </div>
     <div id="month-body"></div>
     <p class="month-note">每個月重新開始，獎勵大家都一樣；點獎品可以看旋轉預覽。金幣與時裝先記在這台手機，之後會入帳；已經有的時裝會自動換成金幣。</p>
+  </div>
+</div>
+
+<div id="profile-modal" role="dialog" aria-modal="true" aria-label="個人頁">
+  <div class="pf-card">
+    <button class="pf-close" id="profile-close" type="button" aria-label="關閉個人頁，回大廳">✕</button>
+    <div id="profile-body"></div>
   </div>
 </div>
 
@@ -7297,7 +7419,7 @@ function renderPlayer(){
   $("shop-join-hint").classList.toggle("hidden", joined);
   if (!joined) { $("home-coins").textContent = "--"; $("shop-coins").textContent = "--"; }
   if (joined) {
-    $("top-pill").innerHTML = "玩家 <b>" + esc(p.nickname) + "</b>";
+    $("profile-entry").setAttribute("aria-label", p.nickname + "的個人頁，點開看");
     $("hero-title").textContent = "今天動起來，" + p.nickname;
     $("hero-sub").textContent = "本週拚到第幾名？";
     $("sc-token").textContent = "Bearer " + p.token;
@@ -7310,7 +7432,7 @@ function renderPlayer(){
     $("me-url").textContent = BASE + "/upload";
     $("me-token").textContent = p.token;
   } else {
-    $("top-pill").textContent = "尚未加入";
+    $("profile-entry").setAttribute("aria-label", "開啟個人頁");
     $("hero-title").textContent = "今天動起來";
     $("hero-sub").textContent = "跟朋友比步數，本週拚到第幾名？";
     $("me-name").textContent = "尚未加入";
@@ -20548,6 +20670,7 @@ $("house-toggle").addEventListener("click", function(){
 document.addEventListener("keydown", function(e){
   if (e.key !== "Escape") return;
   if ($("pay-modal").classList.contains("on")) { closePay(); return; }
+  if ($("profile-modal").classList.contains("on")) { closeProfile(); return; }
   if ($("mail-modal").classList.contains("on")) {
     $("mail-modal").classList.remove("on"); return;
   }
@@ -20568,6 +20691,218 @@ renderPxCatalog();
 renderFurnCatalog();
 renderHouseCatalog();
 drawScenes();
+
+/* ---------- 個人頁 ----------
+   左上圓形頭像點開：海報式個人頁。數字全部來自現有資料：
+   今日/本週步數與名次讀 leaderboard、累計讀 history（近 62 天）、
+   金幣/稱號/擁有的房子寵物讀 shop、月目標讀本機紀錄。
+   讀不到的欄位顯示 --，不編假數字。 */
+var pfData = null, pfSeq = 0;
+var PF_ICONS = {
+  foot: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 3.5c1.9 0 3 2.1 2.8 4.6-.2 2.9-1.4 5.4-3.1 5.4S4 11.4 4.3 8.4C4.6 5.7 5.6 3.5 7.2 3.5Zm8.6 1.2c1.7.3 2.5 2.5 2 4.9-.5 2.8-2 5.1-3.6 4.9s-2.5-2.5-2-5.2c.5-2.7 1.9-4.9 3.6-4.6ZM6.4 15.2c1.7.2 3.2 1.6 3.1 3.2-.1 1.4-1.4 2.4-3.1 2.3-1.8-.1-3-1.2-2.9-2.6.1-1.6 1.3-3 2.9-2.9Zm8.7 1.3c1.6.4 2.8 2 2.5 3.5-.3 1.4-1.7 2.2-3.3 1.9-1.7-.3-2.8-1.6-2.5-3 .3-1.5 1.7-2.8 3.3-2.4Z"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg>',
+  crown: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18l-1.6-9.5L14 13l-2-7-2 7-5.4-4.5L3 18Zm0 2h18v1.6H3V20Z"/></svg>',
+  flame: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.8 3.2-.6 5-2.2 6.8C8.3 11 7 12.6 7 14.8a5 5 0 0 0 10 0c0-1.5-.6-2.8-1.4-4-.3 1-.9 1.8-1.8 2.3.4-3.6-.3-7.4-1.8-10.6ZM12 21.5a7 7 0 0 1-7-7c0-3 1.7-5.2 3.2-7C9.9 5.6 11 3.9 10.8 1.8c3.4 1.9 5.4 5.2 5.6 8.7.7-.7 1.2-1.6 1.5-2.7 1.9 1.9 3.1 4.2 3.1 6.7a7 7 0 0 1-7 7Z"/></svg>',
+  star: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.5 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9 2.9-6Z"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.2 13.6A8.6 8.6 0 1 1 10.4 3.8a7.1 7.1 0 0 0 9.8 9.8Z"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5h5v5"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>',
+  sum: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 4H7l6 8-6 8h11"/></svg>'
+};
+function pfNum(v){ return v == null ? "--" : Number(v).toLocaleString(); }
+function pfRankSub(rank, emptyText){
+  return rank ? "第 " + rank + " 名" : emptyText;
+}
+function renderProfile(){
+  var body = $("profile-body");
+  if (!body) return;
+  var p = getPlayer(), joined = !!(p && p.token);
+  var d = pfData || {};
+  var look = pxEffectiveLook();
+  var petItem = pxItem("pet", look.pet);
+  var houseName = houseCfg(houseSelectedId()).name;
+  var sd = shopData();
+  var leader = isWeekLeader();
+  var titleKey = leader ? "title_champion" : sd.equipped_title;
+  var frameKey = leader ? "frame_crown" : sd.equipped_frame;
+  var ribbon = joined && d.todayRank
+    ? '<div class="pf-ribbon">' + (d.todayRank === 1 ? "🏆 " : "") +
+      "今日第 " + d.todayRank + " 名</div>" : "";
+  var hero = '<div class="pf-hero"><div class="pf-rays" aria-hidden="true"></div>' +
+    ribbon +
+    '<div class="pf-fig"><canvas id="pf-canvas" width="320" height="384" role="img" ' +
+    'aria-label="我的像素角色與寵物"></canvas><div class="pf-ground" aria-hidden="true"></div></div></div>';
+  if (!joined) {
+    body.innerHTML = hero +
+      '<div class="pf-id"><div class="pf-ava">' + avatarHtml("玩", null, null) + "</div>" +
+      '<h3 class="pf-name">尚未加入</h3>' +
+      '<p class="pf-sub">住在' + esc(houseName) + "・" +
+      esc(petItem ? petItem.name : "寵物") + "陪你</p></div>" +
+      '<p class="pf-empty">加入排行榜後，這裡會放你的今日步數、名次、金幣、月目標和成就徽章。</p>' +
+      '<button class="pf-back" id="pf-join" type="button">回大廳加入</button>';
+    $("pf-join").addEventListener("click", closeProfile);
+    pfDrawFig(look);
+    return;
+  }
+  var pr = monthProgress();
+  var monthPct = Math.round(pr.count / pr.total * 100);
+  var monthLine = pr.todayDone
+    ? "今天已達標 ✓ 獎勵已自動領取"
+    : "今日 " + todayRow.steps.toLocaleString() + " / " +
+      MONTH_GOAL_STEPS.toLocaleString() + " 步" +
+      (todayRow.steps > 0 && todayRow.steps < MONTH_GOAL_STEPS
+        ? "，還差 " + (MONTH_GOAL_STEPS - todayRow.steps).toLocaleString() + " 步" : "");
+  /* 擁有的房子／寵物：shop 還沒回來時只列目前住的／陪的，不假裝擁有 */
+  var houses = HOUSE_ITEMS.filter(function(it){ return houseOwned(it); });
+  var houseChips = houses.map(function(it){
+    var cur = houseSelectedId() === it.id;
+    return '<span class="pf-chip' + (cur ? " cur" : "") + '">' +
+      esc(houseCfg(it.id).name) + (cur ? "<small>使用中</small>" : "") + "</span>";
+  }).join("");
+  var petSec = pxSection("pet");
+  var pets = (petSec ? petSec.items : []).filter(function(it){
+    return it.tier === "basic" || pxOwned(sd, it.key);
+  });
+  var petChips = pets.map(function(it){
+    var cur = look.pet === it.key;
+    return '<span class="pf-chip' + (cur ? " cur" : "") + '">' + esc(it.name) +
+      (cur ? "<small>陪伴中</small>" : "") + "</span>";
+  }).join("");
+  var recentReasons = (sd.recent || []).map(function(r){ return r.reason; });
+  var badges = [
+    { icon:"check", label:"今日達標", cls:"green",
+      got: todayRow.steps >= MONTH_GOAL_STEPS },
+    { icon:"trophy", label:"今日第一名", cls:"",
+      got: d.todayRank === 1 },
+    { icon:"crown", label:"本週冠軍", cls:"",
+      got: leader },
+    { icon:"flame", label:"單日一萬步", cls:"purple",
+      got: (d.histMax != null && d.histMax >= 10000) ||
+           todayRow.steps >= 10000 ||
+           recentReasons.indexOf("title_10000_steps") >= 0 },
+    { icon:"sum", label:"累計十萬步", cls:"blue",
+      got: (d.histSum != null && d.histSum >= 100000) ||
+           recentReasons.indexOf("title_100k_total") >= 0 },
+    { icon:"moon", label:"月目標 15 天", cls:"blue",
+      got: pr.count >= 15 },
+    { icon:"star", label:"月目標滿格", cls:"",
+      got: pr.count >= pr.total },
+    { icon:"home", label:"住進新房子", cls:"green",
+      got: houses.length >= 2 }
+  ];
+  var badgeHtml = badges.map(function(b){
+    return '<div class="pf-badge' + (b.got ? " got " + b.cls : "") + '">' +
+      '<div class="medal">' + PF_ICONS[b.icon] + "</div>" +
+      '<div class="bl">' + esc(b.label) + "</div></div>";
+  }).join("");
+  body.innerHTML = hero +
+    '<div class="pf-id"><div class="pf-ava">' +
+      avatarHtml(p.nickname, frameKey, null) + "</div>" +
+    '<h3 class="pf-name">' + esc(p.nickname) + "</h3>" +
+    (titleKey && ITEM_LABEL[titleKey]
+      ? '<div class="pf-plate">' + plateHtml(titleKey) + "</div>" : "") +
+    '<p class="pf-sub">住在' + esc(houseName) + "・" +
+      esc(petItem ? petItem.name : "寵物") + "陪你走</p></div>" +
+    '<div class="pf-stats">' +
+      '<div class="pf-stat today"><div class="k">' + PF_ICONS.foot + "今日步數</div>" +
+        '<div class="v">' + pfNum(d.todaySteps) + '<span class="u">步</span></div>' +
+        '<div class="s">' + pfRankSub(d.todayRank, "今日尚未上傳") + "</div></div>" +
+      '<div class="pf-stat week"><div class="k">' + PF_ICONS.cal + "本週步數</div>" +
+        '<div class="v">' + pfNum(d.weekSteps) + '<span class="u">步</span></div>' +
+        '<div class="s">' + pfRankSub(d.weekRank, "本週尚未上榜") +
+        (d.weekDays != null ? "・活躍 " + d.weekDays + " 天" : "") + "</div></div>" +
+      '<div class="pf-stat coins"><div class="k">' + COIN_SVG + "我的金幣</div>" +
+        '<div class="v">' + pfNum(d.coins) + '<span class="u">金幣</span></div>' +
+        '<div class="s">走路拚名次賺金幣</div></div>' +
+      '<div class="pf-stat total"><div class="k">' + PF_ICONS.sum + "累計步數</div>" +
+        '<div class="v">' + pfNum(d.histSum) + '<span class="u">步</span></div>' +
+        '<div class="s">近 62 天合計</div></div>' +
+    "</div>" +
+    '<div class="pf-month"><div class="pf-month-top">' + PF_ICONS.moon +
+      "<b>" + Number(pr.ym.slice(5, 7)) + " 月目標</b>" +
+      "<span>已達標 " + pr.count + " / " + pr.total + " 天</span></div>" +
+      '<div class="pf-month-bar"><i style="width:' + monthPct + '%"></i></div>' +
+      "<p>" + esc(monthLine) + "</p></div>" +
+    '<div class="pf-sec"><h4>我的房子</h4><div class="pf-chips">' + houseChips + "</div></div>" +
+    '<div class="pf-sec"><h4>我的寵物</h4><div class="pf-chips">' + petChips + "</div></div>" +
+    '<div class="pf-sec"><h4>成就徽章</h4><div class="pf-badges">' + badgeHtml + "</div></div>" +
+    '<button class="pf-back" id="pf-back" type="button">回大廳</button>';
+  $("pf-back").addEventListener("click", closeProfile);
+  pfDrawFig(look);
+}
+function pfDrawFig(look){
+  var cv = $("pf-canvas");
+  if (cv) { try { podFigDraw(cv, look); } catch(e){} }
+}
+function openProfile(){
+  var p = getPlayer(), joined = !!(p && p.token);
+  /* 先用手邊已知的數字開頁，API 回來再補齊，不讓長輩等 */
+  var rankMatch = ($("today-rank").textContent || "").match(/第\s*(\d+)\s*名/);
+  pfData = {
+    todaySteps: joined ? todayRow.steps : null,
+    todayRank: rankMatch ? Number(rankMatch[1]) : null,
+    weekSteps: null, weekRank: null, weekDays: null,
+    coins: shopState ? shopData().coins : null,
+    histSum: null, histMax: null
+  };
+  $("profile-modal").classList.add("on");
+  renderProfile();
+  if (!joined) return;
+  var seq = ++pfSeq;
+  function alive(){ return seq === pfSeq && $("profile-modal").classList.contains("on"); }
+  api("/leaderboard?range=today").then(function(data){
+    var rows = sortBySteps(data.rows);
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].nickname === p.nickname) {
+        pfData.todaySteps = Number(rows[i].steps) || 0;
+        pfData.todayRank = i + 1;
+        break;
+      }
+    }
+    if (alive()) renderProfile();
+  }).catch(function(){});
+  api("/leaderboard?range=week").then(function(data){
+    var rows = sortBySteps(data.rows);
+    setWeekLeader(rows.length ? rows[0].nickname : null);
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].nickname === p.nickname) {
+        pfData.weekSteps = effSteps(rows[i]);
+        pfData.weekRank = i + 1;
+        pfData.weekDays = Number(rows[i].active_days);
+        if (!isFinite(pfData.weekDays)) pfData.weekDays = null;
+        break;
+      }
+    }
+    if (alive()) renderProfile();
+  }).catch(function(){});
+  api("/leaderboard?range=history", { token: p.token }).then(function(data){
+    if (!data || !Array.isArray(data.days)) return;
+    var sum = 0, max = 0;
+    data.days.forEach(function(day){
+      var st = Number(day && day.steps) || 0;
+      sum += st; if (st > max) max = st;
+    });
+    pfData.histSum = sum; pfData.histMax = max;
+    if (alive()) renderProfile();
+  }).catch(function(){});
+  api("/shop", { token: p.token }).then(function(data){
+    setShopState(data); setCoins(data.coins);
+    pfData.coins = shopData().coins;
+    if (alive()) renderProfile();
+  }).catch(function(){});
+}
+function closeProfile(){
+  pfSeq++;
+  $("profile-modal").classList.remove("on");
+  var entry = $("profile-entry");
+  if (entry) entry.focus();
+}
+$("profile-entry").addEventListener("click", openProfile);
+$("profile-close").addEventListener("click", closeProfile);
+$("profile-modal").addEventListener("click", function(ev){
+  if (ev.target === this) closeProfile();
+});
 
 /* ---------- me ---------- */
 $("me-leave").addEventListener("click", function(){
