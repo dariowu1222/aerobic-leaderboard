@@ -2094,10 +2094,6 @@ body.visit-on .tabbar{visibility:hidden}
   z-index:5;width:min(96vw,620px);display:flex;flex-direction:column;
   align-items:center;gap:9px;
   bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.visit-status{max-width:100%;background:rgba(255,248,238,.92);
-  color:#5a4632;font-weight:800;font-size:14.5px;border-radius:999px;
-  padding:9px 16px;text-align:center;
-  box-shadow:0 6px 18px rgba(60,40,20,.22)}
 .visit-enter{display:none;align-items:center;gap:9px;min-height:64px;
   padding:14px 36px;border-radius:999px;
   border:3px solid rgba(255,255,255,.95);color:#4a2c00;
@@ -2734,7 +2730,6 @@ body.visit-on .tabbar{visibility:hidden}
     <div class="visit-title" id="visit-title">拜訪小屋</div>
   </div>
   <div class="visit-bottom">
-    <div class="visit-status" id="visit-status" aria-live="polite"></div>
     <button class="visit-enter" id="visit-enter" type="button"
       aria-label="進入小屋">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5h5v5"/></svg>
@@ -24582,32 +24577,7 @@ function buildVisitScene(mount, data, hooks){
 /* 拜訪 overlay 開關與底部控制列 */
 var visitState = { open:false, api:null, renderer:null, data:null,
                    play:"chase", phase:"arrive", ctxLostAt:0 };
-function visitStatusText(){
-  var d = visitState.data;
-  if (!d) return "";
-  var myPet = visitPetCfg(d.myLook).name;
-  var hostPet = visitPetCfg(d.hostLook).name;
-  if (visitState.phase === "arrive")
-    return "我和" + myPet + "走進" + d.nick + "的院子";
-  if (visitState.phase === "greet") return "雙方揮手打招呼";
-  if (visitState.phase === "yard")
-    return "這是" + d.nick + "的" + houseCfg(d.houseId).name +
-           "，拖拉看外觀，準備好再進屋";
-  if (visitState.phase === "enter") return d.nick + "開門，一起進屋";
-  if (visitState.phase === "inside")
-    return "進到屋裡，裝潢是" + d.nick + "的";
-  if (visitState.play === "chase")
-    return myPet + "領跑，" + hostPet + "在後面追";
-  if (visitState.play === "bow") return "輪流鞠躬、撲擊、側身扭扭秀把戲";
-  if (visitState.play === "ball") return "搶球：撲球、叼回、甩頭、拉扯輪流來";
-  if (visitState.play === "rope") return "咬住甩繩兩端拉扯";
-  if (visitState.play === "launcher")
-    return "自動發球機發球，叼回來放進漏斗";
-  return "一起吃飯，" + myPet + "和" + hostPet + "去飼料盆飲水盆";
-}
 function visitSyncUi(){
-  var st = $("visit-status");
-  if (st) st.textContent = visitStatusText();
   var enterBtn = $("visit-enter");
   if (enterBtn)
     enterBtn.classList.toggle("on", visitState.phase === "yard");
