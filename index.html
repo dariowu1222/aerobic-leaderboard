@@ -1347,6 +1347,156 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 .mail-claim:active{transform:scale(.97)}
 .mail-claim[disabled]{background:#f3e9d4;color:#a68d64;box-shadow:none}
 
+/* 蒐藏圖鑑：信箱上方一本金邊書（深綠書皮＋金框＋書脊＋頁邊，
+   微斜像放在場景邊的圖鑑），小標「蒐藏」，有里程碑可領時紅點數字。 */
+.coll-entry{position:absolute;left:7px;top:calc(44% - 70px);z-index:5;
+  transform:translateY(-50%) rotate(-3deg);
+  width:58px;height:70px;padding:7px 4px 5px;
+  border-radius:7px 13px 13px 7px;
+  border:2.5px solid #ffd34d;
+  background:
+    linear-gradient(90deg,rgba(255,211,77,.55) 0 3px,rgba(0,0,0,.28) 3px 6px,transparent 6px),
+    linear-gradient(160deg,#177a5c,#0b4a38 72%);
+  color:#ffe9a8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  box-shadow:0 10px 22px rgba(20,60,40,.42),inset 0 0 0 2px rgba(255,211,77,.35),
+    inset -4px 0 0 rgba(255,248,220,.85);
+  touch-action:manipulation;transition:transform .12s}
+.coll-entry:active{transform:translateY(-50%) rotate(-3deg) scale(.93)}
+.coll-entry svg{width:31px;height:31px;flex:none;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.coll-entry .coll-lab{font-size:14.5px;font-weight:900;letter-spacing:.22em;
+  text-indent:.22em;line-height:1.15;color:#ffe9a8;
+  text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.coll-entry .coll-badge{position:absolute;top:-8px;right:-8px;min-width:24px;height:24px;
+  padding:0 6px;border-radius:999px;background:#e5484d;color:#fff;font-size:13px;font-weight:900;
+  display:none;align-items:center;justify-content:center;border:2.5px solid #fff;
+  box-shadow:0 4px 10px rgba(180,40,40,.5);font-variant-numeric:tabular-nums}
+.coll-entry.has-claim .coll-badge{display:flex}
+.coll-entry.has-claim{animation:collPulse 1.8s ease-in-out infinite}
+@keyframes collPulse{0%,100%{box-shadow:0 10px 22px rgba(20,60,40,.42),0 0 0 0 rgba(255,211,77,.6),inset 0 0 0 2px rgba(255,211,77,.35),inset -4px 0 0 rgba(255,248,220,.85)}
+  50%{box-shadow:0 10px 22px rgba(20,60,40,.42),0 0 0 10px rgba(255,211,77,0),inset 0 0 0 2px rgba(255,211,77,.35),inset -4px 0 0 rgba(255,248,220,.85)}}
+@media (prefers-reduced-motion:reduce){.coll-entry.has-claim{animation:none}.coll-entry{transition:none}}
+
+/* 蒐藏圖鑑全屏頁：奶油紙面＋左側書脊金線，卡片沿用商店 px-item/shop-item，
+   未獲得整張壓暗、預覽全黑剪影保留形狀＋大問號，不露名稱價格。 */
+#coll-modal{position:fixed;inset:0;z-index:105;display:none;
+  background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 26%,#fff3d9 62%,#ffe9c4 100%)}
+#coll-modal.on{display:block}
+.coll-page{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 14px
+    calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.coll-in{max-width:640px;margin:0 auto;position:relative;
+  background:linear-gradient(90deg,rgba(190,140,60,.35) 0 3px,transparent 3px),
+    linear-gradient(165deg,#fffdf6,#fff6e0);
+  border:3px solid #fff;border-radius:28px;color:#4a3220;
+  box-shadow:0 18px 44px rgba(90,60,20,.28),inset 6px 0 14px rgba(190,140,60,.14);
+  padding:20px 16px 22px 22px}
+.coll-head{display:flex;align-items:center;gap:12px}
+.coll-head .ic{flex:none;width:58px;height:66px;border-radius:7px 13px 13px 7px;
+  display:flex;align-items:center;justify-content:center;color:#ffe9a8;
+  border:2.5px solid #ffd34d;transform:rotate(-3deg);
+  background:linear-gradient(90deg,rgba(255,211,77,.55) 0 3px,rgba(0,0,0,.28) 3px 6px,transparent 6px),
+    linear-gradient(160deg,#177a5c,#0b4a38 72%);
+  box-shadow:0 8px 18px rgba(20,60,40,.35),inset -4px 0 0 rgba(255,248,220,.85)}
+.coll-head .ic svg{width:34px;height:34px}
+.coll-head h3{margin:0;font-size:27px;font-weight:900;line-height:1.2}
+.coll-head p{margin:2px 0 0;font-size:14.5px;color:#8a6a45;font-weight:700;line-height:1.5}
+.coll-close{margin-left:auto;flex:none;width:48px;height:48px;border-radius:50%;
+  border:2px solid #ecd9b8;background:#fff8ec;color:#6b4423;font-size:21px;font-weight:900;
+  touch-action:manipulation}
+.coll-close:active{transform:scale(.94)}
+.coll-prog{margin-top:16px;background:rgba(255,255,255,.72);border:2px solid #f0e2c8;
+  border-radius:20px;padding:14px 16px}
+.coll-prog-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.coll-prog-top .big{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.coll-prog-top .pct{font-size:19px;font-weight:900;color:#c9761a;font-variant-numeric:tabular-nums}
+.coll-prog-top .cur-title{margin-left:auto}
+.coll-bar{height:16px;border-radius:999px;background:#f0e2c8;margin-top:10px;overflow:hidden;
+  box-shadow:inset 0 2px 4px rgba(90,60,20,.18)}
+.coll-bar i{display:block;height:100%;border-radius:999px;
+  background:linear-gradient(90deg,#ffd34d,#ffb84d);transition:width .45s}
+.coll-prog-note{margin:9px 0 0;font-size:14px;line-height:1.65;color:#8a6a45;font-weight:700}
+.coll-sec-t{margin:20px 0 10px;font-size:20px;font-weight:900}
+.coll-miles{display:flex;flex-direction:column;gap:10px}
+.coll-mile{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.78);
+  border:2px solid #f0e2c8;border-radius:18px;padding:12px 14px}
+.coll-mile.ready{border-color:#ffd34d;background:#fffaf0;
+  box-shadow:0 8px 20px rgba(200,120,20,.22)}
+.coll-mile.claimed{opacity:.78}
+.coll-mile .need{flex:none;width:52px;height:52px;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(165deg,#f3e9d4,#e8d9b8);color:#8a6a45;font-weight:900;
+  border:2px solid #fff;line-height:1.1}
+.coll-mile .need b{font-size:19px;font-variant-numeric:tabular-nums}
+.coll-mile .need small{font-size:11px;font-weight:900}
+.coll-mile.ready .need{background:radial-gradient(circle at 50% 30%,#ffe98a,#ffb84d 80%);color:#4a2c00}
+.coll-mile.claimed .need{background:linear-gradient(165deg,#3fe0a8,#17b982);color:#04382a}
+.coll-mile-info{flex:1;min-width:0}
+.coll-mile-name{font-size:17.5px;font-weight:900;line-height:1.4}
+.coll-mile-sub{font-size:14px;color:#8a6a45;font-weight:700;margin-top:2px;line-height:1.55}
+.coll-mile-sub .coin-ic{width:19px;height:19px;vertical-align:-4px}
+.coll-claim{flex:none;white-space:nowrap;border:0;border-radius:999px;padding:12px 14px;min-height:52px;
+  font-size:16.5px;font-weight:900;background:linear-gradient(165deg,#ffd34d,#ffb84d);
+  color:#4a2c00;box-shadow:inset 0 -3px 0 rgba(217,140,30,.55);touch-action:manipulation}
+.coll-claim:active{transform:scale(.96)}
+.coll-claim[disabled]{background:#f3e9d4;color:#a68d64;box-shadow:none}
+.coll-claim.wear{background:linear-gradient(165deg,#3fe0a8,#17b982);color:#04382a;
+  box-shadow:inset 0 -3px 0 rgba(6,110,78,.45)}
+.coll-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.coll-tab{border:2px solid #ecd9b8;background:rgba(255,255,255,.85);color:#6b4423;
+  border-radius:999px;padding:10px 15px;min-height:50px;font-size:16.5px;font-weight:900;
+  touch-action:manipulation}
+.coll-tab small{font-size:13px;font-weight:900;color:#b08d57;margin-left:5px;
+  font-variant-numeric:tabular-nums}
+.coll-tab.on{background:linear-gradient(165deg,#ffd34d,#ffb84d);color:#4a2c00;
+  border-color:#fff;box-shadow:0 6px 16px rgba(200,120,20,.32),inset 0 -3px 0 rgba(217,140,30,.55)}
+.coll-tab.on small{color:#8a5a10}
+.coll-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.coll-tool{border:2px solid #ecd9b8;background:#fff8ec;color:#8a6a45;border-radius:999px;
+  padding:9px 15px;min-height:46px;font-size:15px;font-weight:900;touch-action:manipulation}
+.coll-tool.on{background:#0b4a38;color:#ffe9a8;border-color:#0b4a38}
+.coll-grid{margin-top:12px}
+.coll-grid .px-item,.coll-grid .shop-item{cursor:default}
+.coll-grid .nm{font-size:18px}
+.coll-grid .pr{font-size:15.5px}
+.coll-check{position:absolute;top:8px;left:8px;z-index:3;border-radius:999px;
+  padding:4px 11px;font-size:13px;font-weight:900;background:#17b982;color:#fff;
+  border:2px solid #fff;box-shadow:0 4px 10px rgba(20,110,80,.35)}
+.coll-src{display:inline-block;margin-top:6px;font-size:13px;font-weight:900;
+  border-radius:999px;padding:3px 11px;background:#fff3d9;color:#a8640f;
+  border:1.5px solid #ffd98a}
+.coll-src.month{background:#e6e2f7;color:#4a3a8a;border-color:#b8aee0}
+.coll-src.weekly{background:linear-gradient(120deg,#ffd34d,#ffb84d);color:#4a2c00;border-color:#e8a020}
+.coll-locked{background:linear-gradient(160deg,#4a4238,#33291f);color:#f3e9d4}
+.coll-locked .nm{color:#d9c9a8;letter-spacing:.18em}
+.coll-locked .pr{color:#b8a888}
+.coll-locked .coll-src{background:rgba(255,255,255,.1);color:#d9c9a8;border-color:rgba(255,211,77,.4)}
+.coll-locked .coll-src.month,.coll-locked .coll-src.weekly{background:rgba(255,255,255,.1);color:#d9c9a8}
+.coll-locked.px-set-card{background:linear-gradient(150deg,#4a4238,#2a2118)}
+.coll-locked .desc{color:rgba(243,233,212,.75)}
+.coll-prev-wrap{position:relative;display:inline-block}
+.coll-grid .px-set-card .coll-prev-wrap{width:42%;max-width:190px;flex:none;align-self:center;display:block}
+.coll-grid .px-set-card .coll-prev-wrap canvas{width:100%;max-width:none}
+@media (max-width:380px){.coll-grid .px-set-card .coll-prev-wrap{width:38%}}
+.coll-prev-wrap canvas{display:block}
+.coll-q{position:absolute;right:2px;bottom:0;z-index:3;width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:900;
+  background:radial-gradient(circle at 50% 30%,#ffe98a,#ffb84d 80%);color:#4a2c00;
+  border:2.5px solid #fff;box-shadow:0 6px 14px rgba(90,60,20,.4)}
+.shop-item .coll-prev-wrap{min-height:58px;display:flex;align-items:center;justify-content:center}
+.shop-item .coll-prev-wrap .coll-q{right:-14px;bottom:-8px;width:34px;height:34px;font-size:19px}
+.coll-sil-html{filter:brightness(0)}
+.coll-empty{grid-column:1/-1;text-align:center;padding:30px 14px;color:#8a6a45;
+  font-size:17px;font-weight:800;line-height:1.7}
+.plate.coll-title{background:linear-gradient(120deg,#6a5aa8,#3d4f9e);color:#ffe9a8;
+  border:1.5px solid #ffd34d}
+.coll-foot-note{margin:16px 2px 0;font-size:13.5px;line-height:1.75;color:#8a6a45;font-weight:600}
+.coll-back{width:100%;margin-top:16px;min-height:58px;border:0;border-radius:999px;
+  background:linear-gradient(165deg,#3fe0a8,#17b982);color:#04382a;font-size:18px;font-weight:900;
+  box-shadow:inset 0 -4px 0 rgba(6,110,78,.45);touch-action:manipulation}
+.coll-back:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.coll-bar i{transition:none}}
+
 /* 月目標：深藍星空面板＋金色獎勵路，獎品依稀有度發光，
    展示區是商店同款 3D 旋轉實體（透明底，稀有度光暈透出來） */
 #month-modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
@@ -1675,6 +1825,7 @@ body.scene-full{overflow:hidden}
 body.scene-full .lobby-scene{position:fixed;inset:0;z-index:55;
   width:100%;height:100dvh;flex:none;border:0;border-radius:0;box-shadow:none}
 body.scene-full .mail-entry,
+body.scene-full .coll-entry,
 body.scene-full .side-col,
 body.scene-full .lobby-dock,
 body.scene-full .scene-steps{display:none}
@@ -1875,6 +2026,12 @@ body.scene-full #lobby-sound span{display:none}
           進屋子
         </button>
       </div>
+      <button class="coll-entry" id="coll-entry" type="button"
+        aria-label="蒐藏圖鑑，點開看蒐藏進度" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5A1.5 1.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1H6.5A1.5 1.5 0 0 1 5 19.5Z" fill="rgba(255,248,220,.16)" stroke="#ffd34d" stroke-width="1.7"/><path d="M5 17.5A1.5 1.5 0 0 1 6.5 16H20" fill="none" stroke="#ffd34d" stroke-width="1.7"/><path d="m12.5 5.2 1.15 2.35 2.6.38-1.88 1.83.44 2.58-2.31-1.22-2.31 1.22.44-2.58-1.88-1.83 2.6-.38Z" fill="#ffd34d"/></svg>
+        <span class="coll-lab">蒐藏</span>
+        <span class="coll-badge" id="coll-badge">0</span>
+      </button>
       <button class="mail-entry" id="mail-entry" type="button"
         aria-label="信箱，點開看獎勵金幣">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="rgba(255,255,255,.88)" stroke="#d63c2f" stroke-width="1.6"/><path d="m3.5 7 8.5 6 8.5-6" fill="none" stroke="#d63c2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="2.6" fill="#ffd34d" stroke="#d9930d" stroke-width="1.1"/></svg>
@@ -2375,6 +2532,20 @@ body.scene-full #lobby-sound span{display:none}
     <div class="mail-foot">
       <div class="mail-total" id="mail-total"></div>
       <button class="mail-claim" id="mail-claim" type="button" disabled>一鍵領取</button>
+    </div>
+  </div>
+</div>
+
+<div id="coll-modal" role="dialog" aria-modal="true" aria-labelledby="coll-title">
+  <div class="coll-page" id="coll-page">
+    <div class="coll-in">
+      <div class="coll-head">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5A1.5 1.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1H6.5A1.5 1.5 0 0 1 5 19.5Z" fill="rgba(255,248,220,.16)" stroke="#ffd34d" stroke-width="1.7"/><path d="M5 17.5A1.5 1.5 0 0 1 6.5 16H20" fill="none" stroke="#ffd34d" stroke-width="1.7"/><path d="m12.5 5.2 1.15 2.35 2.6.38-1.88 1.83.44 2.58-2.31-1.22-2.31 1.22.44-2.58-1.88-1.83 2.6-.38Z" fill="#ffd34d"/></svg></span>
+        <div><h3 id="coll-title">蒐藏圖鑑</h3>
+        <p>蒐藏到的彩色亮起來，沒拿到的先是黑色剪影</p></div>
+        <button class="coll-close" id="coll-close" type="button" aria-label="關閉蒐藏圖鑑，回大廳">✕</button>
+      </div>
+      <div id="coll-body"></div>
     </div>
   </div>
 </div>
@@ -7975,7 +8146,7 @@ function taskSave(st){
   });
   try { localStorage.setItem(LS_TASKS, JSON.stringify(st)); } catch(e) {}
 }
-function taskBonus(){ return taskState().bonus + monthBonus(); }
+function taskBonus(){ return taskState().bonus + monthBonus() + collBonus(); }
 function taskClaimedToday(id){
   var day = taskState().days[todayTaipei()];
   return !!(day && day[id]);
@@ -8481,6 +8652,7 @@ var FALLBACK_ITEMS = [
 function setShopState(data){
   shopState = data;
   if (typeof renderMailbox === "function") renderMailbox();
+  if (typeof renderCollEntry === "function") renderCollEntry();
   if (typeof pxSanitizeLook === "function") pxSanitizeLook();
   /* 基本款造型也同步：開遊戲把目前造型全部 equip 到後端，
      別人點排行榜人物才看得到真正的男女/髮型/臉/寵物/衣服。
@@ -13306,6 +13478,26 @@ function drawScenes(){
 
 /* ---------- pixel 商店目錄 ---------- */
 function pxPreviewDraw(canvas, group, key){
+  /* 蒐藏剪影：先把商品畫在透明底上，再用 source-in 把形狀全塗黑，
+     背景照常上色，形狀保留、顏色不露。 */
+  if (canvas.dataset && canvas.dataset.silhouette && !canvas.dataset.silInner) {
+    var mg = canvas.getContext("2d"), MW = canvas.width, MH = canvas.height;
+    var grad = mg.createLinearGradient(0, 0, 0, MH);
+    grad.addColorStop(0, "#a8ddf2"); grad.addColorStop(0.68, "#dff5e9");
+    grad.addColorStop(0.685, "#a8dd8f"); grad.addColorStop(1, "#8fd06f");
+    mg.setTransform(1, 0, 0, 1, 0, 0);
+    mg.fillStyle = grad; mg.fillRect(0, 0, MW, MH);
+    var tmp = document.createElement("canvas");
+    tmp.width = MW; tmp.height = MH;
+    tmp.dataset.pxprevClear = "1"; tmp.dataset.silInner = "1";
+    pxPreviewDraw(tmp, group, key);
+    var tg = tmp.getContext("2d");
+    tg.setTransform(1, 0, 0, 1, 0, 0);
+    tg.globalCompositeOperation = "source-in";
+    tg.fillStyle = "#17110b"; tg.fillRect(0, 0, MW, MH);
+    mg.drawImage(tmp, 0, 0);
+    return;
+  }
   var g = canvas.getContext("2d"), W = 144, H = 108;
   g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
   if (canvas.dataset.pxprevClear) {
@@ -13717,7 +13909,22 @@ function pxPrevDraw(entry, t){
   g.setTransform(1, 0, 0, 1, 0, 0);
   if (entry.clear) g.clearRect(0, 0, W, H);
   else { g.fillStyle = entry.grad; g.fillRect(0, 0, W, H); }
-  g.drawImage(pxPrev.renderer.domElement, 0, 0, W, H);
+  if (entry.silhouette) {
+    /* 蒐藏剪影：3D 模型 alpha 形狀塗黑再貼上，旋轉中也保持全黑 */
+    if (!pxPrev.silCanvas) pxPrev.silCanvas = document.createElement("canvas");
+    var sil = pxPrev.silCanvas;
+    if (sil.width !== W || sil.height !== H) { sil.width = W; sil.height = H; }
+    var sg = sil.getContext("2d");
+    sg.setTransform(1, 0, 0, 1, 0, 0);
+    sg.globalCompositeOperation = "source-over";
+    sg.clearRect(0, 0, W, H);
+    sg.drawImage(pxPrev.renderer.domElement, 0, 0, W, H);
+    sg.globalCompositeOperation = "source-in";
+    sg.fillStyle = "#17110b"; sg.fillRect(0, 0, W, H);
+    g.drawImage(sil, 0, 0);
+  } else {
+    g.drawImage(pxPrev.renderer.domElement, 0, 0, W, H);
+  }
   entry.drawn = true;
 }
 function pxPrevLoop(t){
@@ -13775,7 +13982,9 @@ function pxPrevSyncEntries(canvases, force){
   });
   canvases.forEach(function(cv){
     if (pxPrev.entries.has(cv)) {
-      if (force) { var e0 = pxPrev.entries.get(cv); e0.drawn = false; e0.start = 0; }
+      var e0 = pxPrev.entries.get(cv);
+      e0.silhouette = !!cv.dataset.silhouette;
+      if (force) { e0.drawn = false; e0.start = 0; }
       return;
     }
     var parts = cv.getAttribute("data-pxprev").split(":");
@@ -13783,6 +13992,7 @@ function pxPrevSyncEntries(canvases, force){
       canvas: cv, ctx: cv.getContext("2d"),
       group: parts[0], key: parts[1], start: 0, drawn: false,
       clear: !!cv.dataset.pxprevClear,
+      silhouette: !!cv.dataset.silhouette,
       ground: cv.dataset.pxprevGround || null,
       zoom: Number(cv.dataset.pxprevZoom) || 1
     });
@@ -14007,6 +14217,429 @@ $("shop-body").addEventListener("click", function(ev){
   else renderPxCatalog();
   setTimeout(function(){ pxPrevRegisterAll(true); }, 60);
 });
+/* ---------- 蒐藏圖鑑 ----------
+   所有商品依種類分頁、稀有度排序，呈現跟商店卡一樣（3D 預覽）；
+   已獲得彩色＋打勾，未獲得全黑剪影保留形狀＋問號，不露名稱價格。
+   蒐藏數只算進階商品（商店／月目標／週第一限定、家具、房屋、
+   頭像框、稱號牌）；基本款大家都有，照樣陳列但不計數，
+   里程碑 10／25／50／80／全部才有意義。
+   里程碑金幣跟今日任務／月目標同一套：領取先記在這台手機
+   （taskBonus 含 collBonus），之後後端入帳再對帳，不假裝已發；
+   稱號前端解鎖，可掛上顯示在圖鑑與個人頁。 */
+var COLL_MILESTONES = [
+  { need:10, coins:100,  title:"蒐藏新手" },
+  { need:25, coins:250,  title:"蒐藏愛好者" },
+  { need:50, coins:500,  title:"蒐藏達人" },
+  { need:80, coins:1000, title:"蒐藏大師" },
+  { need:0,  coins:2000, title:"傳說蒐藏家" } /* need 0 ＝ 全部蒐藏到 */
+];
+var collTab = "outfit", collFilter = "all", collSortDesc = true;
+function collState(){
+  var st = { claimed:[], bonus:0, title:null };
+  try {
+    var saved = JSON.parse(localStorage.getItem("aerobic_collection_v1") || "null");
+    if (saved) {
+      if (Array.isArray(saved.claimed)) st.claimed = saved.claimed;
+      st.bonus = Number(saved.bonus) || 0;
+      if (saved.title) st.title = saved.title;
+    }
+  } catch(e) {}
+  return st;
+}
+function collSave(st){
+  try { localStorage.setItem("aerobic_collection_v1", JSON.stringify(st)); }
+  catch(e) {}
+}
+function collBonus(){ return collState().bonus || 0; }
+function collNeedKey(m){ return m.need ? String(m.need) : "all"; }
+function collReached(m, prog){
+  return m.need ? prog.owned >= m.need
+                : (prog.total > 0 && prog.owned >= prog.total);
+}
+function collCatalog(){
+  var sd = shopData(), leader = isWeekLeader(), st = collState();
+  var tabs = [];
+  function addTab(id, title, items){
+    items.forEach(function(it){
+      if (it.counted == null) it.counted = !it.basic && it.group !== "colltitle";
+    });
+    tabs.push({ id:id, title:title, items:items });
+  }
+  [["outfit","衣服"],["set","套裝"],["hair","髮型"],["hat","帽子"],
+   ["face","臉"],["glasses","眼鏡"],["haircolor","髮色"],["person","人物"],
+   ["pet","寵物"],["petacc","寵物配件"]].forEach(function(def){
+    var group = def[0], items;
+    if (group === "set") {
+      items = PX_SETS.map(function(s){
+        return { group:"set", key:"set_" + s.id, name:s.name, price:s.total,
+          tier:s.month ? "month" : "shop", owned:pxSetOwned(sd, s.id),
+          desc:s.desc, c1:s.c1, c2:s.c2 };
+      });
+    } else {
+      var sec = pxSection(group);
+      items = (sec ? sec.items : []).filter(function(it){
+        /* 套裝單件不拆，整套在套裝分頁算一件（帽子分頁的套裝頭沒標 setOnly，一併排除） */
+        return !it.setOnly && it.key.indexOf("set_") !== 0;
+      }).map(function(it){
+        return { group:group, key:it.key, name:it.name, price:it.price || 0,
+          tier:it.tier, basic:it.tier === "basic",
+          owned:it.tier === "basic" ? true
+               : it.tier === "weekly" ? leader
+               : pxOwned(sd, it.key) };
+      });
+    }
+    addTab(group, def[1], items);
+  });
+  addTab("furn", "家具", FURN_ITEMS.map(function(it){
+    return { group:"furn", key:it.key, name:it.name, price:it.price,
+      tier:"shop", owned:sd.owned.indexOf(it.key) >= 0,
+      desc:it.desc, sp:it.sp };
+  }));
+  addTab("house", "房屋", HOUSE_ITEMS.map(function(it){
+    var cfg = houseCfg(it.id);
+    return { group:"house", key:it.key, houseId:it.id, name:cfg.name,
+      price:it.price, tier:it.price ? "shop" : "basic",
+      basic:!it.price, owned:houseOwned(it), desc:cfg.desc };
+  }));
+  var frameTitle = { frame:[], title:[] }, seenFT = {};
+  FALLBACK_ITEMS.concat(sd.items).forEach(function(it){
+    if (!it || (it.kind !== "frame" && it.kind !== "title")) return;
+    if (seenFT[it.item_key]) return;
+    seenFT[it.item_key] = 1;
+    var champ = it.item_key === "frame_crown" ||
+                it.item_key === "title_champion";
+    frameTitle[it.kind].push({
+      group:it.kind, key:it.item_key,
+      name:it.label || ITEM_LABEL[it.item_key] || it.item_key,
+      price:Number(it.price) || 0, tier:champ ? "weekly" : "shop",
+      owned:champ ? leader
+        : sd.owned.indexOf(it.item_key) >= 0 ||
+          (it.kind === "frame" ? sd.equipped_frame === it.item_key
+                               : sd.equipped_title === it.item_key)
+    });
+  });
+  addTab("frame", "頭像框", frameTitle.frame);
+  COLL_MILESTONES.forEach(function(m){
+    frameTitle.title.push({
+      group:"colltitle", key:"colltitle_" + collNeedKey(m), name:m.title,
+      price:m.need >= 80 || !m.need ? 800 : m.need >= 50 ? 500
+           : m.need >= 25 ? 200 : 0,
+      tier:"coll", counted:false, need:m.need,
+      owned:st.claimed.indexOf(collNeedKey(m)) >= 0
+    });
+  });
+  addTab("title", "稱號", frameTitle.title);
+  return tabs;
+}
+function collProgress(tabs){
+  var owned = 0, total = 0;
+  (tabs || collCatalog()).forEach(function(tab){
+    tab.items.forEach(function(it){
+      if (!it.counted) return;
+      total++;
+      if (it.owned) owned++;
+    });
+  });
+  return { owned:owned, total:total };
+}
+function collClaimable(prog, st){
+  return COLL_MILESTONES.filter(function(m){
+    return collReached(m, prog) &&
+           st.claimed.indexOf(collNeedKey(m)) < 0;
+  });
+}
+function renderCollEntry(){
+  var entry = $("coll-entry"), badge = $("coll-badge");
+  if (!entry || !badge) return;
+  if (typeof PX_SECTIONS === "undefined" ||
+      typeof HOUSE_ITEMS === "undefined" ||
+      typeof FURN_ITEMS === "undefined") return;
+  var prog = collProgress(), ready = collClaimable(prog, collState());
+  badge.textContent = String(ready.length);
+  entry.classList.toggle("has-claim", ready.length > 0);
+  entry.setAttribute("aria-label", "蒐藏圖鑑，已蒐藏 " + prog.owned +
+    " / " + prog.total + " 件" +
+    (ready.length ? "，有 " + ready.length + " 個里程碑獎勵可以領" : "") +
+    "，點開看蒐藏進度");
+}
+function collTitlePlateHtml(){
+  if (typeof COLL_MILESTONES === "undefined") return "";
+  var st = collState();
+  if (!st.title) return "";
+  var ok = COLL_MILESTONES.some(function(m){
+    return m.title === st.title &&
+           st.claimed.indexOf(collNeedKey(m)) >= 0;
+  });
+  if (!ok) return "";
+  return '<span class="plate coll-title">' + STAR_SVG + esc(st.title) + "</span>";
+}
+function collSrcHtml(it){
+  var label, cls = "";
+  if (it.tier === "coll") label = "蒐藏稱號";
+  else if (it.basic) label = "基本款";
+  else if (it.tier === "month") { label = "月目標限定"; cls = " month"; }
+  else if (it.tier === "weekly") { label = "週第一限定"; cls = " weekly"; }
+  else label = "商店";
+  return '<span class="coll-src' + cls + '">' + label + "</span>";
+}
+function collCardHtml(it, st){
+  var locked = !it.owned;
+  var rar = pxRarity(it.price || 0, it.tier === "weekly" ? "weekly" : null);
+  var preview;
+  if (it.group === "frame") {
+    var p = getPlayer();
+    preview = '<span class="coll-prev-wrap"><span class="' +
+      (locked ? "coll-sil-html" : "") + '">' +
+      avatarHtml(p ? p.nickname : "玩", it.key, null) + "</span>" +
+      (locked ? '<span class="coll-q" aria-hidden="true">?</span>' : "") +
+      "</span>";
+  } else if (it.group === "title" || it.group === "colltitle") {
+    var plate = it.group === "title" ? plateHtml(it.key)
+      : '<span class="plate coll-title">' + STAR_SVG + esc(it.name) + "</span>";
+    preview = '<span class="coll-prev-wrap"><span class="' +
+      (locked ? "coll-sil-html" : "") + '">' + plate + "</span>" +
+      (locked ? '<span class="coll-q" aria-hidden="true">?</span>' : "") +
+      "</span>";
+  } else if (it.group === "house" && locked) {
+    /* 房屋 3D 外觀自帶草地水面，剪影會糊成一整片；
+       未獲得改用房屋形狀剪影，形狀保留、顏色不露 */
+    preview = '<span class="coll-prev-wrap">' +
+      '<canvas width="288" height="216" data-coll-house="' + it.houseId +
+      '" data-silhouette="1" role="img" aria-label="還沒蒐藏到的房屋剪影"></canvas>' +
+      '<span class="coll-q" aria-hidden="true">?</span></span>';
+  } else {
+    var prevKey = it.group === "house" ? it.houseId : it.key;
+    preview = '<span class="coll-prev-wrap">' +
+      '<canvas width="288" height="216" data-pxprev="' + it.group + ":" +
+      prevKey + '" data-pxprev-zoom="0.68"' +
+      (locked ? ' data-silhouette="1"' : "") +
+      ' role="img" aria-label="' +
+      (locked ? "還沒蒐藏到的商品剪影" : esc(it.name) + "預覽") +
+      '"></canvas>' +
+      (locked ? '<span class="coll-q" aria-hidden="true">?</span>' : "") +
+      "</span>";
+  }
+  var badge = locked ? ""
+    : '<span class="coll-check">✓ ' + (it.basic ? "基本款" : "已蒐藏") + "</span>";
+  var price;
+  if (locked) price = '<div class="pr">還沒蒐藏到</div>';
+  else if (it.basic) price = '<div class="pr free">免費</div>';
+  else if (it.tier === "coll") price = '<div class="pr">蒐藏達標稱號</div>';
+  else if (it.tier === "month") price = '<div class="pr">月目標獎勵</div>';
+  else if (it.tier === "weekly") price = '<div class="pr">週第一專屬</div>';
+  else price = '<div class="pr">' + COIN_SVG + " " +
+    Number(it.price).toLocaleString() + " 金幣</div>";
+  var action;
+  if (it.group === "colltitle" && !locked) {
+    action = st.title === it.name
+      ? '<button class="btn btn-ghost" data-coll-wear="">使用中 ✓・卸下</button>'
+      : '<button class="btn btn-mint" data-coll-wear="' + esc(it.name) +
+        '">掛上稱號</button>';
+  } else if (it.group === "colltitle") {
+    action = '<button class="btn btn-ghost" disabled>蒐藏達標領取</button>';
+  } else if (!locked) {
+    action = '<button class="btn btn-ghost" disabled>已蒐藏 ✓</button>';
+  } else if (it.tier === "month") {
+    action = '<button class="btn btn-ghost" disabled>月目標領取</button>';
+  } else if (it.tier === "weekly") {
+    action = '<button class="btn btn-ghost" disabled>週第一專屬</button>';
+  } else {
+    action = '<button class="btn btn-amber" data-coll-shop="1">去商店看看</button>';
+  }
+  var nm = '<div class="nm">' + (locked ? "？？？" : esc(it.name)) + "</div>";
+  if (it.group === "set") {
+    return '<div class="px-item px-set-card ' + rar.cls +
+      (locked ? " coll-locked" : "") + '"' +
+      (locked ? "" : ' style="--sh1:' + it.c1 + ";--sh2:" + it.c2 + '"') +
+      ">" + badge + '<span class="rar-tag">' + rar.name + "</span>" +
+      preview + '<div class="set-info">' + nm +
+      '<div class="desc">' + (locked
+        ? "蒐藏到整套後，名字和故事就會亮起來。" : esc(it.desc)) + "</div>" +
+      collSrcHtml(it) + price +
+      '<div class="act">' + action + "</div></div></div>";
+  }
+  var cardCls = (it.group === "frame" || it.group === "title" ||
+                 it.group === "colltitle") ? "shop-item" : "px-item";
+  var extra = "";
+  if (!locked && it.group === "furn")
+    extra = '<span class="sp-tag ' + it.sp + '">' + FURN_SP[it.sp] + "</span>" +
+      '<div class="desc">' + esc(it.desc) + "</div>";
+  if (!locked && it.group === "house")
+    extra = '<div class="desc">' + esc(it.desc) + "</div>";
+  return '<div class="' + cardCls + " " + rar.cls +
+    (locked ? " coll-locked" : "") + '">' + badge +
+    '<span class="rar-tag">' + rar.name + "</span>" +
+    (cardCls === "shop-item"
+      ? '<div class="prev">' + preview + "</div>" : preview) +
+    nm + extra + collSrcHtml(it) + price +
+    '<div class="act">' + action + "</div></div>";
+}
+function renderCollection(){
+  var body = $("coll-body");
+  if (!body) return;
+  var tabs = collCatalog(), prog = collProgress(tabs), st = collState();
+  var pct = prog.total ? Math.round(prog.owned / prog.total * 100) : 0;
+  var joined = !!(getPlayer() && getPlayer().token);
+  var next = null;
+  COLL_MILESTONES.forEach(function(m){
+    if (!next && st.claimed.indexOf(collNeedKey(m)) < 0 &&
+        !collReached(m, prog)) next = m;
+  });
+  var ready = collClaimable(prog, st);
+  var progNote = ready.length
+    ? "有里程碑獎勵可以領，按下面金色按鈕領取。"
+    : next
+      ? "再蒐藏 " + ((next.need || prog.total) - prog.owned) +
+        " 件，就能領 " + next.coins.toLocaleString() +
+        " 金幣＋稱號「" + next.title + "」。"
+      : "全部里程碑都領完了，太厲害了！";
+  var miles = COLL_MILESTONES.map(function(m){
+    var claimed = st.claimed.indexOf(collNeedKey(m)) >= 0;
+    var reached = collReached(m, prog);
+    var lack = (m.need || prog.total) - prog.owned;
+    var btn;
+    if (claimed) {
+      btn = st.title === m.title
+        ? '<button class="coll-claim wear" data-coll-wear="">使用中 ✓</button>'
+        : '<button class="coll-claim wear" data-coll-wear="' +
+          esc(m.title) + '">掛上稱號</button>';
+    } else if (reached) {
+      btn = '<button class="coll-claim" data-coll-claim="' +
+        collNeedKey(m) + '">領取獎勵</button>';
+    } else {
+      btn = '<button class="coll-claim" disabled>還差 ' + lack + " 件</button>";
+    }
+    return '<div class="coll-mile' + (claimed ? " claimed" : reached ? " ready" : "") +
+      '"><span class="need"><b>' + (m.need || "全部") + "</b><small>" +
+      (m.need ? "件" : "蒐藏") + '</small></span>' +
+      '<div class="coll-mile-info"><div class="coll-mile-name">「' +
+      esc(m.title) + '」</div><div class="coll-mile-sub">稱號＋' + COIN_SVG +
+      " " + m.coins.toLocaleString() + " 金幣" +
+      (claimed ? "・已領取" : reached ? "・達標了！" : "") +
+      "</div></div>" + btn + "</div>";
+  }).join("");
+  var tabBtns = tabs.map(function(tab){
+    var cOwned = 0, cTotal = 0;
+    tab.items.forEach(function(it){
+      if (!it.counted) return;
+      cTotal++; if (it.owned) cOwned++;
+    });
+    return '<button class="coll-tab' + (tab.id === collTab ? " on" : "") +
+      '" type="button" data-coll-tab="' + tab.id + '">' + tab.title +
+      "<small>" + (cTotal ? cOwned + "/" + cTotal : "基本款") +
+      "</small></button>";
+  }).join("");
+  var active = tabs.filter(function(t){ return t.id === collTab; })[0] || tabs[0];
+  collTab = active.id;
+  var rarRank = { "rar-legend":3, "rar-epic":2, "rar-rare":1, "rar-common":0 };
+  var items = active.items.filter(function(it){
+    return collFilter === "all" ||
+           (collFilter === "owned" ? it.owned : !it.owned);
+  }).slice().sort(function(a, b){
+    var ra = rarRank[pxRarity(a.price || 0, a.tier === "weekly" ? "weekly" : null).cls];
+    var rb = rarRank[pxRarity(b.price || 0, b.tier === "weekly" ? "weekly" : null).cls];
+    var d = (rb - ra) || ((b.price || 0) - (a.price || 0));
+    return collSortDesc ? d : -d;
+  });
+  var grid = items.length
+    ? items.map(function(it){ return collCardHtml(it, st); }).join("")
+    : '<div class="coll-empty">' +
+      (collFilter === "owned" ? "這個分類還沒有蒐藏到進階商品，<br>去商店或月目標找找看。"
+                              : "這個分類全部都蒐藏到了，太厲害了！") + "</div>";
+  body.innerHTML =
+    '<div class="coll-prog"><div class="coll-prog-top">' +
+      '<span class="big">' + prog.owned + " / " + prog.total + ' 件</span>' +
+      '<span class="pct">' + pct + '%</span>' +
+      (collTitlePlateHtml()
+        ? '<span class="cur-title">' + collTitlePlateHtml() + "</span>" : "") +
+      '</div><div class="coll-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<p class="coll-prog-note">' + progNote + "</p></div>" +
+    '<h4 class="coll-sec-t">蒐藏里程碑</h4><div class="coll-miles">' + miles + "</div>" +
+    '<h4 class="coll-sec-t">依種類看</h4><div class="coll-tabs">' + tabBtns + "</div>" +
+    '<div class="coll-tools">' +
+      [["all","全部"],["owned","已獲得"],["locked","未獲得"]].map(function(f){
+        return '<button class="coll-tool' + (collFilter === f[0] ? " on" : "") +
+          '" type="button" data-coll-filter="' + f[0] + '">' + f[1] + "</button>";
+      }).join("") +
+      '<button class="coll-tool" type="button" data-coll-sort="1">稀有度：' +
+      (collSortDesc ? "高 → 低" : "低 → 高") + "</button></div>" +
+    '<div class="px-grid coll-grid">' + grid + "</div>" +
+    '<p class="coll-foot-note">基本款大家都有，照樣陳列但不算進蒐藏數；' +
+    "商店、月目標、週第一限定的進階商品，加上家具、房屋、頭像框和稱號牌才算。" +
+    "里程碑金幣領取後先記在這台手機（跟今日任務、月目標一樣），之後入帳；" +
+    "稱號會顯示在圖鑑和個人頁。" +
+    (joined ? "" : "先回大廳加入排行榜，買到的東西才會記進圖鑑。") + "</p>" +
+    '<button class="coll-back" id="coll-back" type="button">回大廳</button>';
+  body.querySelectorAll("canvas[data-coll-house]").forEach(function(cv){
+    try { pxPreviewDraw(cv, "house", cv.getAttribute("data-coll-house")); }
+    catch(e) {}
+  });
+  pxPrevRegisterAll(true);
+  renderCollEntry();
+}
+function openCollection(){
+  $("coll-modal").classList.add("on");
+  $("coll-page").scrollTop = 0;
+  renderCollection();
+  refreshWeekLeader();
+  var p = getPlayer();
+  if (!p || !p.token) return;
+  api("/shop", { token:p.token, force:true }).then(function(data){
+    setShopState(data); setCoins(data.coins);
+    if ($("coll-modal").classList.contains("on")) renderCollection();
+  }).catch(function(){ /* 讀不到先用手邊資料，不擋圖鑑 */ });
+}
+function closeCollection(){
+  $("coll-modal").classList.remove("on");
+  var entry = $("coll-entry");
+  if (entry) entry.focus();
+}
+$("coll-entry").addEventListener("click", openCollection);
+$("coll-close").addEventListener("click", closeCollection);
+$("coll-body").addEventListener("click", function(ev){
+  var btn = ev.target.closest ? ev.target.closest("button") : null;
+  if (!btn || btn.disabled) return;
+  if (btn.id === "coll-back") { closeCollection(); return; }
+  if (btn.hasAttribute("data-coll-tab")) {
+    collTab = btn.getAttribute("data-coll-tab"); renderCollection(); return;
+  }
+  if (btn.hasAttribute("data-coll-filter")) {
+    collFilter = btn.getAttribute("data-coll-filter"); renderCollection(); return;
+  }
+  if (btn.hasAttribute("data-coll-sort")) {
+    collSortDesc = !collSortDesc; renderCollection(); return;
+  }
+  if (btn.hasAttribute("data-coll-shop")) {
+    closeCollection(); goto("shop"); return;
+  }
+  if (btn.hasAttribute("data-coll-wear")) {
+    var st = collState();
+    st.title = btn.getAttribute("data-coll-wear") || null;
+    collSave(st); renderCollection();
+    toast(st.title ? "稱號「" + st.title + "」掛上了，個人頁看得到"
+                   : "稱號卸下了");
+    return;
+  }
+  if (btn.hasAttribute("data-coll-claim")) {
+    var key = btn.getAttribute("data-coll-claim");
+    var m = COLL_MILESTONES.filter(function(x){
+      return collNeedKey(x) === key;
+    })[0];
+    if (!m) return;
+    var prog = collProgress(), st2 = collState();
+    if (!collReached(m, prog) || st2.claimed.indexOf(key) >= 0) return;
+    st2.claimed.push(key);
+    st2.bonus += m.coins;
+    st2.title = m.title; /* 領到就自動掛上，長輩不用再找按鈕 */
+    collSave(st2);
+    if (shopState) setCoins(shopState.coins);
+    renderCollection();
+    toast("領到了 +" + m.coins.toLocaleString() +
+          " 金幣，稱號「" + m.title + "」掛上了！");
+  }
+});
+renderCollEntry();
+
 /* 換像素造型同步後端 equip（kind: gender/hair/hair_color/face/outfit/
    hat/glasses/pet/pet_accessory）。基本款也同步真正的 item_key
    （gender 傳 male/female），不再傳 null 清掉，別人看排行榜人物
@@ -20919,6 +21552,9 @@ document.addEventListener("keydown", function(e){
   if ($("pay-modal").classList.contains("on")) { closePay(); return; }
   if ($("player-modal").classList.contains("on")) { closePlayer(); return; }
   if ($("profile-modal").classList.contains("on")) { closeProfile(); return; }
+  if ($("coll-modal").classList.contains("on")) {
+    closeCollection(); return;
+  }
   if ($("mail-modal").classList.contains("on")) {
     $("mail-modal").classList.remove("on"); return;
   }
@@ -21050,6 +21686,8 @@ function renderProfile(){
     '<h3 class="pf-name">' + esc(p.nickname) + "</h3>" +
     (titleKey && ITEM_LABEL[titleKey]
       ? '<div class="pf-plate">' + plateHtml(titleKey) + "</div>" : "") +
+    (typeof collTitlePlateHtml === "function" && collTitlePlateHtml()
+      ? '<div class="pf-plate">' + collTitlePlateHtml() + "</div>" : "") +
     '<p class="pf-sub">住在' + esc(houseName) + "・" +
       esc(petItem ? petItem.name : "寵物") + "陪你走</p></div>" +
     '<div class="pf-stats">' +
