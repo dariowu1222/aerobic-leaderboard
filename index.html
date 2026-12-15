@@ -2503,7 +2503,7 @@ body.visit-on .tabbar{visibility:hidden}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.15-14</p>
+    <p class="app-ver">版本 2026.12.15-15</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -22265,8 +22265,9 @@ $("lb-rows").addEventListener("keydown", function(ev){
    排行榜點人物 → 個人資訊「進入對方小屋」→ 我方人物＋寵物走進
    對方院子，雙方揮手打招呼（不用 emoji 泡泡、沒有愛心）→ 打完
    停在屋外看房子外觀（拖拉 360 環景、雙指縮放），按「進入小屋」
-   才開門進屋 → 屋內是對方房屋的裝潢＋主人家寵物家具（飼料盆/
-   飲水盆、自動發球機、甩繩、玩具籃、抓柱、貓跳台、寵物窩），
+   才開門進屋 → 屋內是對方房屋的裝潢＋主人真的有的寵物家具
+   （飼料盆/飲水盆、寵物窩是基本；自動發球機、甩繩、玩具籃、
+   抓柱、貓跳台買了才出現，沒買的連玩法按鈕一起收回），
    兩隻寵物一起玩：追逐（路線模板＋中途小把戲）、玩耍姿勢、
    搶球、甩繩、發球機、一起吃飯（主人餐盤食材掉落組盤＋乾杯，
    寵物去原本的飼料盆/飲水盆吃喝並交換）。
@@ -22308,6 +22309,36 @@ function visitHouseIdOf(row){
         return HOUSE_ITEMS[i].id;
   }
   return "basic";
+}
+/* 主人真的有的寵物家具：排行榜後端目前只回 equipped_pixel
+   （furniture 欄存房屋 key），還沒有主人已購/已擺家具清單，
+   所以現在讀不到＝當作沒買，付費家具與對應玩法先收回，
+   只留基本配備（飼料盆/飲水盆、寵物窩、房屋裝潢）。
+   後端在 leaderboard row 補 placed_furniture（優先）或
+   owned_furniture（item_key 陣列）後，這裡自動讀得到，
+   買了的家具與玩法就會回來，不用再改前端。 */
+function visitFurnOf(row){
+  var px = (row && (row.pixel || row.equipped_pixel ||
+                    row.pixel_look)) || {};
+  var list = null;
+  [row && row.placed_furniture, px.placed_furniture,
+   row && row.owned_furniture, px.owned_furniture,
+   row && row.furniture, px.furniture_items].forEach(function(v){
+    if (!list && Array.isArray(v)) list = v;
+  });
+  var keys = {};
+  (list || []).forEach(function(k){
+    if (k && typeof k === "object") k = k.item_key || k.key || k.id;
+    if (typeof k === "string") keys[k] = true;
+  });
+  var ball = !!keys.furn_dog_ball, rope = !!keys.furn_dog_rope,
+      bone = !!keys.furn_dog_bone;
+  return {
+    tree:Object.keys(keys).some(function(k){ return furnIsTree(k); }),
+    ball:ball, rope:rope, bone:bone,
+    launcher:!!keys.furn_dog_launcher,
+    basket:ball || rope || bone
+  };
 }
 function visitZeroPose(){
   return { bow:0, headDown:0, shake:0, crouch:0, sit:0, stand:0,
@@ -22601,6 +22632,10 @@ function buildVisitScene(mount, data, hooks){
     return a + d * t;
   };
   var HOUSE = houseCfg(data.houseId);
+  /* 主人真的有的寵物家具才建（visitFurnOf）；沒買的發球機/
+     貓跳台/抓柱/玩具籃不進場景，飼料盆/飲水盆/寵物窩是基本 */
+  var FURN = data.furn || { tree:false, ball:false, rope:false,
+                            bone:false, launcher:false, basket:false };
   var myCfg = visitPetCfg(data.myLook);
   var hostCfg = visitPetCfg(data.hostLook);
   var myAcc = String(data.myLook.petacc || "").replace(/^petacc_/, "");
@@ -22870,7 +22905,7 @@ function buildVisitScene(mount, data, hooks){
   var launcherYaw = Math.atan2(-3.9, -0.45);
   launcher.position.set(launcherBase.x, 0, launcherBase.z);
   launcher.rotation.y = launcherYaw;
-  room.add(launcher);
+  if (FURN.launcher) room.add(launcher);
   box(launcher, 0.74, 0.5, 0.9, "#3e7a8a", 0, 0.32, 0);
   box(launcher, 0.8, 0.14, 0.96, "#2e5f6e", 0, 0.08, 0);
   box(launcher, 0.6, 0.34, 0.7, "#5da8a0", 0, 0.62, -0.05);
@@ -22901,7 +22936,7 @@ function buildVisitScene(mount, data, hooks){
 
   var basket = new THREE.Group();
   basket.position.set(3.82, 0, -1.95);
-  room.add(basket);
+  if (FURN.basket) room.add(basket);
   box(basket, 0.68, 0.42, 0.68, "#a97a4b", 0, 0.21, 0);
   box(basket, 0.74, 0.1, 0.74, "#8a5f36", 0, 0.45, 0);
   box(basket, 0.58, 0.3, 0.58, "#c9a87c", 0, 0.24, 0);
@@ -22910,6 +22945,7 @@ function buildVisitScene(mount, data, hooks){
   box(basket, 0.36, 0.1, 0.1, "#fdf6ea", 0.05, 0.62, 0.16).rotation.z = 0.5;
 
   var scratchPost = { x:-3.95, z:-1.55 };
+  if (FURN.tree) {
   box(room, 0.62, 0.1, 0.62, "#8a5f36", scratchPost.x, 0.05, scratchPost.z);
   box(room, 0.3, 1.05, 0.3, "#d8b98a", scratchPost.x, 0.58, scratchPost.z);
   for (var si = 0; si < 5; si++)
@@ -22917,10 +22953,11 @@ function buildVisitScene(mount, data, hooks){
   box(room, 0.56, 0.12, 0.56, "#c95d5d", scratchPost.x, 1.16, scratchPost.z);
   box(room, 0.04, 0.34, 0.04, "#8a5f36", scratchPost.x + 0.3, 0.98, scratchPost.z);
   box(room, 0.16, 0.16, 0.16, "#f2c94c", scratchPost.x + 0.3, 0.76, scratchPost.z);
+  }
 
   var catTree = new THREE.Group();
   catTree.position.set(-3.68, 0, -2.78);
-  room.add(catTree);
+  if (FURN.tree) room.add(catTree);
   box(catTree, 0.95, 0.12, 0.85, "#8a5f36", 0, 0.06, 0);
   box(catTree, 0.3, 0.75, 0.3, "#d8b98a", -0.22, 0.42, -0.15);
   box(catTree, 0.85, 0.13, 0.75, "#a8dcd2", -0.05, 0.84, -0.05);
@@ -22937,12 +22974,15 @@ function buildVisitScene(mount, data, hooks){
     { x:1.7, z:-3.05, r:0.62 }, { x:3.0, z:-3.05, r:0.62 },
     { x:-3.6, z:2.6, r:0.5 },
     { x:foodBowl.x, z:foodBowl.z, r:0.27 },
-    { x:waterBowl.x, z:waterBowl.z, r:0.27 },
-    { x:launcherBase.x, z:launcherBase.z, r:0.4 },
-    { x:3.82, z:-1.95, r:0.36 },
-    { x:scratchPost.x, z:scratchPost.z, r:0.3 },
-    { x:-3.68, z:-2.78, r:0.48 }
+    { x:waterBowl.x, z:waterBowl.z, r:0.27 }
   ]);
+  if (FURN.launcher)
+    obstacles.push({ x:launcherBase.x, z:launcherBase.z, r:0.4 });
+  if (FURN.basket) obstacles.push({ x:3.82, z:-1.95, r:0.36 });
+  if (FURN.tree) {
+    obstacles.push({ x:scratchPost.x, z:scratchPost.z, r:0.3 });
+    obstacles.push({ x:-3.68, z:-2.78, r:0.48 });
+  }
   /* 放大後的餐桌用矩形障礙（圓形太胖，寵物會被頂在桌邊卡住） */
   var tableRect = HOUSE.id === "cabin" ? { hx:1.02, hz:0.68 }
     : HOUSE.id === "stone" ? { hx:0.92, hz:0.85 }
@@ -23628,7 +23668,8 @@ function buildVisitScene(mount, data, hooks){
     });
     pets.forEach(function(p){ p.pose = visitZeroPose(); });
     sepMin = sepBase;
-    ropeGroup.visible = phaseNow === "inside" || phaseNow === "play";
+    ropeGroup.visible = FURN.rope &&
+      (phaseNow === "inside" || phaseNow === "play");
     ropeHold = null; ropeSag = 0.02;
     if (phaseNow !== "play" || playKind !== "rope") {
       if (!chaseTrick || chaseTrick.kind !== "rope") {
@@ -24065,9 +24106,11 @@ function buildVisitScene(mount, data, hooks){
             wpAge = 0;
             if (trickCooldown <= 0 && Math.random() < 0.42) {
               trickCooldown = 6 + Math.random() * 4;
-              if (myCfg.species === "cat" && Math.random() < 0.45)
+              if (FURN.tree && myCfg.species === "cat" &&
+                  Math.random() < 0.45)
                 chaseTrick = { kind:"scratch", variant:0, t:0, stage:"go" };
-              else if (myCfg.species === "dog" && Math.random() < 0.4)
+              else if (FURN.rope && myCfg.species === "dog" &&
+                       Math.random() < 0.4)
                 chaseTrick = { kind:"rope", variant:0, t:0, stage:"go" };
               else
                 chaseTrick = { kind:"trick",
@@ -24581,7 +24624,11 @@ function buildVisitScene(mount, data, hooks){
   return {
     renderer:renderer,
     phase:function(){ return phaseNow; },
-    setPlay:function(kind){ playKind = kind; },
+    setPlay:function(kind){
+      if ((kind === "ball" || kind === "rope" ||
+           kind === "launcher") && !FURN[kind]) kind = "chase";
+      playKind = kind;
+    },
     enterHouse:function(){
       if (phaseNow !== "yard") return false;
       A.visitor.wave = 0;
@@ -24631,8 +24678,14 @@ function visitSyncUi(){
   if (plays)
     plays.classList.toggle("on",
       visitState.phase === "inside" || visitState.phase === "play");
+  var furn = (visitState.data && visitState.data.furn) || {};
   document.querySelectorAll("[data-visit-play]").forEach(function(b){
-    var on = b.getAttribute("data-visit-play") === visitState.play;
+    var kind = b.getAttribute("data-visit-play");
+    /* 主人沒買的家具玩法不給按鈕（搶球/甩繩/發球機） */
+    var avail = kind !== "ball" && kind !== "rope" &&
+                kind !== "launcher" ? true : !!furn[kind];
+    b.style.display = avail ? "" : "none";
+    var on = kind === visitState.play;
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", on ? "true" : "false");
   });
@@ -24647,6 +24700,7 @@ function openVisit(){
   var data = {
     nick:playerData.nick,
     houseId:playerData.houseId || visitHouseIdOf(row),
+    furn:playerData.furn || visitFurnOf(row),
     myLook:pxEffectiveLook(),
     hostLook:playerData.look
   };
@@ -24658,8 +24712,7 @@ function openVisit(){
   visitState.data = data;
   visitState.play = "chase";
   visitState.phase = "arrive";
-  $("visit-title").textContent =
-    "拜訪" + data.nick + "的小屋・" + houseCfg(data.houseId).name;
+  $("visit-title").textContent = "拜訪" + data.nick + "小屋";
   $("visit-mask").style.opacity = "0";
   $("visit-overlay").classList.add("on");
   document.body.classList.add("visit-on");
@@ -24700,7 +24753,7 @@ function openVisit(){
           var d = visitState.data;
           visitState.data = null;
           playerData = { nick:d.nick, isMe:false, look:d.hostLook,
-                         houseId:d.houseId,
+                         houseId:d.houseId, furn:d.furn,
                          todayRow:null, weekRow:null };
           openVisit();
         }, 350);
