@@ -2726,6 +2726,8 @@ body.visit-on .tabbar{visibility:hidden}
   <div id="visit-stage"></div>
   <div id="visit-mask" aria-hidden="true"></div>
   <div class="visit-top">
+    <button class="sound-toggle off" id="visit-sound" type="button"
+      aria-pressed="false" aria-label="房屋聲音開關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" fill="currentColor" stroke="none"/><path class="snd-on" d="M14.5 9.5a3.6 3.6 0 0 1 0 5"/><path class="snd-on" d="M17 7a7 7 0 0 1 0 10"/><path class="snd-off" d="m15 9.5 5 5M20 9.5l-5 5"/></svg><span>聲音</span></button>
     <button class="visit-back" id="visit-back" type="button">← 返回排行榜</button>
     <div class="visit-title" id="visit-title">拜訪小屋</div>
   </div>
@@ -21603,15 +21605,21 @@ var houseSoundOn = false;
 var houseAudio = null;
 var houseSoundStarted = false;
 function houseSoundScene(){
-  /* 回傳目前該播的場景：小屋開著＝屋內；大廳、商店、排行榜等
-     其他頁面都用屋外同一場景，切頁不換場景，音樂連續播不中斷 */
+  /* 回傳目前該播的場景：拜訪中＝主人那間房（屋外/屋內看階段），
+     離開拜訪就回到自己房子；自己小屋開著＝屋內；大廳、商店、
+     排行榜等其他頁面都用屋外同一場景，切頁不換場景，音樂連續播 */
+  if (typeof visitState !== "undefined" && visitState &&
+      visitState.open && visitState.data)
+    return { id: houseCfg(visitState.data.houseId).id,
+             inside: visitState.phase === "inside" ||
+                     visitState.phase === "play" };
   if (typeof house3d !== "undefined" && house3d.open)
     return { id: houseEffectiveId(), inside: true };
   return { id: houseEffectiveId(), inside: false };
 }
 function houseSoundSync(){
   var sc = houseSoundScene();
-  ["lobby-sound", "house-sound"].forEach(function(id){
+  ["lobby-sound", "house-sound", "visit-sound"].forEach(function(id){
     var b = $(id);
     if (!b) return;
     b.classList.toggle("off", !houseSoundOn);
@@ -22333,6 +22341,19 @@ function visitApplyTrick(pose, cfg, variant, u, t){
     } else pose.spin = u;
   }
 }
+/* 嘴巴咬合點（head 座標）：在口鼻最前端外側一點，繩端/結落在
+   這裡是「咬著」，不會埋進頭裡；fwd 是站定時嘴巴離身體中心的
+   水平距離，拉扯站位用它算，嘴巴剛好碰到繩端 */
+function visitMouthLocal(cfg){
+  var hs = cfg.headS;
+  return cfg.species === "dog"
+    ? { y:-0.15, z:hs * 0.58 + 0.17 }
+    : { y:-hs * 0.34, z:hs * 0.5 + 0.12 };
+}
+function visitMouthFwd(cfg){
+  return (cfg.bodyL / 2 + cfg.headS * 0.3 +
+          visitMouthLocal(cfg).z) * cfg.scale;
+}
 /* 拜訪寵物模型（搬自模擬屋，含寵物配件：蝴蝶結/皇冠/圍巾/墨鏡/
    披風/星空披風/冠軍披風/毛衣/月亮吊牌，座標換算到這隻的身體） */
 function visitBuildPet(box, cfg, petAcc){
@@ -22546,9 +22567,15 @@ function visitBuildPet(box, cfg, petAcc){
     box(collar, 0.11, 0.045, 0.04, "#ffd34d", 0, -0.1, 0.15);
     box(collar, 0.06, 0.06, 0.04, "#fff3d6", 0.09, -0.2, 0.15);
   }
+  /* 嘴巴錨點掛在 head 上：甩頭/低頭/蹲下時繩端跟著嘴巴走，
+     拉扯全程咬在嘴邊，不會插進頭或身體 */
+  var mouthLocal = visitMouthLocal(cfg);
+  var mouth = new THREE.Object3D();
+  mouth.position.set(0, mouthLocal.y, mouthLocal.z);
+  head.add(mouth);
   return { group:group, body:body, head:head, tail:tail, legs:legs,
            ears:ears, tongue:tongue, cheeks:cheeks, baseY:baseY,
-           cfg:cfg, cur:visitZeroPose() };
+           mouth:mouth, cfg:cfg, cur:visitZeroPose() };
 }
 function visitMouthPos(cfg, pos, yaw, out){
   var fwd = (cfg.bodyL / 2 + cfg.headS * 0.85) * cfg.scale;
@@ -23086,14 +23113,43 @@ function buildVisitScene(mount, data, hooks){
     ropeSegs.forEach(function(seg, i){
       var p0 = pts[i], p1 = pts[i + 1];
       seg.position.copy(p0).add(p1).multiplyScalar(0.5);
+      /* 繩段長度跟著兩端距離伸縮，拉開時不留縫 */
+      seg.scale.x = Math.max(0.2, p0.distanceTo(p1) * 1.18);
       seg.rotation.set(0,
         -Math.atan2(p1.z - p0.z, p1.x - p0.x),
         Math.atan2(p1.y - p0.y, Math.hypot(p1.x - p0.x, p1.z - p0.z)));
     });
     ropeKnots[0].position.copy(a);
     ropeKnots[1].position.copy(b);
+    var knotYaw = -Math.atan2(b.z - a.z, b.x - a.x);
+    ropeKnots[0].rotation.set(0, knotYaw, 0);
+    ropeKnots[1].rotation.set(0, knotYaw, 0);
   }
   updateRope(0.02);
+  /* 繩端咬合：邏輯階段只登記 ropeHold，等 animatePet 把姿勢
+     （甩頭/低頭/蹲下/後仰）套完後才讀嘴巴錨點的世界座標，
+     繩端全程貼著嘴巴。shake 的自由端只在嘴巴前方半圈甩，
+     不會掃進頭或身體。ropeHold=null 時繩子躺在地上（ropeEnds
+     由邏輯階段直接給）。 */
+  var ropeHold = null, ropeSag = 0.02;
+  function resolveRope(){
+    if (ropeHold && ropeHold.kind === "tug") {
+      petA.mouth.getWorldPosition(ropeEnds.a);
+      petB.mouth.getWorldPosition(ropeEnds.b);
+    } else if (ropeHold && ropeHold.kind === "shake") {
+      var who = ropeHold.who;
+      var held = who === 0 ? ropeEnds.a : ropeEnds.b;
+      var free = who === 0 ? ropeEnds.b : ropeEnds.a;
+      var rig = who === 0 ? petA : petB;
+      var actor = who === 0 ? A.petA : A.petB;
+      rig.mouth.getWorldPosition(held);
+      var swingYaw = actor.yaw + Math.sin(t * 12) * 0.75;
+      free.set(held.x + Math.sin(swingYaw) * 0.8,
+               clamp(held.y + Math.sin(t * 16) * 0.18, 0.22, 0.95),
+               held.z + Math.cos(swingYaw) * 0.8);
+    }
+    updateRope(ropeSag);
+  }
 
   function mkActor(x, z, yaw){
     return { pos:new THREE.Vector3(x, 0, z), yaw:yaw, speed:0,
@@ -23573,11 +23629,11 @@ function buildVisitScene(mount, data, hooks){
     pets.forEach(function(p){ p.pose = visitZeroPose(); });
     sepMin = sepBase;
     ropeGroup.visible = phaseNow === "inside" || phaseNow === "play";
+    ropeHold = null; ropeSag = 0.02;
     if (phaseNow !== "play" || playKind !== "rope") {
       if (!chaseTrick || chaseTrick.kind !== "rope") {
         ropeEnds.a.copy(ropeRest.a);
         ropeEnds.b.copy(ropeRest.b);
-        updateRope(0.02);
       }
     }
     ball.visible = phaseNow === "play" &&
@@ -23947,7 +24003,9 @@ function buildVisitScene(mount, data, hooks){
               if (tr.t > 1.6) chaseTrick = null;
             }
           } else if (tr.kind === "rope") {
-            var spotR = { x:ropeRest.a.x - 0.55, z:ropeRest.a.z };
+            /* 站位讓嘴巴剛好到繩端，不用頭去撞繩子 */
+            var spotR = { x:ropeRest.a.x - visitMouthFwd(myCfg) + 0.04,
+                          z:ropeRest.a.z };
             if (tr.stage === "go") {
               var doneR = walkTo(A.petA, spotR.x, spotR.z,
                                  3 * myCfg.speedMul, dt);
@@ -23956,11 +24014,8 @@ function buildVisitScene(mount, data, hooks){
               faceTo(A.petA, ropeRest.a.x + 0.4, ropeRest.a.z, dt);
               leader.pose.shake = env(clamp(tr.t / 1.5, 0, 1));
               leader.pose.headDown = 0.25;
-              visitMouthPos(myCfg, A.petA.pos, A.petA.yaw, ropeEnds.a);
-              ropeEnds.b.set(ropeEnds.a.x + 0.75,
-                0.35 + Math.sin(t * 17) * 0.22,
-                ropeEnds.a.z + Math.sin(t * 13) * 0.3);
-              updateRope(0.12);
+              ropeHold = { kind:"shake", who:0 };
+              ropeSag = 0.12;
               if (tr.t > 1.5) chaseTrick = null;
             }
           } else {
@@ -24278,16 +24333,20 @@ function buildVisitScene(mount, data, hooks){
       else if (kind === "rope") {
         ropeT += dt;
         var cxR = ropeCenter.x, czR = ropeCenter.z;
-        var endSpots = [{ x:cxR - 0.92, z:czR }, { x:cxR + 0.92, z:czR }];
+        /* 站位依各自嘴巴距離算：嘴巴剛好落在繩端上方，
+           頭不會壓進繩子、繩子也不會穿過身體 */
+        var endSpots = [
+          { x:cxR - 0.38 - visitMouthFwd(myCfg), z:czR },
+          { x:cxR + 0.38 + visitMouthFwd(hostCfg), z:czR }
+        ];
         if (ropeStage === "grab") {
           ropeEnds.a.set(cxR - 0.42, 0.09, czR);
           ropeEnds.b.set(cxR + 0.42, 0.09, czR);
-          updateRope(0.02);
           var arrivedR = pets.map(function(p, i){
             var done = walkTo(p.actor, endSpots[i].x, endSpots[i].z,
                               2.6 * p.cfg.speedMul, dt);
             faceTo(p.actor, cxR, czR, dt);
-            if (done) p.pose.crouch = 0.5;
+            if (done) { p.pose.crouch = 0.5; p.pose.headDown = 0.35; }
             return done;
           });
           if ((arrivedR[0] && arrivedR[1]) || ropeT > 3.2) {
@@ -24306,9 +24365,8 @@ function buildVisitScene(mount, data, hooks){
             p.pose.shake = 0.3 + myPull * 0.65;
             p.pose.headDown = 0.22;
           });
-          visitMouthPos(pets[0].cfg, A.petA.pos, A.petA.yaw, ropeEnds.a);
-          visitMouthPos(pets[1].cfg, A.petB.pos, A.petB.yaw, ropeEnds.b);
-          updateRope(0.1);
+          ropeHold = { kind:"tug" };
+          ropeSag = 0.1;
           if (ropeT > 3.1) { ropeStage = "shake"; ropeT = 0; }
         } else if (ropeStage === "shake") {
           var uR = clamp(ropeT / 1.8, 0, 1);
@@ -24324,20 +24382,8 @@ function buildVisitScene(mount, data, hooks){
             shaker.pose.shake = env(uR);
             shaker.pose.headDown = 0.2 * env(uR);
           }
-          if (ropeShaker === 0) {
-            visitMouthPos(shaker.cfg, shaker.actor.pos,
-                          shaker.actor.yaw, ropeEnds.a);
-            ropeEnds.b.set(ropeEnds.a.x + 0.8,
-              0.4 + Math.sin(t * 16) * 0.24,
-              ropeEnds.a.z + Math.sin(t * 12) * 0.32);
-          } else {
-            visitMouthPos(shaker.cfg, shaker.actor.pos,
-                          shaker.actor.yaw, ropeEnds.b);
-            ropeEnds.a.set(ropeEnds.b.x - 0.8,
-              0.4 + Math.sin(t * 16) * 0.24,
-              ropeEnds.b.z + Math.sin(t * 12) * 0.32);
-          }
-          updateRope(0.14);
+          ropeHold = { kind:"shake", who:ropeShaker };
+          ropeSag = 0.14;
           other.pose.bow = env(uR) * 0.85;
           other.pose.shake = env(uR) * 0.35;
           if (uR >= 1) { ropeStage = "bow"; ropeT = 0; }
@@ -24349,7 +24395,6 @@ function buildVisitScene(mount, data, hooks){
           pets[1].pose.bow = env(uRB);
           ropeEnds.a.set(cxR - 0.42, 0.09, czR);
           ropeEnds.b.set(cxR + 0.42, 0.09, czR);
-          updateRope(0.02);
           if (uRB >= 1) {
             ropeShaker = 1 - ropeShaker;
             ropeCenter = { x:ropeCenter.x < 0 ? 0.75 : -0.65, z:2.35 };
@@ -24519,6 +24564,7 @@ function buildVisitScene(mount, data, hooks){
     animatePerson(host, A.host, 2.1, dt, dinePoseH);
     animatePet(petA, A.petA, pets[0].pose, happy, dt);
     animatePet(petB, A.petB, pets[1].pose, happy, dt);
+    resolveRope(); /* 姿勢套完才貼嘴巴，繩端不插頭/身體 */
 
     if (distGoal != null) {
       cam.dist = lerp(cam.dist, distGoal, clamp(dt * 2.2, 0, 1));
@@ -24619,6 +24665,7 @@ function openVisit(){
   document.body.classList.add("visit-on");
   visitState.open = true;
   visitSyncUi();
+  houseSoundSync(); /* 聲音開著的話，切成主人房子的音樂/環境音 */
   try {
     visitState.api = buildVisitScene($("visit-stage"), data, {
       renderer:visitState.renderer,
@@ -24626,6 +24673,7 @@ function openVisit(){
       onPhase:function(p){
         visitState.phase = p;
         visitSyncUi();
+        houseSoundSync(); /* 進屋後環境音變悶、音樂變主角 */
       }
     });
   } catch (e) {
@@ -24667,6 +24715,7 @@ function closeVisit(backToBoard){
   }
   visitState.open = false;
   visitState.data = null;
+  houseSoundSync(); /* 離開拜訪，恢復自己房子的音樂狀態 */
   $("visit-overlay").classList.remove("on");
   document.body.classList.remove("visit-on");
   $("visit-mask").style.opacity = "0";
@@ -24675,6 +24724,7 @@ function closeVisit(backToBoard){
   if (playerReturnEl && document.contains(playerReturnEl))
     playerReturnEl.focus();
 }
+$("visit-sound").addEventListener("click", houseSoundToggle);
 $("visit-back").addEventListener("click", function(){ closeVisit(true); });
 $("visit-enter").addEventListener("click", function(){
   if (visitState.api) visitState.api.enterHouse();
