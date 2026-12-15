@@ -2065,6 +2065,70 @@ body.house-preview #house-overlay .house-rail{max-height:calc(100dvh - 252px)}
 @media (prefers-reduced-motion:reduce){
   .pf-rays{animation:none}.pf-card{animation:none}
   .res-ava-btn,.pf-close,.pf-back{transition:none}}
+
+/* ===== 拜訪對方小屋（全螢幕）：屋外打招呼→停屋外看外觀→按鈕進屋
+   →屋內雙寵互動。控件貼邊不擋場景，底部列含安全距離。 ===== */
+#visit-overlay{position:fixed;inset:0;z-index:70;display:none;
+  height:100dvh;background:#a8dcf2}
+#visit-overlay.on{display:block}
+body.visit-on{overflow:hidden}
+body.visit-on .tabbar{visibility:hidden}
+#visit-stage{position:absolute;inset:0}
+#visit-stage canvas{display:block}
+#visit-mask{position:absolute;inset:0;background:#000;opacity:0;
+  pointer-events:none;z-index:4}
+.visit-top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;
+  align-items:center;gap:10px;pointer-events:none;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px}
+.visit-top>*{pointer-events:auto}
+.visit-back{background:rgba(20,16,12,.72);color:#fff7e8;font-weight:900;
+  font-size:15.5px;border-radius:999px;padding:12px 15px;min-height:48px;
+  white-space:nowrap;flex:none;touch-action:manipulation}
+.visit-back:active{transform:scale(.94)}
+.visit-title{background:rgba(255,248,238,.9);color:#4a3220;font-weight:900;
+  font-size:14.5px;border-radius:999px;padding:11px 14px;min-height:48px;
+  display:flex;align-items:center;min-width:0;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;
+  box-shadow:0 6px 18px rgba(60,40,20,.22)}
+.visit-bottom{position:absolute;left:50%;transform:translateX(-50%);
+  z-index:5;width:min(96vw,620px);display:flex;flex-direction:column;
+  align-items:center;gap:9px;
+  bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.visit-status{max-width:100%;background:rgba(255,248,238,.92);
+  color:#5a4632;font-weight:800;font-size:14.5px;border-radius:999px;
+  padding:9px 16px;text-align:center;
+  box-shadow:0 6px 18px rgba(60,40,20,.22)}
+.visit-enter{display:none;align-items:center;gap:9px;min-height:64px;
+  padding:14px 36px;border-radius:999px;
+  border:3px solid rgba(255,255,255,.95);color:#4a2c00;
+  background:radial-gradient(circle at 50% 32%,#ffe98a 0%,#ffd34d 55%,#ffb84d 100%);
+  font-size:21px;font-weight:900;white-space:nowrap;
+  box-shadow:0 16px 36px rgba(200,120,20,.45),0 0 0 7px rgba(255,211,77,.35),
+    inset 0 -6px 0 rgba(217,140,30,.5);touch-action:manipulation;
+  transition:transform .1s}
+.visit-enter.on{display:inline-flex}
+.visit-enter:active{transform:scale(.95)}
+.visit-enter svg{width:28px;height:28px;flex:none}
+.visit-plays{display:none;flex-wrap:wrap;justify-content:center;gap:7px}
+.visit-plays.on{display:flex}
+.visit-plays button{min-height:46px;border-radius:999px;padding:10px 16px;
+  font-size:15px;font-weight:900;color:#5a4632;white-space:nowrap;
+  background:rgba(255,248,238,.9);border:2px solid rgba(255,255,255,.8);
+  box-shadow:0 6px 16px rgba(60,40,20,.22);touch-action:manipulation;
+  transition:transform .1s}
+.visit-plays button:active{transform:scale(.94)}
+.visit-plays button.on{background:#4a3a2a;color:#fff7e8;
+  border-color:rgba(255,231,196,.6)}
+/* 個人資訊彈窗的拜訪按鈕（在回排行榜上方） */
+.pf-visit{display:block;width:calc(100% - 32px);margin:18px 16px 0;
+  min-height:58px;border-radius:999px;border:0;font-size:18.5px;
+  font-weight:900;color:#fff;background:linear-gradient(165deg,#3fae7c,#1f8a5f);
+  box-shadow:inset 0 -4px 0 rgba(10,90,55,.55),0 10px 22px rgba(20,130,85,.3);
+  touch-action:manipulation}
+.pf-visit:active{transform:scale(.97)}
+.pf-visit + .pf-back{margin-top:10px}
+@media (prefers-reduced-motion:reduce){
+  .visit-enter,.visit-plays button,.pf-visit{transition:none}}
 </style>
 </head>
 <body class="lobby-on not-joined">
@@ -2443,7 +2507,7 @@ body.house-preview #house-overlay .house-rail{max-height:calc(100dvh - 252px)}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.15-13</p>
+    <p class="app-ver">版本 2026.12.15-14</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -2657,6 +2721,34 @@ body.house-preview #house-overlay .house-rail{max-height:calc(100dvh - 252px)}
   <div class="pf-card">
     <button class="pf-close" id="player-close" type="button" aria-label="關閉人物資訊，回排行榜">✕</button>
     <div id="player-body"></div>
+  </div>
+</div>
+
+<!-- 拜訪對方小屋（全螢幕）：排行榜個人資訊「進入對方小屋」進來，
+     屋外打招呼後停在院子看外觀，按「進入小屋」才進屋 -->
+<div id="visit-overlay" role="dialog" aria-label="拜訪對方小屋">
+  <div id="visit-stage"></div>
+  <div id="visit-mask" aria-hidden="true"></div>
+  <div class="visit-top">
+    <button class="visit-back" id="visit-back" type="button">← 返回排行榜</button>
+    <div class="visit-title" id="visit-title">拜訪小屋</div>
+  </div>
+  <div class="visit-bottom">
+    <div class="visit-status" id="visit-status" aria-live="polite"></div>
+    <button class="visit-enter" id="visit-enter" type="button"
+      aria-label="進入小屋">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5h5v5"/></svg>
+      進入小屋
+    </button>
+    <div class="visit-plays" id="visit-plays" role="group"
+      aria-label="兩隻寵物一起玩">
+      <button type="button" data-visit-play="chase" aria-pressed="true">追逐</button>
+      <button type="button" data-visit-play="bow" aria-pressed="false">玩耍姿勢</button>
+      <button type="button" data-visit-play="ball" aria-pressed="false">搶球</button>
+      <button type="button" data-visit-play="rope" aria-pressed="false">甩繩</button>
+      <button type="button" data-visit-play="launcher" aria-pressed="false">發球機</button>
+      <button type="button" data-visit-play="dine" aria-pressed="false">一起吃飯</button>
+    </div>
   </div>
 </div>
 
@@ -8046,6 +8138,17 @@ function drawPodFigures(box, looks){
    （捷徑自動上傳全額、手動填的打七折），前端一律以有效步數
    排名與顯示；有效步數比原始步數少就是手動七折過的。 */
 function effSteps(r){ var p = Number(r && r.points); return isFinite(p) ? p : 0; }
+/* 走幾公里顯示：有真實 walk_km 用真實值；walk_km 為 0 但有步數
+   （捷徑沒傳到距離）時，用步數換算約公里（一步約 0.75 公尺），
+   前面加「約」，不要顯示走 0.0 km */
+function walkKmText(steps, walkKm){
+  var km = Number(walkKm) || 0;
+  if (km > 0) return km.toFixed(1);
+  var st = Number(steps) || 0;
+  if (st > 0)
+    return "約" + (Math.round(st * 0.00075 * 10) / 10).toFixed(1);
+  return "0.0";
+}
 function sortBySteps(rows){
   return (rows || []).slice().sort(function(a, b){
     return effSteps(b) - effSteps(a) ||
@@ -8119,7 +8222,7 @@ function loadBoard(force){
                 r.nickname === weekLeaderNick);
     }
     function metaOf(r){
-      return "走 " + Number(r.walk_km).toFixed(1) + " km · 活躍 " +
+      return "走 " + walkKmText(effSteps(r), r.walk_km) + " km · 活躍 " +
         r.active_days + " 天";
     }
     /* 前三名站上頒獎台（2、1、3 排列），第四名起維持名次列。
@@ -8142,7 +8245,7 @@ function loadBoard(force){
           (plate ? '<div class="pplate">' + plate + "</div>" : "") +
           '<div class="ppts">' + effSteps(r).toLocaleString() +
             '<span class="u">步</span></div>' +
-          '<div class="pmeta">走 ' + Number(r.walk_km).toFixed(1) + " km</div>" +
+          '<div class="pmeta">走 ' + walkKmText(effSteps(r), r.walk_km) + " km</div>" +
           '<div class="ped"><span class="no">' + (i + 1) + '</span>' +
           '<span class="no-lab">第 ' + (i + 1) + ' 名</span></div></div>';
       }).join("") + "</div></div>";
@@ -8198,8 +8301,8 @@ function loadToday(force){
     todayRow = { steps:Number(r.steps) || 0, km:Number(r.walk_km) || 0 };
     $("today-steps").textContent = Number(r.steps).toLocaleString();
     $("today-rank").textContent = "今日第 " + (idx + 1) + " 名";
-    $("today-meta").textContent = "走 " + Number(r.walk_km).toFixed(1) +
-      " km · 定時自動更新。";
+    $("today-meta").textContent = "走 " + walkKmText(r.steps, r.walk_km) +
+      " km · 定時自動更新";
     lobbySync();
     autoRewards(); /* 今日任務＋月目標：達標自動領取，不用按 */
   }).catch(function(){
@@ -12486,7 +12589,7 @@ function pxBuildHouseExterior(house, h, night) {
   };
 }
 
-function pxBuildHouseInteriorDecor(house, h, room) {
+function pxBuildHouseInteriorDecor(house, h, room, opts) {
   const { box, pixelTex } = h;
   const obstacles = [];
   const id = house.id;
@@ -12501,6 +12604,9 @@ function pxBuildHouseInteriorDecor(house, h, room) {
   };
   const table = new THREE.Group;
   table.position.set(0.15, 0, 0.85);
+  /* 拜訪吃飯場景把茶几放大當餐桌（只放大桌面範圍，高度不變） */
+  table.scale.set((opts && opts.tableScaleX) || 1, 1,
+                  (opts && opts.tableScaleZ) || 1);
   if (id !== "castle")
     room.add(table);
   if (id === "cabin") {
@@ -12869,6 +12975,8 @@ function houseSelect(id){
   renderHouseCatalog();
   drawScenes();
   if (typeof houseSoundSync === "function") houseSoundSync();
+  /* 換房同步後端，別人拜訪時才看得到你住哪間 */
+  if (typeof houseSyncEquip === "function") houseSyncEquip();
 }
 function housePreviewPrice(item){
   var price = item.price;
@@ -14877,6 +14985,36 @@ function pxSyncAllLook(){
    "outfit", "pet", "petacc"].forEach(function(g){
     pxSyncEquip(g, pxLook[g], true);
   });
+  houseSyncEquip();
+}
+/* 住哪間同步後端：房屋在 shop_items 的 kind 是 furniture，
+   equip 到 pixel.furniture，排行榜別人點你拜訪時讀這欄決定
+   對方房屋外觀/裝潢。初始小屋免費不在商品表，送 null 清掉＝
+   基本款。失敗不擋畫面，下次開遊戲全同步再送。 */
+var houseSyncTried = "";
+function houseSyncEquip(){
+  var p = getPlayer();
+  if (!p || !p.token || !shopState) return;
+  var id = houseSelectedId();
+  var item = houseItem(id);
+  var key = id === "basic" ? null : (item && item.key);
+  if (id !== "basic" && !key) return;
+  var cur = shopState.equipped_pixel
+    ? shopState.equipped_pixel.furniture : null;
+  if ((cur || null) === key) return;
+  if (houseSyncTried === String(key)) return;
+  houseSyncTried = String(key);
+  shopPost({ action:"equip", kind:"furniture", item_key:key })
+    .then(function(data){
+      if (data && data.ok && shopState) {
+        if (!shopState.equipped_pixel) shopState.equipped_pixel = {};
+        if (key) shopState.equipped_pixel.furniture = key;
+        else delete shopState.equipped_pixel.furniture;
+      } else {
+        houseSyncTried = ""; /* 後端還沒收，下次換房/開遊戲再試 */
+      }
+    })
+    .catch(function(){ houseSyncTried = ""; });
 }
 function pxSelect(group, key){
   var item0 = pxItem(group, key);
@@ -21737,6 +21875,7 @@ $("house-toggle").addEventListener("click", function(){
 });
 document.addEventListener("keydown", function(e){
   if (e.key !== "Escape") return;
+  if (typeof visitState !== "undefined" && visitState.open) { closeVisit(true); return; }
   if ($("step-remind-modal").classList.contains("on")) { stepRemindClose(); return; }
   if ($("pay-modal").classList.contains("on")) { closePay(); return; }
   if ($("player-modal").classList.contains("on")) { closePlayer(); return; }
@@ -22005,7 +22144,7 @@ function renderPlayerModal(){
     if (!rank) return loaded ? (kind === "today" ? "今日尚未上榜" : "本週尚未上榜") : "--";
     var t = "第 " + rank + " 名";
     if (kind === "today" && row && isFinite(Number(row.walk_km)))
-      t += "・走 " + Number(row.walk_km).toFixed(1) + " km";
+      t += "・走 " + walkKmText(effSteps(row) || row.steps, row.walk_km) + " km";
     if (kind === "week" && row && isFinite(Number(row.active_days)))
       t += "・活躍 " + Number(row.active_days) + " 天";
     return t;
@@ -22018,7 +22157,10 @@ function renderPlayerModal(){
     '<div class="pf-id"><div class="pf-ava">' + avatarHtml(d.nick, frameKey, null) + "</div>" +
     '<h3 class="pf-name">' + esc(d.nick) +
       (d.isMe ? '<span class="me-tag">我</span>' : "") + "</h3>" +
-    '<div class="pf-plate">' + (plate || '<span class="plate none">稱號 --</span>') + "</div></div>" +
+    '<div class="pf-plate">' + (plate || '<span class="plate none">稱號 --</span>') + "</div>" +
+    '<p class="pf-sub">住在' + esc(houseCfg(d.houseId || "basic").name) +
+      "・" + esc((pxItem("pet", d.look.pet) || {}).name || "寵物") +
+      "陪伴</p></div>" +
     '<div class="pf-stats">' +
       '<div class="pf-stat today"><div class="k">' + PF_ICONS.foot + "今日步數</div>" +
         '<div class="v">' + pfNum(lbStepsOf(d.todayRow)) + '<span class="u">步</span></div>' +
@@ -22027,8 +22169,13 @@ function renderPlayerModal(){
         '<div class="v">' + pfNum(lbStepsOf(d.weekRow)) + '<span class="u">步</span></div>' +
         '<div class="s">' + sub(d.weekRank, d.weekRow, "week", d.weekLoaded) + "</div></div>" +
     "</div>" +
+    (d.isMe ? "" :
+      '<button class="pf-visit" id="player-visit" type="button">' +
+      "進入對方小屋</button>") +
     '<button class="pf-back" id="player-back" type="button">回排行榜</button>';
   $("player-back").addEventListener("click", closePlayer);
+  var visitBtn = $("player-visit");
+  if (visitBtn) visitBtn.addEventListener("click", openVisit);
   var cv = $("player-canvas");
   if (cv) { try { podFigDraw(cv, d.look); } catch(e){} }
 }
@@ -22040,6 +22187,7 @@ function openPlayer(idx, el){
   playerReturnEl = el || null;
   playerData = {
     nick: row.nickname, isMe: isMe,
+    houseId: isMe ? houseSelectedId() : visitHouseIdOf(row),
     look: podLookOf(row, isMe, playerChamp(row.nickname)),
     todayRow: lbLastRange === "today" ? row : null,
     todayRank: lbLastRange === "today" ? idx + 1 : null,
@@ -22072,8 +22220,12 @@ function openPlayer(idx, el){
         playerData.weekLoaded = true;
         /* 當週第一名確定後，冠軍裝／披風跟著更新 */
         var src = found || playerData.todayRow;
-        if (src) playerData.look =
-          podLookOf(src, playerData.isMe, playerChamp(playerData.nick));
+        if (src) {
+          playerData.look =
+            podLookOf(src, playerData.isMe, playerChamp(playerData.nick));
+          if (!playerData.isMe)
+            playerData.houseId = visitHouseIdOf(src);
+        }
       }
       renderPlayerModal();
     }).catch(function(){
@@ -22103,6 +22255,2466 @@ $("lb-rows").addEventListener("keydown", function(ev){
     ev.preventDefault();
     openPlayer(Number(el.getAttribute("data-lb-idx")), el);
   }
+});
+
+
+/* ===== 拜訪對方小屋 =====
+   排行榜點人物 → 個人資訊「進入對方小屋」→ 我方人物＋寵物走進
+   對方院子，雙方揮手打招呼（不用 emoji 泡泡、沒有愛心）→ 打完
+   停在屋外看房子外觀（拖拉 360 環景、雙指縮放），按「進入小屋」
+   才開門進屋 → 屋內是對方房屋的裝潢＋主人家寵物家具（飼料盆/
+   飲水盆、自動發球機、甩繩、玩具籃、抓柱、貓跳台、寵物窩），
+   兩隻寵物一起玩：追逐（路線模板＋中途小把戲）、玩耍姿勢、
+   搶球、甩繩、發球機、一起吃飯（主人餐盤食材掉落組盤＋乾杯，
+   寵物去原本的飼料盆/飲水盆吃喝並交換）。
+   對方房屋/造型/寵物讀排行榜後端 pixel 資料（房屋同步在
+   pixel.furniture，見 houseSyncEquip），我方用自己目前造型。
+   人物模型重用 px3BuildModels（整套造型含套裝配件），寵物模型
+   與玩法邏輯搬自模擬屋 VisitSample（已修上下翻轉：側身只小幅
+   扭扭、四腳留在地上），房屋外觀/內裝重用正式版建構器。 */
+var VISIT_PETS = [
+  { id:"shiba", name:"柴犬", species:"dog", body:"#e08a3e", belly:"#fff6ea", dark:"#b96a28", paw:"#fff6ea", eye:"#2b211c", ear:"pointy", tail:"curl", collar:"#c93a3a", brows:true, scale:1.05, legLen:0.34, bodyW:0.44, bodyH:0.38, bodyL:0.62, headS:0.44, speedMul:1 },
+  { id:"corgi", name:"柯基", species:"dog", body:"#e59a4f", belly:"#ffffff", dark:"#c47a34", paw:"#ffffff", eye:"#2b211c", ear:"big", tail:"nub", collar:"#5da8a0", faceStripe:true, scale:1, legLen:0.18, bodyW:0.47, bodyH:0.37, bodyL:0.74, headS:0.46, speedMul:0.95 },
+  { id:"ragdoll", name:"布偶貓", species:"cat", body:"#f3e6d4", belly:"#fdf6ea", dark:"#5a4232", paw:"#6b4f3a", eye:"#4a90d9", ear:"pointy", earColor:"#5a4232", tail:"fluffy", tailColor:"#5a4232", collar:"#e2728a", mask:true, whiskers:true, scale:1, legLen:0.32, bodyW:0.46, bodyH:0.36, bodyL:0.66, headS:0.46, speedMul:1.05 },
+  { id:"orange", name:"橘貓", species:"cat", body:"#f0a04b", belly:"#fff3e0", dark:"#d97f2e", paw:"#fff3e0", eye:"#5da85f", ear:"pointy", tail:"long", collar:"#3e7a8a", stripes:true, whiskers:true, scale:1.02, legLen:0.32, bodyW:0.48, bodyH:0.38, bodyL:0.66, headS:0.46, speedMul:1.08 },
+  { id:"black", name:"黑貓", species:"cat", body:"#3a3a42", belly:"#454552", dark:"#26262e", paw:"#26262e", eye:"#ffd94d", ear:"pointy", tail:"long", collar:"#c93a3a", whiskers:true, scale:0.98, legLen:0.34, bodyW:0.44, bodyH:0.36, bodyL:0.68, headS:0.44, speedMul:1.12 },
+  { id:"tuxedo", name:"賓士貓", species:"cat", body:"#33333c", belly:"#ffffff", dark:"#22222a", paw:"#ffffff", eye:"#7fc96b", ear:"pointy", tail:"long", collar:"#8a1f3a", tux:true, whiskers:true, scale:1, legLen:0.33, bodyW:0.45, bodyH:0.37, bodyL:0.67, headS:0.45, speedMul:1.08 },
+  { id:"calico", name:"三花貓", species:"cat", body:"#fdf6ea", belly:"#ffffff", dark:"#3a3a42", paw:"#ffffff", eye:"#e0a83e", ear:"pointy", tail:"long", collar:"#f28c4b", patches:true, whiskers:true, scale:0.97, legLen:0.32, bodyW:0.45, bodyH:0.36, bodyL:0.65, headS:0.45, speedMul:1.08 },
+  { id:"siamese", name:"暹羅貓", species:"cat", body:"#efe0c8", belly:"#f7ecd9", dark:"#5a4232", paw:"#5a4232", legColor:"#6b4f3a", eye:"#4a90d9", ear:"pointy", earColor:"#5a4232", tail:"long", tailColor:"#5a4232", collar:"#5da8a0", mask:true, whiskers:true, scale:0.96, legLen:0.35, bodyW:0.42, bodyH:0.35, bodyL:0.68, headS:0.43, speedMul:1.1 },
+  { id:"panda", name:"熊貓", species:"panda", body:"#fdfdf8", belly:"#ffffff", dark:"#2e2e36", paw:"#2e2e36", legColor:"#2e2e36", eye:"#2e2e36", ear:"round", earColor:"#2e2e36", tail:"nub", collar:"#5da85f", pandaEyes:true, scale:1.14, legLen:0.3, bodyW:0.56, bodyH:0.44, bodyL:0.66, headS:0.52, speedMul:0.72 },
+  { id:"rabbit", name:"兔子", species:"rabbit", body:"#f2ede6", belly:"#ffffff", dark:"#d8cfc2", paw:"#ffffff", eye:"#3a2e2e", ear:"long", tail:"round", collar:"#f4a7b9", teeth:true, scale:0.95, legLen:0.26, bodyW:0.44, bodyH:0.38, bodyL:0.56, headS:0.42, speedMul:1.02 },
+  { id:"hamster", name:"倉鼠", species:"hamster", body:"#f0b26b", belly:"#fff6ea", dark:"#d98e4a", paw:"#ffe3c8", eye:"#2b211c", ear:"round", tail:"nub", collar:"#f2c94c", cheeks:true, teeth:true, scale:0.62, legLen:0.16, bodyW:0.52, bodyH:0.44, bodyL:0.56, headS:0.48, speedMul:1.18 }
+];
+function visitPetCfg(look){
+  var id = "ragdoll";
+  try { id = px3Cfg(look).pet.id; } catch (e) {}
+  for (var i = 0; i < VISIT_PETS.length; i++)
+    if (VISIT_PETS[i].id === id) return VISIT_PETS[i];
+  return VISIT_PETS[2];
+}
+/* 對方住哪間：後端 pixel.furniture 存房屋 key（house_cozy 等，
+   房屋在 shop_items 的 kind 就是 furniture）；還沒同步過的玩家
+   先當初始小屋，等他開遊戲同步後就會正確 */
+function visitHouseIdOf(row){
+  var px = row && (row.pixel || row.equipped_pixel || row.pixel_look);
+  var v = px && (px.furniture || px.house);
+  if (v && typeof v === "object") v = v.item_key || v.key || v.id;
+  if (typeof v === "string") {
+    for (var i = 0; i < HOUSE_ITEMS.length; i++)
+      if (HOUSE_ITEMS[i].key === v || HOUSE_ITEMS[i].id === v)
+        return HOUSE_ITEMS[i].id;
+  }
+  return "basic";
+}
+function visitZeroPose(){
+  return { bow:0, headDown:0, shake:0, crouch:0, sit:0, stand:0,
+           pawUp:0, pawUpL:0, lean:0, spin:0, jump:0, fwd:0 };
+}
+/* 物種專屬小把戲（variant 0/1 輪流），u 是 0→1 進度；
+   不做上下翻轉/肚子朝天，lean 最大只側傾約 27 度 */
+function visitApplyTrick(pose, cfg, variant, u, t){
+  var e = Math.sin(Math.max(0, Math.min(1, u)) * Math.PI);
+  if (cfg.species === "dog") {
+    if (variant === 0) pose.spin = u;
+    else { pose.lean = u; pose.crouch = 0.35 * e; pose.headDown = 0.25 * e; }
+  } else if (cfg.species === "cat") {
+    if (variant === 0) {
+      pose.crouch = 0.65 * e; pose.headDown = 0.3 * e;
+      pose.pawUp = (Math.sin(t * 16) > 0 ? 1 : 0.15) * e;
+    } else {
+      pose.lean = u; pose.crouch = 0.3 * e;
+      pose.pawUp = (Math.sin(t * 15) > 0 ? 1 : 0.2) * e;
+    }
+  } else if (cfg.species === "rabbit") {
+    if (variant === 0) { pose.jump = e * 0.44; pose.spin = e * 0.5; }
+    else { pose.lean = u; pose.crouch = 0.4 * e; }
+  } else if (cfg.species === "panda") {
+    if (variant === 0) { pose.sit = 0.85 * e; pose.lean = u; pose.pawUp = e; }
+    else { pose.sit = e; pose.pawUp = e; }
+  } else {
+    if (variant === 0) {
+      pose.stand = e; pose.pawUp = e;
+      pose.pawUpL = e * (0.6 + 0.4 * Math.sin(t * 14));
+    } else pose.spin = u;
+  }
+}
+/* 拜訪寵物模型（搬自模擬屋，含寵物配件：蝴蝶結/皇冠/圍巾/墨鏡/
+   披風/星空披風/冠軍披風/毛衣/月亮吊牌，座標換算到這隻的身體） */
+function visitBuildPet(box, cfg, petAcc){
+  var group = new THREE.Group();
+  group.scale.setScalar(cfg.scale);
+  var body = new THREE.Group();
+  var baseY = cfg.legLen + cfg.bodyH / 2;
+  body.position.y = baseY;
+  group.add(body);
+  box(body, cfg.bodyW, cfg.bodyH, cfg.bodyL, cfg.body, 0, 0, 0);
+  box(body, cfg.bodyW * 0.9, cfg.bodyH * 0.55, cfg.bodyL * 0.92, cfg.belly, 0, -cfg.bodyH * 0.28, 0.02);
+  if (cfg.tux) box(body, cfg.bodyW * 0.7, cfg.bodyH * 0.8, 0.1, cfg.belly, 0, -0.02, cfg.bodyL / 2 - 0.02);
+  if (cfg.pandaEyes) box(body, cfg.bodyW + 0.03, cfg.bodyH * 0.72, 0.22, cfg.dark, 0, 0.02, cfg.bodyL / 2 - 0.16);
+  if (cfg.stripes)
+    [-0.18, 0, 0.18].forEach(function(sz){
+      box(body, cfg.bodyW * 0.96, 0.07, 0.09, cfg.dark, 0, cfg.bodyH / 2 - 0.01, sz);
+    });
+  if (cfg.patches) {
+    box(body, 0.2, 0.2, 0.24, "#e8a13e", -cfg.bodyW / 2 + 0.04, 0.06, -0.1);
+    box(body, 0.18, 0.18, 0.2, cfg.dark, cfg.bodyW / 2 - 0.04, 0.08, 0.12);
+    box(body, 0.22, 0.08, 0.22, "#e8a13e", 0.08, cfg.bodyH / 2 - 0.01, -0.16);
+  }
+  if (cfg.species === "dog" || cfg.species === "cat")
+    box(body, cfg.bodyW + 0.03, 0.1, 0.16, cfg.collar, 0, cfg.bodyH * 0.28, cfg.bodyL / 2 - 0.04);
+
+  var head = new THREE.Group();
+  head.position.set(0, cfg.bodyH * 0.42, cfg.bodyL / 2 + cfg.headS * 0.3);
+  body.add(head);
+  var hs = cfg.headS;
+  box(head, hs, hs * 0.95, hs * 0.95, cfg.body, 0, 0, 0);
+  if (cfg.mask) box(head, hs * 0.72, hs * 0.62, 0.08, cfg.dark, 0, -hs * 0.05, hs * 0.46);
+  if (cfg.patches) box(head, 0.18, 0.2, 0.1, "#e8a13e", -hs * 0.3, hs * 0.28, hs * 0.42);
+  if (cfg.faceStripe) box(head, 0.14, hs * 0.8, 0.06, cfg.belly, 0, hs * 0.05, hs * 0.48);
+  if (cfg.stripes)
+    [-0.1, 0, 0.1].forEach(function(sx){
+      box(head, 0.05, 0.16, 0.05, cfg.dark, sx, hs * 0.42, hs * 0.4);
+    });
+
+  var tongue;
+  if (cfg.species === "dog") {
+    box(head, 0.3, 0.24, 0.22, cfg.belly, 0, -0.09, hs * 0.58);
+    box(head, 0.13, 0.1, 0.06, "#2b211c", 0, -0.02, hs * 0.72);
+    tongue = box(head, 0.14, 0.05, 0.2, "#f28ca0", 0, -0.23, hs * 0.62);
+  } else if (cfg.species === "cat") {
+    box(head, 0.24, 0.16, 0.12, cfg.belly, 0, -hs * 0.26, hs * 0.5);
+    box(head, 0.09, 0.06, 0.05, "#e2728a", 0, -hs * 0.16, hs * 0.57);
+    tongue = box(head, 0.1, 0.04, 0.12, "#f28ca0", 0, -hs * 0.38, hs * 0.52);
+  } else if (cfg.species === "panda") {
+    box(head, 0.26, 0.2, 0.14, cfg.belly, 0, -hs * 0.24, hs * 0.5);
+    box(head, 0.12, 0.09, 0.06, "#2b211c", 0, -hs * 0.14, hs * 0.58);
+    tongue = box(head, 0.12, 0.04, 0.14, "#f28ca0", 0, -hs * 0.38, hs * 0.54);
+  } else {
+    box(head, 0.2, 0.15, 0.12, cfg.belly, 0, -hs * 0.24, hs * 0.5);
+    box(head, 0.08, 0.06, 0.05, "#e2728a", 0, -hs * 0.14, hs * 0.57);
+    tongue = box(head, 0.09, 0.04, 0.1, "#f28ca0", 0, -hs * 0.36, hs * 0.52);
+  }
+  tongue.visible = false;
+  if (cfg.teeth) box(head, 0.1, 0.12, 0.04, "#ffffff", 0, -hs * 0.42, hs * 0.54);
+  var cheeks = [];
+  if (cfg.cheeks)
+    [-1, 1].forEach(function(sx){
+      cheeks.push(box(head, 0.16, 0.2, 0.2, cfg.belly, sx * hs * 0.48, -hs * 0.22, hs * 0.3));
+    });
+  if (cfg.whiskers)
+    [-1, 1].forEach(function(sx){
+      [-0.04, -0.12].forEach(function(wy){
+        var w = box(head, 0.3, 0.02, 0.02, "#e8e2d8", sx * (hs * 0.55), wy, hs * 0.52);
+        w.rotation.z = sx * (wy === -0.04 ? 0.12 : -0.1);
+        w.castShadow = false;
+      });
+    });
+
+  var ears = [];
+  [-1, 1].forEach(function(sx){
+    if (cfg.pandaEyes) {
+      var patch = box(head, 0.16, 0.22, 0.05, cfg.dark, sx * hs * 0.28, hs * 0.1, hs * 0.48);
+      patch.rotation.z = sx * -0.35;
+    }
+    box(head, 0.08, 0.11, 0.04, cfg.eye, sx * hs * 0.28, hs * 0.12, hs * 0.5);
+    if (cfg.brows) box(head, 0.1, 0.05, 0.04, cfg.belly, sx * hs * 0.28, hs * 0.34, hs * 0.5);
+    var ear = new THREE.Group();
+    ear.position.set(sx * hs * 0.34, hs * 0.46, -hs * 0.08);
+    head.add(ear);
+    var earCol = cfg.earColor || cfg.body;
+    if (cfg.ear === "big") {
+      box(ear, 0.17, 0.36, 0.08, earCol, sx * 0.03, 0.16, 0);
+      box(ear, 0.09, 0.25, 0.09, "#f4a7b9", sx * 0.03, 0.14, 0.02);
+    } else if (cfg.ear === "long") {
+      box(ear, 0.15, 0.52, 0.07, earCol, 0, 0.26, 0);
+      box(ear, 0.08, 0.4, 0.08, "#f4a7b9", 0, 0.24, 0.015);
+    } else if (cfg.ear === "round") {
+      box(ear, 0.2, 0.2, 0.1, earCol, sx * 0.04, 0.06, 0);
+      box(ear, 0.11, 0.11, 0.11, "#f4a7b9", sx * 0.04, 0.06, 0.02);
+    } else {
+      box(ear, 0.16, 0.27, 0.09, earCol, 0, 0.12, -0.01);
+      box(ear, 0.08, 0.16, 0.1, cfg.species === "cat" ? "#f4a7b9" : cfg.dark, 0, 0.1, 0);
+    }
+    ears.push(ear);
+  });
+
+  var legs = [];
+  var legCol = cfg.legColor || cfg.body;
+  [[-cfg.bodyW * 0.34, cfg.bodyL / 2 - 0.12], [cfg.bodyW * 0.34, cfg.bodyL / 2 - 0.12],
+   [-cfg.bodyW * 0.34, -cfg.bodyL / 2 + 0.12], [cfg.bodyW * 0.34, -cfg.bodyL / 2 + 0.12]
+  ].forEach(function(p){
+    var leg = new THREE.Group();
+    leg.position.set(p[0], -cfg.bodyH * 0.42, p[1]);
+    body.add(leg);
+    var legH = cfg.legLen + cfg.bodyH * 0.42;
+    box(leg, 0.14, legH, 0.15, legCol, 0, -legH / 2, 0);
+    var footD = cfg.species === "rabbit" && p[1] < 0 ? 0.3 : 0.19;
+    box(leg, 0.15, 0.08, footD, cfg.paw, 0, -legH + 0.02, 0.03);
+    legs.push(leg);
+  });
+
+  var tail = new THREE.Group();
+  tail.position.set(0, cfg.bodyH * 0.3, -cfg.bodyL / 2);
+  body.add(tail);
+  var tailCol = cfg.tailColor || cfg.body;
+  if (cfg.tail === "curl") {
+    box(tail, 0.14, 0.3, 0.14, tailCol, 0, 0.14, -0.06);
+    box(tail, 0.16, 0.14, 0.3, cfg.belly, 0, 0.32, 0.04);
+  } else if (cfg.tail === "long" || cfg.tail === "fluffy") {
+    var tw = cfg.tail === "fluffy" ? 0.2 : 0.12;
+    box(tail, tw, 0.34, tw, tailCol, 0, 0.1, -0.12).rotation.x = 0.5;
+    box(tail, tw, 0.36, tw, tailCol, 0, 0.34, -0.2).rotation.x = 0.15;
+    box(tail, tw * 1.05, 0.2, tw * 1.05, cfg.tail === "fluffy" ? tailCol : cfg.dark, 0, 0.56, -0.22);
+  } else if (cfg.tail === "round") {
+    box(tail, 0.22, 0.22, 0.18, cfg.belly, 0, 0.02, -0.08);
+  } else {
+    box(tail, 0.2, 0.18, 0.16, cfg.belly, 0, 0.04, -0.08);
+  }
+
+  /* 寵物配件（跟小屋裡同一件，座標換到這隻身體中心） */
+  if (petAcc === "bow") {
+    var bow = new THREE.Group();
+    bow.position.set(hs * 0.34, hs * 0.52, 0.06);
+    head.add(bow);
+    box(bow, 0.16, 0.12, 0.06, "#e2728a", -0.1, 0, 0).rotation.z = 0.4;
+    box(bow, 0.16, 0.12, 0.06, "#e2728a", 0.1, 0, 0).rotation.z = -0.4;
+    box(bow, 0.09, 0.09, 0.08, "#f2c94c", 0, 0, 0.01);
+  } else if (petAcc === "crown") {
+    var crown = new THREE.Group();
+    crown.position.set(0, hs * 0.54, -0.02);
+    crown.rotation.z = 0.12;
+    head.add(crown);
+    box(crown, 0.3, 0.1, 0.3, "#f2c94c", 0, 0.05, 0);
+    [[-0.11, -0.11], [0.11, -0.11], [-0.11, 0.11], [0.11, 0.11], [0, 0]]
+      .forEach(function(p){ box(crown, 0.08, 0.14, 0.08, "#ffd94d", p[0], 0.16, p[1]); });
+    box(crown, 0.07, 0.07, 0.03, "#e2728a", 0, 0.05, 0.16);
+  } else if (petAcc === "sunglasses") {
+    var sg = new THREE.Group();
+    sg.position.set(0, hs * 0.12, hs * 0.5);
+    head.add(sg);
+    [-1, 1].forEach(function(sx){
+      box(sg, hs * 0.4, hs * 0.3, 0.04, "#22222a", hs * 0.27 * sx, 0, 0);
+      box(sg, hs * 0.14, hs * 0.09, 0.045, "#8ec9ee", hs * 0.2 * sx, hs * 0.06, 0.004);
+      box(sg, 0.04, 0.04, hs * 0.6, "#22222a", hs * 0.52 * sx, hs * 0.08, -hs * 0.28);
+    });
+    box(sg, hs * 0.24, 0.05, 0.04, "#22222a", 0, hs * 0.08, 0);
+  } else if (petAcc === "scarf") {
+    var scarf = new THREE.Group();
+    scarf.position.set(0, cfg.bodyH / 2 - 0.14, cfg.bodyL / 2 - 0.02);
+    body.add(scarf);
+    box(scarf, cfg.bodyW + 0.12, 0.16, 0.3, "#c95d5d", 0, 0, 0);
+    box(scarf, cfg.bodyW + 0.14, 0.06, 0.32, "#e8e0d0", 0, 0.06, 0);
+    box(scarf, 0.14, 0.34, 0.06, "#c95d5d", cfg.bodyW / 2 - 0.04, -0.22, 0.14);
+    box(scarf, 0.14, 0.07, 0.06, "#e8e0d0", cfg.bodyW / 2 - 0.04, -0.36, 0.14);
+  } else if (petAcc === "cape" || petAcc === "champcape" || petAcc === "starcape") {
+    var gold = petAcc === "champcape", star = petAcc === "starcape";
+    var capeCol = gold ? "#f2c94c" : star ? "#2c3868" : "#c93a4a";
+    var trimCol = gold ? "#fff3d6" : "#ffd34d";
+    box(body, cfg.bodyW + 0.16, 0.14, 0.34, capeCol, 0, cfg.bodyH / 2 - 0.02, cfg.bodyL / 2 - 0.22);
+    box(body, cfg.bodyW + 0.14, 0.5, 0.07, capeCol, 0, 0.02, -cfg.bodyL / 2 - 0.1).rotation.x = 0.22;
+    box(body, cfg.bodyW + 0.2, 0.42, 0.07, capeCol, 0, -0.28, -cfg.bodyL / 2 - 0.2).rotation.x = 0.3;
+    box(body, cfg.bodyW + 0.2, 0.1, 0.07, trimCol, 0, -0.48, -cfg.bodyL / 2 - 0.26).rotation.x = 0.3;
+    if (star) {
+      [[-0.14, 0.04], [0.12, -0.08], [-0.04, -0.3], [0.16, 0.16]].forEach(function(p){
+        box(body, 0.06, 0.06, 0.03, "#ffd34d", p[0], p[1], -cfg.bodyL / 2 - 0.24);
+      });
+      box(body, 0.04, 0.14, 0.03, "#fff3d6", -0.16, -0.2, -cfg.bodyL / 2 - 0.25);
+    }
+    if (gold) {
+      box(body, 0.07, 0.16, 0.04, "#c93a4a", -0.05, -0.04, cfg.bodyL / 2 + 0.1);
+      box(body, 0.07, 0.16, 0.04, "#5d8ac9", 0.05, -0.04, cfg.bodyL / 2 + 0.1);
+      box(body, 0.15, 0.15, 0.05, "#ffd94d", 0, -0.18, cfg.bodyL / 2 + 0.1);
+      box(body, 0.08, 0.08, 0.055, "#f2a93e", 0, -0.18, cfg.bodyL / 2 + 0.1);
+    } else if (star) {
+      box(body, 0.04, 0.16, 0.05, "#ffd34d", -0.03, -0.02, cfg.bodyL / 2 + 0.1);
+      box(body, 0.1, 0.04, 0.05, "#ffd34d", 0.01, 0.06, cfg.bodyL / 2 + 0.1);
+      box(body, 0.1, 0.04, 0.05, "#ffd34d", 0.01, -0.1, cfg.bodyL / 2 + 0.1);
+    } else {
+      box(body, 0.11, 0.11, 0.06, trimCol, 0, 0.04, cfg.bodyL / 2 + 0.08);
+    }
+  } else if (petAcc === "sweater") {
+    box(body, cfg.bodyW + 0.09, cfg.bodyH + 0.07, cfg.bodyL * 0.66, "#5da8a0", 0, -0.06, -0.04);
+    box(body, cfg.bodyW + 0.11, cfg.bodyH + 0.09, 0.1, "#f6e3d3", 0, -0.06, 0.1);
+    box(body, cfg.bodyW + 0.11, cfg.bodyH + 0.09, 0.1, "#e2728a", 0, -0.06, -0.16);
+    box(body, cfg.bodyW + 0.12, 0.14, 0.2, "#4c9189", 0, cfg.bodyH / 2 - 0.08, cfg.bodyL / 2 - 0.16);
+    [-1, 1].forEach(function(sx){
+      box(body, 0.17, 0.2, 0.18, "#4c9189", (cfg.bodyW / 2 - 0.08) * sx, 0.02 - cfg.bodyH / 2, cfg.bodyL / 2 - 0.14);
+    });
+  } else if (petAcc === "moon") {
+    var collar = new THREE.Group();
+    collar.position.set(0, cfg.bodyH / 2 - 0.12, cfg.bodyL / 2 - 0.04);
+    body.add(collar);
+    box(collar, cfg.bodyW + 0.1, 0.13, 0.28, "#2c3868", 0, 0, 0);
+    box(collar, cfg.bodyW + 0.12, 0.045, 0.3, "#ffd34d", 0, 0.055, 0);
+    box(collar, 0.045, 0.2, 0.04, "#ffd34d", -0.04, -0.2, 0.15);
+    box(collar, 0.11, 0.045, 0.04, "#ffd34d", 0, -0.3, 0.15);
+    box(collar, 0.11, 0.045, 0.04, "#ffd34d", 0, -0.1, 0.15);
+    box(collar, 0.06, 0.06, 0.04, "#fff3d6", 0.09, -0.2, 0.15);
+  }
+  return { group:group, body:body, head:head, tail:tail, legs:legs,
+           ears:ears, tongue:tongue, cheeks:cheeks, baseY:baseY,
+           cfg:cfg, cur:visitZeroPose() };
+}
+function visitMouthPos(cfg, pos, yaw, out){
+  var fwd = (cfg.bodyL / 2 + cfg.headS * 0.85) * cfg.scale;
+  out.set(pos.x + Math.sin(yaw) * fwd,
+          (cfg.legLen + cfg.bodyH * 0.72) * cfg.scale,
+          pos.z + Math.cos(yaw) * fwd);
+  return out;
+}
+
+/* 拜訪場景：data = { nick, houseId, myLook, hostLook }
+   hooks = { onPhase(phase), renderer }；回傳 { dispose, enterHouse,
+   setPlay, renderer, phase() }。renderer 重用不銷毀（iPhone
+   WebView 反覆建/銷 WebGL context 容易閃退，跟小屋同一作法）。 */
+function buildVisitScene(mount, data, hooks){
+  var clamp = function(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); };
+  var lerp = function(a, b, t){ return a + (b - a) * t; };
+  var ease = function(t){ return t * t * (3 - 2 * t); };
+  var env = function(u){ return Math.sin(clamp(u, 0, 1) * Math.PI); };
+  var lerpAngle = function(a, b, t){
+    var d = (b - a) % (Math.PI * 2);
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    return a + d * t;
+  };
+  var HOUSE = houseCfg(data.houseId);
+  var myCfg = visitPetCfg(data.myLook);
+  var hostCfg = visitPetCfg(data.hostLook);
+  var myAcc = String(data.myLook.petacc || "").replace(/^petacc_/, "");
+  var hostAcc = String(data.hostLook.petacc || "").replace(/^petacc_/, "");
+  var reduced = !!(window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  var renderer = hooks.renderer ||
+    new THREE.WebGLRenderer({ antialias:true, powerPreference:"default" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pxPixelRatioCap()));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  mount.appendChild(renderer.domElement);
+  renderer.domElement.style.display = "block";
+  renderer.domElement.style.touchAction = "none";
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(HOUSE.sky);
+  scene.fog = new THREE.Fog(new THREE.Color(HOUSE.sky), 36, 95);
+  var camera = new THREE.PerspectiveCamera(42, 1, 0.1, 180);
+  var cam = { yaw:0.34, pitch:0.3, dist:11.5 };
+  var camTarget = new THREE.Vector3(0, 1.4, -0.4);
+  function applyCam(){
+    var cp = Math.cos(cam.pitch);
+    camera.position.set(
+      camTarget.x + cam.dist * cp * Math.sin(cam.yaw),
+      camTarget.y + cam.dist * Math.sin(cam.pitch),
+      camTarget.z + cam.dist * cp * Math.cos(cam.yaw));
+    camera.lookAt(camTarget);
+  }
+  scene.add(new THREE.HemisphereLight(0xfff4e0, 0xc9a87c, 1.05));
+  var sun = new THREE.DirectionalLight(0xffe8c4, 2.1);
+  sun.position.set(4.5, 7, 4);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.left = -9; sun.shadow.camera.right = 9;
+  sun.shadow.camera.top = 9; sun.shadow.camera.bottom = -9;
+  sun.shadow.camera.far = 26; sun.shadow.bias = -0.0004;
+  scene.add(sun);
+  var fill = new THREE.DirectionalLight(0xdfeaff, 0.45);
+  fill.position.set(-5, 4, 5);
+  scene.add(fill);
+
+  var matCache = new Map();
+  function mat(color){
+    var m = matCache.get(color);
+    if (!m) {
+      m = new THREE.MeshLambertMaterial({ color:new THREE.Color(color) });
+      matCache.set(color, m);
+    }
+    return m;
+  }
+  var boxGeo = new THREE.BoxGeometry(1, 1, 1);
+  function box(parent, w, h, d, color, x, y, z){
+    var m = new THREE.Mesh(boxGeo, mat(color));
+    m.scale.set(w, h, d);
+    m.position.set(x, y, z);
+    m.castShadow = true; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+  function pixelTex(size, draw, rx, ry){
+    var c = document.createElement("canvas");
+    c.width = size; c.height = size;
+    var g = c.getContext("2d");
+    if (g) draw(g, size);
+    var t = new THREE.CanvasTexture(c);
+    t.magFilter = THREE.NearestFilter;
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(rx || 1, ry || 1);
+    return t;
+  }
+  function texBox(parent, w, h, d, tex, x, y, z){
+    var m = new THREE.Mesh(boxGeo, new THREE.MeshLambertMaterial({ map:tex }));
+    m.scale.set(w, h, d);
+    m.position.set(x, y, z);
+    m.castShadow = true; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+
+  /* 對方房屋外觀（正式版環景小島，含可開的門） */
+  var exterior = pxBuildHouseExterior(HOUSE,
+    { box:box, texBox:texBox, pixelTex:pixelTex }, false);
+  scene.add(exterior.group);
+  var doorX = exterior.doorX, facadeZ = exterior.facadeZ;
+
+  /* 對方室內：基礎房間（地板/牆面跟房屋主題走）＋專屬裝潢 */
+  var TH = Object.assign({}, PX3_THEME, HOUSE.interior);
+  var room = new THREE.Group();
+  room.visible = false;
+  scene.add(room);
+  var floorTex = pixelTex(128, function(g, s){
+    var tones = HOUSE.floorTones;
+    if (HOUSE.floorPattern === "checker") {
+      var cell = s / 4;
+      for (var y = 0; y < 4; y++)
+        for (var x = 0; x < 4; x++) {
+          g.fillStyle = (x + y) % 2 ? tones[1] : tones[0];
+          g.fillRect(x * cell, y * cell, cell, cell);
+          g.fillStyle = "rgba(255,255,255,0.28)";
+          g.fillRect(x * cell, y * cell, cell, 4);
+        }
+      g.fillStyle = HOUSE.floorLine;
+      for (var i = 0; i <= 4; i++) {
+        g.fillRect(i * cell - 1, 0, 3, s);
+        g.fillRect(0, i * cell - 1, s, 3);
+      }
+      return;
+    }
+    if (HOUSE.floorPattern === "stone") {
+      g.fillStyle = HOUSE.floorLine;
+      g.fillRect(0, 0, s, s);
+      var bh = s / 4;
+      for (var r = 0; r < 4; r++) {
+        var x0 = r % 2 ? -20 : 0;
+        while (x0 < s) {
+          var w = 38 + ((r * 29 + x0 * 7) % 18);
+          g.fillStyle = tones[Math.abs(r * 2 + x0) % tones.length];
+          g.fillRect(x0 + 3, r * bh + 3, w - 6, bh - 6);
+          g.fillStyle = "rgba(255,255,255,0.2)";
+          g.fillRect(x0 + 3, r * bh + 3, w - 6, 4);
+          x0 += w;
+        }
+      }
+      return;
+    }
+    if (HOUSE.floorPattern === "marble") {
+      g.fillStyle = tones[0];
+      g.fillRect(0, 0, s, s);
+      for (var j = 0; j < 160; j++) {
+        g.fillStyle = tones[j % tones.length];
+        g.fillRect(Math.floor(Math.random() * 32) * 4,
+                   Math.floor(Math.random() * 32) * 4, 8, 4);
+      }
+      g.strokeStyle = "rgba(160,150,135,0.55)";
+      g.lineWidth = 2;
+      for (var k = 0; k < 5; k++) {
+        g.beginPath();
+        g.moveTo((k * 37) % s, 0);
+        g.lineTo(((k * 37) % s) + 26, s / 2);
+        g.lineTo(((k * 37) % s) + 8, s);
+        g.stroke();
+      }
+      g.fillStyle = HOUSE.floorLine;
+      g.fillRect(0, 0, s, 3);
+      g.fillRect(0, 0, 3, s);
+      return;
+    }
+    var ph = s / 4;
+    for (var r2 = 0; r2 < 4; r2++) {
+      g.fillStyle = tones[r2 % tones.length];
+      g.fillRect(0, r2 * ph, s, ph);
+      for (var n = 0; n < 90; n++) {
+        g.fillStyle = Math.random() > 0.5
+          ? "rgba(140,95,50,0.35)" : "rgba(230,190,140,0.35)";
+        g.fillRect(Math.floor(Math.random() * 32) * 4,
+                   r2 * ph + Math.floor(Math.random() * 8) * 4, 4, 4);
+      }
+      g.fillStyle = HOUSE.floorLine;
+      g.fillRect(0, r2 * ph, s, 3);
+      g.fillRect(((r2 * 53) % s + s) % s, r2 * ph, 3, ph);
+    }
+  }, 3.6, 3.6);
+  texBox(room, 8.8, 0.18, 7.6, floorTex, 0, -0.09, 0).castShadow = false;
+  var wallTex = pixelTex(128, function(g, s){
+    g.fillStyle = TH.wall;
+    g.fillRect(0, 0, s, s);
+    if (HOUSE.wallPattern === "log") {
+      var bh = s / 5;
+      for (var r = 0; r < 5; r++) {
+        g.fillStyle = r % 2 ? "rgba(170,125,75,0.28)" : "rgba(255,238,210,0.3)";
+        g.fillRect(0, r * bh, s, bh);
+        g.fillStyle = TH.wallLine;
+        g.fillRect(0, r * bh + bh - 4, s, 4);
+        g.fillStyle = "rgba(255,244,220,0.5)";
+        g.fillRect(0, r * bh + 2, s, 3);
+      }
+      return;
+    }
+    if (HOUSE.wallPattern === "stone") {
+      var bh2 = s / 5;
+      for (var r2 = 0; r2 < 5; r2++) {
+        var x = r2 % 2 ? -18 : 0;
+        while (x < s) {
+          var w = 32 + ((r2 * 31 + x * 11) % 20);
+          g.fillStyle = (r2 + x) % 3 ? "rgba(255,255,255,0.16)" : TH.wallDot;
+          g.fillRect(x + 3, r2 * bh2 + 3, w - 6, bh2 - 6);
+          x += w;
+        }
+      }
+      g.fillStyle = TH.wallLine;
+      for (var y = 0; y <= s; y += bh2) g.fillRect(0, y - 2, s, 4);
+      return;
+    }
+    if (HOUSE.wallPattern === "panel") {
+      g.fillStyle = TH.wallLine;
+      for (var x2 = 0; x2 <= s; x2 += 42) g.fillRect(x2, 0, 4, s);
+      g.fillRect(0, 10, s, 4);
+      g.fillRect(0, s - 14, s, 4);
+      g.fillStyle = "rgba(201,151,28,0.65)";
+      for (var x3 = 21; x3 < s; x3 += 42) g.fillRect(x3 - 5, s / 2 - 5, 10, 10);
+      return;
+    }
+    if (HOUSE.wallPattern === "slat") {
+      for (var x4 = 0; x4 < s; x4 += 16) {
+        g.fillStyle = x4 % 32 ? "rgba(185,138,94,0.2)" : "rgba(255,255,255,0.5)";
+        g.fillRect(x4, 0, 8, s);
+      }
+      return;
+    }
+    for (var i = 0; i < 260; i++) {
+      g.fillStyle = Math.random() > 0.5 ? TH.wallDot : "rgba(255,255,255,0.35)";
+      g.fillRect(Math.floor(Math.random() * 32) * 4,
+                 Math.floor(Math.random() * 32) * 4, 4, 4);
+    }
+    g.fillStyle = TH.wallLine;
+    for (var y2 = 0; y2 < s; y2 += 32) g.fillRect(0, y2, s, 3);
+  }, 4.8, 2.2);
+  texBox(room, 8.8, 3.9, 0.24, wallTex, 0, 1.95, -3.8).castShadow = false;
+  texBox(room, 0.24, 3.9, 7.6, wallTex, -4.4, 1.95, 0).castShadow = false;
+  box(room, 8.8, 0.28, 0.3, HOUSE.trim, 0, 0.14, -3.66);
+  box(room, 0.3, 0.28, 7.6, HOUSE.trim, -4.26, 0.14, 0);
+  box(room, 4.6, 0.05, 3.4, TH.rugBorder, 0.1, 0.025, 0.7);
+  box(room, 4.3, 0.06, 3.1, TH.rugA, 0.1, 0.03, 0.7);
+  box(room, 3.6, 0.07, 2.5, TH.rugB, 0.1, 0.035, 0.7);
+  box(room, 1.9, 1.7, 0.1, "#8a5f36", -1.9, 2.25, -3.66);
+  box(room, 1.66, 1.46, 0.11, "#a8dcf2", -1.9, 2.25, -3.65);
+  box(room, 0.08, 1.46, 0.12, "#8a5f36", -1.9, 2.25, -3.64);
+  box(room, 1.66, 0.08, 0.12, "#8a5f36", -1.9, 2.25, -3.64);
+  box(room, 0.34, 1.9, 0.14, TH.curtain, -2.98, 2.2, -3.6);
+  box(room, 0.34, 1.9, 0.14, TH.curtain, -0.82, 2.2, -3.6);
+  var sofa = new THREE.Group();
+  sofa.position.set(2.35, 0, -3.05);
+  room.add(sofa);
+  box(sofa, 2.3, 0.55, 0.95, TH.sofa, 0, 0.42, 0);
+  box(sofa, 2.3, 0.85, 0.3, TH.sofaDark, 0, 0.95, -0.36);
+  box(sofa, 0.34, 0.5, 0.95, TH.sofaDark, -1.12, 0.75, 0);
+  box(sofa, 0.34, 0.5, 0.95, TH.sofaDark, 1.12, 0.75, 0);
+  box(sofa, 0.55, 0.5, 0.18, "#f2c94c", -0.55, 0.82, -0.18);
+  box(sofa, 0.55, 0.5, 0.18, "#f4a7b9", 0.55, 0.82, -0.18);
+  box(room, 1.0, 0.22, 0.85, "#c95d5d", -3.6, 0.11, 2.6);
+  box(room, 0.84, 0.26, 0.7, "#f3e0c8", -3.6, 0.13, 2.6);
+
+  /* 主人家寵物家具：飼料盆＋飲水盆在後牆窗下，吃飯時寵物真的
+     去這裡吃喝（右牆在預設鏡頭下會被畫面邊緣擋住） */
+  box(room, 1.55, 0.04, 1.0, "#5da8a0", -2.42, 0.02, -3.28).castShadow = false;
+  box(room, 1.4, 0.05, 0.86, "#a8dcd2", -2.42, 0.03, -3.28).castShadow = false;
+  var foodBowl = { x:-2.75, z:-3.32 }, waterBowl = { x:-2.1, z:-3.32 };
+  box(room, 0.5, 0.2, 0.5, "#c95d5d", foodBowl.x, 0.1, foodBowl.z);
+  box(room, 0.42, 0.08, 0.42, "#a97a4b", foodBowl.x, 0.22, foodBowl.z);
+  box(room, 0.13, 0.1, 0.13, "#8a5f36", foodBowl.x - 0.09, 0.28, foodBowl.z + 0.05);
+  box(room, 0.12, 0.09, 0.12, "#6e4a2c", foodBowl.x + 0.1, 0.27, foodBowl.z - 0.06);
+  box(room, 0.11, 0.08, 0.11, "#a97a4b", foodBowl.x + 0.02, 0.29, foodBowl.z + 0.1);
+  box(room, 0.5, 0.2, 0.5, "#4a90c9", waterBowl.x, 0.1, waterBowl.z);
+  box(room, 0.42, 0.06, 0.42, "#a8dcf2", waterBowl.x, 0.21, waterBowl.z);
+  box(room, 0.2, 0.03, 0.12, "#e8f6fc", waterBowl.x - 0.06, 0.25, waterBowl.z - 0.05).castShadow = false;
+  box(room, 0.3, 0.1, 0.08, "#fdf6ea", -2.42, 0.06, -2.92);
+  box(room, 0.12, 0.16, 0.08, "#fdf6ea", -2.58, 0.06, -2.92);
+  box(room, 0.12, 0.16, 0.08, "#fdf6ea", -2.26, 0.06, -2.92);
+
+  /* 自動發球機（右前角，漏斗/燈號會動） */
+  var launcher = new THREE.Group();
+  var launcherBase = { x:3.6, z:3.05 };
+  var launcherYaw = Math.atan2(-3.9, -0.45);
+  launcher.position.set(launcherBase.x, 0, launcherBase.z);
+  launcher.rotation.y = launcherYaw;
+  room.add(launcher);
+  box(launcher, 0.74, 0.5, 0.9, "#3e7a8a", 0, 0.32, 0);
+  box(launcher, 0.8, 0.14, 0.96, "#2e5f6e", 0, 0.08, 0);
+  box(launcher, 0.6, 0.34, 0.7, "#5da8a0", 0, 0.62, -0.05);
+  box(launcher, 0.4, 0.3, 0.24, "#2e5f6e", 0, 0.52, 0.52);
+  box(launcher, 0.28, 0.2, 0.1, "#1e3a42", 0, 0.52, 0.66);
+  [-1, 1].forEach(function(sx){
+    box(launcher, 0.14, 0.3, 0.3, "#2b211c", sx * 0.4, 0.16, 0.28);
+    box(launcher, 0.14, 0.3, 0.3, "#2b211c", sx * 0.4, 0.16, -0.3);
+    box(launcher, 0.08, 0.34, 0.6, "#f2c94c", sx * 0.39, 0.55, -0.05);
+  });
+  var funnel = new THREE.Group();
+  funnel.position.set(0, 0.82, -0.12);
+  launcher.add(funnel);
+  box(funnel, 0.34, 0.18, 0.34, "#e2728a", 0, 0.05, 0);
+  box(funnel, 0.52, 0.16, 0.52, "#e88aa2", 0, 0.2, 0);
+  box(funnel, 0.68, 0.14, 0.68, "#f4a7b9", 0, 0.34, 0);
+  var launcherLight = new THREE.Mesh(boxGeo,
+    new THREE.MeshBasicMaterial({ color:new THREE.Color("#7fc96b") }));
+  launcherLight.scale.set(0.14, 0.14, 0.06);
+  launcherLight.position.set(0.22, 0.72, 0.32);
+  launcher.add(launcherLight);
+  var muzzlePos = new THREE.Vector3(
+    launcherBase.x + Math.sin(launcherYaw) * 0.72, 0.55,
+    launcherBase.z + Math.cos(launcherYaw) * 0.72);
+  var funnelPos = new THREE.Vector3(
+    launcherBase.x + Math.sin(launcherYaw) * -0.12, 1.28,
+    launcherBase.z + Math.cos(launcherYaw) * -0.12);
+
+  var basket = new THREE.Group();
+  basket.position.set(3.82, 0, -1.95);
+  room.add(basket);
+  box(basket, 0.68, 0.42, 0.68, "#a97a4b", 0, 0.21, 0);
+  box(basket, 0.74, 0.1, 0.74, "#8a5f36", 0, 0.45, 0);
+  box(basket, 0.58, 0.3, 0.58, "#c9a87c", 0, 0.24, 0);
+  box(basket, 0.26, 0.26, 0.26, "#d9e64c", -0.14, 0.55, 0.08);
+  box(basket, 0.24, 0.24, 0.24, "#e2728a", 0.16, 0.53, -0.1);
+  box(basket, 0.36, 0.1, 0.1, "#fdf6ea", 0.05, 0.62, 0.16).rotation.z = 0.5;
+
+  var scratchPost = { x:-3.95, z:-1.55 };
+  box(room, 0.62, 0.1, 0.62, "#8a5f36", scratchPost.x, 0.05, scratchPost.z);
+  box(room, 0.3, 1.05, 0.3, "#d8b98a", scratchPost.x, 0.58, scratchPost.z);
+  for (var si = 0; si < 5; si++)
+    box(room, 0.34, 0.07, 0.34, "#c9a87c", scratchPost.x, 0.2 + si * 0.2, scratchPost.z);
+  box(room, 0.56, 0.12, 0.56, "#c95d5d", scratchPost.x, 1.16, scratchPost.z);
+  box(room, 0.04, 0.34, 0.04, "#8a5f36", scratchPost.x + 0.3, 0.98, scratchPost.z);
+  box(room, 0.16, 0.16, 0.16, "#f2c94c", scratchPost.x + 0.3, 0.76, scratchPost.z);
+
+  var catTree = new THREE.Group();
+  catTree.position.set(-3.68, 0, -2.78);
+  room.add(catTree);
+  box(catTree, 0.95, 0.12, 0.85, "#8a5f36", 0, 0.06, 0);
+  box(catTree, 0.3, 0.75, 0.3, "#d8b98a", -0.22, 0.42, -0.15);
+  box(catTree, 0.85, 0.13, 0.75, "#a8dcd2", -0.05, 0.84, -0.05);
+  box(catTree, 0.28, 0.62, 0.28, "#d8b98a", 0.24, 1.18, 0.12);
+  box(catTree, 0.8, 0.13, 0.72, "#f4a7b9", 0.1, 1.54, 0.05);
+  box(catTree, 0.66, 0.16, 0.58, "#f3e0c8", 0.1, 1.66, 0.05);
+  box(catTree, 0.04, 0.3, 0.04, "#8a5f36", -0.42, 0.66, 0.28);
+  box(catTree, 0.15, 0.15, 0.15, "#e2728a", -0.42, 0.46, 0.28);
+
+  var decorObstacles = pxBuildHouseInteriorDecor(HOUSE,
+    { box:box, pixelTex:pixelTex }, room,
+    { tableScaleX:1.42, tableScaleZ:1.3 });
+  var obstacles = decorObstacles.concat([
+    { x:1.7, z:-3.05, r:0.62 }, { x:3.0, z:-3.05, r:0.62 },
+    { x:-3.6, z:2.6, r:0.5 },
+    { x:foodBowl.x, z:foodBowl.z, r:0.27 },
+    { x:waterBowl.x, z:waterBowl.z, r:0.27 },
+    { x:launcherBase.x, z:launcherBase.z, r:0.4 },
+    { x:3.82, z:-1.95, r:0.36 },
+    { x:scratchPost.x, z:scratchPost.z, r:0.3 },
+    { x:-3.68, z:-2.78, r:0.48 }
+  ]);
+  /* 放大後的餐桌用矩形障礙（圓形太胖，寵物會被頂在桌邊卡住） */
+  var tableRect = HOUSE.id === "cabin" ? { hx:1.02, hz:0.68 }
+    : HOUSE.id === "stone" ? { hx:0.92, hz:0.85 }
+    : HOUSE.id === "modern" ? { hx:1.16, hz:0.7 } : null;
+  var circleObstacles = obstacles.filter(function(o){
+    return !(o.x === 0.15 && o.z === 0.85);
+  });
+
+  /* 兩組人物（正式版模型，穿各自造型）＋兩隻寵物 */
+  function personRig(look){
+    var m = px3BuildModels(px3Cfg(look), box);
+    /* 這裡只要人物，順手建的寵物模型釋放合併幾何不進場景 */
+    m.pet.traverse(function(o){
+      if (o.geometry && o.geometry !== boxGeo) o.geometry.dispose();
+    });
+    return { group:m.person, body:m.pBody, head:m.pHead,
+             armL:m.armL, armR:m.armR, legL:m.pLegL, legR:m.pLegR };
+  }
+  var visitor = personRig(data.myLook);
+  var host = personRig(data.hostLook);
+  var petA = visitBuildPet(box, myCfg, myAcc);
+  var petB = visitBuildPet(box, hostCfg, hostAcc);
+  scene.add(visitor.group); scene.add(host.group);
+  scene.add(petA.group); scene.add(petB.group);
+
+  /* 一起吃飯（主人部分）：坐茶几前後，盤子先掉到桌上，食材一個
+     一個掉下來組成兩個餐盤，紅酒杯一起掉，之後開吃＋乾杯循環。
+     只是好朋友拜訪，沒有愛心。 */
+  var tableTopY = HOUSE.id === "cabin" ? 0.57
+    : HOUSE.id === "stone" ? 0.74
+    : HOUSE.id === "modern" ? 0.45 : 0.59;
+  var dineGroup = new THREE.Group();
+  dineGroup.visible = false;
+  scene.add(dineGroup);
+  if (HOUSE.id === "basic" || HOUSE.id === "castle") {
+    var dt2 = new THREE.Group();
+    dt2.position.set(0.15, 0, 0.85);
+    dineGroup.add(dt2);
+    box(dt2, 1.65, 0.1, 1.0, "#8a5f36", 0, 0.5, 0);
+    box(dt2, 1.45, 0.06, 0.84, "#a97a4b", 0, 0.56, 0);
+    [[-0.68, -0.36], [0.68, -0.36], [-0.68, 0.36], [0.68, 0.36]]
+      .forEach(function(p){
+        box(dt2, 0.15, 0.46, 0.15, "#6e4a2c", p[0], 0.23, p[1]);
+      });
+  }
+  var seatSpots = {
+    visitor:{ x:0.15, z:1.74, yaw:Math.PI },
+    host:{ x:0.15, z:-0.04, yaw:0 }
+  };
+  var chairs = [];
+  [seatSpots.visitor, seatSpots.host].forEach(function(seat){
+    var chair = new THREE.Group();
+    chair.position.set(seat.x, 0, seat.z);
+    chair.rotation.y = seat.yaw;
+    box(chair, 0.58, 0.09, 0.55, "#a97a4b", 0, 0.375, 0);
+    box(chair, 0.58, 0.62, 0.09, "#8a5f36", 0, 0.72, -0.27);
+    box(chair, 0.44, 0.1, 0.1, "#c9a87c", 0, 0.92, -0.27);
+    [[-0.23, -0.2], [0.23, -0.2], [-0.23, 0.2], [0.23, 0.2]]
+      .forEach(function(p){
+        box(chair, 0.09, 0.36, 0.09, "#6e4a2c", p[0], 0.18, p[1]);
+      });
+    dineGroup.add(chair);
+    chairs.push(chair);
+  });
+  var dropItems = [];
+  function addDrop(g, tx, ty, tz, delay){
+    g.position.set(tx, 3.15, tz);
+    g.visible = false;
+    dineGroup.add(g);
+    dropItems.push({ g:g, tx:tx, ty:ty, tz:tz, delay:delay,
+                     vy:0, landed:false, squash:0 });
+    return g;
+  }
+  var plateSpots = [{ x:0.15, z:1.16 }, { x:0.15, z:0.54 }];
+  var tableGlasses = [];
+  function buildWineGlass(){
+    var g = new THREE.Group();
+    box(g, 0.13, 0.03, 0.13, "#dfe9ee", 0, 0.015, 0);
+    box(g, 0.04, 0.13, 0.04, "#dfe9ee", 0, 0.09, 0);
+    box(g, 0.15, 0.16, 0.15, "#e8f2f5", 0, 0.23, 0);
+    box(g, 0.13, 0.09, 0.13, "#8a1f3a", 0, 0.22, 0);
+    return g;
+  }
+  plateSpots.forEach(function(ps, i){
+    var plate = new THREE.Group();
+    box(plate, 0.38, 0.04, 0.38, "#ffffff", 0, 0.02, 0);
+    box(plate, 0.3, 0.05, 0.3, "#f3e3d3", 0, 0.025, 0);
+    addDrop(plate, ps.x, tableTopY, ps.z, i * 0.28);
+    var glass = buildWineGlass();
+    tableGlasses.push(glass);
+    addDrop(glass, 0.64, tableTopY, ps.z, 0.75 + i * 0.22);
+  });
+  var ingredientBuilders = [
+    { dx:0, dz:0.02, h:0.05, build:function(g){
+      box(g, 0.24, 0.09, 0.24, "#ffffff", 0, 0.045, 0);
+      box(g, 0.16, 0.07, 0.16, "#fdf6ea", 0, 0.12, 0); } },
+    { dx:-0.1, dz:-0.09, h:0.05, build:function(g){
+      box(g, 0.2, 0.06, 0.15, "#7a3b2a", 0, 0.03, 0);
+      box(g, 0.16, 0.03, 0.04, "#5a2a1e", 0, 0.07, -0.03);
+      box(g, 0.16, 0.03, 0.04, "#5a2a1e", 0, 0.07, 0.04); } },
+    { dx:0.11, dz:-0.08, h:0.05, build:function(g){
+      box(g, 0.18, 0.04, 0.16, "#ffffff", 0, 0.02, 0);
+      box(g, 0.09, 0.06, 0.09, "#f2a93e", 0, 0.05, 0); } },
+    { dx:-0.11, dz:0.1, h:0.05, build:function(g){
+      box(g, 0.07, 0.08, 0.07, "#a8c686", 0, 0.04, 0);
+      box(g, 0.15, 0.11, 0.15, "#3e7a4a", 0, 0.13, 0);
+      box(g, 0.1, 0.08, 0.1, "#5da85f", 0.05, 0.19, 0.03); } },
+    { dx:0.12, dz:0.1, h:0.05, build:function(g){
+      box(g, 0.13, 0.11, 0.13, "#d93a3a", 0, 0.055, 0);
+      box(g, 0.07, 0.04, 0.07, "#3e7a4a", 0, 0.13, 0); } },
+    { dx:0.01, dz:-0.13, h:0.16, build:function(g){
+      box(g, 0.05, 0.05, 0.2, "#f28c4b", -0.04, 0.025, 0);
+      box(g, 0.05, 0.05, 0.18, "#e2723a", 0.04, 0.025, 0.01); } }
+  ];
+  ingredientBuilders.forEach(function(ing, ii){
+    plateSpots.forEach(function(ps, pi){
+      var g = new THREE.Group();
+      ing.build(g);
+      addDrop(g, ps.x + ing.dx, tableTopY + ing.h, ps.z + ing.dz,
+              1.35 + (ii * 2 + pi) * 0.27);
+    });
+  });
+  var handItems = [visitor, host].map(function(rig){
+    var utensil = new THREE.Group();
+    box(utensil, 0.04, 0.26, 0.04, "#c9c9c9", 0, -0.1, 0.03);
+    box(utensil, 0.09, 0.12, 0.03, "#dfe3e6", 0, -0.28, 0.03);
+    utensil.position.set(0.02, -0.56, 0.02);
+    utensil.visible = false;
+    rig.armR.add(utensil);
+    var glass = buildWineGlass();
+    glass.position.set(0.02, -0.6, 0.02);
+    glass.visible = false;
+    rig.armR.add(glass);
+    return { utensil:utensil, glass:glass };
+  });
+
+  var ball = new THREE.Group();
+  box(ball, 0.3, 0.3, 0.3, "#d9e64c", 0, 0, 0);
+  box(ball, 0.32, 0.1, 0.32, "#ffffff", 0, 0, 0);
+  ball.visible = false;
+  scene.add(ball);
+
+  var ropeGroup = new THREE.Group();
+  ropeGroup.visible = false;
+  scene.add(ropeGroup);
+  var ropeSegs = [];
+  for (var ri = 0; ri < 7; ri++)
+    ropeSegs.push(box(ropeGroup, 0.2, 0.09, 0.09,
+                      ri % 2 ? "#c95d5d" : "#f3e0c8", 0, 0, 0));
+  var ropeKnots = [
+    box(ropeGroup, 0.2, 0.18, 0.18, "#a83a3a", 0, 0, 0),
+    box(ropeGroup, 0.2, 0.18, 0.18, "#a83a3a", 0, 0, 0)
+  ];
+  var ropeRest = {
+    a:new THREE.Vector3(-2.45, 0.09, 2.62),
+    b:new THREE.Vector3(-1.65, 0.09, 2.62)
+  };
+  var ropeEnds = { a:ropeRest.a.clone(), b:ropeRest.b.clone() };
+  function updateRope(sag){
+    var a = ropeEnds.a, b = ropeEnds.b, pts = [];
+    for (var i = 0; i <= 7; i++) {
+      var u = i / 7;
+      pts.push(new THREE.Vector3(
+        lerp(a.x, b.x, u),
+        lerp(a.y, b.y, u) - Math.sin(u * Math.PI) * sag,
+        lerp(a.z, b.z, u)));
+    }
+    ropeSegs.forEach(function(seg, i){
+      var p0 = pts[i], p1 = pts[i + 1];
+      seg.position.copy(p0).add(p1).multiplyScalar(0.5);
+      seg.rotation.set(0,
+        -Math.atan2(p1.z - p0.z, p1.x - p0.x),
+        Math.atan2(p1.y - p0.y, Math.hypot(p1.x - p0.x, p1.z - p0.z)));
+    });
+    ropeKnots[0].position.copy(a);
+    ropeKnots[1].position.copy(b);
+  }
+  updateRope(0.02);
+
+  function mkActor(x, z, yaw){
+    return { pos:new THREE.Vector3(x, 0, z), yaw:yaw, speed:0,
+             moving:false, wave:0, velX:0, velZ:0,
+             gait:Math.random() * Math.PI * 2, moveAmt:0,
+             tailPhase:Math.random() * Math.PI * 2 };
+  }
+  var A = {
+    visitor:mkActor(-2.6, 6.4, Math.PI),
+    host:mkActor(doorX + 1.3, facadeZ + 2.0, 0.5),
+    petA:mkActor(-1.6, 7.0, Math.PI),
+    petB:mkActor(doorX + 0.55, facadeZ + 2.9, 0.3)
+  };
+  var pets = [
+    { actor:A.petA, rig:petA, cfg:myCfg, owner:A.visitor, pose:visitZeroPose() },
+    { actor:A.petB, rig:petB, cfg:hostCfg, owner:A.host, pose:visitZeroPose() }
+  ];
+  function walkTo(a, tx, tz, speed, dt){
+    var dx = tx - a.pos.x, dz = tz - a.pos.z;
+    var dist = Math.hypot(dx, dz);
+    if (dist <= 0.07) { a.moving = false; a.speed = 0; return true; }
+    var want = speed * clamp(dist / 0.65, 0.32, 1);
+    var k = 1 - Math.exp(-dt * 6.5);
+    a.velX = lerp(a.velX, (dx / dist) * want, k);
+    a.velZ = lerp(a.velZ, (dz / dist) * want, k);
+    var stepX = a.velX * dt, stepZ = a.velZ * dt;
+    var stepLen = Math.hypot(stepX, stepZ);
+    if (stepLen > dist) {
+      stepX *= dist / stepLen;
+      stepZ *= dist / stepLen;
+    }
+    a.pos.x += stepX;
+    a.pos.z += stepZ;
+    a.speed = dt > 0 ? Math.hypot(stepX, stepZ) / dt : 0;
+    a.moving = a.speed > 0.08;
+    if (a.moving)
+      a.yaw = lerpAngle(a.yaw, Math.atan2(a.velX, a.velZ), clamp(dt * 6, 0, 1));
+    return dist - Math.hypot(stepX, stepZ) <= 0.07;
+  }
+  function faceTo(a, tx, tz, dt){
+    a.yaw = lerpAngle(a.yaw,
+      Math.atan2(tx - a.pos.x, tz - a.pos.z), clamp(dt * 6, 0, 1));
+  }
+  function separate(a, b, min){
+    var dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z;
+    var d = Math.hypot(dx, dz);
+    if (d >= min) return;
+    if (d < 0.001) { dx = 1; dz = 0; }
+    var push = (min - Math.max(d, 0.001)) / 2;
+    var ux = dx / Math.max(d, 0.001), uz = dz / Math.max(d, 0.001);
+    a.pos.x -= ux * push; a.pos.z -= uz * push;
+    b.pos.x += ux * push; b.pos.z += uz * push;
+  }
+  function updateMove(a, dt, normSpeed, maxRate){
+    var target = a.moving ? clamp(a.speed / normSpeed, 0.3, 1) : 0;
+    var k = 1 - Math.exp(-dt * (target > a.moveAmt ? 7 : 5));
+    a.moveAmt = lerp(a.moveAmt, target, k);
+    if (!a.moving) {
+      var decay = Math.exp(-dt * 8);
+      a.velX *= decay; a.velZ *= decay;
+    }
+    a.gait += dt * a.moveAmt * maxRate * (0.55 + a.moveAmt * 0.45);
+  }
+  function arcPos(from, to, u, height, out){
+    out.set(lerp(from.x, to.x, u),
+            lerp(from.y, to.y, u) + Math.sin(clamp(u, 0, 1) * Math.PI) * height,
+            lerp(from.z, to.z, u));
+    return out;
+  }
+
+  var phaseNow = "arrive", phaseT = 0, swapped = false, playT = 0;
+  var playKind = "chase";
+  function setPhase(p){
+    phaseNow = p;
+    phaseT = 0;
+    if (hooks.onPhase) hooks.onPhase(p);
+  }
+  var greetSpot = { x:doorX - 1.15, z:facadeZ + 3.2 };
+  var petAGreetSpot = { x:doorX - 0.35, z:facadeZ + 3.85 };
+  var insideSpots = {
+    visitor:{ x:-1.55, z:-1.5 }, host:{ x:1.45, z:-1.5 },
+    petA:{ x:-0.82, z:1.45 }, petB:{ x:0.82, z:1.45 }
+  };
+
+  /* 拖拉環景＋捏合縮放：走進來＋打招呼期間縮放固定（擋閃現），
+     打完招呼停屋外後放開，跟首頁小屋一樣可 360 看外觀 */
+  var zoomUnlocked = false, distGoal = null;
+  function zoomRange(){
+    return (phaseNow === "inside" || phaseNow === "play")
+      ? { min:4.2, max:18 }
+      : { min:4.2, max:HOUSE.id === "castle" ? 42 : 38 };
+  }
+  function fitOutsideDist(){
+    var a = camera.aspect;
+    if (HOUSE.id === "castle")
+      return a < 0.55 ? 24 : a < 0.8 ? 20.5 : a < 1.2 ? 16 : 13.5;
+    return a < 0.55 ? 20.5 : a < 0.8 ? 16.5 : a < 1.2 ? 13 : 11;
+  }
+  function fitInsideDist(){
+    var a = camera.aspect;
+    return a < 0.55 ? 15.1 : a < 0.8 ? 12.5 : a < 1.2 ? 10.9 : 9.4;
+  }
+  var pointers = new Map(), pinchDist = 0;
+  var el = renderer.domElement;
+  function onDown(e){
+    pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function onMove(e){
+    var prev = pointers.get(e.pointerId);
+    if (!prev) return;
+    pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if (pointers.size === 1) {
+      cam.yaw -= (e.clientX - prev.x) * 0.005;
+      cam.pitch = clamp(cam.pitch + (e.clientY - prev.y) * 0.004, 0.1, 1.15);
+    } else if (pointers.size === 2) {
+      var pts = Array.from(pointers.values());
+      var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchDist > 0 && zoomUnlocked) {
+        var r = zoomRange();
+        distGoal = null;
+        cam.dist = clamp(cam.dist * (pinchDist / d), r.min, r.max);
+      }
+      pinchDist = d;
+    }
+  }
+  function onUp(e){
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinchDist = 0;
+  }
+  function onWheel(e){
+    e.preventDefault();
+    if (!zoomUnlocked) return;
+    var r = zoomRange();
+    distGoal = null;
+    cam.dist = clamp(cam.dist * (e.deltaY > 0 ? 1.08 : 0.93), r.min, r.max);
+  }
+  el.addEventListener("pointerdown", onDown);
+  el.addEventListener("pointermove", onMove);
+  el.addEventListener("pointerup", onUp);
+  el.addEventListener("pointercancel", onUp);
+  el.addEventListener("wheel", onWheel, { passive:false });
+
+  var framed = false;
+  function resize(){
+    var w = mount.clientWidth || 1, h = mount.clientHeight || 1;
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    if (!framed) {
+      framed = true;
+      cam.dist = camera.aspect < 0.55 ? 19
+        : camera.aspect < 0.8 ? 16.5 : 11.5;
+    }
+  }
+  resize();
+  var ro = typeof ResizeObserver !== "undefined"
+    ? new ResizeObserver(resize) : null;
+  if (ro) ro.observe(mount);
+  window.addEventListener("resize", resize);
+
+  if (reduced) {
+    /* 減少動態：直接站在院子打招呼的位置，停屋外等按進入小屋 */
+    zoomUnlocked = true;
+    A.visitor.pos.set(greetSpot.x, 0, greetSpot.z);
+    A.petA.pos.set(petAGreetSpot.x, 0, petAGreetSpot.z);
+    A.visitor.yaw = Math.atan2(A.host.pos.x - greetSpot.x,
+                               A.host.pos.z - greetSpot.z);
+    A.host.yaw = Math.atan2(greetSpot.x - A.host.pos.x,
+                            greetSpot.z - A.host.pos.z);
+    cam.dist = fitOutsideDist();
+    setPhase("yard");
+  } else {
+    setPhase("arrive");
+  }
+
+  var t = 0;
+  function animatePerson(rig, a, phase, dt, pose){
+    pose = pose || { sit:0 };
+    updateMove(a, dt, 1.6, 8.5);
+    rig.group.position.copy(a.pos);
+    rig.group.rotation.y = a.yaw;
+    var swing = Math.sin(a.gait) * 0.55 * a.moveAmt;
+    rig.legL.rotation.x = lerp(swing, -1.22, pose.sit);
+    rig.legR.rotation.x = lerp(-swing, -1.22, pose.sit);
+    var armLWalk = -swing * 0.8 +
+      (1 - a.moveAmt) * Math.sin(t * 1.6 + phase) * 0.05;
+    rig.armL.rotation.x = pose.armLx != null
+      ? lerp(armLWalk, pose.armLx, pose.sit) : armLWalk;
+    rig.armL.rotation.z = -0.1;
+    var w = a.wave;
+    var armRWalk = swing * 0.8 * (1 - w) - w * 0.25;
+    rig.armR.rotation.x = pose.armRx != null
+      ? lerp(armRWalk, pose.armRx, pose.sit) : armRWalk;
+    rig.armR.rotation.z = 0.1 +
+      w * (2.55 + Math.sin(t * 9) * 0.38) * (1 - pose.sit);
+    rig.body.position.y =
+      Math.abs(Math.sin(a.gait)) * 0.04 * a.moveAmt * (1 - pose.sit) -
+      pose.sit * 0.22;
+    rig.body.rotation.x = (pose.lean || 0) * pose.sit;
+    rig.head.rotation.x = (pose.headX || 0) * pose.sit;
+    rig.head.rotation.z = w > 0.5 ? Math.sin(t * 2.4 + phase) * 0.06 : 0;
+  }
+  function animatePet(rig, a, target, happyAmt, dt){
+    var cfg = rig.cfg;
+    var gaitRate = cfg.species === "hamster" ? 17
+      : cfg.species === "panda" ? 7.5
+      : cfg.species === "rabbit" ? 9.5
+      : cfg.species === "cat" ? 11.5 : 12;
+    updateMove(a, dt, 2.4 * cfg.speedMul, gaitRate);
+    var cur = rig.cur;
+    var k = 1 - Math.exp(-dt * 9);
+    cur.bow = lerp(cur.bow, target.bow, k);
+    cur.headDown = lerp(cur.headDown, target.headDown, k);
+    cur.shake = lerp(cur.shake, target.shake, k);
+    cur.crouch = lerp(cur.crouch, target.crouch, k);
+    cur.sit = lerp(cur.sit, target.sit, k);
+    cur.stand = lerp(cur.stand, target.stand, k);
+    cur.pawUp = lerp(cur.pawUp, target.pawUp, k);
+    cur.pawUpL = lerp(cur.pawUpL, target.pawUpL, k);
+    cur.lean = target.lean;
+    cur.spin = target.spin;
+    cur.jump = target.jump;
+    cur.fwd = target.fwd;
+    var hop = cfg.species === "rabbit"
+      ? Math.abs(Math.sin(a.gait)) * 0.17 * a.moveAmt
+      : cfg.species === "hamster"
+        ? Math.abs(Math.sin(a.gait)) * 0.03 * a.moveAmt : 0;
+    var zigzag = cfg.species === "cat"
+      ? Math.sin(t * 6.5 + a.tailPhase) * 0.055 * a.moveAmt : 0;
+    rig.group.position.set(
+      a.pos.x + Math.sin(a.yaw) * cur.fwd + Math.cos(a.yaw) * zigzag,
+      cur.jump + hop,
+      a.pos.z + Math.cos(a.yaw) * cur.fwd - Math.sin(a.yaw) * zigzag);
+    rig.group.rotation.y = a.yaw + cur.spin * Math.PI * 2;
+    var sw = Math.sin(a.gait) * 0.62 * a.moveAmt;
+    var legs = rig.legs;
+    var sitPitch = cur.sit * 0.62 + cur.stand * 1.0;
+    /* 側身扭扭：身體最多側傾約 27 度，腳反向補償保持踩地，
+       絕不上下翻轉或肚子朝天定格 */
+    var leanE = env(cur.lean);
+    if (legs[0]) legs[0].rotation.x = sw - cur.bow * 0.95 + sitPitch - cur.pawUp * 1.55 - leanE * 0.22;
+    if (legs[1]) legs[1].rotation.x = -sw - cur.bow * 0.95 + sitPitch - cur.pawUpL * 1.55 - leanE * 0.22;
+    if (legs[2]) legs[2].rotation.x = -sw - cur.sit * 1.15 - cur.stand * 0.5 + cur.crouch * 0.55 - leanE * 0.14;
+    if (legs[3]) legs[3].rotation.x = sw - cur.sit * 1.15 - cur.stand * 0.5 + cur.crouch * 0.55 - leanE * 0.14;
+    legs.forEach(function(leg){ leg.rotation.z = -leanE * 0.3; });
+    rig.body.rotation.x = cur.bow * 0.42 + cur.headDown * 0.12 +
+      cur.crouch * 0.16 - sitPitch;
+    rig.body.rotation.z = leanE * 0.4 +
+      leanE * Math.sin(t * 7 + a.tailPhase) * 0.07 +
+      Math.sin(a.gait) * (cfg.species === "panda" ? 0.13 : 0.04) * a.moveAmt +
+      cur.shake * Math.sin(t * 22 + a.tailPhase) * 0.09;
+    rig.body.position.y = rig.baseY +
+      Math.abs(Math.sin(a.gait)) * 0.045 * a.moveAmt +
+      (happyAmt > 0 && !a.moving
+        ? Math.abs(Math.sin(t * 6 + a.tailPhase)) * 0.05 * happyAmt *
+          (1 - cur.sit) * (1 - cur.stand) : 0) -
+      cur.bow * 0.1 - cur.crouch * 0.15 - cur.sit * 0.06 -
+      cur.stand * 0.1 - leanE * 0.035;
+    rig.head.rotation.x = cur.headDown - cur.bow * 0.3 + cur.stand * 0.35 +
+      Math.sin(a.gait) * 0.03 * a.moveAmt +
+      (happyAmt > 0 ? Math.sin(t * 5 + a.tailPhase) * 0.05 * happyAmt : 0);
+    rig.head.rotation.y = cur.shake * Math.sin(t * 23 + a.tailPhase) * 0.55;
+    rig.head.rotation.z = -leanE * 0.22;
+    rig.ears.forEach(function(ear, i){
+      var sx = i === 0 ? -1 : 1;
+      ear.rotation.x = cfg.species === "rabbit"
+        ? -a.moveAmt * 0.55 - hop * 1.2
+        : cur.shake * Math.sin(t * 23 + a.tailPhase + sx) * 0.25;
+      ear.rotation.z = sx * (0.08 +
+        cur.shake * Math.sin(t * 23 + a.tailPhase) * 0.3) +
+        (cfg.species === "cat" &&
+         Math.sin(t * 0.9 + a.tailPhase + i * 2) > 0.96 ? sx * 0.35 : 0);
+    });
+    a.tailPhase += dt * (4 + happyAmt * 7);
+    rig.tail.rotation.y = Math.sin(a.tailPhase) *
+      (cfg.species === "cat" ? 0.3 + happyAmt * 0.25 : 0.25 + happyAmt * 0.45);
+    rig.tail.rotation.x =
+      cfg.species === "cat" ? -happyAmt * 0.25 - cur.crouch * 0.3 : 0;
+    rig.tongue.visible =
+      (cfg.species === "dog" && happyAmt > 0.4) || cur.headDown > 0.45;
+    rig.cheeks.forEach(function(cheek){
+      var s = 1 + cur.headDown * 0.55;
+      cheek.scale.set(s, s, s);
+    });
+  }
+
+  var happy = 0, happyTarget = 0.35;
+  var sepBase = 0.54 * (myCfg.scale + hostCfg.scale);
+  var sepMin = sepBase;
+
+  /* 追逐路線多樣化：我方寵物領跑（外圍大圈/繞主人/繞餐桌/蛇行/
+     跑去主人腳邊互動），對方沿足跡軌跡追；途中領跑者隨機停下來
+     秀小把戲（貓抓柱、狗咬甩繩），跟隨者在後面鞠躬等 */
+  function ellipsePts(cx, cz, rx, rz, n, dir){
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var a = Math.PI / 2 + dir * (i / n) * Math.PI * 2;
+      out.push({ x:cx + Math.cos(a) * rx, z:cz + Math.sin(a) * rz });
+    }
+    return out;
+  }
+  var outerLoop = [
+    { x:-2.75, z:2.8 }, { x:0.2, z:2.9 }, { x:2.9, z:2.75 },
+    { x:3.15, z:1.2 }, { x:3.15, z:-0.6 }, { x:3.0, z:-1.85 },
+    { x:2.45, z:-2.05 }, { x:0.7, z:-2.48 }, { x:-1.6, z:-2.45 },
+    { x:-3.0, z:-2.2 }, { x:-3.05, z:-0.6 }, { x:-3.0, z:1.1 },
+    { x:-2.85, z:2.35 }
+  ];
+  function rndDir(){ return Math.random() < 0.5 ? 1 : -1; }
+  var chaseTemplates = [
+    { speed:2.9, make:function(){ return outerLoop.slice(); } },
+    { speed:2.9, make:function(){ return outerLoop.slice().reverse(); } },
+    { speed:2.45, make:function(){ return ellipsePts(-1.55, -1.5, 1.18, 0.8, 8, rndDir()); } },
+    { speed:2.45, make:function(){ return ellipsePts(1.45, -1.5, 1.18, 0.8, 8, rndDir()); } },
+    { speed:2.7, make:function(){
+        return ellipsePts(0.15, 0.85, 1.88, 1.34, 8, rndDir())
+          .concat([{ x:Math.random() < 0.5 ? -2.8 : 2.9, z:2.75 }]); } },
+    { speed:2.85, make:function(){ return [
+        { x:-2.9, z:2.65 }, { x:-1.55, z:-0.15 }, { x:0.15, z:2.65 },
+        { x:1.85, z:-0.15 }, { x:3.0, z:2.55 }, { x:3.1, z:0.6 } ]; } },
+    { speed:2.85, make:function(){ return [
+        { x:3.0, z:2.65 }, { x:1.85, z:-0.15 }, { x:0.15, z:2.65 },
+        { x:-1.55, z:-0.15 }, { x:-2.9, z:2.55 }, { x:-3.05, z:0.6 } ]; } },
+    { speed:2.6, make:function(){ return [
+        { x:-1.2, z:2.6 }, { x:-1.85, z:-0.55, visit:0 } ]; } },
+    { speed:2.6, make:function(){ return [
+        { x:1.2, z:2.6 }, { x:1.75, z:-0.55, visit:1 } ]; } }
+  ];
+  var chaseQueue = [], chaseSpeed = 2.8, lastTemplate = -1;
+  var chaseWait = 0, visitWho = -1, trail = [], prevPlayKind = null;
+  var wpAge = 0, petAEscape = null, petBEscape = null;
+  var stuckWatch = {
+    petA:{ x:0, z:0, t:0, init:false },
+    petB:{ x:0, z:0, t:0, init:false }
+  };
+  var chaseTrick = null, trickCooldown = 4;
+  function segPointDist(ax, az, bx, bz, px, pz){
+    var abx = bx - ax, abz = bz - az;
+    var len2 = abx * abx + abz * abz || 1;
+    var u = clamp(((px - ax) * abx + (pz - az) * abz) / len2, 0, 1);
+    return Math.hypot(px - (ax + abx * u), pz - (az + abz * u));
+  }
+  function pickChaseRoute(){
+    var idx = Math.floor(Math.random() * chaseTemplates.length);
+    if (idx === lastTemplate) idx = (idx + 1) % chaseTemplates.length;
+    lastTemplate = idx;
+    chaseSpeed = chaseTemplates[idx].speed;
+    chaseQueue = chaseTemplates[idx].make();
+    var first = chaseQueue[0];
+    if (first && segPointDist(A.petA.pos.x, A.petA.pos.z,
+                              first.x, first.z, 0.15, 0.85) < 1.3) {
+      chaseQueue.unshift({ x:0.1, z:2.8 });
+      if (A.petA.pos.z < 1.6)
+        chaseQueue.unshift({ x:A.petA.pos.x < 0.15 ? -2.2 : 2.45, z:0.85 });
+    }
+    wpAge = 0;
+  }
+  var openSpots = [
+    { x:0.1, z:2.85 }, { x:-2.85, z:2.7 }, { x:2.95, z:2.7 },
+    { x:-3.05, z:-0.2 }, { x:3.1, z:0.4 }, { x:-2.9, z:-1.9 },
+    { x:0.2, z:-2.45 }
+  ];
+  function pickEscape(pet, other){
+    var best = openSpots[0], bestScore = -Infinity;
+    openSpots.forEach(function(s){
+      var clearance = Math.min(
+        Math.hypot(s.x - other.pos.x, s.z - other.pos.z) - 1.08,
+        Math.hypot(s.x - A.visitor.pos.x, s.z - A.visitor.pos.z) - 0.74,
+        Math.hypot(s.x - A.host.pos.x, s.z - A.host.pos.z) - 0.74);
+      circleObstacles.forEach(function(ob){
+        clearance = Math.min(clearance,
+          Math.hypot(s.x - ob.x, s.z - ob.z) - (ob.r + 0.28));
+      });
+      var segTable = segPointDist(pet.pos.x, pet.pos.z, s.x, s.z, 0.15, 0.85);
+      var score = clearance + (segTable > 1.3 ? 0.6 : -2) -
+        Math.hypot(s.x - pet.pos.x, s.z - pet.pos.z) * 0.08;
+      if (score > bestScore) { bestScore = score; best = s; }
+    });
+    return { x:best.x, z:best.z, until:t + 1.8 };
+  }
+  function watchStuck(key, pet, shouldMove, dt, onStuck){
+    var w = stuckWatch[key];
+    if (!shouldMove) { w.init = false; w.t = 0; return; }
+    if (!w.init) {
+      w.x = pet.pos.x; w.z = pet.pos.z; w.t = 0; w.init = true;
+      return;
+    }
+    w.t += dt;
+    if (w.t >= 0.85) {
+      var moved = Math.hypot(pet.pos.x - w.x, pet.pos.z - w.z);
+      w.x = pet.pos.x; w.z = pet.pos.z; w.t = 0;
+      if (moved < 0.14) onStuck();
+    }
+  }
+
+  /* 吃飯流程狀態（寵物去飼料盆/飲水盆，每 5 秒交換） */
+  var dineStage = "gather", dineT = 0, eatT = 0, sitAmt = 0;
+  var chairScale = 0;
+  var dinePaths = { visitor:[], host:[] };
+  var dinePoseV = { sit:0 }, dinePoseH = { sit:0 };
+  var foodFirst = true, lastSwapStep = 0;
+  var feedSpots = {
+    food:{ x:foodBowl.x, z:-2.66 }, water:{ x:waterBowl.x, z:-2.66 }
+  };
+  function resetDining(){
+    dineStage = "gather"; dineT = 0; eatT = 0;
+    foodFirst = true; lastSwapStep = 0;
+    dinePaths = {
+      visitor:[{ x:-0.85, z:2.15 },
+               { x:seatSpots.visitor.x, z:seatSpots.visitor.z }],
+      host:[{ x:1.45, z:-0.04 },
+            { x:seatSpots.host.x, z:seatSpots.host.z }]
+    };
+    dropItems.forEach(function(it){
+      it.g.visible = false;
+      it.g.position.set(it.tx, 3.15, it.tz);
+      it.g.scale.setScalar(1);
+      it.vy = 0; it.landed = false; it.squash = 0;
+    });
+    handItems.forEach(function(h){
+      h.utensil.visible = false; h.glass.visible = false;
+    });
+  }
+
+  var ballStage = "throw", ballT = 0, ballWinner = 0, carryStep = 0;
+  var ballFrom = new THREE.Vector3(0, 0.2, 2.4);
+  var ballTo = new THREE.Vector3(0, 0.16, 2.4);
+  var ballPos = new THREE.Vector3(0, 0.16, 2.4);
+  function setupThrow(){
+    ballStage = "throw"; ballT = 0;
+    ballFrom.copy(ballPos);
+    ballTo.set(-1.8 + Math.random() * 3.6, 0.16, 2.05 + Math.random() * 0.7);
+  }
+  var ropeStage = "grab", ropeT = 0, ropeShaker = 0;
+  var ropeCenter = { x:0.1, z:2.35 };
+  var launcherStage = "wait", launcherT = 0, fetcher = 0;
+  var launchTo = new THREE.Vector3(-1, 0.16, 2.55);
+  var bowT = 0, lastBowCycle = -1;
+
+  function greetPose(pose, cfg, amt){
+    if (amt <= 0) return;
+    if (cfg.species === "dog") pose.bow = amt;
+    else if (cfg.species === "cat") { pose.sit = amt * 0.85; pose.pawUp = amt; }
+    else if (cfg.species === "rabbit") pose.jump = amt * 0.2;
+    else if (cfg.species === "panda") { pose.sit = amt * 0.85; pose.pawUp = amt; }
+    else { pose.stand = amt; pose.pawUp = amt; pose.pawUpL = amt; }
+  }
+  /* 屋外停留時寵物在院子裡逛逛，主人偶爾揮手 */
+  var yardPets = [
+    { tx:petAGreetSpot.x, tz:petAGreetSpot.z, wait:1.2 },
+    { tx:doorX + 0.55, tz:facadeZ + 2.9, wait:0.6 }
+  ];
+  function yardSpot(){
+    return {
+      x:doorX + (Math.random() - 0.5) * 5.2,
+      z:facadeZ + 2.1 + Math.random() * 2.6
+    };
+  }
+
+  var clock = new THREE.Clock();
+  var raf = 0, disposed = false;
+  function setMask(v){
+    if (hooks.maskEl) hooks.maskEl.style.opacity = String(v);
+  }
+  function tick(){
+    if (disposed) return;
+    raf = requestAnimationFrame(tick);
+    var dt = Math.min(clock.getDelta(), 0.08);
+    if (document.hidden) return;
+    t += dt;
+    phaseT += dt;
+    exterior.tick(t);
+    [A.visitor, A.host, A.petA, A.petB].forEach(function(a){
+      a.moving = false; a.speed = 0;
+    });
+    pets.forEach(function(p){ p.pose = visitZeroPose(); });
+    sepMin = sepBase;
+    ropeGroup.visible = phaseNow === "inside" || phaseNow === "play";
+    if (phaseNow !== "play" || playKind !== "rope") {
+      if (!chaseTrick || chaseTrick.kind !== "rope") {
+        ropeEnds.a.copy(ropeRest.a);
+        ropeEnds.b.copy(ropeRest.b);
+        updateRope(0.02);
+      }
+    }
+    ball.visible = phaseNow === "play" &&
+      (playKind === "ball" || playKind === "launcher");
+
+    if (phaseNow === "arrive") {
+      happyTarget = 0.35;
+      var doneV = walkTo(A.visitor, greetSpot.x, greetSpot.z, 1.55, dt);
+      walkTo(A.petA, petAGreetSpot.x, petAGreetSpot.z, 1.9 * myCfg.speedMul, dt);
+      faceTo(A.host, A.visitor.pos.x, A.visitor.pos.z, dt);
+      faceTo(A.petB, A.petA.pos.x, A.petA.pos.z, dt);
+      if (doneV && phaseT > 2.2) setPhase("greet");
+    } else if (phaseNow === "greet") {
+      A.visitor.wave = clamp(phaseT / 0.35, 0, 1) *
+        clamp((3.1 - phaseT) / 0.4, 0, 1);
+      A.host.wave = clamp((phaseT - 0.35) / 0.35, 0, 1) *
+        clamp((3.1 - phaseT) / 0.4, 0, 1);
+      faceTo(A.visitor, A.host.pos.x, A.host.pos.z, dt);
+      faceTo(A.host, A.visitor.pos.x, A.visitor.pos.z, dt);
+      faceTo(A.petA, A.petB.pos.x, A.petB.pos.z, dt);
+      faceTo(A.petB, A.petA.pos.x, A.petA.pos.z, dt);
+      greetPose(pets[0].pose, myCfg, env(clamp(phaseT / 1.1, 0, 1)));
+      greetPose(pets[1].pose, hostCfg, env(clamp((phaseT - 0.5) / 1.1, 0, 1)));
+      happyTarget = 1;
+      if (phaseT > 3.3) {
+        /* 打完招呼不自動進屋：停在屋外看外觀，縮放調整成首頁
+           那樣，按「進入小屋」才進去 */
+        A.visitor.wave = 0;
+        A.host.wave = 0;
+        zoomUnlocked = true;
+        distGoal = fitOutsideDist();
+        setPhase("yard");
+      }
+    } else if (phaseNow === "yard") {
+      happyTarget = 0.85;
+      faceTo(A.visitor, A.host.pos.x, A.host.pos.z, dt);
+      faceTo(A.host, A.visitor.pos.x, A.visitor.pos.z, dt);
+      var ycyc = phaseT % 9;
+      A.visitor.wave = ycyc > 4 && ycyc < 5.6
+        ? Math.sin(((ycyc - 4) / 1.6) * Math.PI) : 0;
+      A.host.wave = ycyc > 6.2 && ycyc < 7.8
+        ? Math.sin(((ycyc - 6.2) / 1.6) * Math.PI) : 0;
+      pets.forEach(function(p, i){
+        var yp = yardPets[i];
+        if (yp.wait > 0) {
+          yp.wait -= dt;
+          faceTo(p.actor, pets[1 - i].actor.pos.x,
+                 pets[1 - i].actor.pos.z, dt);
+          greetPose(p.pose, p.cfg,
+            env(clamp(1 - yp.wait / 1.4, 0, 1)) * 0.8);
+          if (yp.wait <= 0) {
+            var s = yardSpot();
+            yp.tx = s.x; yp.tz = s.z;
+          }
+        } else if (walkTo(p.actor, yp.tx, yp.tz,
+                          1.55 * p.cfg.speedMul, dt)) {
+          yp.wait = 1.4 + Math.random() * 1.6;
+        }
+      });
+    } else if (phaseNow === "enter") {
+      happyTarget = 0.7;
+      var doorK = clamp((phaseT - 0.9) / 0.7, 0, 1);
+      exterior.doors.forEach(function(d){
+        d.pivot.rotation.y = d.openAngle * ease(doorK);
+      });
+      if (phaseT < 2.0) {
+        walkTo(A.host, doorX + 0.95, facadeZ + 1.2, 1.6, dt);
+        walkTo(A.visitor, doorX - 0.9, facadeZ + 1.85, 1.55, dt);
+        walkTo(A.petA, doorX - 0.3, facadeZ + 2.8, 1.9 * myCfg.speedMul, dt);
+        walkTo(A.petB, doorX + 0.85, facadeZ + 2.65, 1.9 * hostCfg.speedMul, dt);
+      } else if (!swapped) {
+        var k = clamp((phaseT - 2.0) / 1.7, 0, 1);
+        walkTo(A.host, doorX + 0.45, facadeZ - 0.55, 1.15, dt);
+        walkTo(A.visitor, doorX - 0.45, facadeZ - 0.35, 1.15, dt);
+        walkTo(A.petA, doorX - 0.5, facadeZ + 0.6, 1.3 * myCfg.speedMul, dt);
+        walkTo(A.petB, doorX + 0.55, facadeZ + 0.75, 1.3 * hostCfg.speedMul, dt);
+        setMask(clamp((k - 0.45) / 0.4, 0, 1));
+        if (k >= 1) {
+          swapped = true;
+          exterior.group.visible = false;
+          room.visible = true;
+          scene.background = new THREE.Color(TH.bg);
+          scene.fog = new THREE.Fog(new THREE.Color(TH.bg), 19, 36);
+          cam.yaw = 0.52;
+          cam.pitch = 0.4;
+          cam.dist = fitInsideDist() * 1.12;
+          distGoal = fitInsideDist();
+          camTarget.set(0, 0.75, -0.2);
+          A.visitor.pos.set(doorX - 1.15, 0, 3.0);
+          A.host.pos.set(doorX + 1.15, 0, 3.0);
+          A.petA.pos.set(doorX - 0.7, 0, 3.75);
+          A.petB.pos.set(doorX + 0.7, 0, 3.75);
+          [A.visitor, A.host, A.petA, A.petB].forEach(function(a){
+            a.yaw = Math.PI; a.velX = 0; a.velZ = 0; a.wave = 0;
+          });
+          setPhase("inside");
+        }
+      }
+    } else if (phaseNow === "inside") {
+      happyTarget = 0.85;
+      setMask(clamp(1 - phaseT / 0.7, 0, 1));
+      var d1 = walkTo(A.visitor, insideSpots.visitor.x,
+                      insideSpots.visitor.z, 1.35, dt);
+      var d2 = walkTo(A.host, insideSpots.host.x,
+                      insideSpots.host.z, 1.35, dt);
+      walkTo(A.petA, insideSpots.petA.x, insideSpots.petA.z,
+             1.7 * myCfg.speedMul, dt);
+      walkTo(A.petB, insideSpots.petB.x, insideSpots.petB.z,
+             1.7 * hostCfg.speedMul, dt);
+      if (d1) faceTo(A.visitor, A.host.pos.x, A.host.pos.z, dt);
+      if (d2) faceTo(A.host, A.visitor.pos.x, A.visitor.pos.z, dt);
+      if (d1 && d2 && phaseT > 2.4) {
+        setPhase("play");
+        playT = 0;
+        prevPlayKind = null;
+      }
+    } else if (phaseNow === "play") {
+      playT += dt;
+      happyTarget = 1;
+      var kind = playKind;
+      if (kind !== prevPlayKind) {
+        prevPlayKind = kind;
+        chaseQueue = []; chaseWait = 0; visitWho = -1; wpAge = 0;
+        petAEscape = null; petBEscape = null;
+        chaseTrick = null; trickCooldown = 3;
+        stuckWatch.petA.init = false;
+        stuckWatch.petB.init = false;
+        trail = [{ x:A.petA.pos.x, z:A.petA.pos.z }];
+        ballWinner = 0;
+        ballPos.set(0.1, 0.16, 2.4);
+        setupThrow();
+        ropeStage = "grab"; ropeT = 0; ropeShaker = 0;
+        ropeCenter = { x:0.1, z:2.35 };
+        launcherStage = "wait"; launcherT = 0; fetcher = 0;
+        bowT = 0; lastBowCycle = -1;
+        if (kind === "dine") { resetDining(); chairScale = 0; }
+      }
+      if (kind !== "dine") {
+        dineGroup.visible = false;
+        handItems.forEach(function(h){
+          h.utensil.visible = false; h.glass.visible = false;
+        });
+        sitAmt = lerp(sitAmt, 0, 1 - Math.exp(-dt * 4));
+        dinePoseV = { sit:sitAmt };
+        dinePoseH = { sit:sitAmt };
+        var vVia = A.visitor.pos.z > 0.2 && A.visitor.pos.x > -0.6;
+        var hVia = A.host.pos.z < 0.45 && A.host.pos.z > -0.6 &&
+                   A.host.pos.x < 1.2;
+        var backV = vVia
+          ? (walkTo(A.visitor, -0.85, 2.15, 1.45, dt), false)
+          : walkTo(A.visitor, insideSpots.visitor.x,
+                   insideSpots.visitor.z, 1.45, dt);
+        var backH = hVia
+          ? (walkTo(A.host, 1.45, -0.04, 1.45, dt), false)
+          : walkTo(A.host, insideSpots.host.x,
+                   insideSpots.host.z, 1.45, dt);
+        var midX = (A.petA.pos.x + A.petB.pos.x) / 2;
+        var midZ = (A.petA.pos.z + A.petB.pos.z) / 2;
+        if (backV) faceTo(A.visitor, midX, midZ, dt);
+        if (backH) faceTo(A.host, midX, midZ, dt);
+        var cyc = playT % 9;
+        A.visitor.wave = cyc > 4 && cyc < 5.6
+          ? Math.sin(((cyc - 4) / 1.6) * Math.PI) : 0;
+        A.host.wave = cyc > 6.2 && cyc < 7.8
+          ? Math.sin(((cyc - 6.2) / 1.6) * Math.PI) : 0;
+        if (visitWho === 0)
+          A.visitor.wave =
+            Math.sin(clamp(1 - chaseWait / 1.4, 0, 1) * Math.PI);
+        if (visitWho === 1)
+          A.host.wave =
+            Math.sin(clamp(1 - chaseWait / 1.4, 0, 1) * Math.PI);
+      }
+
+      if (kind === "dine") {
+        dineGroup.visible = true;
+        chairScale = lerp(chairScale, 1, 1 - Math.exp(-dt * 5));
+        chairs.forEach(function(c){
+          c.scale.setScalar(Math.max(chairScale, 0.01));
+        });
+        A.visitor.wave = 0;
+        A.host.wave = 0;
+        sepMin = 0.3 * (myCfg.scale + hostCfg.scale);
+        function walkPath(a, path, speed){
+          var wp = path[0];
+          if (!wp) return true;
+          var done = walkTo(a, wp.x, wp.z, speed, dt);
+          if (done || Math.hypot(wp.x - a.pos.x, wp.z - a.pos.z) < 0.18) {
+            path.shift();
+            return path.length === 0;
+          }
+          return false;
+        }
+        var vSeatedSpot = walkPath(A.visitor, dinePaths.visitor, 1.45);
+        var hSeatedSpot = walkPath(A.host, dinePaths.host, 1.45);
+        if (vSeatedSpot)
+          faceTo(A.visitor, seatSpots.visitor.x, seatSpots.visitor.z - 1, dt);
+        if (hSeatedSpot)
+          faceTo(A.host, seatSpots.host.x, seatSpots.host.z + 1, dt);
+        if (dineStage === "eat") {
+          var step = Math.floor(eatT / 5);
+          if (step !== lastSwapStep) {
+            lastSwapStep = step;
+            if (step > 0) foodFirst = !foodFirst;
+          }
+        }
+        var petArrived = pets.map(function(p, i){
+          var eating = (i === 0) === foodFirst;
+          var spot = eating ? feedSpots.food : feedSpots.water;
+          var bowl = eating ? foodBowl : waterBowl;
+          var arrived = walkTo(p.actor, spot.x, spot.z,
+                               2.0 * p.cfg.speedMul, dt);
+          if (arrived ||
+              Math.hypot(spot.x - p.actor.pos.x,
+                         spot.z - p.actor.pos.z) < 0.22)
+            faceTo(p.actor, bowl.x, bowl.z, dt);
+          var atBowl = Math.hypot(spot.x - p.actor.pos.x,
+                                  spot.z - p.actor.pos.z) < 0.3;
+          if (atBowl && dineStage !== "gather") {
+            var lift = (t + i * 2.3) % 5.2;
+            var bobFreq = p.cfg.species === "rabbit" ? 11
+              : p.cfg.species === "panda" ? 3.5
+              : p.cfg.species === "cat" ? 6 : 7.5;
+            var depth = p.cfg.species === "panda" ? 0.42
+              : p.cfg.species === "hamster" ? 0.5
+              : eating ? 0.62 : 0.55;
+            if (lift > 0.7)
+              p.pose.headDown = depth + Math.sin(t * bobFreq + i * 2) * 0.07;
+            if (p.cfg.species === "panda") p.pose.sit = 0.75;
+            if (p.cfg.species === "hamster") p.pose.stand = 0.45;
+            if (p.cfg.species === "cat") p.pose.crouch = 0.3;
+            if (p.cfg.species === "rabbit") p.pose.crouch = 0.2;
+          }
+          return arrived;
+        });
+        var sitTarget = vSeatedSpot && hSeatedSpot ? 1 : 0;
+        sitAmt = lerp(sitAmt, sitTarget, 1 - Math.exp(-dt * 3.2));
+        if (dineStage === "gather") dineT += dt;
+        if (dineStage === "gather" && sitAmt > 0.85 &&
+            ((petArrived[0] && petArrived[1]) || dineT > 14)) {
+          dineStage = "drop";
+          dineT = 0;
+        }
+        if (dineStage === "drop") {
+          dineT += dt;
+          var allLanded = true;
+          dropItems.forEach(function(it){
+            if (it.landed) {
+              if (it.squash > 0) {
+                it.squash = Math.max(0, it.squash - dt * 5);
+                var sq = 1 - Math.sin(it.squash * Math.PI) * 0.18;
+                var sxz = Math.min(2 - sq, 1.18);
+                it.g.scale.set(sxz, sq, sxz);
+                if (it.squash === 0) it.g.scale.setScalar(1);
+              }
+              return;
+            }
+            allLanded = false;
+            if (dineT < it.delay) return;
+            it.g.visible = true;
+            var pop = clamp((dineT - it.delay) / 0.16, 0.01, 1);
+            it.g.scale.setScalar(pop);
+            it.vy += 7.4 * dt;
+            it.g.position.y -= it.vy * dt;
+            if (it.g.position.y <= it.ty) {
+              it.g.position.y = it.ty;
+              if (it.vy > 2.4) it.vy = -it.vy * 0.26;
+              else {
+                it.landed = true;
+                it.squash = 1;
+                it.g.scale.setScalar(1);
+              }
+            }
+          });
+          if (allLanded && dineT > 1) {
+            dineStage = "eat";
+            eatT = 0;
+            lastSwapStep = 0;
+          }
+        }
+        var armRx = -0.85, lean = 0.06, headX = 0.18;
+        if (dineStage === "eat") {
+          eatT += dt;
+          var c = eatT % 10;
+          if (c < 4.2) {
+            var bite = Math.sin((c / 1.4) * Math.PI * 2);
+            armRx = -1.55 + bite * 0.75;
+            headX = 0.22 - Math.max(bite, 0) * 0.18;
+            lean = 0.1;
+            handItems.forEach(function(h){
+              h.utensil.visible = true; h.glass.visible = false;
+            });
+            tableGlasses.forEach(function(g){ g.visible = true; });
+          } else if (c < 4.9) {
+            var u1 = ease(clamp((c - 4.2) / 0.7, 0, 1));
+            armRx = lerp(-1.2, -0.8, u1);
+            headX = 0.12;
+            if (c > 4.75) {
+              handItems.forEach(function(h){
+                h.utensil.visible = false; h.glass.visible = true;
+              });
+              tableGlasses.forEach(function(g){ g.visible = false; });
+            }
+          } else if (c < 6.4) {
+            var u2 = ease(clamp((c - 4.9) / 0.8, 0, 1));
+            armRx = lerp(-0.8, -1.58, u2);
+            lean = lerp(0.06, 0.2, u2);
+            headX = -0.05;
+          } else if (c < 7.6) {
+            var u3 = ease(clamp((c - 6.4) / 0.6, 0, 1));
+            armRx = lerp(-1.58, -2.35, u3);
+            lean = lerp(0.2, 0.05, u3);
+            headX = lerp(-0.05, -0.32, u3);
+          } else if (c < 8.4) {
+            var u4 = ease(clamp((c - 7.6) / 0.8, 0, 1));
+            armRx = lerp(-2.35, -0.8, u4);
+            headX = lerp(-0.32, 0.12, u4);
+            lean = 0.06;
+            if (c > 8.25) {
+              handItems.forEach(function(h){ h.glass.visible = false; });
+              tableGlasses.forEach(function(g){ g.visible = true; });
+            }
+          } else {
+            var bite2 = Math.sin(((c - 8.4) / 1.6) * Math.PI * 2);
+            armRx = -1.55 + bite2 * 0.75;
+            headX = 0.22 - Math.max(bite2, 0) * 0.18;
+            lean = 0.1;
+            handItems.forEach(function(h){ h.utensil.visible = true; });
+          }
+          handItems.forEach(function(h){
+            h.glass.rotation.x = -armRx * 0.92;
+          });
+        }
+        dinePoseV = { sit:sitAmt, armLx:-0.85, armRx:armRx,
+                      lean:lean, headX:headX };
+        dinePoseH = { sit:sitAmt, armLx:-0.85,
+                      armRx:dineStage === "eat" ? armRx : -0.85,
+                      lean:lean,
+                      headX:headX + Math.sin(t * 1.3) * 0.03 };
+      }
+
+      else if (kind === "chase") {
+        trickCooldown -= dt;
+        var leader = pets[0], follower = pets[1];
+        if (petAEscape) {
+          var doneEsc = walkTo(A.petA, petAEscape.x, petAEscape.z,
+                               3.1 * myCfg.speedMul, dt);
+          if (doneEsc || t > petAEscape.until) {
+            petAEscape = null;
+            chaseQueue = [];
+            trail = [{ x:A.petA.pos.x, z:A.petA.pos.z }];
+            stuckWatch.petA.init = false;
+          }
+        } else if (chaseTrick) {
+          var tr = chaseTrick;
+          tr.t += dt;
+          if (tr.kind === "scratch") {
+            var spotS = { x:scratchPost.x + 0.64, z:scratchPost.z };
+            if (tr.stage === "go") {
+              var doneS = walkTo(A.petA, spotS.x, spotS.z,
+                                 3 * myCfg.speedMul, dt);
+              if (doneS || tr.t > 3) { tr.stage = "act"; tr.t = 0; }
+            } else {
+              faceTo(A.petA, scratchPost.x, scratchPost.z, dt);
+              leader.pose.stand = 0.55;
+              leader.pose.pawUp = Math.sin(t * 13) > 0 ? 1 : 0.2;
+              leader.pose.pawUpL = Math.sin(t * 13) > 0 ? 0.2 : 1;
+              if (tr.t > 1.6) chaseTrick = null;
+            }
+          } else if (tr.kind === "rope") {
+            var spotR = { x:ropeRest.a.x - 0.55, z:ropeRest.a.z };
+            if (tr.stage === "go") {
+              var doneR = walkTo(A.petA, spotR.x, spotR.z,
+                                 3 * myCfg.speedMul, dt);
+              if (doneR || tr.t > 3) { tr.stage = "act"; tr.t = 0; }
+            } else {
+              faceTo(A.petA, ropeRest.a.x + 0.4, ropeRest.a.z, dt);
+              leader.pose.shake = env(clamp(tr.t / 1.5, 0, 1));
+              leader.pose.headDown = 0.25;
+              visitMouthPos(myCfg, A.petA.pos, A.petA.yaw, ropeEnds.a);
+              ropeEnds.b.set(ropeEnds.a.x + 0.75,
+                0.35 + Math.sin(t * 17) * 0.22,
+                ropeEnds.a.z + Math.sin(t * 13) * 0.3);
+              updateRope(0.12);
+              if (tr.t > 1.5) chaseTrick = null;
+            }
+          } else {
+            var dur = 1.25;
+            visitApplyTrick(leader.pose, myCfg, tr.variant,
+                            clamp(tr.t / dur, 0, 1), t);
+            faceTo(A.petA, A.petB.pos.x, A.petB.pos.z, dt);
+            if (tr.t > dur) chaseTrick = null;
+          }
+          if (chaseTrick && chaseTrick.stage === "act") {
+            faceTo(A.petB, A.petA.pos.x, A.petA.pos.z, dt);
+            if (hostCfg.species === "cat") {
+              follower.pose.sit = 0.8;
+              follower.pose.pawUp = 0.7;
+            } else if (hostCfg.species === "hamster") {
+              follower.pose.stand = 0.8;
+            } else {
+              follower.pose.bow = 0.8;
+            }
+          }
+        } else if (chaseWait > 0) {
+          chaseWait -= dt;
+          var personW = visitWho === 0 ? A.visitor : A.host;
+          faceTo(A.petA, personW.pos.x, personW.pos.z, dt);
+          var bowPulse = env(clamp(1 - chaseWait / 1.4, 0, 1));
+          greetPose(leader.pose, myCfg, bowPulse);
+          greetPose(follower.pose, hostCfg, bowPulse * 0.7);
+          faceTo(A.petB, A.petA.pos.x, A.petA.pos.z, dt);
+          if (chaseWait <= 0) visitWho = -1;
+        } else {
+          if (chaseQueue.length === 0) pickChaseRoute();
+          var wp = chaseQueue[0];
+          wpAge += dt;
+          var doneWp = walkTo(A.petA, wp.x, wp.z,
+                              chaseSpeed * myCfg.speedMul, dt);
+          var wpDist = Math.hypot(wp.x - A.petA.pos.x,
+                                  wp.z - A.petA.pos.z);
+          var reached = wp.visit != null
+            ? doneWp || wpDist < 0.16 : wpDist < 0.38;
+          if (wp.visit != null && reached) {
+            chaseQueue.shift();
+            wpAge = 0;
+            chaseWait = 1.4;
+            visitWho = wp.visit;
+          } else if (reached) {
+            chaseQueue.shift();
+            wpAge = 0;
+            if (trickCooldown <= 0 && Math.random() < 0.42) {
+              trickCooldown = 6 + Math.random() * 4;
+              if (myCfg.species === "cat" && Math.random() < 0.45)
+                chaseTrick = { kind:"scratch", variant:0, t:0, stage:"go" };
+              else if (myCfg.species === "dog" && Math.random() < 0.4)
+                chaseTrick = { kind:"rope", variant:0, t:0, stage:"go" };
+              else
+                chaseTrick = { kind:"trick",
+                  variant:Math.random() < 0.5 ? 0 : 1, t:0, stage:"act" };
+            }
+          } else if (wpAge > 2.4) {
+            chaseQueue.shift();
+            wpAge = 0;
+            A.petA.velX = 0;
+            A.petA.velZ = 0;
+          }
+        }
+        var lastTrail = trail[trail.length - 1];
+        if (!lastTrail ||
+            Math.hypot(A.petA.pos.x - lastTrail.x,
+                       A.petA.pos.z - lastTrail.z) > 0.3) {
+          trail.push({ x:A.petA.pos.x, z:A.petA.pos.z });
+          if (trail.length > 64) trail.splice(0, trail.length - 64);
+        }
+        var followX = A.petA.pos.x, followZ = A.petA.pos.z, acc = 0;
+        for (var ti = trail.length - 2; ti >= 0; ti--) {
+          var p0 = trail[ti], p1 = trail[ti + 1];
+          var seg = Math.hypot(p1.x - p0.x, p1.z - p0.z);
+          if (acc + seg >= 1.4) {
+            var uu = seg > 0 ? (1.4 - acc) / seg : 0;
+            followX = lerp(p1.x, p0.x, uu);
+            followZ = lerp(p1.z, p0.z, uu);
+            break;
+          }
+          acc += seg;
+          followX = p0.x;
+          followZ = p0.z;
+        }
+        var followDist = Math.hypot(followX - A.petB.pos.x,
+                                    followZ - A.petB.pos.z);
+        var followerSpeed = clamp(
+          Math.max(3.05 * hostCfg.speedMul,
+                   chaseSpeed * myCfg.speedMul * 1.1), 0, 3.7);
+        if (petBEscape) {
+          var doneEscB = walkTo(A.petB, petBEscape.x, petBEscape.z,
+                                3.2 * hostCfg.speedMul, dt);
+          if (doneEscB || t > petBEscape.until) {
+            petBEscape = null;
+            trail = [{ x:A.petA.pos.x, z:A.petA.pos.z }];
+            stuckWatch.petB.init = false;
+          }
+        } else if (followDist > 0.22) {
+          walkTo(A.petB, followX, followZ,
+                 followDist > 2 ? followerSpeed * 1.12 : followerSpeed, dt);
+        } else {
+          faceTo(A.petB, A.petA.pos.x, A.petA.pos.z, dt);
+        }
+        watchStuck("petA", A.petA,
+          chaseWait <= 0 && !petAEscape && !chaseTrick, dt, function(){
+            petAEscape = pickEscape(A.petA, A.petB);
+            chaseQueue = [];
+            chaseTrick = null;
+            wpAge = 0;
+            A.petA.velX = 0;
+            A.petA.velZ = 0;
+          });
+        watchStuck("petB", A.petB,
+          !petBEscape && followDist > 0.4, dt, function(){
+            petBEscape = pickEscape(A.petB, A.petA);
+            A.petB.velX = 0;
+            A.petB.velZ = 0;
+          });
+      }
+
+      else if (kind === "bow") {
+        bowT += dt;
+        var spots = [{ x:-1.0, z:1.85 }, { x:1.2, z:1.85 }];
+        var arrivedB = pets.map(function(p, i){
+          return walkTo(p.actor, spots[i].x, spots[i].z,
+                        2.1 * p.cfg.speedMul, dt);
+        });
+        faceTo(A.petA, A.petB.pos.x, A.petB.pos.z, dt);
+        faceTo(A.petB, A.petA.pos.x, A.petA.pos.z, dt);
+        if (arrivedB[0] && arrivedB[1]) {
+          var segDur = 1.35;
+          var cycle = Math.floor(bowT / (segDur * 6));
+          var segI = Math.floor((bowT % (segDur * 6)) / segDur);
+          var u = ((bowT % (segDur * 6)) % segDur) / segDur;
+          var e = env(u);
+          var pounce = function(pose, cfg){
+            if (u < 0.35) {
+              pose.crouch = Math.sin((u / 0.35) * Math.PI * 0.5);
+              if (cfg.species === "cat") pose.pawUp = 0.4;
+            } else {
+              var pu = (u - 0.35) / 0.65;
+              pose.jump = env(pu) * 0.38;
+              pose.fwd = env(pu) * (cfg.species === "cat" ? 0.62 : 0.48);
+              pose.crouch = 1 - pu;
+            }
+          };
+          var pa = pets[0], pb = pets[1];
+          if (segI === 0) {
+            pa.pose.bow = e;
+            pb.pose.sit = e * 0.85;
+            pb.pose.pawUp = e;
+          } else if (segI === 1) {
+            pb.pose.bow = e;
+            visitApplyTrick(pa.pose, pa.cfg, cycle % 2, u, t);
+          } else if (segI === 2) {
+            pounce(pa.pose, pa.cfg);
+            pb.pose.bow = e;
+          } else if (segI === 3) {
+            pounce(pb.pose, pb.cfg);
+            pa.pose.lean = u;
+            pa.pose.crouch = 0.3 * e;
+          } else if (segI === 4) {
+            pa.pose.bow = e;
+            pb.pose.bow = e;
+          } else {
+            visitApplyTrick(pa.pose, pa.cfg, (cycle + 1) % 2, u, t);
+            visitApplyTrick(pb.pose, pb.cfg, cycle % 2, u, t);
+          }
+        } else {
+          bowT = 0;
+        }
+      }
+
+      else if (kind === "ball") {
+        ballT += dt;
+        var winner = pets[ballWinner], loser = pets[1 - ballWinner];
+        var ownerSpot = ballWinner === 0
+          ? { x:-1.55, z:-0.55 } : { x:1.45, z:-0.55 };
+        if (ballStage === "throw") {
+          var uT = clamp(ballT / 0.95, 0, 1);
+          arcPos(ballFrom, ballTo, uT, 1.15, ballPos);
+          ball.rotation.x += dt * 9;
+          pets.forEach(function(p){
+            faceTo(p.actor, ballPos.x, ballPos.z, dt);
+            p.pose.crouch = 0.55 * env(uT);
+            if (p.cfg.species === "cat") p.pose.pawUp = 0.35 * env(uT);
+          });
+          if (uT >= 1) { ballStage = "race"; ballT = 0; }
+        } else if (ballStage === "race") {
+          var wDist = Math.hypot(ballPos.x - winner.actor.pos.x,
+                                 ballPos.z - winner.actor.pos.z);
+          walkTo(winner.actor, ballPos.x, ballPos.z,
+                 3.15 * winner.cfg.speedMul, dt);
+          if ((winner.cfg.species === "cat" ||
+               winner.cfg.species === "rabbit") &&
+              wDist < 1.15 && wDist > 0.35) {
+            winner.pose.jump = env(clamp(1 - wDist / 1.15, 0, 1)) * 0.34;
+            winner.pose.fwd = 0.18;
+          }
+          var side = ballWinner === 0 ? 1 : -1;
+          walkTo(loser.actor, ballPos.x + side * 1.05, ballPos.z + 0.35,
+                 2.5 * loser.cfg.speedMul, dt);
+          faceTo(loser.actor, ballPos.x, ballPos.z, dt);
+          if (wDist < 0.42 || ballT > 3.4) {
+            ballStage = "carry"; ballT = 0; carryStep = 0;
+          }
+        } else if (ballStage === "carry") {
+          visitMouthPos(winner.cfg, winner.actor.pos,
+                        winner.actor.yaw, ballPos);
+          ballPos.y -= 0.04;
+          var via = { x:ballWinner === 0 ? -2.25 : 2.3, z:1.15 };
+          var targetC = carryStep === 0 ? via : ownerSpot;
+          var doneC = walkTo(winner.actor, targetC.x, targetC.z,
+                             2.5 * winner.cfg.speedMul, dt);
+          if (doneC || ballT > 2.6) {
+            if (carryStep === 0) { carryStep = 1; ballT = 0; }
+            else { ballStage = "shake"; ballT = 0; }
+          }
+          var lx = clamp(winner.actor.pos.x + Math.sin(t * 1.7) * 1.25,
+                         -3.2, 3.2);
+          var lz = clamp(winner.actor.pos.z + 0.95, -0.4, 3.0);
+          walkTo(loser.actor, lx, lz, 2.9 * loser.cfg.speedMul, dt);
+          faceTo(loser.actor, winner.actor.pos.x, winner.actor.pos.z, dt);
+          if (!loser.actor.moving) loser.pose.bow = 0.7;
+        } else if (ballStage === "shake") {
+          var uS = clamp(ballT / 1.7, 0, 1);
+          faceTo(winner.actor, loser.actor.pos.x, loser.actor.pos.z, dt);
+          faceTo(loser.actor, winner.actor.pos.x, winner.actor.pos.z, dt);
+          if (winner.cfg.species === "cat") {
+            ballPos.set(
+              winner.actor.pos.x + Math.sin(winner.actor.yaw) * 0.62, 0.16,
+              winner.actor.pos.z + Math.cos(winner.actor.yaw) * 0.62);
+            winner.pose.crouch = 0.6 * env(uS);
+            winner.pose.headDown = 0.35 * env(uS);
+            winner.pose.pawUp =
+              (Math.sin(t * 15) > 0 ? 1 : 0.15) * env(uS);
+            ballPos.x += Math.sin(t * 15) * 0.07;
+          } else if (winner.cfg.species === "rabbit") {
+            ballPos.set(
+              winner.actor.pos.x + Math.sin(winner.actor.yaw) * 0.58, 0.16,
+              winner.actor.pos.z + Math.cos(winner.actor.yaw) * 0.58);
+            winner.pose.headDown = 0.5 * env(uS) + Math.sin(t * 11) * 0.08;
+            winner.pose.jump = Math.abs(Math.sin(t * 5.5)) * 0.12 * env(uS);
+            ballPos.x += Math.sin(t * 5.5) * 0.06;
+          } else {
+            visitMouthPos(winner.cfg, winner.actor.pos,
+                          winner.actor.yaw, ballPos);
+            ballPos.y -= 0.04;
+            winner.pose.shake = env(uS);
+            winner.pose.headDown = 0.18 * env(uS);
+          }
+          loser.pose.bow = 0.85 * env(uS);
+          if (uS >= 1) { ballStage = "wiggle"; ballT = 0; }
+        } else if (ballStage === "wiggle") {
+          var uW = clamp(ballT / 1.9, 0, 1);
+          ballPos.set(winner.actor.pos.x + (ballWinner === 0 ? 0.62 : -0.62),
+                      0.16, winner.actor.pos.z + 0.3);
+          winner.pose.lean = uW;
+          winner.pose.crouch = 0.3 * env(uW);
+          winner.pose.headDown = 0.15 * env(uW);
+          faceTo(loser.actor, winner.actor.pos.x, winner.actor.pos.z, dt);
+          if (uW < 0.5) {
+            loser.pose.crouch = env(uW * 2) * 0.7;
+          } else {
+            var puW = (uW - 0.5) * 2;
+            loser.pose.jump = env(puW) * 0.3;
+            loser.pose.fwd = env(puW) * 0.35;
+            loser.pose.bow = env(puW) * 0.6;
+          }
+          if (uW >= 1) { ballStage = "tug"; ballT = 0; }
+        } else if (ballStage === "tug") {
+          sepMin = 0.46 * (myCfg.scale + hostCfg.scale);
+          var cxB = ownerSpot.x, czB = ownerSpot.z + 0.15;
+          var spotsB = [{ x:cxB - 0.5, z:czB }, { x:cxB + 0.5, z:czB }];
+          var arrivedT = pets.map(function(p, i){
+            return walkTo(p.actor, spotsB[i].x, spotsB[i].z,
+                          2.2 * p.cfg.speedMul, dt);
+          });
+          faceTo(A.petA, A.petB.pos.x, A.petB.pos.z, dt);
+          faceTo(A.petB, A.petA.pos.x, A.petA.pos.z, dt);
+          var pulling = (arrivedT[0] && arrivedT[1]) || ballT > 0.9;
+          var pull = Math.sin(t * 3.4);
+          if (pulling) {
+            pets[0].pose.crouch = 0.45;
+            pets[1].pose.crouch = 0.45;
+            pets[0].pose.fwd = -0.08 - Math.max(pull, 0) * 0.15;
+            pets[1].pose.fwd = -0.08 - Math.max(-pull, 0) * 0.15;
+            pets[0].pose.shake = 0.35 + Math.max(pull, 0) * 0.4;
+            pets[1].pose.shake = 0.35 + Math.max(-pull, 0) * 0.4;
+            pets[0].pose.headDown = 0.2;
+            pets[1].pose.headDown = 0.2;
+          }
+          ballPos.set(cxB + pull * 0.09, 0.24, czB);
+          ball.rotation.z = pull * 0.5;
+          if (ballT > 2.7) { ballStage = "bow"; ballT = 0; }
+        } else {
+          var uB = clamp(ballT / 1.3, 0, 1);
+          faceTo(A.petA, A.petB.pos.x, A.petB.pos.z, dt);
+          faceTo(A.petB, A.petA.pos.x, A.petA.pos.z, dt);
+          pets[0].pose.bow = env(uB);
+          pets[1].pose.bow = env(uB);
+          ballPos.y = 0.16;
+          if (uB >= 1) {
+            ballWinner = 1 - ballWinner;
+            setupThrow();
+          }
+        }
+        ball.position.copy(ballPos);
+        ball.scale.setScalar(
+          ballStage === "carry" || ballStage === "shake"
+            ? clamp(winner.cfg.scale, 0.68, 1) : 1);
+      }
+
+      else if (kind === "rope") {
+        ropeT += dt;
+        var cxR = ropeCenter.x, czR = ropeCenter.z;
+        var endSpots = [{ x:cxR - 0.92, z:czR }, { x:cxR + 0.92, z:czR }];
+        if (ropeStage === "grab") {
+          ropeEnds.a.set(cxR - 0.42, 0.09, czR);
+          ropeEnds.b.set(cxR + 0.42, 0.09, czR);
+          updateRope(0.02);
+          var arrivedR = pets.map(function(p, i){
+            var done = walkTo(p.actor, endSpots[i].x, endSpots[i].z,
+                              2.6 * p.cfg.speedMul, dt);
+            faceTo(p.actor, cxR, czR, dt);
+            if (done) p.pose.crouch = 0.5;
+            return done;
+          });
+          if ((arrivedR[0] && arrivedR[1]) || ropeT > 3.2) {
+            ropeStage = "tug"; ropeT = 0;
+          }
+        } else if (ropeStage === "tug") {
+          sepMin = 0.5 * (myCfg.scale + hostCfg.scale);
+          var pullR = Math.sin(t * 3.1);
+          pets.forEach(function(p, i){
+            walkTo(p.actor, endSpots[i].x, endSpots[i].z,
+                   1.6 * p.cfg.speedMul, dt);
+            faceTo(p.actor, cxR, czR, dt);
+            var myPull = i === 0 ? Math.max(pullR, 0) : Math.max(-pullR, 0);
+            p.pose.crouch = 0.5;
+            p.pose.fwd = -0.06 - myPull * 0.18;
+            p.pose.shake = 0.3 + myPull * 0.65;
+            p.pose.headDown = 0.22;
+          });
+          visitMouthPos(pets[0].cfg, A.petA.pos, A.petA.yaw, ropeEnds.a);
+          visitMouthPos(pets[1].cfg, A.petB.pos, A.petB.yaw, ropeEnds.b);
+          updateRope(0.1);
+          if (ropeT > 3.1) { ropeStage = "shake"; ropeT = 0; }
+        } else if (ropeStage === "shake") {
+          var uR = clamp(ropeT / 1.8, 0, 1);
+          var shaker = pets[ropeShaker], other = pets[1 - ropeShaker];
+          faceTo(shaker.actor, other.actor.pos.x, other.actor.pos.z, dt);
+          faceTo(other.actor, shaker.actor.pos.x, shaker.actor.pos.z, dt);
+          if (shaker.cfg.species === "cat") {
+            shaker.pose.crouch = 0.6 * env(uR);
+            shaker.pose.pawUp =
+              (Math.sin(t * 15) > 0 ? 1 : 0.15) * env(uR);
+            shaker.pose.headDown = 0.3 * env(uR);
+          } else {
+            shaker.pose.shake = env(uR);
+            shaker.pose.headDown = 0.2 * env(uR);
+          }
+          if (ropeShaker === 0) {
+            visitMouthPos(shaker.cfg, shaker.actor.pos,
+                          shaker.actor.yaw, ropeEnds.a);
+            ropeEnds.b.set(ropeEnds.a.x + 0.8,
+              0.4 + Math.sin(t * 16) * 0.24,
+              ropeEnds.a.z + Math.sin(t * 12) * 0.32);
+          } else {
+            visitMouthPos(shaker.cfg, shaker.actor.pos,
+                          shaker.actor.yaw, ropeEnds.b);
+            ropeEnds.a.set(ropeEnds.b.x - 0.8,
+              0.4 + Math.sin(t * 16) * 0.24,
+              ropeEnds.b.z + Math.sin(t * 12) * 0.32);
+          }
+          updateRope(0.14);
+          other.pose.bow = env(uR) * 0.85;
+          other.pose.shake = env(uR) * 0.35;
+          if (uR >= 1) { ropeStage = "bow"; ropeT = 0; }
+        } else {
+          var uRB = clamp(ropeT / 1.25, 0, 1);
+          faceTo(A.petA, A.petB.pos.x, A.petB.pos.z, dt);
+          faceTo(A.petB, A.petA.pos.x, A.petA.pos.z, dt);
+          pets[0].pose.bow = env(uRB);
+          pets[1].pose.bow = env(uRB);
+          ropeEnds.a.set(cxR - 0.42, 0.09, czR);
+          ropeEnds.b.set(cxR + 0.42, 0.09, czR);
+          updateRope(0.02);
+          if (uRB >= 1) {
+            ropeShaker = 1 - ropeShaker;
+            ropeCenter = { x:ropeCenter.x < 0 ? 0.75 : -0.65, z:2.35 };
+            ropeStage = "grab";
+            ropeT = 0;
+          }
+        }
+      }
+
+      else if (kind === "launcher") {
+        launcherT += dt;
+        var fetcherPet = pets[fetcher], otherPet = pets[1 - fetcher];
+        var waitSpot = { x:2.42, z:2.32 };
+        var otherSpot = { x:-1.95, z:2.55 };
+        var returnSpot = { x:2.7, z:2.68 };
+        var otherArrived = walkTo(otherPet.actor, otherSpot.x, otherSpot.z,
+                                  2.4 * otherPet.cfg.speedMul, dt);
+        faceTo(otherPet.actor, fetcherPet.actor.pos.x,
+               fetcherPet.actor.pos.z, dt);
+        if (otherArrived) {
+          var uO = (t % 2.6) / 2.6;
+          if (uO < 0.5) otherPet.pose.bow = env(uO * 2);
+          else visitApplyTrick(otherPet.pose, otherPet.cfg,
+            Math.floor(t / 2.6) % 2, (uO - 0.5) * 2, t);
+        }
+        if (launcherStage === "wait") {
+          ballPos.copy(funnelPos);
+          walkTo(fetcherPet.actor, waitSpot.x, waitSpot.z,
+                 2.6 * fetcherPet.cfg.speedMul, dt);
+          faceTo(fetcherPet.actor, launcherBase.x, launcherBase.z, dt);
+          fetcherPet.pose.sit = 0.85;
+          fetcherPet.pose.crouch = launcherT > 0.95 ? 0.5 : 0;
+          launcherLight.material.color.set(
+            Math.sin(t * 14) > 0 ? "#f2c94c" : "#c93a3a");
+          funnel.rotation.z =
+            launcherT > 0.95 ? Math.sin(t * 40) * 0.06 : 0;
+          if (launcherT > 1.45) {
+            launcherStage = "launch";
+            launcherT = 0;
+            launchTo.set(-2.0 + Math.random() * 2.3, 0.16,
+                         2.3 + Math.random() * 0.55);
+            ballFrom.copy(muzzlePos);
+          }
+        } else if (launcherStage === "launch") {
+          var uL = clamp(launcherT / 0.85, 0, 1);
+          arcPos(ballFrom, launchTo, uL, 1.05, ballPos);
+          ball.rotation.x += dt * 11;
+          launcherLight.material.color.set("#7fc96b");
+          funnel.rotation.z = 0;
+          var recoil = env(uL) * 0.13;
+          launcher.position.set(
+            launcherBase.x - Math.sin(launcherYaw) * recoil, 0,
+            launcherBase.z - Math.cos(launcherYaw) * recoil);
+          faceTo(fetcherPet.actor, ballPos.x, ballPos.z, dt);
+          fetcherPet.pose.crouch = 0.6 * env(uL);
+          if (uL >= 1) {
+            launcher.position.set(launcherBase.x, 0, launcherBase.z);
+            launcherStage = "fetch";
+            launcherT = 0;
+          }
+        } else if (launcherStage === "fetch") {
+          var distF = Math.hypot(ballPos.x - fetcherPet.actor.pos.x,
+                                 ballPos.z - fetcherPet.actor.pos.z);
+          walkTo(fetcherPet.actor, ballPos.x, ballPos.z,
+                 3.2 * fetcherPet.cfg.speedMul, dt);
+          if ((fetcherPet.cfg.species === "cat" ||
+               fetcherPet.cfg.species === "rabbit") &&
+              distF < 1.15 && distF > 0.35) {
+            fetcherPet.pose.jump =
+              env(clamp(1 - distF / 1.15, 0, 1)) * 0.34;
+            fetcherPet.pose.fwd = 0.18;
+          }
+          if (distF < 0.42 || launcherT > 3.6) {
+            launcherStage = "return";
+            launcherT = 0;
+          }
+        } else if (launcherStage === "return") {
+          visitMouthPos(fetcherPet.cfg, fetcherPet.actor.pos,
+                        fetcherPet.actor.yaw, ballPos);
+          ballPos.y -= 0.04;
+          var doneRet = walkTo(fetcherPet.actor, returnSpot.x, returnSpot.z,
+                               2.7 * fetcherPet.cfg.speedMul, dt);
+          if (doneRet || launcherT > 4.2) {
+            launcherStage = "drop";
+            launcherT = 0;
+            ballFrom.copy(ballPos);
+          }
+        } else if (launcherStage === "drop") {
+          var uD = clamp(launcherT / 0.75, 0, 1);
+          faceTo(fetcherPet.actor, launcherBase.x, launcherBase.z, dt);
+          fetcherPet.pose.sit = 0.7 * env(uD);
+          fetcherPet.pose.pawUp = env(uD);
+          arcPos(ballFrom, funnelPos, ease(uD), 0.55, ballPos);
+          if (uD >= 1) {
+            launcherStage = "celebrate";
+            launcherT = 0;
+          }
+        } else {
+          var uC = clamp(launcherT / 1.45, 0, 1);
+          ballPos.copy(funnelPos);
+          faceTo(fetcherPet.actor, otherPet.actor.pos.x,
+                 otherPet.actor.pos.z, dt);
+          visitApplyTrick(fetcherPet.pose, fetcherPet.cfg,
+                          Math.floor(t / 3) % 2, uC, t);
+          if (uC >= 1) {
+            fetcher = 1 - fetcher;
+            launcherStage = "wait";
+            launcherT = 0;
+          }
+        }
+        ball.position.copy(ballPos);
+        ball.scale.setScalar(launcherStage === "return"
+          ? clamp(fetcherPet.cfg.scale, 0.68, 1) : 1);
+      }
+    }
+
+    /* 碰撞避讓（兩輪，讓三方擦身時也分得開，不穿模） */
+    var personPetSepA = 0.37 * (1 + myCfg.scale);
+    var personPetSepB = 0.37 * (1 + hostCfg.scale);
+    for (var ci = 0; ci < 2; ci++) {
+      separate(A.petA, A.petB, sepMin);
+      separate(A.petA, A.visitor, personPetSepA);
+      separate(A.petA, A.host, personPetSepA);
+      separate(A.petB, A.visitor, personPetSepB);
+      separate(A.petB, A.host, personPetSepB);
+      separate(A.visitor, A.host, 0.8);
+    }
+    if (phaseNow === "inside" || phaseNow === "play") {
+      [A.petA, A.petB].forEach(function(pet){
+        circleObstacles.forEach(function(ob){
+          var dx = pet.pos.x - ob.x, dz = pet.pos.z - ob.z;
+          var d = Math.hypot(dx, dz), min = ob.r + 0.28;
+          if (d < min && d > 0.001) {
+            pet.pos.x = ob.x + (dx / d) * min;
+            pet.pos.z = ob.z + (dz / d) * min;
+          }
+        });
+        if (tableRect) {
+          var dx2 = pet.pos.x - 0.15, dz2 = pet.pos.z - 0.85;
+          if (Math.abs(dx2) < tableRect.hx &&
+              Math.abs(dz2) < tableRect.hz) {
+            var px2 = tableRect.hx - Math.abs(dx2);
+            var pz2 = tableRect.hz - Math.abs(dz2);
+            if (px2 < pz2)
+              pet.pos.x = 0.15 + (dx2 >= 0 ? 1 : -1) * tableRect.hx;
+            else
+              pet.pos.z = 0.85 + (dz2 >= 0 ? 1 : -1) * tableRect.hz;
+          }
+        }
+      });
+      separate(A.petA, A.petB, sepMin);
+      [A.visitor, A.host, A.petA, A.petB].forEach(function(a){
+        a.pos.x = clamp(a.pos.x, -3.5, 3.5);
+        a.pos.z = clamp(a.pos.z, -2.7, 3.6);
+      });
+    } else {
+      /* 屋外：不走進房子本體（正面牆前留距離） */
+      [A.visitor, A.host, A.petA, A.petB].forEach(function(a){
+        if (phaseNow !== "enter" && a.pos.z < facadeZ + 0.9 &&
+            Math.abs(a.pos.x - doorX) < 3.4)
+          a.pos.z = facadeZ + 0.9;
+      });
+    }
+
+    happy = lerp(happy, happyTarget, 1 - Math.exp(-dt * 3));
+    animatePerson(visitor, A.visitor, 0, dt, dinePoseV);
+    animatePerson(host, A.host, 2.1, dt, dinePoseH);
+    animatePet(petA, A.petA, pets[0].pose, happy, dt);
+    animatePet(petB, A.petB, pets[1].pose, happy, dt);
+
+    if (distGoal != null) {
+      cam.dist = lerp(cam.dist, distGoal, clamp(dt * 2.2, 0, 1));
+      if (Math.abs(distGoal - cam.dist) < 0.03) {
+        cam.dist = distGoal;
+        distGoal = null;
+      }
+    }
+    applyCam();
+    renderer.render(scene, camera);
+  }
+  tick();
+
+  return {
+    renderer:renderer,
+    phase:function(){ return phaseNow; },
+    setPlay:function(kind){ playKind = kind; },
+    enterHouse:function(){
+      if (phaseNow !== "yard") return false;
+      A.visitor.wave = 0;
+      A.host.wave = 0;
+      if (typeof houseDoorSound === "function") houseDoorSound(true);
+      setPhase("enter");
+      return true;
+    },
+    dispose:function(){
+      disposed = true;
+      cancelAnimationFrame(raf);
+      if (ro) ro.disconnect();
+      window.removeEventListener("resize", resize);
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onUp);
+      el.removeEventListener("wheel", onWheel);
+      var mats = new Set();
+      scene.traverse(function(o){
+        if (o.geometry && o.geometry !== boxGeo) o.geometry.dispose();
+        if (o.material) {
+          (Array.isArray(o.material) ? o.material : [o.material])
+            .forEach(function(m){ mats.add(m); });
+        }
+      });
+      mats.forEach(function(m){
+        if (m.map) m.map.dispose();
+        m.dispose();
+      });
+      boxGeo.dispose();
+      if (renderer.domElement.parentNode === mount)
+        mount.removeChild(renderer.domElement);
+      try { renderer.setSize(1, 1, false); } catch (e) {}
+    }
+  };
+}
+
+/* 拜訪 overlay 開關與底部控制列 */
+var visitState = { open:false, api:null, renderer:null, data:null,
+                   play:"chase", phase:"arrive", ctxLostAt:0 };
+function visitStatusText(){
+  var d = visitState.data;
+  if (!d) return "";
+  var myPet = visitPetCfg(d.myLook).name;
+  var hostPet = visitPetCfg(d.hostLook).name;
+  if (visitState.phase === "arrive")
+    return "我和" + myPet + "走進" + d.nick + "的院子";
+  if (visitState.phase === "greet") return "雙方揮手打招呼";
+  if (visitState.phase === "yard")
+    return "這是" + d.nick + "的" + houseCfg(d.houseId).name +
+           "，拖拉看外觀，準備好再進屋";
+  if (visitState.phase === "enter") return d.nick + "開門，一起進屋";
+  if (visitState.phase === "inside")
+    return "進到屋裡，裝潢是" + d.nick + "的";
+  if (visitState.play === "chase")
+    return myPet + "領跑，" + hostPet + "在後面追";
+  if (visitState.play === "bow") return "輪流鞠躬、撲擊、側身扭扭秀把戲";
+  if (visitState.play === "ball") return "搶球：撲球、叼回、甩頭、拉扯輪流來";
+  if (visitState.play === "rope") return "咬住甩繩兩端拉扯";
+  if (visitState.play === "launcher")
+    return "自動發球機發球，叼回來放進漏斗";
+  return "一起吃飯，" + myPet + "和" + hostPet + "去飼料盆飲水盆";
+}
+function visitSyncUi(){
+  var st = $("visit-status");
+  if (st) st.textContent = visitStatusText();
+  var enterBtn = $("visit-enter");
+  if (enterBtn)
+    enterBtn.classList.toggle("on", visitState.phase === "yard");
+  var plays = $("visit-plays");
+  if (plays)
+    plays.classList.toggle("on",
+      visitState.phase === "inside" || visitState.phase === "play");
+  document.querySelectorAll("[data-visit-play]").forEach(function(b){
+    var on = b.getAttribute("data-visit-play") === visitState.play;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function openVisit(){
+  if (!playerData || playerData.isMe) return;
+  if (typeof THREE === "undefined") {
+    toast("3D 載入失敗，請檢查網路後重新整理再試");
+    return;
+  }
+  var row = playerData.weekRow || playerData.todayRow || {};
+  var data = {
+    nick:playerData.nick,
+    houseId:playerData.houseId || visitHouseIdOf(row),
+    myLook:pxEffectiveLook(),
+    hostLook:playerData.look
+  };
+  /* 關個人資訊彈窗，停掉它的資料回填渲染 */
+  playerSeq++;
+  $("player-modal").classList.remove("on");
+  if (typeof pxPrevReleaseCache === "function") pxPrevReleaseCache();
+  if (typeof fitReleaseModels === "function") fitReleaseModels();
+  visitState.data = data;
+  visitState.play = "chase";
+  visitState.phase = "arrive";
+  $("visit-title").textContent =
+    "拜訪" + data.nick + "的小屋・" + houseCfg(data.houseId).name;
+  $("visit-mask").style.opacity = "0";
+  $("visit-overlay").classList.add("on");
+  document.body.classList.add("visit-on");
+  visitState.open = true;
+  visitSyncUi();
+  try {
+    visitState.api = buildVisitScene($("visit-stage"), data, {
+      renderer:visitState.renderer,
+      maskEl:$("visit-mask"),
+      onPhase:function(p){
+        visitState.phase = p;
+        visitSyncUi();
+      }
+    });
+  } catch (e) {
+    visitState.api = null;
+    closeVisit(false);
+    toast("拜訪小屋載入失敗，再點一次試試");
+    return;
+  }
+  visitState.renderer = visitState.api.renderer;
+  if (!visitState.ctxHooked) {
+    visitState.ctxHooked = true;
+    visitState.renderer.domElement.addEventListener("webglcontextlost",
+      function(ev){
+        ev.preventDefault();
+        if (!visitState.open) return;
+        if (Date.now() - visitState.ctxLostAt < 4000) return;
+        visitState.ctxLostAt = Date.now();
+        setTimeout(function(){
+          if (!visitState.open || !visitState.data) return;
+          if (visitState.api) visitState.api.dispose();
+          visitState.api = null;
+          visitState.renderer = null;
+          visitState.ctxHooked = false;
+          var d = visitState.data;
+          visitState.data = null;
+          playerData = { nick:d.nick, isMe:false, look:d.hostLook,
+                         houseId:d.houseId,
+                         todayRow:null, weekRow:null };
+          openVisit();
+        }, 350);
+      });
+  }
+  $("visit-back").focus();
+}
+function closeVisit(backToBoard){
+  if (visitState.api) {
+    visitState.api.dispose();
+    visitState.api = null;
+  }
+  visitState.open = false;
+  visitState.data = null;
+  $("visit-overlay").classList.remove("on");
+  document.body.classList.remove("visit-on");
+  $("visit-mask").style.opacity = "0";
+  if (typeof pxPrevKick === "function") pxPrevKick();
+  if (backToBoard !== false) goto("board");
+  if (playerReturnEl && document.contains(playerReturnEl))
+    playerReturnEl.focus();
+}
+$("visit-back").addEventListener("click", function(){ closeVisit(true); });
+$("visit-enter").addEventListener("click", function(){
+  if (visitState.api) visitState.api.enterHouse();
+});
+document.querySelectorAll("[data-visit-play]").forEach(function(b){
+  b.addEventListener("click", function(){
+    visitState.play = b.getAttribute("data-visit-play");
+    if (visitState.api) visitState.api.setPlay(visitState.play);
+    visitSyncUi();
+  });
 });
 
 /* ---------- me ---------- */
@@ -22736,7 +25348,7 @@ function stepRemindDueAt(){
 }
 function stepRemindBusy(){
   /* 其他彈窗開著、或人在小屋裡，就先不跳，下一輪檢查再說 */
-  var ids = ["pay-modal","mail-modal","profile-modal","player-modal","house-overlay"];
+  var ids = ["pay-modal","mail-modal","profile-modal","player-modal","house-overlay","visit-overlay"];
   for (var i = 0; i < ids.length; i++) {
     var el = $(ids[i]);
     if (el && el.classList.contains("on")) return true;
