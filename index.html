@@ -2004,12 +2004,12 @@ body.scene-full #lobby-sound span{display:none}
     <div class="today-card sc-merged">
       <div class="today-top"><span class="lab">今日步數（健康 App）</span><span class="pill" id="today-rank">尚未上榜</span></div>
       <div class="today-steps"><span id="today-steps">--</span><span class="unit">步</span></div>
-      <p class="today-meta" id="today-meta">捷徑每天 23:59 自動更新。</p>
+      <p class="today-meta" id="today-meta">捷徑會定時自動更新步數。</p>
       <div class="sc-done-line hidden" id="sc-done">
         <span class="sc-check-mini" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>
         </span>
-        <p><b>已設定完成</b>，每天 <b class="sc-time">23:59</b> 自動上傳，你不用動手。</p>
+        <p><b>已設定完成</b>，手機會<b class="sc-time">定時自動上傳</b>，你不用動手。</p>
       </div>
       <div class="today-actions">
         <a class="btn btn-mint sc-run-link" id="home-sc-btn" href="shortcuts://run-shortcut?name=每日健康數據自動上傳%202">
@@ -2027,7 +2027,7 @@ body.scene-full #lobby-sound span{display:none}
     </div>
 
     <div id="sc-setup">
-    <p class="sub info-src" style="color:var(--mut);line-height:1.7;margin:0">設定一次，之後每天 23:59 手機自動讀 Apple 健康的步數與步行距離送上排行榜，你完全不用動手。網頁讀不到 HealthKit，所以由你手機本機的捷徑讀完再送出。</p>
+    <p class="sub info-src" style="color:var(--mut);line-height:1.7;margin:0">設定一次，之後手機會定時自動讀 Apple 健康的步數與步行距離送上排行榜，你完全不用動手。網頁讀不到 HealthKit，所以由你手機本機的捷徑讀完再送出。</p>
 
     <div class="card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6.5 10.5 12 16l5.5-5.5"/><path d="M4 20h16"/></svg></span>一鍵安裝（推薦）</h3>
@@ -2040,7 +2040,7 @@ body.scene-full #lobby-sound span{display:none}
         <p class="sub" style="margin-top:10px">還沒加入的話，先回大廳取暱稱、輸入邀請碼，加入後這裡會出現你的 token。</p>
         <button class="btn btn-ghost btn-block" data-goto="home">回大廳加入</button>
       </div>
-      <a class="btn btn-mint install-btn" href="https://www.icloud.com/shortcuts/e58b60470d484d12b2f13466e647f08d" target="_blank" rel="noopener">
+      <a class="btn btn-mint install-btn" href="https://www.icloud.com/shortcuts/44f3792143e84d95bedbafdc2d10f3ed" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6.5 10.5 12 16l5.5-5.5"/><path d="M4 20h16"/></svg>
         一鍵安裝捷徑
       </a>
@@ -2048,19 +2048,19 @@ body.scene-full #lobby-sound span{display:none}
         <li>點上面的按鈕，跳到捷徑 App 後按「<b>加入捷徑</b>」。</li>
         <li>安裝時會跳出問題「<b>貼上 Bearer 空格加你的 token</b>」，把剛剛複製的那串整串貼上（例如 Bearer abc123），不要只貼 token，也不要漏掉中間的空格。</li>
         <li>裝好後先<b>手動跑一次</b>「每日健康數據自動上傳 2」，跳出健康權限時按<b>允許</b>（步數、步行＋跑步距離都要開）。</li>
-        <li>回來這裡看排行榜有沒有你的成績，通了再照下面設每天 23:59 自動執行。</li>
+        <li>回來這裡看排行榜有沒有你的成績，通了再照下面設自動執行時間。</li>
       </ol>
       <div class="callout">token 等於你的上傳鑰匙，知道的人就能用你的名字上傳成績。不要傳給別人、不要截圖公開。遺失或外洩就找 Dario 處理。</div>
     </div>
 
     <div class="card">
-      <h3><span class="sec-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>設定每天 23:59 自動執行</h3>
+      <h3><span class="sec-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>設定自動執行時間</h3>
       <ol class="steps">
         <li>捷徑 App 下方「<b>自動化</b>」→ <span class="kbd">＋</span> →「<b>特定時間</b>」。</li>
-        <li>時間設 <b>23:59</b>、重複「每天」，選「<b>立即執行</b>」（不要選「執行前詢問」，不然每天要按確認）。</li>
+        <li>新版 iOS 一個自動化可以加多個時間，依序加：<b>08:30、12:30、16:30、21:30、23:58</b>，大約每 4 小時上傳一次，晚上最後一次保底。重複選「每天」，選「<b>立即執行</b>」（不要選「執行前詢問」，不然每次要按確認）。</li>
         <li>動作選執行「<b>每日健康數據自動上傳 2</b>」捷徑，完成。</li>
       </ol>
-      <p class="note info-src">一天跑這一次就夠了：23:59 傳的是當天一整天的總量，隔天不用再補傳。捷徑裡的日期已經先減 1 分鐘，就算自動化晚個幾十秒、拖過午夜才跑，算的還是前一天，不會把步數歸零或記錯天。</p>
+      <p class="note info-src">手機比較舊、沒有多時間選項也沒關係：設 <b>23:59</b> 一次就好，傳的是當天一整天的總量，隔天不用再補傳，一樣算數。捷徑裡的日期已經先減 1 分鐘，就算自動化晚個幾十秒、拖過午夜才跑，算的還是前一天，不會把步數歸零或記錯天。</p>
     </div>
 
     <div class="card">
@@ -2092,7 +2092,7 @@ body.scene-full #lobby-sound span{display:none}
         <li>加入「<b>取得 URL 內容</b>」（Get Contents of URL）：網址貼上面的上傳網址，方法選 <b>POST</b>。</li>
         <li>在「標頭」（Headers）加兩列：<span class="kbd">Authorization</span> = <span class="kbd">Bearer</span> 後面接第 2 步的文字變數；<span class="kbd">apikey</span> = 上面的 apikey 值。</li>
         <li>「要求主體」（Request Body）選 <b>JSON</b>，照下面模板加欄位：步數與步行距離欄位要插入前面算好的<b>變數</b>（點欄位選「選擇變數」），日期插入格式化好的日期變數，<span class="kbd">cycle_km</span> 固定填數字 <b>0</b>。</li>
-        <li>按播放鍵<b>手動跑一次</b>，回來這裡看排行榜有沒有你的成績，通了再照上面設 23:59 自動化。</li>
+        <li>按播放鍵<b>手動跑一次</b>，回來這裡看排行榜有沒有你的成績，通了再照上面設自動化。</li>
       </ol>
       <label class="f">JSON body 模板（數字換成捷徑變數）</label>
       <div class="copybox"><pre id="sc-json">{
@@ -2107,7 +2107,7 @@ body.scene-full #lobby-sound span{display:none}
 
     <div class="card sc-confirm">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg></span>都裝好了嗎？</h3>
-      <p class="sub info-src">捷徑裝好、也手動跑過一次、23:59 自動化也設好了，按下面確認。之後上面那張卡會顯示「已設定完成」，立即上傳也在同一張卡，安裝教學會收起來，不會再跳出來要你下載。</p>
+      <p class="sub info-src">捷徑裝好、也手動跑過一次、自動化時間也設好了，按下面確認。之後上面那張卡會顯示「已設定完成」，立即上傳也在同一張卡，安裝教學會收起來，不會再跳出來要你下載。</p>
       <button class="btn btn-mint btn-block" id="sc-confirm-btn" type="button" style="padding:16px 22px;font-size:18px;border-radius:18px">✓ 我已安裝完成</button>
       <div class="sc-small-row hidden" id="sc-collapse-row">
         <button class="sc-small-link" id="sc-collapse" type="button">收起教學</button>
@@ -7363,7 +7363,7 @@ function renderShortcut(){
   $("sc-setup").classList.toggle("hidden", !showSetup);
   $("sc-collapse-row").classList.toggle("hidden", !done);
   $("me-sc-status").textContent = done
-    ? "捷徑已設定完成，每天 23:59 自動上傳步數。要重裝或換手機再點下面。"
+    ? "捷徑已設定完成，手機會定時自動上傳步數。要重裝或換手機再點下面。"
     : "捷徑自動上傳還沒設定好，去「捷徑」分頁照教學裝一次就好。";
   /* 合併卡唯一的立即上傳鈕：純連結、無 JS 攔截。
      已安裝 href=shortcuts://run-shortcut?... 直接跳捷徑執行；
@@ -7381,7 +7381,7 @@ $("sc-confirm-btn").addEventListener("click", function(){
   var p = getPlayer();
   if (!p || !p.token) { toast("先回大廳加入，才能確認安裝"); goto("home"); return; }
   markScInstalled();
-  toast("已設定完成，每天 23:59 自動上傳");
+  toast("已設定完成，手機會定時自動上傳");
   window.scrollTo(0, 0);
 });
 $("sc-reinstall").addEventListener("click", function(){
@@ -7770,7 +7770,7 @@ function loadToday(force){
     todayRow = { steps:0, km:0 };
     $("today-steps").textContent = "--";
     $("today-rank").textContent = "尚未加入";
-    $("today-meta").textContent = "加入後設定捷徑，每天 23:59 自動更新。";
+    $("today-meta").textContent = "加入後設定捷徑，步數會定時自動更新。";
     lobbySync();
     return;
   }
@@ -7785,7 +7785,7 @@ function loadToday(force){
       todayRow = { steps:0, km:0 };
       $("today-steps").textContent = "0";
       $("today-rank").textContent = "今日尚未上傳";
-      $("today-meta").textContent = "今天還沒有紀錄，23:59 捷徑會自動上傳。";
+      $("today-meta").textContent = "今天還沒有紀錄，捷徑下次自動上傳就會出現。";
       lobbySync();
       return;
     }
@@ -7794,7 +7794,7 @@ function loadToday(force){
     $("today-steps").textContent = Number(r.steps).toLocaleString();
     $("today-rank").textContent = "今日第 " + (idx + 1) + " 名";
     $("today-meta").textContent = "走 " + Number(r.walk_km).toFixed(1) +
-      " km · 23:59 自動更新。";
+      " km · 定時自動更新。";
     lobbySync();
     autoRewards(); /* 今日任務＋月目標：達標自動領取，不用按 */
   }).catch(function(){
