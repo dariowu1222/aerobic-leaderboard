@@ -8450,7 +8450,7 @@ function autoRewards(){
   if (msgs.length) {
     if (typeof shopState !== "undefined" && shopState) setCoins(shopState.coins);
     if (typeof renderPxCatalog === "function") renderPxCatalog();
-    toast("自動領取：" + msgs.join("・"), 4200);
+    /* 自動領取不跳訊息，領取照常 */
   }
   renderTasks();
   renderMonth();
@@ -8477,7 +8477,7 @@ function backfillRewards(){
     if (msgs.length) {
       if (typeof shopState !== "undefined" && shopState) setCoins(shopState.coins);
       if (typeof renderPxCatalog === "function") renderPxCatalog();
-      toast("補領獎勵：" + msgs.join("・"), 5600);
+      /* 補領也不跳訊息，領取照常 */
     }
     renderTasks();
     renderMonth();
