@@ -8135,15 +8135,23 @@ function drawPodFigures(box, looks){
    （捷徑自動上傳全額、手動填的打七折），前端一律以有效步數
    排名與顯示；有效步數比原始步數少就是手動七折過的。 */
 function effSteps(r){ var p = Number(r && r.points); return isFinite(p) ? p : 0; }
-/* 走幾公里顯示：有真實 walk_km 用真實值；walk_km 為 0 但有步數
-   （捷徑沒傳到距離）時，用步數換算約公里（一步約 0.75 公尺），
-   前面加「約」，不要顯示走 0.0 km */
+/* 有效公里：有真實 walk_km 用真實值；walk_km 為 0 但有步數
+   （捷徑沒傳到距離）時，用步數換算約公里（一步約 0.75 公尺）。
+   顯示、公里任務判定與進度、歷史回補都共用這個換算，
+   不要因為距離沒抓到就讓公里任務永遠過不了。 */
+function effWalkKm(steps, walkKm){
+  var km = Number(walkKm) || 0;
+  if (km > 0) return km;
+  var st = Number(steps) || 0;
+  return st > 0 ? st * 0.00075 : 0;
+}
+/* 走幾公里顯示：換算值前面加「約」，不要顯示走 0.0 km */
 function walkKmText(steps, walkKm){
   var km = Number(walkKm) || 0;
   if (km > 0) return km.toFixed(1);
-  var st = Number(steps) || 0;
-  if (st > 0)
-    return "約" + (Math.round(st * 0.00075 * 10) / 10).toFixed(1);
+  var est = effWalkKm(steps, walkKm);
+  if (est > 0)
+    return "約" + (Math.round(est * 10) / 10).toFixed(1);
   return "0.0";
 }
 function sortBySteps(rows){
@@ -8348,7 +8356,10 @@ function taskClaimedToday(id){
   return !!(day && day[id]);
 }
 function taskProgress(t){
-  return t.metric === "km" ? todayRow.km : todayRow.steps;
+  /* 公里任務：walk_km 沒抓到（0）時用步數換算公里判定與顯示進度，
+     自動領取照常（autoClaimTasks 共用 taskDone） */
+  return t.metric === "km" ? effWalkKm(todayRow.steps, todayRow.km)
+                           : todayRow.steps;
 }
 function taskDone(t){ return taskProgress(t) >= t.target; }
 /* 達成自動領取：長輩容易忘記按領取，步數一達標就直接入帳，
@@ -8378,7 +8389,8 @@ function renderTasks(){
     var claimed = taskClaimedToday(t.id);
     var pct = Math.min(100, Math.round(cur / t.target * 100));
     var prog = t.metric === "km"
-      ? Math.min(cur, t.target).toFixed(1) + " / " + t.target + " 公里"
+      ? ((todayRow.km > 0 || !(todayRow.steps > 0)) ? "" : "約 ") +
+        Math.min(cur, t.target).toFixed(1) + " / " + t.target + " 公里"
       : Math.min(cur, t.target).toLocaleString() + " / " +
         t.target.toLocaleString() + " 步";
     var btn = claimed
@@ -8567,7 +8579,8 @@ function applyBackfill(days){
   /* 每日任務：逐日對任務門檻，沒領過的補領 */
   var st = taskState(), taskSum = 0, taskDays = 0;
   past.forEach(function(d){
-    var steps = Number(d.steps) || 0, km = Number(d.walk_km) || 0, daySum = 0;
+    /* 歷史回補同樣：那天 walk_km 為 0 時用步數換算公里補判定 */
+    var steps = Number(d.steps) || 0, km = effWalkKm(steps, d.walk_km), daySum = 0;
     if (!st.days[d.record_date]) st.days[d.record_date] = {};
     DAILY_TASKS.forEach(function(t){
       var cur = t.metric === "km" ? km : steps;
