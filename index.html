@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.15-1 -->
+<!-- app-version: 2026.12.15-2 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -535,6 +535,102 @@ a.qa{text-decoration:none}
 #ward-try-buy:active{transform:scale(.96)}
 #ward-try-reset{flex:none;background:rgba(255,247,232,.14);color:#fff7e8;
   font-weight:900;font-size:15px;border-radius:999px;padding:11px 16px;min-height:48px}
+
+/* 衣櫃裡的試衣間入口：整列粉紅大按鈕，長輩一眼看到 */
+#ward-fit-btn{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;flex:none;
+  background:linear-gradient(160deg,#c96a84,#b85c74);color:#fff;border:1px solid rgba(255,255,255,.45);
+  border-radius:999px;padding:12px 18px;min-height:52px;font-weight:900;font-size:17px;
+  box-shadow:0 8px 20px rgba(184,92,116,.45);touch-action:manipulation}
+#ward-fit-btn:active{transform:scale(.98)}
+#ward-fit-btn .sub{margin-left:auto;font-size:13px;font-weight:800;color:#ffe3ec;white-space:nowrap}
+#ward-fit-btn .arr{font-size:20px;line-height:1}
+/* 試衣間（正式版）：大預覽可拖轉＋格狀卡，蓋住小屋、關閉回衣櫃 */
+#fit-room{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;
+  background:#fff8ec;color:#4a3a2a;height:100dvh}
+#fit-room.on{display:flex}
+.fit-head{display:flex;align-items:center;gap:8px;flex:none;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 12px 6px}
+.fit-head h2{margin:0;font-size:19px;font-weight:900}
+.fit-coins{margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex:none;
+  background:#fff;border:1px solid #f0dfc2;border-radius:999px;padding:8px 14px;
+  font-weight:900;font-size:16px;min-height:42px;font-variant-numeric:tabular-nums;
+  box-shadow:0 3px 10px rgba(90,60,20,.12)}
+.fit-coins .coin-ic{width:20px;height:20px}
+.fit-close{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;
+  color:#5a4632;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 10px rgba(90,60,20,.16)}
+.fit-body{display:flex;flex-direction:column;flex:1;min-height:0}
+.fit-stage{position:relative;height:34dvh;min-height:230px;flex:none;overflow:hidden;
+  background:linear-gradient(180deg,#fdf0dd 0%,#f7e3c8 70%,#f0d9b8 100%)}
+#fit-mount{position:absolute;inset:0}
+#fit-mount canvas{display:block}
+.fit-hint{position:absolute;left:10px;top:10px;pointer-events:none;
+  background:rgba(255,255,255,.78);border-radius:999px;padding:5px 11px;
+  font-size:12px;font-weight:700;color:#8a7358}
+.fit-views{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}
+.fit-tools{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.fit-views button,.fit-tools button{min-height:42px;border-radius:999px;padding:8px 14px;
+  background:rgba(255,255,255,.88);color:#5a4632;font-size:14px;font-weight:800;
+  box-shadow:0 3px 10px rgba(90,60,20,.18);touch-action:manipulation}
+.fit-views button:active,.fit-tools button:active{background:#fff}
+.fit-tools button.on{background:#4a3a2a;color:#fff}
+.fit-side{display:flex;flex-direction:column;flex:1;min-height:0}
+.fit-info{display:flex;align-items:flex-start;gap:10px;padding:10px 14px 0;flex:none}
+.fit-info-main{flex:1;min-width:0}
+.fit-name-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.fit-name{font-size:18px;font-weight:900}
+.fit-rar{border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900}
+.fit-rar.rar-common{background:#eef6f1;color:#3e7a6e}
+.fit-rar.rar-rare{background:#dbeafe;color:#2e5aa8}
+.fit-rar.rar-epic{background:#ede9fe;color:#6a3e9e}
+.fit-rar.rar-legend{background:#fef3c7;color:#92600a}
+.fit-new{background:#c93a4a;color:#fff;border-radius:999px;padding:2px 8px;
+  font-size:11px;font-weight:900}
+.fit-price{font-size:14px;font-weight:900;color:#8a5f36}
+.fit-price.lack{color:#c0392b}
+.fit-desc{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:#6b5844;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#fit-action{flex:none;min-height:54px;border-radius:999px;padding:12px 24px;
+  background:#b85c74;color:#fff;font-size:17px;font-weight:900;
+  box-shadow:0 8px 20px rgba(184,92,116,.4);touch-action:manipulation}
+#fit-action:active{transform:scale(.97)}
+#fit-action.buy{background:linear-gradient(160deg,#ffd34d,#ffb84d);color:#4a2c00;
+  box-shadow:0 8px 20px rgba(255,184,77,.45)}
+#fit-action[disabled]{background:#cbb9a3;color:#fff;box-shadow:none}
+.fit-tabs{display:flex;gap:4px;margin:12px 14px 0;padding:4px;flex:none;
+  background:rgba(255,255,255,.65);border-radius:999px;box-shadow:0 3px 10px rgba(90,60,20,.1)}
+.fit-tabs button{flex:1;min-height:46px;border-radius:999px;font-size:15px;
+  font-weight:900;color:#6b5844;touch-action:manipulation}
+.fit-tabs button.on{background:#b85c74;color:#fff;box-shadow:0 4px 12px rgba(184,92,116,.35)}
+.fit-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:12px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.fit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.fit-card{position:relative;overflow:hidden;border-radius:16px;background:#fff;text-align:left;
+  box-shadow:0 3px 10px rgba(90,60,20,.12);padding:0;touch-action:manipulation}
+.fit-card.sel{box-shadow:0 0 0 3px #b85c74,0 6px 16px rgba(184,92,116,.3)}
+.fit-card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.fit-thumb-ph{display:flex;align-items:center;justify-content:center;width:100%;
+  aspect-ratio:3/4;font-size:30px}
+.fit-badge{position:absolute;top:6px;border-radius:999px;padding:2px 7px;
+  font-size:10px;font-weight:900;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.fit-badge.new{left:6px;background:#c93a4a}
+.fit-badge.wear{right:6px;background:#4a3a2a}
+.fit-badge.owned{right:6px;background:#3e9e6e}
+.fit-card-info{display:block;padding:7px 9px 9px}
+.fit-card-name{display:block;font-size:14px;font-weight:900;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fit-card-sub{display:flex;align-items:center;gap:5px;margin-top:4px}
+.fit-card-sub .fit-rar{font-size:10px;padding:1px 6px}
+.fit-card-price{font-size:11.5px;font-weight:800;color:#8a5f36;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fit-card-price.lack{color:#c0392b}
+.fit-note{margin:14px 4px 0;text-align:center;font-size:12.5px;line-height:1.7;color:#8a7358}
+@media (min-width:760px){
+  .fit-body{flex-direction:row}
+  .fit-stage{height:auto;width:42%}
+  .fit-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media (prefers-reduced-motion:reduce){#ward-fit-btn:active{transform:none}}
 @media (max-width:380px){
   .ward-arrow{width:44px;height:44px}.ward-arrow svg{width:22px;height:22px}
   .ward-row{padding:0 4px}}
@@ -1908,7 +2004,7 @@ body.scene-full #lobby-sound span{display:none}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.15-1</p>
+    <p class="app-ver">版本 2026.12.15-2</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -2018,11 +2114,56 @@ body.scene-full #lobby-sound span{display:none}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 4.5 7.5 7.5-7.5 7.5"/></svg></button>
       </div>
     </div>
+    <button id="ward-fit-btn" type="button" aria-label="打開試衣間，看全部衣服和套裝">
+      <span aria-hidden="true">👕</span><span>試衣間</span>
+      <span class="sub">全部衣服慢慢挑</span><span class="arr" aria-hidden="true">›</span>
+    </button>
     <div id="ward-colors" role="group" aria-label="髮色"></div>
     <div id="ward-trybar" aria-live="polite">
       <span id="ws-state"></span>
       <button id="ward-try-reset" type="button">還原</button>
       <button id="ward-try-buy" type="button">購買</button>
+    </div>
+  </div>
+
+  <!-- 試衣間：大預覽拖轉＋全部/單件/套裝格狀卡，關閉回衣櫃 -->
+  <div id="fit-room" role="dialog" aria-modal="true" aria-label="試衣間">
+    <div class="fit-head">
+      <h2>👕 試衣間</h2>
+      <span class="fit-coins" aria-label="我的金幣">
+        <svg class="coin-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffb84d" stroke="#b8860b" stroke-width="1.6"/><circle cx="12" cy="12" r="6.6" fill="none" stroke="#b8860b" stroke-width="1.4"/><text x="12" y="15.6" text-anchor="middle" font-size="8.5" font-weight="900" fill="#7a5200">金</text></svg>
+        <span id="fit-coins">--</span>
+      </span>
+      <button class="fit-close" id="fit-close" type="button" aria-label="關閉試衣間，回衣櫃">✕</button>
+    </div>
+    <div class="fit-body">
+      <section class="fit-stage" aria-label="服裝大預覽，可拖動旋轉">
+        <div id="fit-mount"></div>
+        <p class="fit-hint">左右拖動旋轉看背面</p>
+        <div class="fit-views">
+          <button type="button" data-fit-view="0" aria-label="預覽轉到正面">正面</button>
+          <button type="button" data-fit-view="1.5708" aria-label="預覽轉到側面">側面</button>
+          <button type="button" data-fit-view="3.1416" aria-label="預覽轉到背面">背面</button>
+        </div>
+        <div class="fit-tools">
+          <button type="button" id="fit-auto" aria-pressed="true">🔄 自動轉</button>
+          <button type="button" id="fit-zoom" aria-label="預覽放大看細節">🔍 放大</button>
+        </div>
+      </section>
+      <section class="fit-side">
+        <div class="fit-info">
+          <div class="fit-info-main">
+            <div class="fit-name-row" id="fit-name-row"></div>
+            <p class="fit-desc" id="fit-desc"></p>
+          </div>
+          <button id="fit-action" type="button">穿上</button>
+        </div>
+        <div class="fit-tabs" role="tablist" aria-label="服裝分類" id="fit-tabs"></div>
+        <div class="fit-scroll" id="fit-scroll">
+          <div class="fit-grid" id="fit-grid" role="group" aria-label="服裝列表"></div>
+          <p class="fit-note">點卡片先試看，按「穿上」才真的換；套裝整套一起穿、不拆賣。</p>
+        </div>
+      </section>
     </div>
   </div>
 </div>
@@ -8159,6 +8300,7 @@ function renderShop(){
   renderHouseCatalog();
   drawScenes();
   if (wardrobeState.open) renderWardrobe();
+  if (typeof fitRefresh === "function") fitRefresh();
 }
 function loadShop(force){
   var p = getPlayer();
@@ -13840,6 +13982,7 @@ function doBuy(o){
           wardFx = { group: o.group, dir: 1 };
           renderWardrobe();
         }
+        if (typeof fitRefresh === "function") fitRefresh();
         loadShop();
       } else {
         afterShopChange("買好了，已經自動裝上！去排行榜看看");
@@ -13860,6 +14003,7 @@ function doBuyParts(o, idx){
       wardFx = { group: o.group, dir: 1 };
       renderWardrobe();
     }
+    if (typeof fitRefresh === "function") fitRefresh();
     loadShop();
     return;
   }
@@ -14329,6 +14473,535 @@ $("ward-try-buy").addEventListener("click", function(){
     ? pxItem(wardrobeState.tryGroup, wardrobeState.tryKey) : null;
   if (!item || item.tier === "weekly") return;
   pxBuy(wardrobeState.tryGroup, wardrobeState.tryKey);
+});
+
+
+/* ---------- 試衣間（正式版） ----------
+   模擬屋試衣間整個畫面搬進正式遊戲：衣櫃裡「試衣間」按鈕跳進來，
+   大預覽可拖轉／自動轉／正側背／放大，全部・單件・套裝分頁格狀卡。
+   價格用商店真價格（後端 items 為準、套裝只算還沒擁有的件）；
+   已擁有按「穿上」，未擁有按「購買」（套裝整套買，買完自動穿上），
+   關閉回衣櫃。縮圖分批渲染＋快取，開啟不卡；試衣間開著時小屋
+   3D 暫停渲染，不搶 GPU。 */
+var FIT_DESC = {
+  outfit_casual: "人物自己的日常配色，胸前一顆像素愛心。",
+  outfit_sport: "綠色運動服配橘色髮帶，散步健身都適合。",
+  outfit_pajama: "淺藍睡衣上有月亮星星，穿上就想窩進被窩。",
+  outfit_dress: "粉紅洋裝配泡泡袖與蝴蝶結，蕾絲領收尾。",
+  outfit_suit: "深灰西裝、白襯衫、紅領帶，口袋巾是小亮點。",
+  outfit_cathoodie: "帽子垂在頭後有貓耳，胸前肉球與肚肚口袋。",
+  outfit_christmas: "紅衣白毛邊配黑腰帶金扣，節日氣氛拉滿。",
+  outfit_kimono: "粉櫻和服寬袖配紅腰帶，背後大蝴蝶結，髮間一朵櫻花。男生款是靛藍配袴褲。",
+  outfit_gardener: "草帽、吊帶褲配葉子口袋，背後小背包，種花種菜的好夥伴。",
+  outfit_fisher: "湖水綠釣魚背心多口袋，鴨舌帽配小魚胸章，背後漁具包。",
+  outfit_chef: "高高廚師帽、白衣雙排扣配紅領巾，圍裙口袋放著小湯匙。",
+  outfit_astronaut: "白色太空衣配透明頭盔框、胸前控制面板，背後氧氣背包，星球徽章閃閃發亮。",
+  outfit_athlete: "紅白田徑背心大號碼、運動短褲配金牌，頭上勝利髮帶，走路也要拿第一。",
+  outfit_tang: "紅唐裝金滾邊配盤扣，胸前金色福字紋，過年穿最喜氣。女生款是粉紅旗袍裙。",
+  outfit_champion: "週第一名限定：金裝、紅披風與胸前金牌，不販售。",
+  outfit_moonwalk: "月目標限定：深藍星空健走裝配月亮徽章，達標自動領。"
+};
+var FIT_NEW = { outfit_kimono:1, outfit_gardener:1, outfit_fisher:1,
+  outfit_chef:1, outfit_astronaut:1, outfit_athlete:1, outfit_tang:1,
+  set_royal:1, set_elf:1, set_ninja:1, set_wizard:1, set_pharaoh:1,
+  set_santa:1 };
+var FIT_RAR_BG = { "rar-common":"#eef6f1", "rar-rare":"#e8f0fd",
+  "rar-epic":"#f1eafd", "rar-legend":"#fdf3d7" };
+var fitState = { open:false, tab:"all", selGroup:"outfit", selKey:"outfit_casual",
+  auto:true, zoom:1, rotY:0.32, target:null, drag:false, lastX:0, lastDrag:0,
+  raf:0, lastT:0, renderer:null, scene:null, camera:null, person:null,
+  builtSig:"", models:{}, thumbs:{}, thumbToken:0, failed:false,
+  reduced: !!(window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches) };
+function fitItems(){
+  var singles = pxItemsDedup(pxSection("outfit")).map(function(it){
+    return { group:"outfit", key:it.key, name:it.name, tier:it.tier,
+             price:it.price || 0, desc:FIT_DESC[it.key] || "",
+             isNew:!!FIT_NEW[it.key] };
+  });
+  var sets = PX_SETS.map(function(st){
+    return { group:"set", key:"set_" + st.id, name:st.name,
+             tier:st.month ? "month" : "shop", price:st.total,
+             desc:st.desc, isNew:!!FIT_NEW["set_" + st.id] };
+  });
+  return { single:singles, set:sets, all:singles.concat(sets) };
+}
+function fitSelItem(){
+  var all = fitItems().all;
+  for (var i = 0; i < all.length; i++)
+    if (all[i].group === fitState.selGroup && all[i].key === fitState.selKey)
+      return all[i];
+  return all[0];
+}
+function fitLook(item){
+  var look = {};
+  Object.keys(pxLook).forEach(function(k){ look[k] = pxLook[k]; });
+  pxSetLookPart(look, item.group, item.key);
+  return look;
+}
+function fitOwned(sd, item){
+  if (item.tier === "basic") return true;
+  if (item.tier === "weekly") return isWeekLeader();
+  return pxItemOwned(sd, item.group, pxItem(item.group, item.key));
+}
+function fitWearing(item){
+  if (item.group === "set")
+    return pxWornSetId(pxLook) === pxSetIdFromKey(item.key);
+  if (item.tier === "weekly") return isWeekLeader();
+  return pxLook.outfit === item.key;
+}
+/* 真價格：單件以後端 items 為準；套裝回傳還要付的（缺的件） */
+function fitPrice(sd, item){
+  if (item.group === "set")
+    return pxSetPrice(sd, pxSetIdFromKey(item.key));
+  var backend = null;
+  sd.items.forEach(function(it){
+    if (it.item_key === pxBackendKey(item.key)) backend = it;
+  });
+  return backend ? Number(backend.price) : item.price;
+}
+function fitPriceText(sd, item, owned){
+  if (item.tier === "basic") return "基本免費";
+  if (item.tier === "weekly")
+    return owned ? "已擁有・當週冠軍專屬" : "週第一限定・不販售";
+  if (item.tier === "month")
+    return owned ? "已擁有・月目標獎勵" : "月目標限定・不販售";
+  if (owned) return "已擁有";
+  var remain = fitPrice(sd, item);
+  if (item.group === "set" && remain < item.price)
+    return "🪙 整套 " + item.price.toLocaleString() + " 金幣（還差 " +
+      remain.toLocaleString() + "）";
+  return "🪙 " + remain.toLocaleString() + " 金幣";
+}
+function fitPriceShort(sd, item, owned){
+  if (item.tier === "basic") return "免費";
+  if (item.tier === "weekly") return owned ? "已擁有" : "週第一限定";
+  if (item.tier === "month") return owned ? "已擁有" : "月目標限定";
+  if (owned) return "已擁有";
+  return "🪙" + fitPrice(sd, item).toLocaleString();
+}
+function fitSig(look){
+  return [look.person, look.hair, look.haircolor, look.face, look.outfit,
+          look.hat, look.glasses].join(":");
+}
+function fitPerson(look){
+  var sig = fitSig(look);
+  if (fitState.models[sig]) return fitState.models[sig];
+  var models = px3BuildModels(px3Cfg(look), pxPrevBox);
+  var person = models.person;
+  pxMergeDirect(person, []);
+  var bb = new THREE.Box3().setFromObject(person);
+  var size = new THREE.Vector3(), center = new THREE.Vector3();
+  bb.getSize(size); bb.getCenter(center);
+  var entry = { obj:person, cy:center.y,
+    fitH:size.y * 1.06 + 0.14,
+    fitW:Math.max(size.x, size.z) * 1.15 + 0.2 };
+  if (Object.keys(fitState.models).length > 40) fitState.models = {};
+  fitState.models[sig] = entry;
+  return entry;
+}
+function fitStage(){
+  var scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xfff4e0, 0xc9a87c, 1.15));
+  var sun = new THREE.DirectionalLight(0xffe8c4, 1.9);
+  sun.position.set(3.5, 6, 4.5); scene.add(sun);
+  var fill = new THREE.DirectionalLight(0xdfeaff, 0.5);
+  fill.position.set(-4, 3, 4); scene.add(fill);
+  var ground = new THREE.Mesh(new THREE.CircleGeometry(0.95, 40),
+    new THREE.MeshLambertMaterial({ color:new THREE.Color("#eed9b8") }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = 0.001;
+  scene.add(ground);
+  var ring = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.04, 40),
+    new THREE.MeshBasicMaterial({ color:new THREE.Color("#d9b98a") }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.002;
+  scene.add(ring);
+  return scene;
+}
+function fitInitPreview(){
+  if (fitState.renderer || fitState.failed) return !fitState.failed;
+  try {
+    if (typeof THREE === "undefined" || !pxPrevInit())
+      throw new Error("no webgl");
+    var r = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, pxPixelRatioCap()));
+    r.outputColorSpace = THREE.SRGBColorSpace;
+    r.domElement.style.touchAction = "none";
+    r.domElement.style.cursor = "grab";
+    $("fit-mount").appendChild(r.domElement);
+    fitState.renderer = r;
+    fitState.scene = fitStage();
+    fitState.camera = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
+    var el = r.domElement;
+    el.addEventListener("pointerdown", function(e){
+      fitState.drag = true; fitState.lastX = e.clientX;
+      fitState.target = null;
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    el.addEventListener("pointermove", function(e){
+      if (!fitState.drag) return;
+      fitState.rotY += (e.clientX - fitState.lastX) * 0.012;
+      fitState.lastX = e.clientX;
+      fitState.lastDrag = performance.now();
+    });
+    function up(){ fitState.drag = false; fitState.lastDrag = performance.now(); }
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    return true;
+  } catch (e) {
+    fitState.failed = true;
+    return false;
+  }
+}
+function fitDrawFallback(item){
+  var mount = $("fit-mount");
+  mount.innerHTML = "";
+  var cv = document.createElement("canvas");
+  cv.width = 288; cv.height = 216;
+  cv.style.cssText = "width:100%;height:100%;object-fit:cover";
+  cv.setAttribute("role", "img");
+  cv.setAttribute("aria-label", item.name + "預覽");
+  mount.appendChild(cv);
+  try { pxPreviewDraw(cv, item.group, item.key); } catch (e) {}
+}
+function fitTick(now){
+  fitState.raf = 0;
+  if (!fitState.open || fitState.failed || document.hidden) return;
+  fitState.raf = requestAnimationFrame(fitTick);
+  var dt = Math.min((now - (fitState.lastT || now)) / 1000, 0.05);
+  fitState.lastT = now;
+  var item = fitSelItem();
+  var look = fitLook(item);
+  var sig = fitSig(look);
+  if (fitState.builtSig !== sig) {
+    fitState.builtSig = sig;
+    if (fitState.person) fitState.scene.remove(fitState.person);
+    fitState.person = fitPerson(look).obj;
+    fitState.scene.add(fitState.person);
+  }
+  if (fitState.target !== null) {
+    var d = (fitState.target - fitState.rotY) % (Math.PI * 2);
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    fitState.rotY += d * Math.min(1, dt * 7);
+    if (Math.abs(d) < 0.01) fitState.target = null;
+  } else if (fitState.auto && !fitState.drag &&
+             now - fitState.lastDrag > 2200) {
+    fitState.rotY += dt * 0.55;
+  }
+  if (fitState.person) fitState.person.rotation.y = fitState.rotY;
+  var mount = $("fit-mount");
+  var w = mount.clientWidth || 300, h = mount.clientHeight || 300;
+  var r = fitState.renderer;
+  if (r.domElement.width !== Math.round(w * r.getPixelRatio()) ||
+      r.domElement.height !== Math.round(h * r.getPixelRatio()))
+    r.setSize(w, h);
+  var entry = fitPerson(look);
+  var tan = Math.tan(36 * Math.PI / 360);
+  var dist = Math.max((entry.fitH / 2) / tan,
+                      (entry.fitW / 2) / (tan * (w / h))) * 1.12 / fitState.zoom;
+  fitState.camera.aspect = w / h;
+  fitState.camera.updateProjectionMatrix();
+  fitState.camera.position.set(0, entry.cy + 0.1, dist);
+  fitState.camera.lookAt(0, entry.cy, 0);
+  r.render(fitState.scene, fitState.camera);
+}
+function fitKick(){
+  if (fitState.open && !fitState.failed && !fitState.raf) {
+    fitState.lastT = 0;
+    fitState.raf = requestAnimationFrame(fitTick);
+  }
+}
+/* 縮圖分批渲染（每批 3 張、批間讓出主執行緒），同造型快取；
+   渲染完釋放縮圖 renderer 的 WebGL context，不長期佔用。 */
+function fitRenderThumbs(items){
+  var token = ++fitState.thumbToken;
+  var queue = items.slice();
+  var sel = fitSelItem();
+  queue.sort(function(a, b){
+    return (b.key === sel.key && b.group === sel.group ? 1 : 0) -
+           (a.key === sel.key && a.group === sel.group ? 1 : 0);
+  });
+  var renderer = null, i = 0;
+  function cleanup(){
+    if (renderer) {
+      renderer.dispose();
+      if (renderer.forceContextLoss) renderer.forceContextLoss();
+      renderer = null;
+    }
+  }
+  function putThumb(item, url){
+    var ph = document.querySelector(
+      '[data-fit-thumb="' + item.group + ":" + item.key + '"]');
+    if (!ph) return;
+    var img = document.createElement("img");
+    img.src = url;
+    img.alt = item.name + "穿著預覽";
+    img.draggable = false;
+    ph.replaceWith(img);
+  }
+  function step(){
+    if (token !== fitState.thumbToken || !fitState.open) { cleanup(); return; }
+    var end = Math.min(i + 3, queue.length);
+    for (; i < end; i++) {
+      var item = queue[i];
+      var look = fitLook(item);
+      var sig = fitSig(look);
+      if (fitState.thumbs[sig]) { putThumb(item, fitState.thumbs[sig]); continue; }
+      var url = null;
+      if (!fitState.failed && typeof THREE !== "undefined" && pxPrevInit()) {
+        try {
+          if (!renderer) {
+            renderer = new THREE.WebGLRenderer(
+              { antialias:true, preserveDrawingBuffer:true });
+            renderer.setSize(240, 320);
+            renderer.setPixelRatio(1);
+            renderer.outputColorSpace = THREE.SRGBColorSpace;
+          }
+          var rar = pxRarity(item.price, item.tier);
+          var scene = fitStage();
+          scene.background = new THREE.Color(FIT_RAR_BG[rar.cls]);
+          var entry = fitPerson(look);
+          var person = entry.obj;
+          var prevRot = person.rotation.y;
+          var inScene = person.parent;
+          person.rotation.y = 0.32;
+          scene.add(person);
+          var camera = new THREE.PerspectiveCamera(36, 240 / 320, 0.1, 50);
+          var tan = Math.tan(36 * Math.PI / 360);
+          var dist = Math.max((entry.fitH / 2) / tan,
+                              (entry.fitW / 2) / (tan * 0.75));
+          camera.position.set(0, entry.cy + 0.1, dist);
+          camera.lookAt(0, entry.cy, 0);
+          renderer.render(scene, camera);
+          url = renderer.domElement.toDataURL("image/png");
+          scene.remove(person);
+          person.rotation.y = prevRot;
+          if (inScene) inScene.add(person);
+        } catch (e) { url = null; }
+      }
+      if (!url) {
+        try {
+          var cv = document.createElement("canvas");
+          cv.width = 288; cv.height = 216;
+          pxPreviewDraw(cv, item.group, item.key);
+          url = cv.toDataURL("image/png");
+        } catch (e2) { url = null; }
+      }
+      if (url) {
+        if (Object.keys(fitState.thumbs).length > 90) fitState.thumbs = {};
+        fitState.thumbs[sig] = url;
+        putThumb(item, url);
+      }
+    }
+    if (i < queue.length) setTimeout(step, 16);
+    else cleanup();
+  }
+  setTimeout(step, 30);
+}
+function fitRender(){
+  if (!fitState.open) return;
+  var sd = shopData();
+  $("fit-coins").textContent = shopState ? sd.coins.toLocaleString() : "--";
+  var groups = fitItems();
+  var item = fitSelItem();
+  fitState.selGroup = item.group; fitState.selKey = item.key;
+  var owned = fitOwned(sd, item);
+  var wearing = fitWearing(item);
+  var rar = pxRarity(item.price, item.tier);
+  var price = fitPrice(sd, item);
+  var lack = !owned && item.tier === "shop" && sd.coins < price;
+  $("fit-name-row").innerHTML =
+    '<span class="fit-name">' + esc(item.name) + "</span>" +
+    '<span class="fit-rar ' + rar.cls + '">' + rar.name + "</span>" +
+    (item.isNew ? '<span class="fit-new">NEW 新款</span>' : "") +
+    '<span class="fit-price' + (lack ? " lack" : "") + '">' +
+    esc(fitPriceText(sd, item, owned)) + "</span>";
+  $("fit-desc").textContent = item.desc +
+    (item.group === "set" ? "（整套穿：頭飾＋身體＋配件一起）" : "");
+  var act = $("fit-action");
+  act.className = "";
+  if (wearing) {
+    act.textContent = "穿著中"; act.disabled = true;
+  } else if (owned) {
+    act.textContent = "穿上"; act.disabled = false;
+  } else if (item.tier === "weekly") {
+    act.textContent = "週第一限定"; act.disabled = true;
+  } else if (item.tier === "month") {
+    act.textContent = "月目標領取"; act.disabled = true;
+  } else {
+    act.textContent = item.group === "set" ? "購買整套" : "購買";
+    act.disabled = false; act.className = "buy";
+  }
+  var tabs = [["all", "全部 " + groups.all.length],
+              ["single", "單件服裝 " + groups.single.length],
+              ["set", "套裝 " + groups.set.length]];
+  $("fit-tabs").innerHTML = tabs.map(function(t){
+    return '<button type="button" role="tab" data-fit-tab="' + t[0] +
+      '" aria-selected="' + (fitState.tab === t[0]) + '"' +
+      (fitState.tab === t[0] ? ' class="on"' : "") + ">" + t[1] + "</button>";
+  }).join("");
+  var items = groups[fitState.tab];
+  $("fit-grid").innerHTML = items.map(function(it){
+    var o = fitOwned(sd, it), w = fitWearing(it);
+    var r2 = pxRarity(it.price, it.tier);
+    var lk = !o && it.tier === "shop" && sd.coins < fitPrice(sd, it);
+    var sel = it.group === item.group && it.key === item.key;
+    var cachedThumb = fitState.thumbs[fitSig(fitLook(it))];
+    return '<button type="button" class="fit-card' + (sel ? " sel" : "") +
+      '" data-fit-card="' + it.group + ":" + it.key + '" aria-pressed="' + sel +
+      '" aria-label="預覽' + esc(it.name) + "，" + r2.name + "，" +
+      esc(fitPriceText(sd, it, o)) + (w ? "，目前穿著中" : "") + '">' +
+      (cachedThumb
+        ? '<img src="' + cachedThumb + '" alt="' + esc(it.name) +
+          '穿著預覽" draggable="false">'
+        : '<span class="fit-thumb-ph" data-fit-thumb="' + it.group + ":" +
+          it.key + '" style="background:' + FIT_RAR_BG[r2.cls] +
+          '" aria-hidden="true">👕</span>') +
+      (it.isNew ? '<span class="fit-badge new">NEW</span>' : "") +
+      (w ? '<span class="fit-badge wear">穿著中</span>'
+         : o && it.tier !== "basic"
+           ? '<span class="fit-badge owned">已擁有</span>' : "") +
+      '<span class="fit-card-info"><span class="fit-card-name">' +
+      esc(it.name) + '</span><span class="fit-card-sub">' +
+      '<span class="fit-rar ' + r2.cls + '">' + r2.name + "</span>" +
+      '<span class="fit-card-price' + (lk ? " lack" : "") + '">' +
+      esc(fitPriceShort(sd, it, o)) + "</span></span></span></button>";
+  }).join("");
+  var autoBtn = $("fit-auto");
+  autoBtn.classList.toggle("on", fitState.auto);
+  autoBtn.setAttribute("aria-pressed", fitState.auto);
+  $("fit-zoom").textContent = fitState.zoom >= 1.45 ? "🔍 還原" : "🔍 放大";
+  if (fitState.failed) fitDrawFallback(item);
+  fitRenderThumbs(items);
+  fitKick();
+}
+/* 購買/金幣資料回來後刷新試衣間（買完變穿著中、金幣更新） */
+function fitRefresh(){
+  if (typeof fitState === "undefined" || !fitState.open) return;
+  wardShown.outfit = pxLook.outfit;
+  fitRender();
+}
+function openFit(){
+  if (wardrobeState.cat !== "human") wardSwitchCat("human");
+  wardResetQueue();
+  var worn = pxWornSetId(pxLook);
+  if (isWeekLeader()) {
+    fitState.selGroup = "outfit"; fitState.selKey = "outfit_champion";
+  } else if (worn) { fitState.selGroup = "set"; fitState.selKey = "set_" + worn; }
+  else { fitState.selGroup = "outfit"; fitState.selKey = pxLook.outfit; }
+  fitState.tab = "all";
+  fitState.rotY = 0.32; fitState.target = null;
+  fitState.zoom = 1; fitState.lastDrag = 0;
+  fitState.auto = !fitState.reduced;
+  fitState.open = true;
+  $("fit-room").classList.add("on");
+  var a = (typeof houseApi === "function") ? houseApi() : null;
+  if (a && a.pause) a.pause(); /* 小屋被蓋住，先停渲染省效能 */
+  fitInitPreview();
+  fitRender();
+  var p = getPlayer();
+  if (p && p.token) {
+    api("/shop", { token:p.token }).then(function(data){
+      setShopState(data); setCoins(data.coins);
+      fitRender(); renderWardrobe();
+    }).catch(function(){ /* 金幣讀不到先顯示舊的，不擋試穿 */ });
+  }
+}
+function closeFit(){
+  if (!fitState.open) return;
+  fitState.open = false;
+  fitState.thumbToken++;
+  if (fitState.raf) cancelAnimationFrame(fitState.raf);
+  fitState.raf = 0;
+  $("fit-room").classList.remove("on");
+  if (fitState.renderer) {
+    fitState.renderer.dispose();
+    if (fitState.renderer.forceContextLoss)
+      fitState.renderer.forceContextLoss();
+    fitState.renderer = null; fitState.scene = null;
+    fitState.camera = null; fitState.person = null; fitState.builtSig = "";
+    $("fit-mount").innerHTML = "";
+  }
+  var a = (typeof houseApi === "function") ? houseApi() : null;
+  if (a && a.resume) a.resume();
+  drawScenes(); /* 穿上/買好的造型同步回小屋人物 */
+  renderWardrobe();
+}
+/* 出小屋等情況強制收掉試衣間，不恢復小屋渲染 */
+function fitForceClose(){
+  if (typeof fitState === "undefined" || !fitState.open) return;
+  fitState.open = false;
+  fitState.thumbToken++;
+  if (fitState.raf) cancelAnimationFrame(fitState.raf);
+  fitState.raf = 0;
+  var room = $("fit-room");
+  if (room) room.classList.remove("on");
+  if (fitState.renderer) {
+    fitState.renderer.dispose();
+    if (fitState.renderer.forceContextLoss)
+      fitState.renderer.forceContextLoss();
+    fitState.renderer = null; fitState.scene = null;
+    fitState.camera = null; fitState.person = null; fitState.builtSig = "";
+    $("fit-mount").innerHTML = "";
+  }
+  if (typeof house3d !== "undefined" && house3d.pos)
+    house3d.pos.paused = false;
+}
+$("ward-fit-btn").addEventListener("click", openFit);
+$("fit-close").addEventListener("click", closeFit);
+$("fit-tabs").addEventListener("click", function(ev){
+  var btn = ev.target.closest ? ev.target.closest("[data-fit-tab]") : null;
+  if (!btn || fitState.tab === btn.getAttribute("data-fit-tab")) return;
+  fitState.tab = btn.getAttribute("data-fit-tab");
+  $("fit-scroll").scrollTop = 0;
+  fitRender();
+});
+$("fit-grid").addEventListener("click", function(ev){
+  var card = ev.target.closest ? ev.target.closest("[data-fit-card]") : null;
+  if (!card) return;
+  var parts = card.getAttribute("data-fit-card").split(":");
+  fitState.selGroup = parts[0]; fitState.selKey = parts[1];
+  fitState.lastDrag = performance.now();
+  fitRender();
+});
+document.querySelectorAll("[data-fit-view]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    fitState.target = Number(btn.getAttribute("data-fit-view")) || 0;
+    fitState.lastDrag = performance.now();
+    fitKick();
+  });
+});
+$("fit-auto").addEventListener("click", function(){
+  fitState.auto = !fitState.auto;
+  fitState.lastDrag = 0;
+  this.classList.toggle("on", fitState.auto);
+  this.setAttribute("aria-pressed", fitState.auto);
+  fitKick();
+});
+$("fit-zoom").addEventListener("click", function(){
+  fitState.zoom = fitState.zoom >= 1.45 ? 1 : fitState.zoom + 0.22;
+  this.textContent = fitState.zoom >= 1.45 ? "🔍 還原" : "🔍 放大";
+  fitKick();
+});
+$("fit-action").addEventListener("click", function(){
+  var item = fitSelItem();
+  var sd = shopData();
+  if (fitWearing(item)) return;
+  if (fitOwned(sd, item)) {
+    wardrobeState.tryGroup = null; wardrobeState.tryKey = null;
+    pxSelect(item.group, item.key);
+    wardShown.outfit = pxLook.outfit;
+    renderWardrobe();
+    fitRender();
+    toast(isWeekLeader()
+      ? "你是當週第一名，冠軍裝先穿著；「" + item.name + "」已記住"
+      : "已換上「" + item.name + "」，回衣櫃就看得到");
+  } else if (item.tier === "shop") {
+    pxBuy(item.group, item.key); /* 確認購買跳窗，買完自動穿上 */
+  }
+});
+document.addEventListener("visibilitychange", function(){
+  if (!document.hidden) fitKick();
 });
 
 /* ---------- 實景 3D 像素小屋 ----------
@@ -17635,6 +18308,19 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       tweenCam({ yaw: 0.52, pitch: 0.4, dist: fitDist(),
                  tx: 0, ty: 0.75, tz: -0.2 }, 0.8);
     },
+    /* 試衣間蓋住小屋時暫停渲染，關閉再恢復（不重建場景） */
+    pause: () => {
+      posStore.paused = true;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    },
+    resume: () => {
+      posStore.paused = false;
+      if (!disposed && !raf && !document.hidden) {
+        clock.getDelta();
+        raf = requestAnimationFrame(animate);
+      }
+    },
   };
 
   // ── 相機操作＋點選 ──
@@ -17810,6 +18496,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   let slowAcc = 0, slowN = 0;
   const animate = () => {
     if (disposed) return;
+    if (posStore.paused) { raf = 0; return; } /* 試衣間開著，小屋先停 */
     if (document.hidden) { raf = 0; return; } /* 背景停 RAF，回前景再 kick */
     raf = requestAnimationFrame(animate);
     const rawDt = clock.getDelta();
@@ -18756,7 +19443,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   };
   raf = requestAnimationFrame(animate);
   const onVis = () => {
-    if (!document.hidden && !disposed && !raf) {
+    if (!document.hidden && !disposed && !raf && !posStore.paused) {
       clock.getDelta(); /* 吃掉背景期間的時間差，人物不瞬移 */
       raf = requestAnimationFrame(animate);
     }
@@ -19640,6 +20327,7 @@ function syncHouseLook(){
   $("house-act-launcher").hidden = !(isDogLook && furnNow.launcher);
 }
 function openHouse(usePreview){
+  if (typeof fitForceClose === "function") fitForceClose();
   refreshWeekLeader();
   wardrobeState.open = false;
   wardResetQueue();
@@ -19667,6 +20355,7 @@ function openHouse(usePreview){
   if (usePreview) houseDoorSound(true);
 }
 function closeHouse(){
+  if (typeof fitForceClose === "function") fitForceClose();
   var wasOpen = house3d.open;
   house3d.open = false;
   wardrobeState.open = false;
@@ -19759,6 +20448,7 @@ document.addEventListener("keydown", function(e){
   if ($("task-modal").classList.contains("on")) {
     $("task-modal").classList.remove("on"); return;
   }
+  if (typeof fitState !== "undefined" && fitState.open) { closeFit(); return; }
   if (house3d.open && wardrobeState.open) { closeWardrobe(); return; }
   if (house3d.open) { closeHouse(); return; }
   if (document.body.classList.contains("scene-full")) setSceneFull(false);
