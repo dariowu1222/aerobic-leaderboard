@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.15-3 -->
+<!-- app-version: 2026.12.15-5 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2012,16 +2012,16 @@ body.scene-full #lobby-sound span{display:none}
         <p><b>已設定完成</b>，每天 <b class="sc-time">23:59</b> 自動上傳，你不用動手。</p>
       </div>
       <div class="today-actions">
-        <a class="btn btn-mint sc-run-link" id="home-sc-btn" target="_top" href="x-apple-shortcuts://run-shortcut?name=每日健康數據自動上傳%202">
+        <a class="btn btn-mint sc-run-link" id="home-sc-btn" href="shortcuts://run-shortcut?name=每日健康數據自動上傳%202">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg>
           <span id="home-sc-label">捷徑自動上傳</span>
         </a>
         <button class="btn btn-ghost" data-goto="upload">手動填步數</button>
       </div>
-      <p class="sc-hint info-src" id="home-sc-hint">按「立即上傳步數」會跳去捷徑 App 執行「每日健康數據自動上傳 2」，跑完回來看排行榜就會更新。按了沒反應的話，檢查捷徑名稱是不是叫這個（不一樣就改名成「每日健康數據自動上傳 2」），或<a href="x-apple-shortcuts://" target="_top">開啟捷徑 App</a>手動跑一次。</p>
+      <p class="sc-hint info-src" id="home-sc-hint">按「立即上傳步數」會跳去捷徑 App 執行「每日健康數據自動上傳 2」，跑完回來看排行榜就會更新。按了沒反應的話，檢查捷徑名稱是不是叫這個（不一樣就改名成「每日健康數據自動上傳 2」），或<a href="shortcuts://">開啟捷徑 App</a>手動跑一次。</p>
       <div class="sc-small-row hidden" id="sc-small-row">
-        <a class="sc-small-link" id="sc-run-link2" href="x-apple-shortcuts://run-shortcut?name=每日健康數據自動上傳%202" target="_top">按了沒跳？點這裡直接執行捷徑</a>
-        <a class="sc-small-link" href="x-apple-shortcuts://" target="_top">打不開？開啟捷徑 App</a>
+        <a class="sc-small-link" id="sc-run-link2" href="shortcuts://run-shortcut?name=每日健康數據自動上傳%202">按了沒跳？點這裡直接執行捷徑</a>
+        <a class="sc-small-link" href="shortcuts://">打不開？開啟捷徑 App</a>
         <button class="sc-small-link" id="sc-reinstall" type="button">重新安裝捷徑</button>
       </div>
     </div>
@@ -2146,7 +2146,7 @@ body.scene-full #lobby-sound span{display:none}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.15-4</p>
+    <p class="app-ver">版本 2026.12.15-5</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -7094,8 +7094,7 @@ var BASE = "https://bdhxxoefsscfngvozodl.supabase.co/functions/v1";
 var APIKEY = "sb_publishable_KyAGYLk425xRirqrXdB44Q_rZAsL2xp";
 var LS_PLAYER = "aerobic_player_v1", LS_WEIGHT = "aerobic_weight_kg";
 var LS_SHORTCUT = "aerobic_shortcut_installed_v1";
-var SC_RUN_URL = "x-apple-shortcuts://run-shortcut?name=每日健康數據自動上傳%202";
-var scRunPending = false; /* 剛按立即上傳跳去捷徑，回來時強制刷新步數 */
+var SC_RUN_URL = "shortcuts://run-shortcut?name=每日健康數據自動上傳%202";
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
@@ -7366,50 +7365,18 @@ function renderShortcut(){
   $("me-sc-status").textContent = done
     ? "捷徑已設定完成，每天 23:59 自動上傳步數。要重裝或換手機再點下面。"
     : "捷徑自動上傳還沒設定好，去「捷徑」分頁照教學裝一次就好。";
-  /* 合併卡唯一的立即上傳鈕：未安裝捲去教學，已安裝直接啟動捷徑 */
+  /* 合併卡唯一的立即上傳鈕：純連結、無 JS 攔截。
+     已安裝 href=shortcuts://run-shortcut?... 直接跳捷徑執行；
+     未安裝 href=#sc-setup 原生錨點捲去下面教學。 */
   var home = $("home-sc-btn");
   if (done) {
     $("home-sc-label").textContent = "立即上傳步數";
     home.setAttribute("href", SC_RUN_URL);
   } else {
     $("home-sc-label").textContent = "捷徑自動上傳";
-    home.setAttribute("href", "#");
+    home.setAttribute("href", "#sc-setup");
   }
 }
-function scRunFeedback(el, labelEl){
-  /* 給看得見的反應，避免按了像沒反應；跳轉交給真連結 target=_top */
-  el.classList.add("sc-pressed");
-  toast("正在開啟捷徑「每日健康數據自動上傳 2」…");
-  var orig = labelEl ? labelEl.textContent : null;
-  if (labelEl) labelEl.textContent = "開啟捷徑中…";
-  setTimeout(function(){
-    el.classList.remove("sc-pressed");
-    if (labelEl && orig != null) labelEl.textContent = orig;
-  }, 2600);
-}
-$("home-sc-btn").addEventListener("click", function(ev){
-  if (!scInstalled()) {
-    ev.preventDefault();
-    $("sc-setup").scrollIntoView({ behavior:"smooth", block:"start" });
-    return;
-  }
-  /* 已安裝：不 preventDefault、不在 iframe 裡 location.assign
-     （Muse in-app webview 會靜默擋掉子框架的自訂 scheme 跳轉，
-     按了沒跳、步數沒更新）。讓這顆真連結以 target=_top 直接
-     導向 x-apple-shortcuts://run-shortcut?name=每日健康數據自動上傳%202，
-     由系統接手開啟捷徑 App 執行。 */
-  scRunFeedback(this, $("home-sc-label"));
-  scRunPending = true;
-});
-/* 備用真連結（按了沒跳？點這裡直接執行捷徑）與其他 x-apple-shortcuts://
-   連結（打不開？開啟捷徑 App、說明裡的連結）都不攔截，全部是
-   <a target="_top"> 真連結；點了只標記回來時刷新步數。 */
-document.addEventListener("click", function(ev){
-  var a = ev.target.closest ? ev.target.closest('a[href^="x-apple-shortcuts://"]')
-                             : null;
-  if (!a || a.id === "home-sc-btn") return;
-  scRunPending = true;
-});
 $("sc-confirm-btn").addEventListener("click", function(){
   var p = getPlayer();
   if (!p || !p.token) { toast("先回大廳加入，才能確認安裝"); goto("home"); return; }
@@ -21545,11 +21512,8 @@ document.addEventListener("visibilitychange", function(){
   if (typeof pxPrevKick === "function") pxPrevKick();
   /* 回到 App 就更新今日步數（不限大廳分頁：立即上傳在捷徑分頁按，
      回來也要看到新步數），任務/月目標達標自動領取跟上 */
-  if (scRunPending) {
-    scRunPending = false;
-    loadToday(true); /* 繞過 20 秒快取，不然回來看到的還是舊步數 */
-    setTimeout(function(){ loadToday(true); }, 3500);
-  } else loadToday();
+  loadToday(true); /* 繞過 20 秒快取：從捷徑跑完回來要看到新步數 */
+  setTimeout(function(){ loadToday(true); }, 3500);
 });
 
 /* ---------- 步數提醒：頁面開著時每 4 小時跳一次 ----------
