@@ -409,8 +409,24 @@ a.qa{text-decoration:none}
   padding:8px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #house-overlay.wardrobe-open #wardrobe{transform:translateY(0);visibility:visible;
   transition:transform .42s cubic-bezier(.32,.9,.3,1)}
+/* 把手下拉收起面板：只留把手小條在底部（--ward-peek 由 JS 量，
+   含底部安全距離），上拉或點把手再展開，看全身造型用 */
+#house-overlay.wardrobe-open.wardrobe-peek #wardrobe{
+  transform:translateY(calc(100% - var(--ward-peek,52px)))}
+#wardrobe.dragging{transition:none}
+#house-overlay.wardrobe-peek #ward-name{opacity:0}
+#house-overlay.wardrobe-peek .ward-bar,
+#house-overlay.wardrobe-peek #ward-switch,
+#house-overlay.wardrobe-peek #ward-fit-btn,
+#house-overlay.wardrobe-peek #ward-colors,
+#house-overlay.wardrobe-peek #ward-trybar{visibility:hidden}
+.ward-grip-btn{display:flex;align-items:center;justify-content:center;
+  width:100%;min-height:32px;margin:-4px 0 4px;padding:8px 0;flex:none;
+  touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+.ward-grip-btn:active{cursor:grabbing}
 .ward-grip{width:44px;height:5px;border-radius:99px;background:rgba(255,247,232,.4);
-  margin:2px auto 8px;flex:none}
+  flex:none;transition:background .15s,width .15s}
+.ward-grip-btn:active .ward-grip{background:rgba(255,211,77,.85);width:56px}
 .ward-bar{display:flex;align-items:center;gap:8px;flex:none}
 .ward-coins{margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex:none;
   background:rgba(255,184,77,.16);border:1px solid rgba(255,184,77,.55);color:#ffd98a;
@@ -427,6 +443,7 @@ a.qa{text-decoration:none}
 /* 面板上方置中：最後切到的商品名稱＋稀有度，純文字加對應微光 */
 #ward-name{position:absolute;left:50%;bottom:calc(100% + 12px);z-index:9;
   transform:translateX(-50%);pointer-events:none;display:flex;align-items:baseline;
+  transition:opacity .2s;
   gap:9px;white-space:nowrap;max-width:94vw;font-weight:900;
   filter:drop-shadow(0 2px 5px rgba(40,24,8,.7)) drop-shadow(0 0 13px var(--wn-glow,transparent))}
 #ward-name.in{animation:wnIn .38s cubic-bezier(.3,1.35,.45,1) both}
@@ -1657,9 +1674,22 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
 body.scene-full{overflow:hidden}
 body.scene-full .lobby-scene{position:fixed;inset:0;z-index:55;
   width:100%;height:100dvh;flex:none;border:0;border-radius:0;box-shadow:none}
-/* 進/出全螢幕的漸漸變大/縮小（JS FLIP transform，約 .35s）：
-   動畫期間場景浮到最上層，縮回時蓋過大廳 UI 平順落回封面位置 */
-body.scene-anim .lobby-scene{z-index:56;will-change:transform}
+/* 進/出全螢幕四邊拉大/收回（JS 動 top/left/right/bottom，約 .4s）：
+   動畫期間場景 fixed 浮到最上層，width/height 改 auto 四邊 inset
+   才同時生效；畫布 ResizeObserver 跟著每一幀的新尺寸重算，內容
+   真的被拉開、露出更多外景，不是 transform scale 放大像素。
+   放大時大廳 UI 留在底下被四邊蓋過去，結束才掛 scene-full 藏起；
+   縮回時先拿掉 scene-full，底下大廳隨著四邊收回逐漸露出來。
+   場景離開版面流的位置由 .scene-spacer 佔住，dock 不會跳。 */
+body.scene-anim .lobby-scene{position:fixed;z-index:56;width:auto;height:auto;flex:none;
+  border:3px solid rgba(255,255,255,.85);will-change:top,left,right,bottom}
+.scene-spacer{flex:none;visibility:hidden}
+/* 放大動畫中按鈕已是「縮小」狀態，圖示跟著換 */
+body.scene-anim-in .scene-expand .ic-expand{display:none}
+body.scene-anim-in .scene-expand .ic-shrink{display:block}
+/* 縮回動畫中場景內 chrome 維持全螢幕樣子（步數藏起、進屋鈕在、
+   聲音小圓鈕），跟著四邊一起收回，不在起跑瞬間跳變 */
+body.scene-anim-out .scene-steps{display:none}
 @media (prefers-reduced-motion:reduce){
   .scene-expand,.scene-enter{transition:none}}
 body.scene-full .mail-entry,
@@ -1672,17 +1702,25 @@ body.scene-full .lobby-res,
 body.scene-full #view-home .hero{visibility:hidden}
 /* 右側任務列稍微下移，避開右上角全螢幕鍵 */
 .side-col{top:46%}
-body.scene-full .scene-enter{display:inline-flex}
-body.scene-full .scene-expand{right:calc(10px + env(safe-area-inset-right,0px));
+body.scene-full .scene-enter,body.scene-anim-out .scene-enter{display:inline-flex}
+/* 四邊拉滿的瞬間進屋鈕淡入上浮，不硬跳出來 */
+body.scene-full .scene-enter{animation:sceneEnterIn .28s ease-out}
+@keyframes sceneEnterIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}
+  to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@media (prefers-reduced-motion:reduce){
+  body.scene-full .scene-enter{animation:none}}
+body.scene-full .scene-expand,body.scene-anim-out .scene-expand{
+  right:calc(10px + env(safe-area-inset-right,0px));
   top:calc(10px + env(safe-area-inset-top,0px))}
 body.scene-full .scene-expand .ic-expand{display:none}
 body.scene-full .scene-expand .ic-shrink{display:block}
 /* 全螢幕聲音只留小圓圖示，不擋景 */
-body.scene-full #lobby-sound{left:calc(10px + env(safe-area-inset-left,0px));
+body.scene-full #lobby-sound,body.scene-anim-out #lobby-sound{
+  left:calc(10px + env(safe-area-inset-left,0px));
   top:calc(10px + env(safe-area-inset-top,0px));
   width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;
   justify-content:center}
-body.scene-full #lobby-sound span{display:none}
+body.scene-full #lobby-sound span,body.scene-anim-out #lobby-sound span{display:none}
 
 /* ===== 個人頁：左上只留圓形頭像，點開海報式個人頁 ===== */
 #view-home .lobby-res{gap:8px}
@@ -2244,7 +2282,8 @@ body.scene-full #lobby-sound span{display:none}
   <!-- 衣櫃：底部只留人物/寵物切換與試穿購買小列 -->
   <div id="wardrobe" role="dialog" aria-label="衣櫃">
     <div id="ward-name" aria-live="polite"></div>
-    <div class="ward-grip"></div>
+    <button class="ward-grip-btn" id="ward-grip" type="button" aria-expanded="true"
+      aria-label="下拉隱藏換裝面板，看全身造型"><span class="ward-grip" aria-hidden="true"></span></button>
     <div class="ward-bar">
       <div class="ward-seg" role="tablist" aria-label="衣櫃對象">
         <button id="ward-cat-human" class="on" type="button">人物</button>
@@ -8443,7 +8482,7 @@ $("up-btn").addEventListener("click", function(){
 
 /* ---------- shop ---------- */
 var shopState = null;
-var wardrobeState = { open:false, cat:"human", group:"hairdo", tryGroup:null, tryKey:null };
+var wardrobeState = { open:false, cat:"human", group:"hairdo", tryGroup:null, tryKey:null, peek:false };
 var wardFx = null, wardQueue = [], wardBusy = false, wardToken = 0, wardOpenedAt = 0;
 /* 連點換裝合併：佇列裡的切換先全部套用造型狀態、暫停小屋場景重建，
    最後只重建一次。以前每點一下就把整個小屋（房間＋家具＋人物寵物）
@@ -14441,6 +14480,33 @@ function focusWardrobe(){
     a.focus(wardrobeState.cat === "human" ? "person" : "pet",
             wardrobeState.cat === "human" ? "ward" : "pet");
 }
+/* 面板收起只留把手小條的高度：把手區＋底部安全距離，把手不會
+   被手機底部列蓋住 */
+function wardPeekPx(){
+  var w = $("wardrobe"), g = $("ward-grip");
+  var inset = Math.max(0,
+    (parseFloat(getComputedStyle(w).paddingBottom) || 10) - 10);
+  return g.offsetTop + g.offsetHeight + inset;
+}
+/* 把手下拉隱藏面板（只留小條）、上拉/點把手顯示；收起時鏡頭
+   拉遠看全身，展開回到換裝特寫。moveCam=false 給開/關衣櫃重置用 */
+function setWardPeek(peek, moveCam){
+  wardrobeState.peek = !!peek;
+  var w = $("wardrobe");
+  w.style.transform = "";
+  w.style.setProperty("--ward-peek", wardPeekPx() + "px");
+  $("house-overlay").classList.toggle("wardrobe-peek", wardrobeState.peek);
+  var g = $("ward-grip");
+  g.setAttribute("aria-expanded", peek ? "false" : "true");
+  g.setAttribute("aria-label", peek
+    ? "上拉或點按顯示換裝面板" : "下拉隱藏換裝面板，看全身造型");
+  if (moveCam && wardrobeState.open && wardrobeState.cat === "human") {
+    if (peek) {
+      var a = (typeof houseApi === "function") ? houseApi() : null;
+      if (a && a.focus) a.focus("person", "full");
+    } else focusWardrobe();
+  }
+}
 function wardClearTry(revert){
   wardrobeState.tryGroup = null; wardrobeState.tryKey = null;
   if (pxPreviewLook) {
@@ -14583,6 +14649,7 @@ function openWardrobe(){
   wardrobeState.open = true;
   wardOpenedAt = Date.now();
   $("house-overlay").classList.add("wardrobe-open");
+  setWardPeek(false); /* 每次打開都是展開狀態 */
   $("house-close").textContent = "← 回小屋";
   wardNameCurrent(wardrobeState.cat === "human" ? "person" : "pet");
   renderWardrobe(true);
@@ -14600,6 +14667,7 @@ function closeWardrobe(){
   wardrobeState.open = false;
   wardShown = {}; /* 離開衣櫃，第一名自動穿回冠軍裝 */
   wardResetQueue();
+  setWardPeek(false);
   $("house-overlay").classList.remove("wardrobe-open");
   $("house-close").textContent = "← 返回";
   wardClearTry(true);
@@ -14762,6 +14830,48 @@ $("ward-female").addEventListener("click", function(){ wardSetGender("person_fem
 $("ward-pet-prev").addEventListener("click", function(){ wardStep("pet", -1); });
 $("ward-pet-next").addEventListener("click", function(){ wardStep("pet", 1); });
 $("ward-close").addEventListener("click", closeWardrobe);
+/* 把手拖曳：下拉收起面板只留小條、上拉展開，點一下切換。
+   拖曳中面板跟著手指走（inline transform），放開依方向吸附 */
+(function(){
+  var grip = $("ward-grip"), panel = $("wardrobe"), drag = null;
+  function maxOffset(){ return Math.max(0, panel.offsetHeight - wardPeekPx()); }
+  grip.addEventListener("pointerdown", function(e){
+    if (!wardrobeState.open) return;
+    e.stopPropagation();
+    drag = { id: e.pointerId, y0: e.clientY,
+             base: wardrobeState.peek ? maxOffset() : 0,
+             offset: wardrobeState.peek ? maxOffset() : 0, moved: false };
+    try { grip.setPointerCapture(e.pointerId); } catch(err) {}
+    panel.classList.add("dragging");
+  });
+  grip.addEventListener("pointermove", function(e){
+    if (!drag || e.pointerId !== drag.id) return;
+    var dy = e.clientY - drag.y0;
+    if (Math.abs(dy) > 4) drag.moved = true;
+    drag.offset = Math.min(maxOffset(), Math.max(0, drag.base + dy));
+    panel.style.transform = "translateY(" + drag.offset + "px)";
+  });
+  function end(e){
+    if (!drag || e.pointerId !== drag.id) return;
+    var d = drag; drag = null;
+    panel.classList.remove("dragging");
+    if (!d.moved) { setWardPeek(!wardrobeState.peek, true); return; } /* 點把手切換 */
+    var dy = d.offset - d.base;
+    if (dy > 56) setWardPeek(true, true);
+    else if (dy < -56) setWardPeek(false, true);
+    else setWardPeek(wardrobeState.peek, false); /* 拉太少，彈回原狀態 */
+  }
+  grip.addEventListener("pointerup", end);
+  grip.addEventListener("pointercancel", end);
+  grip.addEventListener("click", function(e){
+    if (e.detail === 0 && wardrobeState.open)
+      setWardPeek(!wardrobeState.peek, true); /* 鍵盤 Enter/空白 */
+  });
+  window.addEventListener("resize", function(){
+    if (wardrobeState.open)
+      panel.style.setProperty("--ward-peek", wardPeekPx() + "px");
+  });
+})();
 $("ward-coins-btn").addEventListener("click", function(){
   closeHouse(); goto("shop");
 });
@@ -20845,7 +20955,7 @@ document.addEventListener("keydown", function(e){
   if (typeof fitState !== "undefined" && fitState.open) { closeFit(); return; }
   if (house3d.open && wardrobeState.open) { closeWardrobe(); return; }
   if (house3d.open) { closeHouse(); return; }
-  if (document.body.classList.contains("scene-full")) setSceneFull(false, true);
+  if (typeof sceneFullOn !== "undefined" && sceneFullOn) setSceneFull(false, true);
 });
 
 pxSanitizeLook(); /* 未加入先換回基本款；已加入等後端 owned 回來再對帳 */
@@ -21739,6 +21849,7 @@ function lobbyIris(cover, cb){
 }
 function lobbyEnter(){
   if (lobby.entering || house3d.open) return;
+  if (typeof sceneFullAnim !== "undefined" && sceneFullAnim) return; /* 四邊拉大/收回中先不進屋 */
   lobby.entering = true;
   lobby.opened = false;
   $("view-home").classList.add("entering");
@@ -21774,27 +21885,37 @@ function lobbyEnter(){
    畫布由 ResizeObserver 跟著重算、鏡頭距離等比調整；縮小就拿掉
    class，版面完全回到原本封面。進屋子走跟大圓鈕同一條 lobbyEnter
    開門動畫，出屋回到全螢幕院子，再按縮小回封面。
-   animate=true（按全螢幕/縮小鍵、Esc）時做 FLIP 小動畫：先量切換前
-   的位置，切換後用 transform 從原位置/大小漸漸變到新位置/大小，
-   約 0.35 秒 ease-out，進出都一樣；只動 transform 不重排版面，不卡。
-   切分頁離開大廳呼叫時不帶 animate，直接關閉不播動畫。 */
+   animate=true（按全螢幕/縮小鍵、Esc）時做四邊拉大/收回動畫：
+   場景容器 top/left/right/bottom 從封面位置動到四邊貼齊全螢幕
+   （縮回反向），約 0.4 秒 ease-out；不用 transform scale，畫布
+   每一幀跟著新尺寸重算，內容是真的被拉開、露出更多外景。
+   放大時大廳 UI 留在底下被四邊蓋過去，動畫結束才掛 scene-full
+   把它藏起；縮回時先拿掉 scene-full，底下大廳隨四邊收回露出來。
+   場景 fixed 離開版面流期間用 spacer 佔住封面位置，dock 不跳。
+   切分頁離開大廳呼叫時不帶 animate，直接切換不播動畫。 */
 var sceneFullAnim = null;
+var sceneFullOn = false; /* 目標狀態：放大動畫中 scene-full 還沒掛上 */
+var sceneSpacer = null;
+function sceneSpacerRemove(){
+  if (sceneSpacer) { sceneSpacer.remove(); sceneSpacer = null; }
+}
 function setSceneFull(on, animate){
   var scene = $("lobby-scene");
+  on = !!on;
   var reduced = (typeof lobby !== "undefined" && lobby.reduced) ||
     !!(window.matchMedia &&
        window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  var from = null, fromRadius = 0;
-  if (animate && scene && scene.animate && !reduced &&
-      document.body.classList.contains("scene-full") !== !!on) {
+  var from = null, fromRadius = 0, fromBorder = 0;
+  if (animate && scene && scene.animate && !reduced && sceneFullOn !== on) {
     from = scene.getBoundingClientRect(); /* 含進行中動畫的目前視覺位置 */
-    fromRadius = parseFloat(getComputedStyle(scene).borderTopLeftRadius) || 0;
+    var cs0 = getComputedStyle(scene);
+    fromRadius = parseFloat(cs0.borderTopLeftRadius) || 0;
+    fromBorder = parseFloat(cs0.borderTopWidth) || 0;
     if (!from.width || !from.height) from = null;
   }
+  /* 量到目前位置後才取消舊動畫，新動畫從那裡接著拉，不跳 */
   if (sceneFullAnim) { sceneFullAnim.cancel(); sceneFullAnim = null; }
-  document.body.classList.remove("scene-anim");
-  if (scene) scene.style.transformOrigin = "";
-  document.body.classList.toggle("scene-full", !!on);
+  sceneFullOn = on;
   var b = $("scene-expand");
   if (b) {
     b.setAttribute("aria-expanded", on ? "true" : "false");
@@ -21803,36 +21924,82 @@ function setSceneFull(on, animate){
     var t = b.querySelector(".scene-expand-txt");
     if (t) t.textContent = on ? "縮小" : "全螢幕";
   }
-  if (from) {
-    var to = scene.getBoundingClientRect();
-    if (to.width && to.height) {
-      var sx = from.width / to.width, sy = from.height / to.height;
-      var toRadius = parseFloat(getComputedStyle(scene).borderTopLeftRadius) || 0;
-      document.body.classList.add("scene-anim");
-      scene.style.transformOrigin = "0 0";
-      var anim = scene.animate([
-        { transform: "translate(" + (from.left - to.left) + "px," +
-              (from.top - to.top) + "px) scale(" + sx + "," + sy + ")",
-          borderRadius: (fromRadius / Math.max(sx, sy)) + "px" },
-        { transform: "translate(0px,0px) scale(1,1)",
-          borderRadius: toRadius + "px" }
-      ], { duration: 350, easing: "cubic-bezier(.22,.61,.36,1)" });
-      sceneFullAnim = anim;
-      var done = function(){
-        if (sceneFullAnim !== anim) return; /* 已被下一次切換接手 */
-        sceneFullAnim = null;
-        document.body.classList.remove("scene-anim");
-        scene.style.transformOrigin = "";
-      };
-      anim.onfinish = done;
-      anim.oncancel = done;
-    }
+  if (!from) { /* 直接切換：切分頁、reduced motion、或量不到位置 */
+    document.body.classList.remove("scene-anim", "scene-anim-in", "scene-anim-out");
+    sceneSpacerRemove();
+    document.body.classList.toggle("scene-full", on);
+    if (typeof lobby !== "undefined" && lobby._kick) lobby._kick();
+    return;
   }
+  /* 量目標矩形：放大＝全螢幕實際尺寸（暫掛 scene-full 量，含 dvh，
+     同步完成不閃畫面）；縮回＝拿掉 scene-full 讓場景回封面版面量 */
+  var vw = window.innerWidth, vh = window.innerHeight;
+  var to, toRadius, toBorder, coverH;
+  if (on) {
+    document.body.classList.remove("scene-anim", "scene-anim-in", "scene-anim-out");
+    sceneSpacerRemove();
+    coverH = scene.getBoundingClientRect().height; /* 封面高度（中途反向也準） */
+    document.body.classList.add("scene-full");
+    var rf = scene.getBoundingClientRect();
+    document.body.classList.remove("scene-full");
+    to = { top: rf.top, left: rf.left, right: rf.right, bottom: rf.bottom };
+    toRadius = 0; toBorder = 0;
+  } else {
+    document.body.classList.remove("scene-full", "scene-anim",
+      "scene-anim-in", "scene-anim-out");
+    sceneSpacerRemove();
+    var rc = scene.getBoundingClientRect();
+    var cs1 = getComputedStyle(scene);
+    to = { top: rc.top, left: rc.left, right: rc.right, bottom: rc.bottom };
+    toRadius = parseFloat(cs1.borderTopLeftRadius) || 0;
+    toBorder = parseFloat(cs1.borderTopWidth) || 0;
+    coverH = to.bottom - to.top;
+  }
+  /* 佔住封面位置：場景改 fixed 後 dock/信箱/任務列維持原位 */
+  sceneSpacerRemove();
+  sceneSpacer = document.createElement("div");
+  sceneSpacer.className = "scene-spacer";
+  sceneSpacer.style.height = coverH + "px";
+  scene.parentNode.insertBefore(sceneSpacer, scene.nextSibling);
+  document.body.classList.add("scene-anim", on ? "scene-anim-in" : "scene-anim-out");
+  var coverShadow =
+    "0 18px 42px rgba(80,55,15,.28), inset 0 0 0 2px rgba(154,107,63,.25)";
+  var fullShadow =
+    "0 0 0 rgba(80,55,15,0), inset 0 0 0 0 rgba(154,107,63,0)";
+  function frame(rect, radius, border, shadow){
+    return {
+      top: rect.top + "px",
+      left: rect.left + "px",
+      right: (vw - rect.right) + "px",
+      bottom: (vh - rect.bottom) + "px",
+      borderRadius: radius + "px",
+      borderWidth: border + "px",
+      boxShadow: shadow
+    };
+  }
+  var anim = scene.animate([
+    frame(from, fromRadius, fromBorder, on ? coverShadow : fullShadow),
+    frame(to, toRadius, toBorder, on ? fullShadow : coverShadow)
+  ], { duration: 400, easing: "cubic-bezier(.22,.61,.36,1)", fill: "forwards" });
+  sceneFullAnim = anim;
+  anim.onfinish = function(){
+    if (sceneFullAnim !== anim) return; /* 已被下一次切換接手 */
+    sceneFullAnim = null;
+    /* 同一幀內交回 CSS：放大掛 scene-full（inset:0）、縮回場景
+       回封面版面，跟最後一幀位置一致，不跳 */
+    document.body.classList.toggle("scene-full", on);
+    document.body.classList.remove("scene-anim", "scene-anim-in", "scene-anim-out");
+    sceneSpacerRemove();
+    anim.cancel(); /* 清掉 fill forwards */
+    if (typeof lobby !== "undefined" && lobby._kick) lobby._kick();
+  };
+  /* oncancel 不收尾：cancel 只來自下一次 setSceneFull 接手，
+     那次會自己處理 class/spacer，這裡清了會跟新動畫打架 */
   if (typeof lobby !== "undefined" && lobby._kick) lobby._kick();
 }
 $("scene-expand").addEventListener("click", function(){
   if (lobby.entering) return;
-  setSceneFull(!document.body.classList.contains("scene-full"), true);
+  setSceneFull(!sceneFullOn, true);
 });
 $("scene-enter").addEventListener("click", function(){ lobbyEnter(); });
 /* 點畫面不進屋（防誤觸）：進屋只按大圓鈕「我的小屋」 */
