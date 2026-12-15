@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.15-12 -->
+<!-- app-version: 2026.12.15-13 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1647,6 +1647,19 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 @media (prefers-reduced-motion:reduce){
   .month-rays,.month-node.next,.month-show.rar-legend{animation:none}}
 
+/* 任務頁：今日任務＋月目標同頁直向排，卡片改整頁寬、不再是彈窗 */
+.tasks-page{display:flex;flex-direction:column;gap:16px}
+.tasks-page .task-card,.tasks-page .month-card{width:100%;max-height:none;
+  overflow:visible;animation:none}
+#view-coll .coll-in{max-width:none}
+.tab{position:relative}
+.tab-badge{position:absolute;top:1px;right:calc(50% - 27px);min-width:23px;height:23px;
+  padding:0 6px;border-radius:999px;background:#e5484d;color:#fff;font-size:13px;
+  font-weight:900;display:none;align-items:center;justify-content:center;
+  border:2px solid #fff;box-shadow:0 4px 10px rgba(180,40,40,.45);
+  font-variant-numeric:tabular-nums;pointer-events:none}
+.tab.has-claim .tab-badge{display:flex}
+
 @media (max-width:380px){
   .top h1{font-size:24px}
   .page-ic{width:50px;height:50px}
@@ -1874,16 +1887,12 @@ body.scene-full{overflow:hidden}
 body.scene-full .lobby-scene{position:fixed;inset:0;z-index:55;
   width:100%;height:100dvh;flex:none;border:0;border-radius:0;box-shadow:none}
 body.scene-full .mail-entry,
-body.scene-full .coll-entry,
-body.scene-full .side-col,
 body.scene-full .lobby-dock,
 body.scene-full .scene-steps{display:none}
 /* 被全螢幕場景蓋住的大廳 UI 一併隱藏，鍵盤/輔助功能也不會誤觸 */
 body.scene-full .tabbar,
 body.scene-full .lobby-res,
 body.scene-full #view-home .hero{visibility:hidden}
-/* 右側任務列稍微下移，避開右上角全螢幕鍵 */
-.side-col{top:46%}
 body.scene-full .scene-enter{display:inline-flex}
 body.scene-full .scene-expand{
   right:calc(10px + env(safe-area-inset-right,0px));
@@ -2116,31 +2125,11 @@ body.house-preview #house-overlay .house-rail{max-height:calc(100dvh - 252px)}
           </div>
         </div>
       </div>
-      <button class="coll-entry" id="coll-entry" type="button"
-        aria-label="蒐藏圖鑑，點開看蒐藏進度" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.4C10.7 4.1 8.8 3.5 5.4 3.5c-.7 0-1.3.06-1.9.16v15c.6-.1 1.2-.16 1.9-.16 3.4 0 5.3.6 6.6 1.9 1.3-1.3 3.2-1.9 6.6-1.9.7 0 1.3.06 1.9.16v-15c-.6-.1-1.2-.16-1.9-.16-3.4 0-5.3.6-6.6 1.9Z" fill="#fff8ec" stroke="#ffd34d" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 5.4v15" stroke="#d9a441" stroke-width="1.4"/><path d="M6 7.4c1.5-.08 2.8.18 3.9.85M6 10.5c1.5-.08 2.8.18 3.9.85M18 7.4c-1.5-.08-2.8.18-3.9.85M18 10.5c-1.5-.08-2.8.18-3.9.85" fill="none" stroke="#7b2d5b" stroke-width="1.25" stroke-linecap="round" opacity=".6"/><path d="m12 12.7.95 1.93 2.13.31-1.54 1.5.36 2.12L12 17.56l-1.9 1 .36-2.12-1.54-1.5 2.13-.31Z" fill="#ffb84d" stroke="#8a4b12" stroke-width=".7" stroke-linejoin="round"/></svg>
-        <span class="coll-lab">蒐藏</span>
-        <span class="coll-badge" id="coll-badge">0</span>
-      </button>
       <button class="mail-entry" id="mail-entry" type="button"
         aria-label="信箱，點開看獎勵金幣">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="rgba(255,255,255,.88)" stroke="#d63c2f" stroke-width="1.6"/><path d="m3.5 7 8.5 6 8.5-6" fill="none" stroke="#d63c2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="2.6" fill="#ffd34d" stroke="#d9930d" stroke-width="1.1"/></svg>
         <span class="mail-badge" id="mail-badge">0</span>
       </button>
-      <div class="side-col">
-        <button class="task-entry" id="task-entry" type="button"
-          aria-label="今日任務，點開看走路任務">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2h4"/><path d="M15 8H9"/><path d="M15 12H9"/></svg>
-          今日任務
-          <span class="task-badge" id="task-badge">0</span>
-        </button>
-        <button class="month-entry" id="month-entry" type="button"
-          aria-label="月目標，點開看本月獎勵">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.2 13.6A8.6 8.6 0 1 1 10.4 3.8a7.1 7.1 0 0 0 9.8 9.8Z"/></svg>
-          月目標
-          <span class="month-entry-prog" id="month-entry-prog">0/30</span>
-        </button>
-      </div>
       <div class="lobby-dock">
         <button class="dock-btn dock-side board" data-goto="board" type="button"
           aria-label="去排行榜">
@@ -2163,6 +2152,41 @@ body.house-preview #house-overlay .house-rail{max-height:calc(100dvh - 252px)}
 
 
 
+  </section>
+
+  <!-- ===== 任務（今日任務＋月目標同頁） ===== -->
+  <section class="view" id="view-tasks">
+    <div class="top"><div class="page-head"><span class="page-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2h4"/><path d="m9 10 2 2 4-4"/></svg></span><div><h1>任務</h1><p class="page-sub">今日任務＋月目標，達成自動領取</p></div></div></div>
+    <div class="tasks-page">
+<div class="task-card">
+    <div class="task-head">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2h4"/><path d="M15 8H9"/><path d="M15 12H9"/></svg></span>
+      <div><h3 id="task-title">今日任務</h3><p id="task-sub">達成自動領取，不用按</p></div>
+    </div>
+    <div class="task-list" id="task-list"></div>
+    <p class="task-note">進度以今日上傳的步數為準，捷徑每天 23:59 自動上傳，也可以手動上傳更新。達成後金幣自動入帳（先記在這台手機，之後會入帳），不用自己按領取。</p>
+  </div>
+<div class="month-card">
+    <div class="month-head">
+      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.2 13.6A8.6 8.6 0 1 1 10.4 3.8a7.1 7.1 0 0 0 9.8 9.8Z"/></svg></span>
+      <div><h3 id="month-title">月目標</h3><p>每天走 2,000 步，達成自動領獎，不用按</p></div>
+    </div>
+    <div id="month-body"></div>
+    <p class="month-note">每個月重新開始，獎勵大家都一樣；點獎品可以看旋轉預覽。金幣與時裝先記在這台手機，之後會入帳；已經有的時裝會自動換成金幣。</p>
+  </div>
+    </div>
+  </section>
+
+  <!-- ===== 蒐藏 ===== -->
+  <section class="view" id="view-coll">
+<div class="coll-in">
+      <div class="coll-head">
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.4C10.7 4.1 8.8 3.5 5.4 3.5c-.7 0-1.3.06-1.9.16v15c.6-.1 1.2-.16 1.9-.16 3.4 0 5.3.6 6.6 1.9 1.3-1.3 3.2-1.9 6.6-1.9.7 0 1.3.06 1.9.16v-15c-.6-.1-1.2-.16-1.9-.16-3.4 0-5.3.6-6.6 1.9Z" fill="#fff8ec" stroke="#ffd34d" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 5.4v15" stroke="#d9a441" stroke-width="1.4"/><path d="M6 7.4c1.5-.08 2.8.18 3.9.85M6 10.5c1.5-.08 2.8.18 3.9.85M18 7.4c-1.5-.08-2.8.18-3.9.85M18 10.5c-1.5-.08-2.8.18-3.9.85" fill="none" stroke="#7b2d5b" stroke-width="1.25" stroke-linecap="round" opacity=".6"/><path d="m12 12.7.95 1.93 2.13.31-1.54 1.5.36 2.12L12 17.56l-1.9 1 .36-2.12-1.54-1.5 2.13-.31Z" fill="#ffb84d" stroke="#8a4b12" stroke-width=".7" stroke-linejoin="round"/></svg></span>
+        <div><h3 id="coll-title">蒐藏圖鑑</h3>
+        <p>蒐藏到的彩色亮起來，沒拿到的先是黑色剪影</p></div>
+      </div>
+      <div id="coll-body"></div>
+    </div>
   </section>
 
   <!-- ===== 排行榜 ===== -->
@@ -2419,7 +2443,7 @@ body.house-preview #house-overlay .house-rail{max-height:calc(100dvh - 252px)}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.15-12</p>
+    <p class="app-ver">版本 2026.12.15-13</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -2606,18 +2630,6 @@ body.house-preview #house-overlay .house-rail{max-height:calc(100dvh - 252px)}
   </div>
 </div>
 
-<div id="task-modal" role="dialog" aria-modal="true" aria-labelledby="task-title">
-  <div class="task-card">
-    <div class="task-head">
-      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2h4"/><path d="M15 8H9"/><path d="M15 12H9"/></svg></span>
-      <div><h3 id="task-title">今日任務</h3><p id="task-sub">達成自動領取，不用按</p></div>
-      <button class="task-close" id="task-close" type="button" aria-label="關閉今日任務">✕</button>
-    </div>
-    <div class="task-list" id="task-list"></div>
-    <p class="task-note">進度以今日上傳的步數為準，捷徑每天 23:59 自動上傳，也可以手動上傳更新。達成後金幣自動入帳（先記在這台手機，之後會入帳），不用自己按領取。</p>
-  </div>
-</div>
-
 <div id="mail-modal" role="dialog" aria-modal="true" aria-labelledby="mail-title">
   <div class="mail-card">
     <div class="mail-head">
@@ -2630,32 +2642,6 @@ body.house-preview #house-overlay .house-rail{max-height:calc(100dvh - 252px)}
       <div class="mail-total" id="mail-total"></div>
       <button class="mail-claim" id="mail-claim" type="button" disabled>一鍵領取</button>
     </div>
-  </div>
-</div>
-
-<div id="coll-modal" role="dialog" aria-modal="true" aria-labelledby="coll-title">
-  <div class="coll-page" id="coll-page">
-    <div class="coll-in">
-      <div class="coll-head">
-        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.4C10.7 4.1 8.8 3.5 5.4 3.5c-.7 0-1.3.06-1.9.16v15c.6-.1 1.2-.16 1.9-.16 3.4 0 5.3.6 6.6 1.9 1.3-1.3 3.2-1.9 6.6-1.9.7 0 1.3.06 1.9.16v-15c-.6-.1-1.2-.16-1.9-.16-3.4 0-5.3.6-6.6 1.9Z" fill="#fff8ec" stroke="#ffd34d" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 5.4v15" stroke="#d9a441" stroke-width="1.4"/><path d="M6 7.4c1.5-.08 2.8.18 3.9.85M6 10.5c1.5-.08 2.8.18 3.9.85M18 7.4c-1.5-.08-2.8.18-3.9.85M18 10.5c-1.5-.08-2.8.18-3.9.85" fill="none" stroke="#7b2d5b" stroke-width="1.25" stroke-linecap="round" opacity=".6"/><path d="m12 12.7.95 1.93 2.13.31-1.54 1.5.36 2.12L12 17.56l-1.9 1 .36-2.12-1.54-1.5 2.13-.31Z" fill="#ffb84d" stroke="#8a4b12" stroke-width=".7" stroke-linejoin="round"/></svg></span>
-        <div><h3 id="coll-title">蒐藏圖鑑</h3>
-        <p>蒐藏到的彩色亮起來，沒拿到的先是黑色剪影</p></div>
-        <button class="coll-close" id="coll-close" type="button" aria-label="關閉蒐藏圖鑑，回大廳">✕</button>
-      </div>
-      <div id="coll-body"></div>
-    </div>
-  </div>
-</div>
-
-<div id="month-modal" role="dialog" aria-modal="true" aria-labelledby="month-title">
-  <div class="month-card">
-    <div class="month-head">
-      <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.2 13.6A8.6 8.6 0 1 1 10.4 3.8a7.1 7.1 0 0 0 9.8 9.8Z"/></svg></span>
-      <div><h3 id="month-title">月目標</h3><p>每天走 2,000 步，達成自動領獎，不用按</p></div>
-      <button class="month-close" id="month-close" type="button" aria-label="關閉月目標">✕</button>
-    </div>
-    <div id="month-body"></div>
-    <p class="month-note">每個月重新開始，獎勵大家都一樣；點獎品可以看旋轉預覽。金幣與時裝先記在這台手機，之後會入帳；已經有的時裝會自動換成金幣。</p>
   </div>
 </div>
 
@@ -2693,11 +2679,11 @@ body.house-preview #house-overlay .house-rail{max-height:calc(100dvh - 252px)}
     <button class="tab on" data-tab="home">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>大廳
     </button>
-    <button class="tab" data-tab="board">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg>排行榜
+    <button class="tab" data-tab="tasks" id="tab-tasks" aria-label="任務，今日任務和月目標">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2h4"/><path d="m9 10 2 2 4-4"/></svg>任務
     </button>
-    <button class="tab" data-tab="shop">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/></svg>商店
+    <button class="tab" data-tab="coll" id="tab-coll" aria-label="蒐藏圖鑑，點開看蒐藏進度">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.4C10.7 4.1 8.8 3.5 5.4 3.5c-.7 0-1.3.06-1.9.16v15c.6-.1 1.2-.16 1.9-.16 3.4 0 5.3.6 6.6 1.9 1.3-1.3 3.2-1.9 6.6-1.9.7 0 1.3.06 1.9.16v-15c-.6-.1-1.2-.16-1.9-.16-3.4 0-5.3.6-6.6 1.9Z"/><path d="M12 5.4v15"/></svg>蒐藏<span class="tab-badge" id="coll-badge">0</span>
     </button>
     <button class="tab" data-tab="shortcut">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg>捷徑
@@ -7610,7 +7596,8 @@ function initInfoPops(){
 initInfoPops();
 
 /* ---------- tabs ---------- */
-var TABS = ["home","board","shop","shortcut","me"];
+/* 底部列：大廳/任務/蒐藏/捷徑/我的；排行榜/商店走場景下方圓鈕，仍是 view */
+var TABS = ["home","tasks","coll","board","shop","shortcut","me"];
 function goto(tab){
   /* 房屋預覽中切到大廳以外＝結束預覽（返回商店/回大廳都先清掉
      預覽狀態才 goto，不會走到這裡；這是防鍵盤切分頁的保險） */
@@ -7648,6 +7635,8 @@ function goto(tab){
     document.querySelectorAll(".tab").forEach(function(b){
       b.classList.toggle("on", b.getAttribute("data-tab") === tab);
     });
+    if (tab === "tasks") { renderTasks(); renderMonth(); loadToday(); }
+    if (tab === "coll") openCollection();
     if (tab === "board") loadBoard();
     if (tab === "shop") { loadShop();
       /* 商店 3D 旋轉預覽：切進來就主動啟動，不只靠 IntersectionObserver */
@@ -8281,13 +8270,8 @@ function autoClaimTasks(){
   return "今日任務 +" + sum + " 金幣";
 }
 function renderTasks(){
-  var entry = $("task-entry"), badge = $("task-badge");
-  if (!entry || !badge) return;
-  badge.style.display = "none"; /* 自動領取，不再有待領紅點 */
-  entry.classList.remove("has-claim");
-  entry.setAttribute("aria-label", "今日任務，達成自動領取金幣，點開看進度");
   var list = $("task-list");
-  if (!list || !$("task-modal").classList.contains("on")) return;
+  if (!list || !$("view-tasks").classList.contains("on")) return;
   var joined = !!(getPlayer() && getPlayer().token);
   list.innerHTML = DAILY_TASKS.map(function(t){
     var cur = taskProgress(t), done = taskDone(t);
@@ -8313,17 +8297,6 @@ function renderTasks(){
       " +" + t.reward + "</div>" + btn + "</div></div>";
   }).join("");
 }
-$("task-entry").addEventListener("click", function(){
-  $("task-modal").classList.add("on");
-  renderTasks();
-  loadToday();
-});
-$("task-close").addEventListener("click", function(){
-  $("task-modal").classList.remove("on");
-});
-$("task-modal").addEventListener("click", function(ev){
-  if (ev.target === this) this.classList.remove("on");
-});
 
 /* ---------- 月目標 ----------
    每個月重新開始，大家獎勵都一樣：每天走滿 2,000 步算達標一天，
@@ -8554,18 +8527,15 @@ function monthRarityOf(r){
   return pxRarity(item ? item.price || 0 : 0, null);
 }
 function renderMonthEntry(){
-  var entry = $("month-entry");
-  if (!entry) return;
+  var tab = $("tab-tasks");
+  if (!tab) return;
   var pr = monthProgress();
-  $("month-entry-prog").textContent = pr.count + "/" + pr.total;
-  entry.classList.toggle("done", pr.todayDone);
-  entry.setAttribute("aria-label", "月目標，本月已達標 " + pr.count +
-    " / " + pr.total + " 天，點開看本月獎勵");
+  tab.setAttribute("aria-label", "任務，今日任務和月目標，本月已達標 " +
+    pr.count + " / " + pr.total + " 天");
 }
 function renderMonth(){
   renderMonthEntry();
-  var modal = $("month-modal");
-  if (!modal || !modal.classList.contains("on")) return;
+  if (!$("view-tasks").classList.contains("on")) return;
   var pr = monthProgress();
   $("month-title").textContent = Number(pr.ym.slice(5, 7)) + " 月目標";
   if (!monthShow)
@@ -8659,17 +8629,6 @@ function renderMonth(){
     '<div class="month-grid">' + nodes + "</div>";
   if (typeof pxPrevRegisterAll === "function") pxPrevRegisterAll(true);
 }
-$("month-entry").addEventListener("click", function(){
-  $("month-modal").classList.add("on");
-  renderMonth();
-  loadToday();
-});
-$("month-close").addEventListener("click", function(){
-  $("month-modal").classList.remove("on");
-});
-$("month-modal").addEventListener("click", function(ev){
-  if (ev.target === this) this.classList.remove("on");
-});
 $("month-body").addEventListener("click", function(ev){
   if (!ev.target.closest) return;
   var gb = ev.target.closest("[data-month-gender]");
@@ -14548,7 +14507,7 @@ function collClaimable(prog, st){
   });
 }
 function renderCollEntry(){
-  var entry = $("coll-entry"), badge = $("coll-badge");
+  var entry = $("tab-coll"), badge = $("coll-badge");
   if (!entry || !badge) return;
   if (typeof PX_SECTIONS === "undefined" ||
       typeof HOUSE_ITEMS === "undefined" ||
@@ -14794,28 +14753,19 @@ function renderCollection(){
   renderCollEntry();
 }
 function openCollection(){
-  $("coll-modal").classList.add("on");
-  $("coll-page").scrollTop = 0;
   renderCollection();
   refreshWeekLeader();
   var p = getPlayer();
   if (!p || !p.token) return;
   api("/shop", { token:p.token, force:true }).then(function(data){
     setShopState(data); setCoins(data.coins);
-    if ($("coll-modal").classList.contains("on")) renderCollection();
+    if ($("view-coll").classList.contains("on")) renderCollection();
   }).catch(function(){ /* 讀不到先用手邊資料，不擋圖鑑 */ });
 }
-function closeCollection(){
-  $("coll-modal").classList.remove("on");
-  var entry = $("coll-entry");
-  if (entry) entry.focus();
-}
-$("coll-entry").addEventListener("click", openCollection);
-$("coll-close").addEventListener("click", closeCollection);
 $("coll-body").addEventListener("click", function(ev){
   var btn = ev.target.closest ? ev.target.closest("button") : null;
   if (!btn || btn.disabled) return;
-  if (btn.id === "coll-back") { closeCollection(); return; }
+  if (btn.id === "coll-back") { goto("home"); return; }
   if (btn.hasAttribute("data-coll-tab")) {
     collTab = btn.getAttribute("data-coll-tab"); renderCollection(); return;
   }
@@ -14826,7 +14776,7 @@ $("coll-body").addEventListener("click", function(ev){
     collSortDesc = !collSortDesc; renderCollection(); return;
   }
   if (btn.hasAttribute("data-coll-shop")) {
-    closeCollection(); goto("shop"); return;
+    goto("shop"); return;
   }
   if (btn.hasAttribute("data-coll-wear")) {
     var st = collState();
@@ -21791,17 +21741,8 @@ document.addEventListener("keydown", function(e){
   if ($("pay-modal").classList.contains("on")) { closePay(); return; }
   if ($("player-modal").classList.contains("on")) { closePlayer(); return; }
   if ($("profile-modal").classList.contains("on")) { closeProfile(); return; }
-  if ($("coll-modal").classList.contains("on")) {
-    closeCollection(); return;
-  }
   if ($("mail-modal").classList.contains("on")) {
     $("mail-modal").classList.remove("on"); return;
-  }
-  if ($("month-modal").classList.contains("on")) {
-    $("month-modal").classList.remove("on"); return;
-  }
-  if ($("task-modal").classList.contains("on")) {
-    $("task-modal").classList.remove("on"); return;
   }
   if (typeof fitState !== "undefined" && fitState.open) { closeFit(); return; }
   if (house3d.open && wardrobeState.open) { closeWardrobe(); return; }
@@ -22795,7 +22736,7 @@ function stepRemindDueAt(){
 }
 function stepRemindBusy(){
   /* 其他彈窗開著、或人在小屋裡，就先不跳，下一輪檢查再說 */
-  var ids = ["pay-modal","task-modal","mail-modal","month-modal","profile-modal","player-modal","house-overlay"];
+  var ids = ["pay-modal","mail-modal","profile-modal","player-modal","house-overlay"];
   for (var i = 0; i < ids.length; i++) {
     var el = $(ids[i]);
     if (el && el.classList.contains("on")) return true;
