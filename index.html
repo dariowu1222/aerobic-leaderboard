@@ -1121,20 +1121,12 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
   font-size:clamp(15.5px,4.6vw,17.5px);padding:14px 6px;white-space:nowrap}
 .sc-merged .today-actions .btn svg{width:21px;height:21px;flex:none}
 .sc-merged .sc-small-row{margin-top:6px}
-/* 捷徑啟用時間列：今天已過的時段藍色打勾＝啟用成功，未到灰色 */
-.sc-merged .sc-times-block{display:block;margin-top:10px}
+/* 捷徑啟用時間：一行藍字（今日最近已過的啟用時間），右邊保留重新安裝 */
+.sc-merged .sc-times-block{display:block;margin-top:6px}
 .sc-times-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.sc-times-label{font-size:14.5px;font-weight:900;color:#41604e;white-space:nowrap}
-.sc-times-note{font-size:12.5px;font-weight:800;color:#1473d6}
+.sc-time-line{font-size:15.5px;font-weight:900;color:#1473d6;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
 .sc-times-head .sc-small-link{padding:4px 2px;min-height:36px;white-space:nowrap}
-.sc-times{display:flex;gap:6px;margin-top:2px}
-.sc-time-pill{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:3px;
-  padding:8px 2px;border-radius:999px;border:1.5px solid #dde3e6;background:#eef1f3;
-  color:#9aa7ad;font-size:14.5px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
-.sc-time-pill.on{border-color:#1473d6;color:#fff;
-  background:linear-gradient(165deg,#2f9bff,#1473d6);
-  box-shadow:0 6px 14px rgba(20,115,214,.32),inset 0 -2px 0 rgba(8,70,140,.45)}
-.sc-time-pill .sc-time-mark{font-size:13px;line-height:1}
 .install-btn{border-radius:20px;font-size:19.5px;padding:18px 22px;min-height:62px}
 .sc-small-link{color:#8a5a33;font-size:15px;font-weight:900;min-height:44px}
 .sc-confirm{border-color:#ffd98a;background:linear-gradient(165deg,#fffdf4,#fff3d9)}
@@ -2035,15 +2027,8 @@ body.scene-full #lobby-sound span{display:none}
       <p class="sc-hint info-src" id="home-sc-hint">按「立即上傳步數」會先跳到 Safari 的上傳頁，再自動執行捷徑「每日健康數據自動上傳 2」，跑完回來看排行榜就會更新。跳過去沒自動跑的話，按上傳頁上的按鈕；再沒反應就檢查捷徑名稱是不是叫這個（不一樣就改名成「每日健康數據自動上傳 2」），或<a href="shortcuts://">開啟捷徑 App</a>手動跑一次。</p>
       <div class="sc-small-row sc-times-block hidden" id="sc-small-row">
         <div class="sc-times-head">
-          <span class="sc-times-label">捷徑啟用時間<span class="sc-times-note">（藍色＝今天已啟用）</span></span>
+          <span class="sc-time-line" id="sc-time-line">今日 08:30 啟用</span>
           <button class="sc-small-link" id="sc-reinstall" type="button">重新安裝捷徑</button>
-        </div>
-        <div class="sc-times" id="sc-times">
-          <span class="sc-time-pill" data-sc-time="08:30">08:30</span>
-          <span class="sc-time-pill" data-sc-time="12:30">12:30</span>
-          <span class="sc-time-pill" data-sc-time="16:30">16:30</span>
-          <span class="sc-time-pill" data-sc-time="21:30">21:30</span>
-          <span class="sc-time-pill" data-sc-time="23:58">23:58</span>
         </div>
       </div>
     </div>
@@ -7379,21 +7364,22 @@ function maybeMarkScFromRows(rows){
     }
   }
 }
-/* 捷徑啟用時間膠囊：今天已過的時段藍色打勾（啟用成功），未到灰色 */
+/* 捷徑啟用時間一行藍字：顯示今天最近一個已過的啟用時間，
+   還沒到第一個時間就顯示「今日 08:30 啟用」 */
 function renderScTimes(){
+  var el = $("sc-time-line");
+  if (!el) return;
+  var times = ["08:30", "12:30", "16:30", "21:30", "23:58"];
   var now = new Date();
   var nowMin = now.getHours() * 60 + now.getMinutes();
-  var pills = document.querySelectorAll("#sc-times .sc-time-pill");
-  for (var i = 0; i < pills.length; i++) {
-    var t = pills[i].getAttribute("data-sc-time") || "";
-    var parts = t.split(":");
-    var on = nowMin >= (Number(parts[0]) * 60 + Number(parts[1]));
-    pills[i].classList.toggle("on", on);
-    pills[i].innerHTML = on
-      ? '<span class="sc-time-mark" aria-hidden="true">✓</span>' + t
-      : t;
-    pills[i].setAttribute("aria-label", t + (on ? "，今天已啟用" : "，今天尚未到"));
+  var passed = null;
+  for (var i = 0; i < times.length; i++) {
+    var parts = times[i].split(":");
+    if (nowMin >= (Number(parts[0]) * 60 + Number(parts[1]))) passed = times[i];
   }
+  el.textContent = passed
+    ? "今日 " + passed + " 啟用成功"
+    : "今日 " + times[0] + " 啟用";
 }
 setInterval(renderScTimes, 30000);
 function renderShortcut(){
