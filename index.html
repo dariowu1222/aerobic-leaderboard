@@ -1164,6 +1164,28 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 #pay-ok{background:linear-gradient(165deg,#ffd34d,#ffb84d);color:#4a2c00;
   box-shadow:inset 0 -4px 0 rgba(217,140,30,.55)}
 
+/* 步數提醒彈窗：頁面開著時每 4 小時跳一次 */
+#step-remind-modal{position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;
+  padding:20px;background:rgba(4,14,19,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#step-remind-modal.on{display:flex}
+.step-remind-card{width:min(92vw,400px);background:linear-gradient(165deg,#fffdf6,#fff3d9);
+  border:3px solid #fff;border-radius:26px;padding:26px 22px 20px;text-align:center;color:#4a3220;
+  box-shadow:0 24px 60px rgba(60,35,10,.45);animation:payIn .28s cubic-bezier(.3,1.4,.5,1)}
+.step-remind-ic{width:72px;height:72px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(165deg,#ff9d8a,#e05a4e);color:#fff;border:3px solid #fff;
+  box-shadow:0 12px 26px rgba(200,80,50,.4),inset 0 -4px 0 rgba(150,40,30,.45)}
+.step-remind-ic svg{width:38px;height:38px}
+.step-remind-card h3{margin:0;font-size:25px;font-weight:900;line-height:1.35}
+.step-remind-card p{margin:10px 0 0;font-size:16.5px;line-height:1.75;color:#6b4423}
+.step-remind-card p b{color:#c9761a}
+.step-remind-btns{display:flex;gap:10px;margin-top:20px}
+.step-remind-btns button{flex:1;border-radius:999px;padding:15px 8px;font-size:17.5px;font-weight:900;min-height:56px}
+.step-remind-btns button:active{transform:scale(.97)}
+#step-remind-later{background:#fff8ec;color:#6b4423;border:2px solid #ecd9b8}
+#step-remind-go{background:linear-gradient(165deg,#3fe0a8,#17b982);color:#04382a;
+  box-shadow:inset 0 -4px 0 rgba(10,120,85,.5)}
+@media (prefers-reduced-motion:reduce){.step-remind-card{animation:none}}
+
 /* 今日任務＋月目標：場景右側同一列直向堆疊（日目標在上、月目標在下） */
 .side-col{position:absolute;right:10px;top:44%;transform:translateY(-50%);z-index:5;
   display:flex;flex-direction:column;align-items:center;gap:9px}
@@ -1998,6 +2020,7 @@ body.scene-full #lobby-sound span{display:none}
       </div>
       <p class="sc-hint info-src" id="home-sc-hint">按「立即上傳步數」會跳去捷徑 App 執行「每日健康數據自動上傳 2」，跑完回來看排行榜就會更新。按了沒反應的話，檢查捷徑名稱是不是叫這個（不一樣就改名成「每日健康數據自動上傳 2」），或<a href="shortcuts://" target="_top">開啟捷徑 App</a>手動跑一次。</p>
       <div class="sc-small-row hidden" id="sc-small-row">
+        <a class="sc-small-link" id="sc-run-link2" href="shortcuts://run-shortcut?name=%E6%AF%8F%E6%97%A5%E5%81%A5%E5%BA%B7%E6%95%B8%E6%93%9A%E8%87%AA%E5%8B%95%E4%B8%8A%E5%82%B3%202" target="_top">按了沒跳？點這裡直接執行捷徑</a>
         <a class="sc-small-link" href="shortcuts://" target="_top">打不開？開啟捷徑 App</a>
         <button class="sc-small-link" id="sc-reinstall" type="button">重新安裝捷徑</button>
       </div>
@@ -2123,7 +2146,7 @@ body.scene-full #lobby-sound span{display:none}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.15-3</p>
+    <p class="app-ver">版本 2026.12.15-4</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -2344,6 +2367,19 @@ body.scene-full #lobby-sound span{display:none}
   <div class="pf-card">
     <button class="pf-close" id="profile-close" type="button" aria-label="關閉個人頁，回大廳">✕</button>
     <div id="profile-body"></div>
+  </div>
+</div>
+
+<!-- 步數提醒：頁面開著時每 4 小時跳一次 -->
+<div id="step-remind-modal" role="dialog" aria-modal="true" aria-labelledby="step-remind-title">
+  <div class="step-remind-card">
+    <div class="step-remind-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg></div>
+    <h3 id="step-remind-title">想確認一下你走幾步了嗎？</h3>
+    <p>按下面去上傳，排行榜就會更新成現在的步數。<br>不想看也沒關係，晚上 <b>23:59</b> 會自己自動上傳。</p>
+    <div class="step-remind-btns">
+      <button id="step-remind-later" type="button">先不用</button>
+      <button id="step-remind-go" type="button">去上傳步數</button>
+    </div>
   </div>
 </div>
 
@@ -7341,7 +7377,7 @@ function renderShortcut(){
   }
 }
 function scRunFeedback(el, labelEl){
-  /* 給看得見的反應，避免按了像沒反應；跳轉由呼叫端用 location.assign */
+  /* 給看得見的反應，避免按了像沒反應；跳轉交給真連結 target=_top */
   el.classList.add("sc-pressed");
   toast("正在開啟捷徑「每日健康數據自動上傳 2」…");
   var orig = labelEl ? labelEl.textContent : null;
@@ -7352,26 +7388,27 @@ function scRunFeedback(el, labelEl){
   }, 2600);
 }
 $("home-sc-btn").addEventListener("click", function(ev){
-  ev.preventDefault();
   if (!scInstalled()) {
+    ev.preventDefault();
     $("sc-setup").scrollIntoView({ behavior:"smooth", block:"start" });
     return;
   }
+  /* 已安裝：不 preventDefault、不在 iframe 裡 location.assign
+     （Muse in-app webview 會靜默擋掉子框架的自訂 scheme 跳轉，
+     按了沒跳、步數沒更新）。讓這顆真連結以 target=_top 直接
+     導向 shortcuts://run-shortcut?name=…（名稱已 URL 編碼），
+     由系統接手開啟捷徑 App 執行。 */
   scRunFeedback(this, $("home-sc-label"));
-  /* in-app webview 的 iframe 裡點 <a href="shortcuts://…"> 會被
-     靜默擋掉（按了沒跳、步數沒更新）；改用 location.assign 跳轉，
-     系統才會接手開啟捷徑 App 執行。名稱含空格已 URL 編碼。 */
   scRunPending = true;
-  window.location.assign(SC_RUN_URL);
 });
-/* 其他 shortcuts:// 連結（打不開？開啟捷徑 App、說明裡的連結）
-   同樣改 location.assign 跳轉，避免 iframe 擋 scheme */
+/* 備用真連結（按了沒跳？點這裡直接執行捷徑）與其他 shortcuts://
+   連結（打不開？開啟捷徑 App、說明裡的連結）都不攔截，全部是
+   <a target="_top"> 真連結；點了只標記回來時刷新步數。 */
 document.addEventListener("click", function(ev){
   var a = ev.target.closest ? ev.target.closest('a[href^="shortcuts://"]')
                              : null;
   if (!a || a.id === "home-sc-btn") return;
-  ev.preventDefault();
-  window.location.assign(a.getAttribute("href"));
+  scRunPending = true;
 });
 $("sc-confirm-btn").addEventListener("click", function(){
   var p = getPlayer();
@@ -20669,6 +20706,7 @@ $("house-toggle").addEventListener("click", function(){
 });
 document.addEventListener("keydown", function(e){
   if (e.key !== "Escape") return;
+  if ($("step-remind-modal").classList.contains("on")) { stepRemindClose(); return; }
   if ($("pay-modal").classList.contains("on")) { closePay(); return; }
   if ($("profile-modal").classList.contains("on")) { closeProfile(); return; }
   if ($("mail-modal").classList.contains("on")) {
@@ -21513,6 +21551,64 @@ document.addEventListener("visibilitychange", function(){
     setTimeout(function(){ loadToday(true); }, 3500);
   } else loadToday();
 });
+
+/* ---------- 步數提醒：頁面開著時每 4 小時跳一次 ----------
+   到期時間存 localStorage：隔了 4 小時以上才上來，開頁就跳
+   （有上來就可以點）；沒上來就不吵，晚上 23:59 捷徑自己
+   自動上傳。首次（還沒存過）從現在起算，不會一開頁就跳。
+   按「先不用」或「去上傳步數」都重新計 4 小時。 */
+var LS_STEP_REMIND = "aerobic_step_remind_at_v1";
+var STEP_REMIND_MS = 4 * 60 * 60 * 1000;
+var stepRemindHadPlayer = !!getPlayer();
+function stepRemindReset(){
+  try { localStorage.setItem(LS_STEP_REMIND, String(Date.now() + STEP_REMIND_MS)); } catch(e) {}
+}
+function stepRemindDueAt(){
+  var v = NaN;
+  try { v = parseInt(localStorage.getItem(LS_STEP_REMIND) || "", 10); } catch(e) {}
+  if (!isFinite(v) || v <= 0) { stepRemindReset(); return Date.now() + STEP_REMIND_MS; }
+  return v;
+}
+function stepRemindBusy(){
+  /* 其他彈窗開著、或人在小屋裡，就先不跳，下一輪檢查再說 */
+  var ids = ["pay-modal","task-modal","mail-modal","month-modal","profile-modal","house-overlay"];
+  for (var i = 0; i < ids.length; i++) {
+    var el = $(ids[i]);
+    if (el && el.classList.contains("on")) return true;
+  }
+  return false;
+}
+function stepRemindCheck(){
+  var m = $("step-remind-modal");
+  if (!m || m.classList.contains("on")) return;
+  var hasPlayer = !!getPlayer();
+  if (hasPlayer && !stepRemindHadPlayer) stepRemindReset(); /* 剛加入，從現在起算 */
+  stepRemindHadPlayer = hasPlayer;
+  if (!hasPlayer) return; /* 還沒加入排行榜，不用提醒上傳 */
+  if (Date.now() < stepRemindDueAt()) return;
+  if (document.hidden || stepRemindBusy()) return;
+  m.classList.add("on");
+  $("step-remind-go").focus();
+}
+function stepRemindClose(){
+  $("step-remind-modal").classList.remove("on");
+  stepRemindReset();
+}
+$("step-remind-later").addEventListener("click", stepRemindClose);
+$("step-remind-go").addEventListener("click", function(){
+  stepRemindClose();
+  goto("shortcut");
+});
+$("step-remind-modal").addEventListener("click", function(ev){
+  if (ev.target === this) stepRemindClose();
+});
+stepRemindDueAt(); /* 首次從現在起算，不要一開頁就跳 */
+setInterval(stepRemindCheck, 30000);
+document.addEventListener("visibilitychange", function(){
+  if (!document.hidden) stepRemindCheck();
+});
+/* 剛開頁若已過期（隔了 4 小時以上才上來），等畫面站穩再跳 */
+setTimeout(stepRemindCheck, 1600);
 
 /* ---------- init ---------- */
 renderPlayer();
