@@ -1423,7 +1423,7 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
   background:linear-gradient(90deg,#ffd34d,#ffb84d);transition:width .45s}
 .coll-prog-note{margin:9px 0 0;font-size:14px;line-height:1.65;color:#8a6a45;font-weight:700}
 .coll-sec-t{margin:20px 0 10px;font-size:20px;font-weight:900}
-/* 里程碑：橫向獎章列，一條進度軌串起五面獎章，左右滑看，
+/* 里程碑：橫向獎章列，一條進度軌串起每 10 件一面的獎章，左右滑看，
    稱號名不折行、金幣與狀態各一行排齊，不再大卡片堆疊。 */
 .coll-miles{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
   scrollbar-width:none;scroll-snap-type:x proximity;
@@ -1455,7 +1455,6 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 .coll-mile .need::before{left:9px;transform:rotate(14deg)}
 .coll-mile .need::after{right:9px;transform:rotate(-14deg)}
 .coll-mile .need b{font-size:20px;font-variant-numeric:tabular-nums}
-.coll-mile .need.all b{font-size:16px}
 .coll-mile .need small{font-size:11px;font-weight:900}
 .coll-mile.ready .need{background:radial-gradient(circle at 50% 30%,#ffe98a,#ffb84d 82%);color:#4a2c00}
 .coll-mile.claimed .need{background:radial-gradient(circle at 50% 30%,#8b5cf6,#4a1d6b 85%);color:#ffe9a8}
@@ -14271,17 +14270,23 @@ $("shop-body").addEventListener("click", function(ev){
    所有商品依種類分頁、稀有度排序，呈現跟商店卡一樣（3D 預覽）；
    已獲得彩色＋打勾，未獲得全黑剪影保留形狀＋問號，不露名稱價格。
    蒐藏數只算進階商品（商店／月目標／週第一限定、家具、房屋、
-   頭像框、稱號牌）；基本款大家都有，照樣陳列但不計數，
-   里程碑 10／25／50／80／全部才有意義。
+   頭像框、稱號牌）；基本款大家都有，照樣陳列但不計數。
+   里程碑每 10 件一階（10～80），稱號就寫件數、低調不誇張，
+   之後商品變多再往上加階（90、100…），沒有「全部蒐藏」終階，
+   免得加了新商品又被終階卡住。
    里程碑金幣跟今日任務／月目標同一套：領取先記在這台手機
    （taskBonus 含 collBonus），之後後端入帳再對帳，不假裝已發；
    稱號前端解鎖，可掛上顯示在圖鑑與個人頁。 */
 var COLL_MILESTONES = [
-  { need:10, coins:100,  title:"蒐藏新手" },
-  { need:25, coins:250,  title:"蒐藏愛好者" },
-  { need:50, coins:500,  title:"蒐藏達人" },
-  { need:80, coins:1000, title:"蒐藏大師" },
-  { need:0,  coins:2000, title:"傳說蒐藏家" } /* need 0 ＝ 全部蒐藏到 */
+  { need:10, coins:50,  title:"蒐藏10件" },
+  { need:20, coins:100, title:"蒐藏20件" },
+  { need:30, coins:150, title:"蒐藏30件" },
+  { need:40, coins:200, title:"蒐藏40件" },
+  { need:50, coins:250, title:"蒐藏50件" },
+  { need:60, coins:300, title:"蒐藏60件" },
+  { need:70, coins:350, title:"蒐藏70件" },
+  { need:80, coins:400, title:"蒐藏80件" }
+  /* 之後加商品就照這個節奏往上加：90 件 450、100 件 500… */
 ];
 var collTab = "outfit", collFilter = "all", collSortDesc = true;
 function collState(){
@@ -14301,11 +14306,8 @@ function collSave(st){
   catch(e) {}
 }
 function collBonus(){ return collState().bonus || 0; }
-function collNeedKey(m){ return m.need ? String(m.need) : "all"; }
-function collReached(m, prog){
-  return m.need ? prog.owned >= m.need
-                : (prog.total > 0 && prog.owned >= prog.total);
-}
+function collNeedKey(m){ return String(m.need); }
+function collReached(m, prog){ return prog.owned >= m.need; }
 function collCatalog(){
   var sd = shopData(), leader = isWeekLeader(), st = collState();
   var tabs = [];
@@ -14372,8 +14374,7 @@ function collCatalog(){
   COLL_MILESTONES.forEach(function(m){
     frameTitle.title.push({
       group:"colltitle", key:"colltitle_" + collNeedKey(m), name:m.title,
-      price:m.need >= 80 || !m.need ? 800 : m.need >= 50 ? 500
-           : m.need >= 25 ? 200 : 0,
+      price:m.need >= 70 ? 500 : m.need >= 40 ? 200 : 0,
       tier:"coll", counted:false, need:m.need,
       owned:st.claimed.indexOf(collNeedKey(m)) >= 0
     });
@@ -14539,14 +14540,14 @@ function renderCollection(){
   var progNote = ready.length
     ? "有里程碑獎勵可以領，按下面金色按鈕領取。"
     : next
-      ? "再蒐藏 " + ((next.need || prog.total) - prog.owned) +
+      ? "再蒐藏 " + (next.need - prog.owned) +
         " 件，就能領 " + next.coins.toLocaleString() +
         " 金幣＋稱號「" + next.title + "」。"
-      : "全部里程碑都領完了，太厲害了！";
+      : "目前的里程碑都領完了，之後有新商品還會再加新的階。";
   var miles = COLL_MILESTONES.map(function(m){
     var claimed = st.claimed.indexOf(collNeedKey(m)) >= 0;
     var reached = collReached(m, prog);
-    var lack = (m.need || prog.total) - prog.owned;
+    var lack = m.need - prog.owned;
     var btn;
     if (claimed) {
       btn = st.title === m.title
@@ -14560,9 +14561,7 @@ function renderCollection(){
       btn = '<button class="coll-claim" disabled>還差 ' + lack + " 件</button>";
     }
     return '<div class="coll-mile' + (claimed ? " claimed" : reached ? " ready" : "") +
-      '"><span class="need' + (m.need ? "" : " all") + '"><b>' +
-      (m.need || "全部") + "</b><small>" +
-      (m.need ? "件" : "蒐藏") + '</small></span>' +
+      '"><span class="need"><b>' + m.need + '</b><small>件</small></span>' +
       '<div class="coll-mile-name">' + esc(m.title) + "</div>" +
       '<div class="coll-mile-sub">' + COIN_SVG +
       m.coins.toLocaleString() + " 金幣</div>" + btn + "</div>";
