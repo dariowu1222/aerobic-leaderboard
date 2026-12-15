@@ -1898,6 +1898,40 @@ body.scene-full #lobby-sound{
   justify-content:center}
 body.scene-full #lobby-sound span{display:none}
 
+/* ===== 房屋預覽：商店按「預覽房屋」遮罩轉場到該房屋外景全螢幕 =====
+   沿用首頁全螢幕 360 環景與「進屋子」開門流程；預覽中不給縮小鍵
+   （縮小會回到自己家封面、跟預覽中的房子混淆），離開只走底部
+   「返回商店」。底部列外景與屋內各一份，屋內開衣櫃時先藏起來。 */
+body.house-preview .scene-expand{display:none}
+body.house-preview.scene-full .scene-enter{
+  bottom:calc(124px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.house-preview-bar{position:absolute;left:50%;transform:translateX(-50%);z-index:8;
+  display:none;width:min(94vw,560px);
+  bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  padding:9px 10px 10px;border-radius:24px;color:#fff7e8;
+  background:rgba(38,24,14,.80);border:1px solid rgba(255,231,196,.38);
+  backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);
+  box-shadow:0 16px 40px rgba(30,18,8,.45)}
+body.house-preview.scene-full .house-preview-bar.scene{display:block}
+body.house-preview #house-overlay.on .house-preview-bar.inside{display:block}
+body.house-preview #house-overlay.wardrobe-open .house-preview-bar.inside{display:none}
+body.house-preview #house-overlay .house-rail{max-height:calc(100dvh - 252px)}
+.hp-info{display:flex;align-items:center;justify-content:center;gap:8px;
+  min-height:24px;padding:0 4px 7px;white-space:nowrap;overflow:hidden}
+.hp-tag{flex:none;background:rgba(255,211,77,.92);color:#4a2c00;font-weight:900;
+  font-size:12.5px;border-radius:999px;padding:3px 10px}
+.hp-name{font-weight:900;font-size:16.5px;overflow:hidden;text-overflow:ellipsis}
+.hp-btns{display:flex;gap:10px}
+.hp-btns button{flex:1;min-height:56px;border-radius:999px;padding:12px 6px;
+  font-size:clamp(15px,4.6vw,17px);font-weight:900;white-space:nowrap;touch-action:manipulation;
+  transition:transform .1s}
+.hp-btns button:active{transform:scale(.96)}
+.hp-back{background:rgba(255,247,232,.16);color:#fff7e8;
+  border:1.5px solid rgba(255,231,196,.5)}
+.hp-buy{flex:1.35;background:linear-gradient(160deg,#ffd34d,#ffb84d);color:#4a2c00;
+  box-shadow:0 8px 22px rgba(255,184,77,.45),inset 0 -4px 0 rgba(217,140,30,.5)}
+@media (prefers-reduced-motion:reduce){.hp-btns button{transition:none}}
+
 /* ===== 個人頁：左上只留圓形頭像，點開海報式個人頁 ===== */
 #view-home .lobby-res{gap:8px}
 .res-ava-btn{flex:none;margin-right:auto;width:50px;height:50px;padding:0;
@@ -2074,6 +2108,13 @@ body.scene-full #lobby-sound span{display:none}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5h5v5"/></svg>
           進屋子
         </button>
+        <div class="house-preview-bar scene" role="group" aria-label="房屋預覽">
+          <div class="hp-info"><span class="hp-tag">預覽中</span><b class="hp-name"></b></div>
+          <div class="hp-btns">
+            <button class="hp-back" type="button" data-hp-back>返回商店</button>
+            <button class="hp-buy" type="button" data-hp-buy>購買</button>
+          </div>
+        </div>
       </div>
       <button class="coll-entry" id="coll-entry" type="button"
         aria-label="蒐藏圖鑑，點開看蒐藏進度" aria-haspopup="dialog">
@@ -2171,10 +2212,9 @@ body.scene-full #lobby-sound span{display:none}
       <div class="card house-card" style="margin-top:14px">
         <div class="lb-head"><h3>我的小屋</h3><span class="pill" id="shop-look-name">男生＋布偶貓</span></div>
         <button class="house-enter" id="house-enter-shop" type="button"
-          aria-label="進入 3D 小屋看目前造型實景">
+          aria-label="進小屋">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5h5v5"/></svg>
-          <span class="t"><b>進小屋看實景</b>
-          <span>換上的髮型、臉、衣服、寵物和房屋，都會在 3D 小屋裡出現。</span></span>
+          <span class="t"><b>進小屋</b></span>
           <span class="go">進入</span>
         </button>
       </div>
@@ -2455,6 +2495,14 @@ body.scene-full #lobby-sound span{display:none}
       <button id="house-act-shop" type="button" aria-label="去商店">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 7 1.4-3h12.2l1.4 3"/><path d="M4 7h16v2.6a3.2 3.2 0 0 1-6.4 0 3.2 3.2 0 0 1-6.4 0A3.2 3.2 0 0 1 4 9.6Z"/><path d="M5.5 13v7.5h13V13M9.5 20.5v-4h5v4"/></svg>
         <span>商店</span></button>
+    </div>
+  </div>
+
+  <div class="house-preview-bar inside" role="group" aria-label="房屋預覽">
+    <div class="hp-info"><span class="hp-tag">預覽中</span><b class="hp-name"></b></div>
+    <div class="hp-btns">
+      <button class="hp-back" type="button" data-hp-back>返回商店</button>
+      <button class="hp-buy" type="button" data-hp-buy>購買</button>
     </div>
   </div>
 
@@ -7564,8 +7612,18 @@ initInfoPops();
 /* ---------- tabs ---------- */
 var TABS = ["home","board","shop","shortcut","me"];
 function goto(tab){
-  /* 離開商店＝結束試看，未擁有的付費款不能穿著走 */
+  /* 房屋預覽中切到大廳以外＝結束預覽（返回商店/回大廳都先清掉
+     預覽狀態才 goto，不會走到這裡；這是防鍵盤切分頁的保險） */
+  if (tab !== "home" && typeof housePreviewMode !== "undefined" &&
+      housePreviewMode) {
+    housePreviewMode = null;
+    if (typeof housePreview !== "undefined") housePreview = null;
+    document.body.classList.remove("house-preview");
+  }
+  /* 離開商店＝結束試看，未擁有的付費款不能穿著走；
+     房屋預覽轉場 goto 大廳時保留預覽中的房子 */
   if (tab !== "shop" && typeof pxClearPreview === "function" &&
+      !(typeof housePreviewMode !== "undefined" && housePreviewMode) &&
       !(typeof house3d !== "undefined" && house3d && house3d.open)) {
     var hadPreview = !!pxPreviewLook ||
       (typeof furnPreview !== "undefined" && !!furnPreview) ||
@@ -8810,6 +8868,7 @@ function renderShop(){
   renderPxCatalog();
   renderFurnCatalog();
   renderHouseCatalog();
+  if (typeof syncHousePreviewBar === "function") syncHousePreviewBar();
   drawScenes();
   if (wardrobeState.open) renderWardrobe();
   if (typeof fitRefresh === "function") fitRefresh();
@@ -12803,8 +12862,11 @@ function pxBuildHouseInteriorDecor(house, h, room) {
    初始小屋免費；溫馨高級木屋 3000／石頭屋 4000／城堡 8000／
    現代豪宅 10000 金幣，購買走後端 shop_items（kind=furniture，
    houses-v9.sql 上架），擁有與否以後端 owned 為準；目前住哪間
-   記在本機（跟家具擺放一樣）。點卡片先試看：大廳外觀、開門進屋
-   的室內裝潢都換成那間，喜歡再買；買好直接換成那間住。 */
+   記在本機（跟家具擺放一樣）。未擁有的房屋不直接賣：卡片按鈕
+   是「預覽房屋」，按了遮罩轉場進到該房屋外面全螢幕場景（沿用
+   首頁全螢幕 360 環景與進屋流程），預覽中可進屋看，底部購買／
+   返回商店，買好直接換成那間住。其他商品維持原本購買，不給
+   這個預覽功能。 */
 var HOUSE_ITEMS = [
   { key:"house_basic",  id:"basic",  price:0 },
   { key:"house_cozy",   id:"cabin",  price:3000 },
@@ -12814,6 +12876,8 @@ var HOUSE_ITEMS = [
 ];
 var LS_HOUSE = "aerobic_house_v1";
 var housePreview = null; /* 試看中的房屋 id（未買，只預覽外觀＋內裝） */
+var housePreviewMode = null; /* 房屋預覽流程中的 id（外景全螢幕＋底部購買列） */
+var housePreviewBusy = false; /* 遮罩轉場中，防連點 */
 function houseCfg(id){
   for (var i = 0; i < PX_HOUSES.length; i++)
     if (PX_HOUSES[i].id === id) return PX_HOUSES[i];
@@ -12841,10 +12905,101 @@ function houseEffectiveId(){ return housePreview || houseSelectedId(); }
 function houseSelect(id){
   try { localStorage.setItem(LS_HOUSE, id); } catch(e) {}
   housePreview = null;
+  housePreviewMode = null; /* 買好換上＝預覽結束，底部列收掉 */
+  syncHousePreviewBar();
   renderHouseCatalog();
   drawScenes();
   if (typeof houseSoundSync === "function") houseSoundSync();
 }
+function housePreviewPrice(item){
+  var price = item.price;
+  shopData().items.forEach(function(it){
+    if (it.item_key === item.key) price = Number(it.price) || price;
+  });
+  return price;
+}
+function syncHousePreviewBar(){
+  document.body.classList.toggle("house-preview", !!housePreviewMode);
+  if (!housePreviewMode) return;
+  var item = houseItem(housePreviewMode), cfg = houseCfg(housePreviewMode);
+  if (!item) return;
+  var price = housePreviewPrice(item);
+  document.querySelectorAll(".house-preview-bar .hp-name").forEach(function(el){
+    el.textContent = cfg.name;
+  });
+  document.querySelectorAll("[data-hp-buy]").forEach(function(el){
+    el.textContent = "購買 · " + price.toLocaleString() + " 金幣";
+    el.setAttribute("aria-label",
+      "購買" + cfg.name + "，" + price.toLocaleString() + "金幣");
+  });
+  document.querySelectorAll("[data-hp-back]").forEach(function(el){
+    el.setAttribute("aria-label", "結束預覽，返回商店");
+  });
+}
+/* 按「預覽房屋」：黑色圓形遮罩蓋滿 → 切大廳該房屋外景全螢幕
+   （housePreview 讓大廳場景換成這間）→ 遮罩張開。進屋走原本
+   「進屋子」開門動畫，屋內也是這間的裝潢。 */
+function startHousePreview(id){
+  if (housePreviewBusy || housePreviewMode) return;
+  if (typeof lobby !== "undefined" && lobby.entering) return;
+  if (typeof house3d !== "undefined" && house3d.open) return;
+  var item = houseItem(id);
+  if (!item || houseOwned(item) || houseSelectedId() === id) return;
+  housePreviewBusy = true;
+  housePreviewMode = id;
+  housePreview = id;
+  pxPreviewLook = null;
+  if (typeof furnPreview !== "undefined") furnPreview = null;
+  syncHousePreviewBar();
+  lobbyIris(true, function(){
+    goto("home");
+    setSceneFull(true);
+    drawScenes();
+    if (typeof lobby !== "undefined" && lobby._kick) lobby._kick();
+    if (typeof houseSoundSync === "function") houseSoundSync();
+    /* 先讓新房屋外景渲染一幀，遮罩張開時不跳房子 */
+    requestAnimationFrame(function(){
+      lobbyIris(false, function(){ housePreviewBusy = false; });
+    });
+  });
+}
+/* 結束預覽回商店（或金幣不足／未加入時回大廳）：遮罩蓋滿後
+   清掉預覽、退出全螢幕／屋內，再張開露出目的地。 */
+function exitHousePreview(tab){
+  if (housePreviewBusy) return;
+  if (!housePreviewMode) { goto(tab || "shop"); return; }
+  housePreviewBusy = true;
+  lobbyIris(true, function(){
+    housePreviewMode = null;
+    syncHousePreviewBar();
+    if (typeof house3d !== "undefined" && house3d.open) closeHouse();
+    else {
+      housePreview = null;
+      pxPreviewLook = null;
+      if (typeof furnPreview !== "undefined") furnPreview = null;
+    }
+    setSceneFull(false);
+    goto(tab || "shop");
+    drawScenes();
+    if (typeof houseSoundSync === "function") houseSoundSync();
+    requestAnimationFrame(function(){
+      lobbyIris(false, function(){ housePreviewBusy = false; });
+    });
+  });
+}
+function buyHousePreview(){
+  if (housePreviewBusy || !housePreviewMode) return;
+  var item = houseItem(housePreviewMode);
+  if (!item) return;
+  requestBuy({ key:item.key, label:houseCfg(item.id).name,
+               price:item.price, group:"house", kind:"furniture" });
+}
+document.querySelectorAll("[data-hp-back]").forEach(function(el){
+  el.addEventListener("click", function(){ exitHousePreview("shop"); });
+});
+document.querySelectorAll("[data-hp-buy]").forEach(function(el){
+  el.addEventListener("click", buyHousePreview);
+});
 function houseCardHtml(item, sd){
   var cfg = houseCfg(item.id);
   var owned = houseOwned(item);
@@ -12867,7 +13022,8 @@ function houseCardHtml(item, sd){
   else if (owned)
     action = '<button class="btn btn-mint" data-house-select="' + item.id + '">換這間</button>';
   else
-    action = '<button class="btn btn-amber" data-house-buy="' + item.id + '">購買</button>';
+    action = '<button class="btn btn-amber" data-house-preview="' + item.id +
+      '" aria-label="預覽房屋：' + esc(cfg.name) + '">預覽房屋</button>';
   var rar = pxRarity(item.price, null);
   return '<div class="px-item ' + rar.cls + (current ? " sel" : "") +
     '" data-house-card="' + item.id + '">' + badge +
@@ -12897,9 +13053,8 @@ function houseShopClick(ev){
   var btn = ev.target.closest("button");
   hideMsg("shop-msg");
   if (btn && !btn.disabled) {
-    if (btn.hasAttribute("data-house-buy")) {
-      requestBuy({ key:item.key, label:cfg.name, price:item.price,
-                   group:"house", kind:"furniture" });
+    if (btn.hasAttribute("data-house-preview")) {
+      startHousePreview(id);
       return true;
     }
     if (btn.hasAttribute("data-house-select")) {
@@ -12909,15 +13064,8 @@ function houseShopClick(ev){
     }
     return true;
   }
-  /* 點卡片＝試看外觀＋內裝，未買不會真的換掉住的房子 */
-  if (houseSelectedId() === id) {
-    housePreview = null; drawScenes(); return true;
-  }
-  housePreview = id;
-  pxPreviewLook = null;
-  if (typeof furnPreview !== "undefined") furnPreview = null;
-  drawScenes();
-  $("house-enter-shop").scrollIntoView({ behavior:"smooth", block:"center" });
+  /* 點卡片跟按「預覽房屋」一樣進外景預覽；已擁有／使用中不動作 */
+  if (!houseOwned(item) && houseSelectedId() !== id) startHousePreview(id);
   return true;
 }
 
@@ -14913,6 +15061,10 @@ function showPayLack(o, coins){
     okText: "去走路賺金幣", cancelText: "知道了",
     onOk: function(){
       closePay();
+      if (typeof housePreviewMode !== "undefined" && housePreviewMode) {
+        exitHousePreview("home");
+        return;
+      }
       if (typeof house3d !== "undefined" && house3d.open) closeHouse();
       goto("home");
     }
@@ -14935,6 +15087,10 @@ function requestBuy(o){
       esc(o.label) + "</b>」。",
       "回大廳加入", function(){
         closePay();
+        if (typeof housePreviewMode !== "undefined" && housePreviewMode) {
+          exitHousePreview("home");
+          return;
+        }
         if (typeof house3d !== "undefined" && house3d.open) closeHouse();
         goto("home");
       });
@@ -14991,8 +15147,11 @@ function doBuy(o){
           setCoins(shopState.coins);
         }
         var bought = HOUSE_ITEMS.filter(function(it){ return it.key === o.key; })[0];
+        var wasPreview = !!housePreviewMode;
         if (bought) houseSelect(bought.id);
-        toast("買好了，現在住「" + o.label + "」，回大廳看看新家");
+        toast(wasPreview
+          ? "買好了，現在住「" + o.label + "」"
+          : "買好了，現在住「" + o.label + "」，回大廳看看新家");
         loadShop();
       } else if (o.group === "furn") {
         if (shopState) {
@@ -15550,6 +15709,10 @@ $("ward-close").addEventListener("click", closeWardrobe);
   });
 })();
 $("ward-coins-btn").addEventListener("click", function(){
+  if (typeof housePreviewMode !== "undefined" && housePreviewMode) {
+    exitHousePreview("shop");
+    return;
+  }
   closeHouse(); goto("shop");
 });
 $("ward-arrows").addEventListener("click", function(ev){
@@ -21495,7 +21658,7 @@ function syncHouseLook(){
   $("house-act-course").hidden = !(isDogLook && furnNow.course);
   $("house-act-launcher").hidden = !(isDogLook && furnNow.launcher);
 }
-function openHouse(usePreview){
+function openHouse(usePreview, fromLobby){
   if (typeof fitForceClose === "function") fitForceClose();
   refreshWeekLeader();
   wardrobeState.open = false;
@@ -21523,8 +21686,8 @@ function openHouse(usePreview){
   syncHouseLook();
   houseSoundSync();
   /* 商店試看沒有院子開門動畫，進屋這一刻補開門聲；
-     大廳進屋的門聲由院子動畫自己播，不重複 */
-  if (usePreview) houseDoorSound(true);
+     大廳進屋（含房屋預覽）的門聲由院子動畫自己播，不重複 */
+  if (usePreview && !fromLobby) houseDoorSound(true);
 }
 function closeHouse(){
   if (typeof fitForceClose === "function") fitForceClose();
@@ -21535,7 +21698,9 @@ function closeHouse(){
   wardrobeState.tryGroup = null; wardrobeState.tryKey = null;
   pxPreviewLook = null;
   furnPreview = null;
-  housePreview = null;
+  /* 房屋預覽中出屋是回到外景繼續預覽，保留預覽中的房子；
+     結束預覽時 exitHousePreview 先清 mode，這裡才真的清掉 */
+  if (!housePreviewMode) housePreview = null;
   house3d.pos.focus = null;
   house3d.pos.cam = null;
   $("house-close").textContent = "← 返回";
@@ -21576,7 +21741,13 @@ $("house-act-course").addEventListener("click", function(){ var a=houseApi(); if
 $("house-act-launcher").addEventListener("click", function(){ var a=houseApi(); if(a && a.petLauncher) a.petLauncher(); });
 $("house-act-petsleep").addEventListener("click", function(){ var a=houseApi(); if(a) a.petSleep(); });
 $("house-act-sleep").addEventListener("click", function(){ var a=houseApi(); if(a) a.personSleep(); });
-$("house-act-shop").addEventListener("click", function(){ closeHouse(); goto("shop"); });
+$("house-act-shop").addEventListener("click", function(){
+  if (typeof housePreviewMode !== "undefined" && housePreviewMode) {
+    exitHousePreview("shop");
+    return;
+  }
+  closeHouse(); goto("shop");
+});
 $("house-act-wardrobe").addEventListener("click", openWardrobe);
 $("lobby-sound").addEventListener("click", houseSoundToggle);
 $("house-sound").addEventListener("click", houseSoundToggle);
@@ -21635,6 +21806,10 @@ document.addEventListener("keydown", function(e){
   if (typeof fitState !== "undefined" && fitState.open) { closeFit(); return; }
   if (house3d.open && wardrobeState.open) { closeWardrobe(); return; }
   if (house3d.open) { closeHouse(); return; }
+  if (typeof housePreviewMode !== "undefined" && housePreviewMode) {
+    exitHousePreview("shop");
+    return;
+  }
   if (typeof sceneFullOn !== "undefined" && sceneFullOn) setSceneFull(false);
 });
 
@@ -22384,7 +22559,7 @@ function lobbyInit(){
         enterPath = null;
         lobbyIris(true, function(){
           lobby.opened = true;
-          openHouse(false);
+          openHouse(!!housePreviewMode, true);
           lobbyIris(false, function(){
             lobby.entering = false;
             $("view-home").classList.remove("entering");
@@ -22538,7 +22713,7 @@ function lobbyEnter(){
   setTimeout(function(){
     if (lobby.entering && !lobby.opened) {
       lobby.opened = true;
-      openHouse(false);
+      openHouse(!!housePreviewMode, true);
       var el = $("iris");
       if (el) el.classList.remove("on");
       lobby.entering = false;
@@ -22551,7 +22726,7 @@ function lobbyEnter(){
     if (typeof houseDoorSound === "function") houseDoorSound(true);
     lobbyIris(true, function(){
       lobby.opened = true;
-      openHouse(false);
+      openHouse(!!housePreviewMode, true);
       lobbyIris(false, function(){
         lobby.entering = false;
         $("view-home").classList.remove("entering");
@@ -22584,6 +22759,7 @@ function setSceneFull(on){
 }
 $("scene-expand").addEventListener("click", function(){
   if (lobby.entering) return;
+  if (typeof housePreviewMode !== "undefined" && housePreviewMode) return;
   setSceneFull(!sceneFullOn);
 });
 $("scene-enter").addEventListener("click", function(){ lobbyEnter(); });
