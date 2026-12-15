@@ -969,6 +969,13 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 .pod.pod2 .ped{height:70px;background:linear-gradient(180deg,#cfdde6,#9db4c2)}
 .pod.pod3 .ped{height:54px;background:linear-gradient(180deg,#eda97a,#cf7f4a)}
 .pod.me .pname{color:#0b6b4a}
+/* 頒獎台人物與名次列都可點開人物資訊 */
+#lb-rows .pod,#lb-rows .row{cursor:pointer;-webkit-tap-highlight-color:transparent;
+  touch-action:manipulation}
+#lb-rows .pod:active,#lb-rows .row:active{transform:scale(.97)}
+#lb-rows .pod:focus-visible,#lb-rows .row:focus-visible{outline:3px solid #17b982;
+  outline-offset:3px;border-radius:18px}
+@media (prefers-reduced-motion:reduce){#lb-rows .pod:active,#lb-rows .row:active{transform:none}}
 /* 前三名：像素角色＋寵物靜態站立（3D 快照），微浮動＋閃光，不亂跑 */
 /* 容器比例＝畫布 320x400（4:5），高度由寬度推，角色不拉伸、頭頂留空 */
 .pod-fig{position:relative;width:min(100%,116px);aspect-ratio:4/5;margin-bottom:2px}
@@ -1678,10 +1685,12 @@ body.scene-full #lobby-sound span{display:none}
 .res-ava-btn:active{transform:scale(.92)}
 .res-ava-btn .res-ava{width:100%;height:100%;aspect-ratio:auto;font-size:23px;
   border:3px solid #fff;box-shadow:0 0 0 2px #ffb84d,inset 0 -4px 0 rgba(190,110,30,.35)}
-#profile-modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;
+#profile-modal,#player-modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;
   justify-content:center;padding:14px;background:rgba(20,40,50,.55);
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#profile-modal.on{display:flex}
+#profile-modal.on,#player-modal.on{display:flex}
+#player-body .pf-fig canvas{aspect-ratio:4/5}
+.pf-plate .plate.none{background:#f3e9d4;color:#9a7a55;border:1.5px dashed #dcc9a4}
 .pf-card{position:relative;width:min(100%,440px);max-height:92dvh;overflow-y:auto;
   overflow-x:hidden;touch-action:pan-y;overscroll-behavior:contain;border-radius:30px;
   background:linear-gradient(175deg,#fffdf6,#fff3d9);border:3px solid #fff;color:#4a3220;
@@ -2154,7 +2163,7 @@ body.scene-full #lobby-sound span{display:none}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.15-7</p>
+    <p class="app-ver">版本 2026.12.15-8</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -2375,6 +2384,14 @@ body.scene-full #lobby-sound span{display:none}
   <div class="pf-card">
     <button class="pf-close" id="profile-close" type="button" aria-label="關閉個人頁，回大廳">✕</button>
     <div id="profile-body"></div>
+  </div>
+</div>
+
+<!-- 排行榜點人物：該玩家人物資訊（海報風格同個人頁） -->
+<div id="player-modal" role="dialog" aria-modal="true" aria-label="人物資訊">
+  <div class="pf-card">
+    <button class="pf-close" id="player-close" type="button" aria-label="關閉人物資訊，回排行榜">✕</button>
+    <div id="player-body"></div>
   </div>
 </div>
 
@@ -7736,6 +7753,7 @@ function refreshWeekLeader(){
     .then(function(){ weekLeaderFetching = false; });
 }
 var lbRange = "today";
+var lbLastRows = [], lbLastRange = "today"; /* 點人物開資訊用 */
 function setRange(r){
   lbRange = r;
   $("seg-week").classList.toggle("on", r === "week");
@@ -7762,6 +7780,7 @@ function loadBoard(force){
         (range === "today" ? "今天還沒有人上傳，第一名等你來拿。" : "這週還沒有紀錄，動起來搶第一！") + "</div>";
       return;
     }
+    lbLastRows = rows; lbLastRange = range;
     var me = getPlayer();
     function champOf(r){
       return !!(weekLeaderKnown && weekLeaderNick &&
@@ -7782,7 +7801,9 @@ function loadBoard(force){
         var isMe = me && r.nickname === me.nickname;
         var plate = plateHtml(champ ? "title_champion" : r.title);
         podLooks[i] = podLookOf(r, isMe, champ);
-        return '<div class="pod pod' + (i + 1) + (isMe ? " me" : "") + '">' +
+        return '<div class="pod pod' + (i + 1) + (isMe ? " me" : "") +
+          '" data-lb-idx="' + i + '" role="button" tabindex="0" aria-haspopup="dialog"' +
+          ' aria-label="查看' + esc(r.nickname) + '的人物資訊">' +
           podFigHtml(r, i, champ) +
           '<div class="pname">' + esc(r.nickname) +
             (isMe ? '<span class="me-tag">我</span>' : "") + "</div>" +
@@ -7796,7 +7817,9 @@ function loadBoard(force){
     var rest = rows.slice(topN).map(function(r, j){
       var i = j + topN, champ = champOf(r);
       var isMe = me && r.nickname === me.nickname;
-      return '<div class="row' + (isMe ? " me" : "") + '">' +
+      return '<div class="row' + (isMe ? " me" : "") +
+        '" data-lb-idx="' + i + '" role="button" tabindex="0" aria-haspopup="dialog"' +
+        ' aria-label="查看' + esc(r.nickname) + '的人物資訊">' +
         avatarHtml(r.nickname, champ ? "frame_crown" : r.frame, i) +
         '<div class="who"><div class="name">' + esc(r.nickname) +
           plateHtml(champ ? "title_champion" : r.title) +
@@ -20725,6 +20748,7 @@ document.addEventListener("keydown", function(e){
   if (e.key !== "Escape") return;
   if ($("step-remind-modal").classList.contains("on")) { stepRemindClose(); return; }
   if ($("pay-modal").classList.contains("on")) { closePay(); return; }
+  if ($("player-modal").classList.contains("on")) { closePlayer(); return; }
   if ($("profile-modal").classList.contains("on")) { closeProfile(); return; }
   if ($("mail-modal").classList.contains("on")) {
     $("mail-modal").classList.remove("on"); return;
@@ -20957,6 +20981,137 @@ $("profile-entry").addEventListener("click", openProfile);
 $("profile-close").addEventListener("click", closeProfile);
 $("profile-modal").addEventListener("click", function(ev){
   if (ev.target === this) closeProfile();
+});
+
+/* ---------- 排行榜人物資訊 ----------
+   點頒獎台人物或名次列（點自己也一樣）跳出該玩家資訊，
+   沿用個人頁海報風格。今日／本週步數與名次都讀 leaderboard
+   API 回傳的該玩家資料；查不到或讀不到的欄位顯示 --，不編造。 */
+var playerData = null, playerSeq = 0, playerReturnEl = null;
+function lbStepsOf(r){
+  if (!r || (r.points == null && r.steps == null)) return null;
+  return effSteps(r);
+}
+function playerChamp(nick){
+  return !!(weekLeaderKnown && weekLeaderNick && nick === weekLeaderNick);
+}
+function renderPlayer(){
+  var body = $("player-body");
+  if (!body || !playerData) return;
+  var d = playerData;
+  var src = d.weekRow || d.todayRow || {};
+  var champ = playerChamp(d.nick);
+  var titleKey = champ ? "title_champion" : src.title;
+  var frameKey = champ ? "frame_crown" : src.frame;
+  var plate = plateHtml(titleKey);
+  var ribbon = d.todayRank
+    ? '<div class="pf-ribbon">' + (d.todayRank === 1 ? "🏆 " : "") +
+      "今日第 " + d.todayRank + " 名</div>"
+    : d.weekRank
+      ? '<div class="pf-ribbon">' + (d.weekRank === 1 ? "🏆 " : "") +
+        "本週第 " + d.weekRank + " 名</div>" : "";
+  function sub(rank, row, kind, loaded){
+    if (!rank) return loaded ? (kind === "today" ? "今日尚未上榜" : "本週尚未上榜") : "--";
+    var t = "第 " + rank + " 名";
+    if (kind === "today" && row && isFinite(Number(row.walk_km)))
+      t += "・走 " + Number(row.walk_km).toFixed(1) + " km";
+    if (kind === "week" && row && isFinite(Number(row.active_days)))
+      t += "・活躍 " + Number(row.active_days) + " 天";
+    return t;
+  }
+  body.innerHTML =
+    '<div class="pf-hero"><div class="pf-rays" aria-hidden="true"></div>' + ribbon +
+      '<div class="pf-fig"><canvas id="player-canvas" width="320" height="400" role="img" ' +
+      'aria-label="' + esc(d.nick) + '的像素角色與寵物"></canvas>' +
+      '<div class="pf-ground" aria-hidden="true"></div></div></div>' +
+    '<div class="pf-id"><div class="pf-ava">' + avatarHtml(d.nick, frameKey, null) + "</div>" +
+    '<h3 class="pf-name">' + esc(d.nick) +
+      (d.isMe ? '<span class="me-tag">我</span>' : "") + "</h3>" +
+    '<div class="pf-plate">' + (plate || '<span class="plate none">稱號 --</span>') + "</div></div>" +
+    '<div class="pf-stats">' +
+      '<div class="pf-stat today"><div class="k">' + PF_ICONS.foot + "今日步數</div>" +
+        '<div class="v">' + pfNum(lbStepsOf(d.todayRow)) + '<span class="u">步</span></div>' +
+        '<div class="s">' + sub(d.todayRank, d.todayRow, "today", d.todayLoaded) + "</div></div>" +
+      '<div class="pf-stat week"><div class="k">' + PF_ICONS.cal + "本週步數</div>" +
+        '<div class="v">' + pfNum(lbStepsOf(d.weekRow)) + '<span class="u">步</span></div>' +
+        '<div class="s">' + sub(d.weekRank, d.weekRow, "week", d.weekLoaded) + "</div></div>" +
+    "</div>" +
+    '<button class="pf-back" id="player-back" type="button">回排行榜</button>';
+  $("player-back").addEventListener("click", closePlayer);
+  var cv = $("player-canvas");
+  if (cv) { try { podFigDraw(cv, d.look); } catch(e){} }
+}
+function openPlayer(idx, el){
+  var row = lbLastRows[idx];
+  if (!row || !row.nickname) return;
+  var me = getPlayer();
+  var isMe = !!(me && row.nickname === me.nickname);
+  playerReturnEl = el || null;
+  playerData = {
+    nick: row.nickname, isMe: isMe,
+    look: podLookOf(row, isMe, playerChamp(row.nickname)),
+    todayRow: lbLastRange === "today" ? row : null,
+    todayRank: lbLastRange === "today" ? idx + 1 : null,
+    todayLoaded: lbLastRange === "today",
+    weekRow: lbLastRange === "week" ? row : null,
+    weekRank: lbLastRange === "week" ? idx + 1 : null,
+    weekLoaded: lbLastRange === "week"
+  };
+  $("player-modal").classList.add("on");
+  renderPlayer();
+  $("player-close").focus();
+  var seq = ++playerSeq;
+  function alive(){
+    return seq === playerSeq && $("player-modal").classList.contains("on");
+  }
+  ["today", "week"].forEach(function(range){
+    api("/leaderboard?range=" + range).then(function(data){
+      var rows = sortBySteps(data.rows);
+      if (range === "week")
+        setWeekLeader(rows.length ? rows[0].nickname : null);
+      if (!alive()) return;
+      var found = null, rank = null;
+      for (var i = 0; i < rows.length; i++)
+        if (rows[i].nickname === playerData.nick) { found = rows[i]; rank = i + 1; break; }
+      if (range === "today") {
+        playerData.todayRow = found; playerData.todayRank = rank;
+        playerData.todayLoaded = true;
+      } else {
+        playerData.weekRow = found; playerData.weekRank = rank;
+        playerData.weekLoaded = true;
+        /* 當週第一名確定後，冠軍裝／披風跟著更新 */
+        var src = found || playerData.todayRow;
+        if (src) playerData.look =
+          podLookOf(src, playerData.isMe, playerChamp(playerData.nick));
+      }
+      renderPlayer();
+    }).catch(function(){
+      /* 讀不到就維持 --，不假裝尚未上榜 */
+      if (alive()) renderPlayer();
+    });
+  });
+}
+function closePlayer(){
+  playerSeq++;
+  $("player-modal").classList.remove("on");
+  if (playerReturnEl && document.contains(playerReturnEl)) playerReturnEl.focus();
+  playerReturnEl = null;
+}
+$("player-close").addEventListener("click", closePlayer);
+$("player-modal").addEventListener("click", function(ev){
+  if (ev.target === this) closePlayer();
+});
+$("lb-rows").addEventListener("click", function(ev){
+  var el = ev.target.closest ? ev.target.closest("[data-lb-idx]") : null;
+  if (el) openPlayer(Number(el.getAttribute("data-lb-idx")), el);
+});
+$("lb-rows").addEventListener("keydown", function(ev){
+  if (ev.key !== "Enter" && ev.key !== " ") return;
+  var el = ev.target.closest ? ev.target.closest("[data-lb-idx]") : null;
+  if (el) {
+    ev.preventDefault();
+    openPlayer(Number(el.getAttribute("data-lb-idx")), el);
+  }
 });
 
 /* ---------- me ---------- */
@@ -21585,7 +21740,7 @@ function stepRemindDueAt(){
 }
 function stepRemindBusy(){
   /* 其他彈窗開著、或人在小屋裡，就先不跳，下一輪檢查再說 */
-  var ids = ["pay-modal","task-modal","mail-modal","month-modal","profile-modal","house-overlay"];
+  var ids = ["pay-modal","task-modal","mail-modal","month-modal","profile-modal","player-modal","house-overlay"];
   for (var i = 0; i < ids.length; i++) {
     var el = $(ids[i]);
     if (el && el.classList.contains("on")) return true;
