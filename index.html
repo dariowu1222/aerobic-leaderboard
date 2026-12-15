@@ -1347,19 +1347,21 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 .mail-claim:active{transform:scale(.97)}
 .mail-claim[disabled]{background:#f3e9d4;color:#a68d64;box-shadow:none}
 
-/* 蒐藏圖鑑：信箱上方一本金邊書（深綠書皮＋金框＋書脊＋頁邊，
-   微斜像放在場景邊的圖鑑），小標「蒐藏」，有里程碑可領時紅點數字。 */
+/* 蒐藏圖鑑：信箱上方一本金邊書（深紫酒紅書皮＋金框＋白頁邊，
+   跟綠色場景拉開對比，微斜像放在場景邊的圖鑑），小標「蒐藏」，
+   有里程碑可領時紅點數字。 */
 .coll-entry{position:absolute;left:7px;top:calc(44% - 70px);z-index:5;
   transform:translateY(-50%) rotate(-3deg);
   width:58px;height:70px;padding:7px 4px 5px;
   border-radius:7px 13px 13px 7px;
   border:2.5px solid #ffd34d;
   background:
-    linear-gradient(90deg,rgba(255,211,77,.55) 0 3px,rgba(0,0,0,.28) 3px 6px,transparent 6px),
-    linear-gradient(160deg,#177a5c,#0b4a38 72%);
+    linear-gradient(90deg,rgba(255,211,77,.7) 0 3px,rgba(0,0,0,.35) 3px 6px,transparent 6px),
+    radial-gradient(circle at 50% 30%,rgba(255,211,77,.28),transparent 62%),
+    linear-gradient(160deg,#5b21b6,#3b1163 55%,#7f1d3f 115%);
   color:#ffe9a8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-  box-shadow:0 10px 22px rgba(20,60,40,.42),inset 0 0 0 2px rgba(255,211,77,.35),
-    inset -4px 0 0 rgba(255,248,220,.85);
+  box-shadow:0 10px 22px rgba(43,10,80,.5),inset 0 0 0 2px rgba(255,211,77,.45),
+    inset -5px 0 0 #fff8ec,inset -7px 0 0 rgba(217,164,65,.8);
   touch-action:manipulation;transition:transform .12s}
 .coll-entry:active{transform:translateY(-50%) rotate(-3deg) scale(.93)}
 .coll-entry svg{width:31px;height:31px;flex:none;
@@ -1373,8 +1375,8 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
   box-shadow:0 4px 10px rgba(180,40,40,.5);font-variant-numeric:tabular-nums}
 .coll-entry.has-claim .coll-badge{display:flex}
 .coll-entry.has-claim{animation:collPulse 1.8s ease-in-out infinite}
-@keyframes collPulse{0%,100%{box-shadow:0 10px 22px rgba(20,60,40,.42),0 0 0 0 rgba(255,211,77,.6),inset 0 0 0 2px rgba(255,211,77,.35),inset -4px 0 0 rgba(255,248,220,.85)}
-  50%{box-shadow:0 10px 22px rgba(20,60,40,.42),0 0 0 10px rgba(255,211,77,0),inset 0 0 0 2px rgba(255,211,77,.35),inset -4px 0 0 rgba(255,248,220,.85)}}
+@keyframes collPulse{0%,100%{box-shadow:0 10px 22px rgba(43,10,80,.5),0 0 0 0 rgba(255,211,77,.6),inset 0 0 0 2px rgba(255,211,77,.45),inset -5px 0 0 #fff8ec,inset -7px 0 0 rgba(217,164,65,.8)}
+  50%{box-shadow:0 10px 22px rgba(43,10,80,.5),0 0 0 10px rgba(255,211,77,0),inset 0 0 0 2px rgba(255,211,77,.45),inset -5px 0 0 #fff8ec,inset -7px 0 0 rgba(217,164,65,.8)}}
 @media (prefers-reduced-motion:reduce){.coll-entry.has-claim{animation:none}.coll-entry{transition:none}}
 
 /* 蒐藏圖鑑全屏頁：奶油紙面＋左側書脊金線，卡片沿用商店 px-item/shop-item，
@@ -1395,9 +1397,11 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 .coll-head .ic{flex:none;width:58px;height:66px;border-radius:7px 13px 13px 7px;
   display:flex;align-items:center;justify-content:center;color:#ffe9a8;
   border:2.5px solid #ffd34d;transform:rotate(-3deg);
-  background:linear-gradient(90deg,rgba(255,211,77,.55) 0 3px,rgba(0,0,0,.28) 3px 6px,transparent 6px),
-    linear-gradient(160deg,#177a5c,#0b4a38 72%);
-  box-shadow:0 8px 18px rgba(20,60,40,.35),inset -4px 0 0 rgba(255,248,220,.85)}
+  background:linear-gradient(90deg,rgba(255,211,77,.7) 0 3px,rgba(0,0,0,.35) 3px 6px,transparent 6px),
+    radial-gradient(circle at 50% 30%,rgba(255,211,77,.28),transparent 62%),
+    linear-gradient(160deg,#5b21b6,#3b1163 55%,#7f1d3f 115%);
+  box-shadow:0 8px 18px rgba(43,10,80,.45),inset 0 0 0 2px rgba(255,211,77,.45),
+    inset -5px 0 0 #fff8ec,inset -7px 0 0 rgba(217,164,65,.8)}
 .coll-head .ic svg{width:34px;height:34px}
 .coll-head h3{margin:0;font-size:27px;font-weight:900;line-height:1.2}
 .coll-head p{margin:2px 0 0;font-size:14.5px;color:#8a6a45;font-weight:700;line-height:1.5}
@@ -1407,61 +1411,107 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 .coll-close:active{transform:scale(.94)}
 .coll-prog{margin-top:16px;background:rgba(255,255,255,.72);border:2px solid #f0e2c8;
   border-radius:20px;padding:14px 16px}
-.coll-prog-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.coll-prog-top .big{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
-.coll-prog-top .pct{font-size:19px;font-weight:900;color:#c9761a;font-variant-numeric:tabular-nums}
-.coll-prog-top .cur-title{margin-left:auto}
+.coll-prog-top{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+.coll-prog-num{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.coll-prog-top .big{font-size:27px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.coll-prog-top .pct{font-size:17px;font-weight:900;color:#c9761a;font-variant-numeric:tabular-nums}
+.coll-prog-top .cur-title{margin-left:auto;white-space:nowrap}
+.coll-prog-top .cur-title .plate{margin-left:0;font-size:12.5px;padding:4px 10px}
 .coll-bar{height:16px;border-radius:999px;background:#f0e2c8;margin-top:10px;overflow:hidden;
   box-shadow:inset 0 2px 4px rgba(90,60,20,.18)}
 .coll-bar i{display:block;height:100%;border-radius:999px;
   background:linear-gradient(90deg,#ffd34d,#ffb84d);transition:width .45s}
 .coll-prog-note{margin:9px 0 0;font-size:14px;line-height:1.65;color:#8a6a45;font-weight:700}
 .coll-sec-t{margin:20px 0 10px;font-size:20px;font-weight:900}
-.coll-miles{display:flex;flex-direction:column;gap:10px}
-.coll-mile{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.78);
-  border:2px solid #f0e2c8;border-radius:18px;padding:12px 14px}
+/* 里程碑：橫向獎章列，一條進度軌串起五面獎章，左右滑看，
+   稱號名不折行、金幣與狀態各一行排齊，不再大卡片堆疊。 */
+.coll-miles{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;scroll-snap-type:x proximity;
+  margin:0 -16px;padding:2px 16px 8px;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 26px),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 26px),transparent)}
+.coll-miles::-webkit-scrollbar{display:none}
+.coll-miles-in{position:relative;display:flex;gap:10px;width:max-content;padding-top:4px}
+.coll-miles-in::before,.coll-miles-in::after{content:"";position:absolute;top:36px;
+  left:66px;height:6px;border-radius:999px}
+.coll-miles-in::before{right:66px;background:#ecd9b8;
+  box-shadow:inset 0 1px 3px rgba(90,60,20,.25)}
+.coll-miles-in::after{width:calc((100% - 132px)*var(--coll-pct,0)/100);
+  background:linear-gradient(90deg,#ffd34d,#ffb84d)}
+.coll-mile{position:relative;flex:0 0 132px;scroll-snap-align:start;
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  background:rgba(255,255,255,.82);border:2px solid #f0e2c8;border-radius:20px;
+  padding:10px 10px 12px}
 .coll-mile.ready{border-color:#ffd34d;background:#fffaf0;
   box-shadow:0 8px 20px rgba(200,120,20,.22)}
-.coll-mile.claimed{opacity:.78}
-.coll-mile .need{flex:none;width:52px;height:52px;border-radius:50%;
+.coll-mile .need{position:relative;z-index:1;flex:none;width:56px;height:56px;border-radius:50%;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:linear-gradient(165deg,#f3e9d4,#e8d9b8);color:#8a6a45;font-weight:900;
-  border:2px solid #fff;line-height:1.1}
-.coll-mile .need b{font-size:19px;font-variant-numeric:tabular-nums}
+  background:radial-gradient(circle at 50% 32%,#fdf6e3,#e8d9b8 78%);color:#8a6a45;font-weight:900;
+  border:2.5px solid #fff;box-shadow:0 4px 10px rgba(90,60,20,.22),
+    inset 0 0 0 2px rgba(217,164,65,.55);line-height:1.08;margin-bottom:14px}
+.coll-mile .need::before,.coll-mile .need::after{content:"";position:absolute;top:44px;
+  width:13px;height:19px;z-index:-1;background:linear-gradient(180deg,#7b2d5b,#4a1d6b);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.coll-mile .need::before{left:9px;transform:rotate(14deg)}
+.coll-mile .need::after{right:9px;transform:rotate(-14deg)}
+.coll-mile .need b{font-size:20px;font-variant-numeric:tabular-nums}
+.coll-mile .need.all b{font-size:16px}
 .coll-mile .need small{font-size:11px;font-weight:900}
-.coll-mile.ready .need{background:radial-gradient(circle at 50% 30%,#ffe98a,#ffb84d 80%);color:#4a2c00}
-.coll-mile.claimed .need{background:linear-gradient(165deg,#3fe0a8,#17b982);color:#04382a}
-.coll-mile-info{flex:1;min-width:0}
-.coll-mile-name{font-size:17.5px;font-weight:900;line-height:1.4}
-.coll-mile-sub{font-size:14px;color:#8a6a45;font-weight:700;margin-top:2px;line-height:1.55}
-.coll-mile-sub .coin-ic{width:19px;height:19px;vertical-align:-4px}
-.coll-claim{flex:none;white-space:nowrap;border:0;border-radius:999px;padding:12px 14px;min-height:52px;
-  font-size:16.5px;font-weight:900;background:linear-gradient(165deg,#ffd34d,#ffb84d);
-  color:#4a2c00;box-shadow:inset 0 -3px 0 rgba(217,140,30,.55);touch-action:manipulation}
-.coll-claim:active{transform:scale(.96)}
-.coll-claim[disabled]{background:#f3e9d4;color:#a68d64;box-shadow:none}
-.coll-claim.wear{background:linear-gradient(165deg,#3fe0a8,#17b982);color:#04382a;
-  box-shadow:inset 0 -3px 0 rgba(6,110,78,.45)}
-.coll-tabs{display:flex;flex-wrap:wrap;gap:8px}
-.coll-tab{border:2px solid #ecd9b8;background:rgba(255,255,255,.85);color:#6b4423;
-  border-radius:999px;padding:10px 15px;min-height:50px;font-size:16.5px;font-weight:900;
-  touch-action:manipulation}
-.coll-tab small{font-size:13px;font-weight:900;color:#b08d57;margin-left:5px;
+.coll-mile.ready .need{background:radial-gradient(circle at 50% 30%,#ffe98a,#ffb84d 82%);color:#4a2c00}
+.coll-mile.claimed .need{background:radial-gradient(circle at 50% 30%,#8b5cf6,#4a1d6b 85%);color:#ffe9a8}
+.coll-mile.claimed .need::before,.coll-mile.claimed .need::after{
+  background:linear-gradient(180deg,#ffd34d,#e8a020)}
+.coll-mile-name{font-size:16px;font-weight:900;line-height:1.3;white-space:nowrap}
+.coll-mile-sub{display:flex;align-items:center;gap:4px;white-space:nowrap;
+  font-size:14.5px;color:#8a6a45;font-weight:900;margin-top:3px;
   font-variant-numeric:tabular-nums}
+.coll-mile-sub .coin-ic{width:19px;height:19px}
+.coll-mile .coll-claim{margin-top:10px;width:100%;white-space:nowrap;border:0;
+  border-radius:999px;padding:10px 6px;min-height:46px;
+  font-size:15.5px;font-weight:900;background:linear-gradient(165deg,#ffd34d,#ffb84d);
+  color:#4a2c00;box-shadow:inset 0 -3px 0 rgba(217,140,30,.55);touch-action:manipulation}
+.coll-mile .coll-claim:active{transform:scale(.96)}
+.coll-mile .coll-claim[disabled]{background:#f3e9d4;color:#a68d64;box-shadow:none}
+.coll-mile .coll-claim.wear{background:linear-gradient(135deg,#5b21b6,#7f1d3f);color:#ffe9a8;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.35)}
+/* 分類 tabs：一列左右滑、不換行，右緣漸隱提示還能滑；
+   選到的 tab 會自動滑到看得見的位置（renderCollection 處理）。 */
+.coll-tabs{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;
+  margin:0 -16px;padding:2px 16px 6px;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 26px),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 26px),transparent)}
+.coll-tabs::-webkit-scrollbar{display:none}
+.coll-tab{flex:none;scroll-snap-align:start;display:inline-flex;align-items:center;gap:6px;
+  white-space:nowrap;border:2px solid #ecd9b8;background:rgba(255,255,255,.88);color:#6b4423;
+  border-radius:999px;padding:9px 8px 9px 15px;min-height:48px;font-size:16.5px;font-weight:900;
+  touch-action:manipulation}
+.coll-tab small{font-size:12.5px;font-weight:900;color:#a8640f;background:#fff3d9;
+  border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums}
 .coll-tab.on{background:linear-gradient(165deg,#ffd34d,#ffb84d);color:#4a2c00;
   border-color:#fff;box-shadow:0 6px 16px rgba(200,120,20,.32),inset 0 -3px 0 rgba(217,140,30,.55)}
-.coll-tab.on small{color:#8a5a10}
-.coll-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
-.coll-tool{border:2px solid #ecd9b8;background:#fff8ec;color:#8a6a45;border-radius:999px;
-  padding:9px 15px;min-height:46px;font-size:15px;font-weight:900;touch-action:manipulation}
-.coll-tool.on{background:#0b4a38;color:#ffe9a8;border-color:#0b4a38}
+.coll-tab.on small{background:rgba(255,255,255,.65);color:#8a5a10}
+/* 全部/已獲得/未獲得＋稀有度：緊湊一列，篩選做成一段式切換 */
+.coll-tools{display:flex;flex-wrap:nowrap;gap:8px;margin-top:8px;align-items:stretch}
+.coll-seg{flex:1;display:flex;background:#f3e9d4;border:2px solid #ecd9b8;
+  border-radius:999px;padding:3px;gap:2px}
+.coll-seg .coll-tool{flex:1;border:0;background:transparent;color:#8a6a45;
+  border-radius:999px;padding:8px 4px;min-height:42px;font-size:15px;font-weight:900;
+  white-space:nowrap;touch-action:manipulation}
+.coll-seg .coll-tool.on{background:linear-gradient(135deg,#5b21b6,#7f1d3f);color:#ffe9a8;
+  box-shadow:0 4px 12px rgba(74,29,107,.35)}
+.coll-sort{flex:none;border:2px solid #ecd9b8;background:#fff8ec;color:#6b4423;
+  border-radius:999px;padding:8px 13px;min-height:48px;font-size:14.5px;font-weight:900;
+  white-space:nowrap;touch-action:manipulation}
+.coll-sort:active{transform:scale(.96)}
 .coll-grid{margin-top:12px}
 .coll-grid .px-item,.coll-grid .shop-item{cursor:default}
 .coll-grid .nm{font-size:18px}
 .coll-grid .pr{font-size:15.5px}
 .coll-check{position:absolute;top:8px;left:8px;z-index:3;border-radius:999px;
-  padding:4px 11px;font-size:13px;font-weight:900;background:#17b982;color:#fff;
-  border:2px solid #fff;box-shadow:0 4px 10px rgba(20,110,80,.35)}
+  padding:4px 11px;font-size:13px;font-weight:900;color:#ffe9a8;
+  background:linear-gradient(135deg,#5b21b6,#7f1d3f);
+  border:2px solid #ffd34d;box-shadow:0 4px 10px rgba(74,29,107,.4)}
 .coll-src{display:inline-block;margin-top:6px;font-size:13px;font-weight:900;
   border-radius:999px;padding:3px 11px;background:#fff3d9;color:#a8640f;
   border:1.5px solid #ffd98a}
@@ -1488,12 +1538,12 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 .coll-sil-html{filter:brightness(0)}
 .coll-empty{grid-column:1/-1;text-align:center;padding:30px 14px;color:#8a6a45;
   font-size:17px;font-weight:800;line-height:1.7}
-.plate.coll-title{background:linear-gradient(120deg,#6a5aa8,#3d4f9e);color:#ffe9a8;
+.plate.coll-title{background:linear-gradient(120deg,#5b21b6,#7f1d3f);color:#ffe9a8;white-space:nowrap;
   border:1.5px solid #ffd34d}
 .coll-foot-note{margin:16px 2px 0;font-size:13.5px;line-height:1.75;color:#8a6a45;font-weight:600}
-.coll-back{width:100%;margin-top:16px;min-height:58px;border:0;border-radius:999px;
-  background:linear-gradient(165deg,#3fe0a8,#17b982);color:#04382a;font-size:18px;font-weight:900;
-  box-shadow:inset 0 -4px 0 rgba(6,110,78,.45);touch-action:manipulation}
+.coll-back{width:100%;margin-top:16px;min-height:58px;border:2px solid #ffd34d;border-radius:999px;
+  background:linear-gradient(135deg,#5b21b6,#7f1d3f);color:#ffe9a8;font-size:18px;font-weight:900;
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.35),0 10px 22px rgba(74,29,107,.3);touch-action:manipulation}
 .coll-back:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.coll-bar i{transition:none}}
 
@@ -2028,7 +2078,7 @@ body.scene-full #lobby-sound span{display:none}
       </div>
       <button class="coll-entry" id="coll-entry" type="button"
         aria-label="蒐藏圖鑑，點開看蒐藏進度" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5A1.5 1.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1H6.5A1.5 1.5 0 0 1 5 19.5Z" fill="rgba(255,248,220,.16)" stroke="#ffd34d" stroke-width="1.7"/><path d="M5 17.5A1.5 1.5 0 0 1 6.5 16H20" fill="none" stroke="#ffd34d" stroke-width="1.7"/><path d="m12.5 5.2 1.15 2.35 2.6.38-1.88 1.83.44 2.58-2.31-1.22-2.31 1.22.44-2.58-1.88-1.83 2.6-.38Z" fill="#ffd34d"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.4C10.7 4.1 8.8 3.5 5.4 3.5c-.7 0-1.3.06-1.9.16v15c.6-.1 1.2-.16 1.9-.16 3.4 0 5.3.6 6.6 1.9 1.3-1.3 3.2-1.9 6.6-1.9.7 0 1.3.06 1.9.16v-15c-.6-.1-1.2-.16-1.9-.16-3.4 0-5.3.6-6.6 1.9Z" fill="#fff8ec" stroke="#ffd34d" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 5.4v15" stroke="#d9a441" stroke-width="1.4"/><path d="M6 7.4c1.5-.08 2.8.18 3.9.85M6 10.5c1.5-.08 2.8.18 3.9.85M18 7.4c-1.5-.08-2.8.18-3.9.85M18 10.5c-1.5-.08-2.8.18-3.9.85" fill="none" stroke="#7b2d5b" stroke-width="1.25" stroke-linecap="round" opacity=".6"/><path d="m12 12.7.95 1.93 2.13.31-1.54 1.5.36 2.12L12 17.56l-1.9 1 .36-2.12-1.54-1.5 2.13-.31Z" fill="#ffb84d" stroke="#8a4b12" stroke-width=".7" stroke-linejoin="round"/></svg>
         <span class="coll-lab">蒐藏</span>
         <span class="coll-badge" id="coll-badge">0</span>
       </button>
@@ -2540,7 +2590,7 @@ body.scene-full #lobby-sound span{display:none}
   <div class="coll-page" id="coll-page">
     <div class="coll-in">
       <div class="coll-head">
-        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5A1.5 1.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v17a1 1 0 0 1-1 1H6.5A1.5 1.5 0 0 1 5 19.5Z" fill="rgba(255,248,220,.16)" stroke="#ffd34d" stroke-width="1.7"/><path d="M5 17.5A1.5 1.5 0 0 1 6.5 16H20" fill="none" stroke="#ffd34d" stroke-width="1.7"/><path d="m12.5 5.2 1.15 2.35 2.6.38-1.88 1.83.44 2.58-2.31-1.22-2.31 1.22.44-2.58-1.88-1.83 2.6-.38Z" fill="#ffd34d"/></svg></span>
+        <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.4C10.7 4.1 8.8 3.5 5.4 3.5c-.7 0-1.3.06-1.9.16v15c.6-.1 1.2-.16 1.9-.16 3.4 0 5.3.6 6.6 1.9 1.3-1.3 3.2-1.9 6.6-1.9.7 0 1.3.06 1.9.16v-15c-.6-.1-1.2-.16-1.9-.16-3.4 0-5.3.6-6.6 1.9Z" fill="#fff8ec" stroke="#ffd34d" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 5.4v15" stroke="#d9a441" stroke-width="1.4"/><path d="M6 7.4c1.5-.08 2.8.18 3.9.85M6 10.5c1.5-.08 2.8.18 3.9.85M18 7.4c-1.5-.08-2.8.18-3.9.85M18 10.5c-1.5-.08-2.8.18-3.9.85" fill="none" stroke="#7b2d5b" stroke-width="1.25" stroke-linecap="round" opacity=".6"/><path d="m12 12.7.95 1.93 2.13.31-1.54 1.5.36 2.12L12 17.56l-1.9 1 .36-2.12-1.54-1.5 2.13-.31Z" fill="#ffb84d" stroke="#8a4b12" stroke-width=".7" stroke-linejoin="round"/></svg></span>
         <div><h3 id="coll-title">蒐藏圖鑑</h3>
         <p>蒐藏到的彩色亮起來，沒拿到的先是黑色剪影</p></div>
         <button class="coll-close" id="coll-close" type="button" aria-label="關閉蒐藏圖鑑，回大廳">✕</button>
@@ -14510,13 +14560,12 @@ function renderCollection(){
       btn = '<button class="coll-claim" disabled>還差 ' + lack + " 件</button>";
     }
     return '<div class="coll-mile' + (claimed ? " claimed" : reached ? " ready" : "") +
-      '"><span class="need"><b>' + (m.need || "全部") + "</b><small>" +
+      '"><span class="need' + (m.need ? "" : " all") + '"><b>' +
+      (m.need || "全部") + "</b><small>" +
       (m.need ? "件" : "蒐藏") + '</small></span>' +
-      '<div class="coll-mile-info"><div class="coll-mile-name">「' +
-      esc(m.title) + '」</div><div class="coll-mile-sub">稱號＋' + COIN_SVG +
-      " " + m.coins.toLocaleString() + " 金幣" +
-      (claimed ? "・已領取" : reached ? "・達標了！" : "") +
-      "</div></div>" + btn + "</div>";
+      '<div class="coll-mile-name">' + esc(m.title) + "</div>" +
+      '<div class="coll-mile-sub">' + COIN_SVG +
+      m.coins.toLocaleString() + " 金幣</div>" + btn + "</div>";
   }).join("");
   var tabBtns = tabs.map(function(tab){
     var cOwned = 0, cTotal = 0;
@@ -14546,23 +14595,31 @@ function renderCollection(){
     : '<div class="coll-empty">' +
       (collFilter === "owned" ? "這個分類還沒有蒐藏到進階商品，<br>去商店或月目標找找看。"
                               : "這個分類全部都蒐藏到了，太厲害了！") + "</div>";
+  var prevTabs = body.querySelector(".coll-tabs");
+  var prevMiles = body.querySelector(".coll-miles");
+  var keepTabScroll = prevTabs ? prevTabs.scrollLeft : 0;
+  var keepMileScroll = prevMiles ? prevMiles.scrollLeft : 0;
   body.innerHTML =
     '<div class="coll-prog"><div class="coll-prog-top">' +
-      '<span class="big">' + prog.owned + " / " + prog.total + ' 件</span>' +
-      '<span class="pct">' + pct + '%</span>' +
+      '<span class="coll-prog-num"><span class="big">' + prog.owned +
+      " / " + prog.total + ' 件</span>' +
+      '<span class="pct">' + pct + "%</span></span>" +
       (collTitlePlateHtml()
         ? '<span class="cur-title">' + collTitlePlateHtml() + "</span>" : "") +
       '</div><div class="coll-bar"><i style="width:' + pct + '%"></i></div>' +
       '<p class="coll-prog-note">' + progNote + "</p></div>" +
-    '<h4 class="coll-sec-t">蒐藏里程碑</h4><div class="coll-miles">' + miles + "</div>" +
+    '<h4 class="coll-sec-t">蒐藏里程碑</h4>' +
+    '<div class="coll-miles"><div class="coll-miles-in" style="--coll-pct:' +
+    pct + '">' + miles + "</div></div>" +
     '<h4 class="coll-sec-t">依種類看</h4><div class="coll-tabs">' + tabBtns + "</div>" +
-    '<div class="coll-tools">' +
+    '<div class="coll-tools"><div class="coll-seg" role="group" aria-label="蒐藏狀態篩選">' +
       [["all","全部"],["owned","已獲得"],["locked","未獲得"]].map(function(f){
         return '<button class="coll-tool' + (collFilter === f[0] ? " on" : "") +
           '" type="button" data-coll-filter="' + f[0] + '">' + f[1] + "</button>";
-      }).join("") +
-      '<button class="coll-tool" type="button" data-coll-sort="1">稀有度：' +
-      (collSortDesc ? "高 → 低" : "低 → 高") + "</button></div>" +
+      }).join("") + "</div>" +
+      '<button class="coll-sort" type="button" data-coll-sort="1" ' +
+      'aria-label="切換稀有度排序">稀有度 ' +
+      (collSortDesc ? "高→低" : "低→高") + "</button></div>" +
     '<div class="px-grid coll-grid">' + grid + "</div>" +
     '<p class="coll-foot-note">基本款大家都有，照樣陳列但不算進蒐藏數；' +
     "商店、月目標、週第一限定的進階商品，加上家具、房屋、頭像框和稱號牌才算。" +
@@ -14570,6 +14627,22 @@ function renderCollection(){
     "稱號會顯示在圖鑑和個人頁。" +
     (joined ? "" : "先回大廳加入排行榜，買到的東西才會記進圖鑑。") + "</p>" +
     '<button class="coll-back" id="coll-back" type="button">回大廳</button>';
+  var tabsEl = body.querySelector(".coll-tabs");
+  if (tabsEl) {
+    tabsEl.scrollLeft = keepTabScroll;
+    var onTab = tabsEl.querySelector(".coll-tab.on");
+    if (onTab) {
+      var relLeft = onTab.offsetLeft - tabsEl.offsetLeft;
+      if (relLeft < tabsEl.scrollLeft + 14 ||
+          relLeft + onTab.offsetWidth >
+            tabsEl.scrollLeft + tabsEl.clientWidth - 14) {
+        tabsEl.scrollLeft = Math.max(0, relLeft -
+          (tabsEl.clientWidth - onTab.offsetWidth) / 2);
+      }
+    }
+  }
+  var milesEl = body.querySelector(".coll-miles");
+  if (milesEl) milesEl.scrollLeft = keepMileScroll;
   body.querySelectorAll("canvas[data-coll-house]").forEach(function(cv){
     try { pxPreviewDraw(cv, "house", cv.getAttribute("data-coll-house")); }
     catch(e) {}
