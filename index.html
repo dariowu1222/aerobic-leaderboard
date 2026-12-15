@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.15-5 -->
+<!-- app-version: 2026.12.15-9 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2163,7 +2163,7 @@ body.scene-full #lobby-sound span{display:none}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.15-8</p>
+    <p class="app-ver">版本 2026.12.15-9</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -7583,12 +7583,25 @@ function podLookOf(r, isMe, champ){
       haircolor:"haircolor", petacc:"petacc", person:"person", hair:"hair",
       hairdo:"hairdo", face:"face", outfit:"outfit", hat:"hat",
       glasses:"glasses", pet:"pet" };
+    /* 基本髮色後端若存 hair_black 這類 key，換回前端 haircolor_* */
+    var hairAlias = { hair_black:"haircolor_black",
+      hair_brown:"haircolor_brown", hair_darkbrown:"haircolor_darkbrown",
+      hair_dark_brown:"haircolor_darkbrown" };
     Object.keys(px).forEach(function(k){
-      var g = kindMap[k];
-      if (!g) return;
       var v = px[k];
       if (v && typeof v === "object") v = v.item_key || v.key || v.id;
       if (!v || typeof v !== "string") return;
+      /* gender: male/female（基本款同步）→ person_male/person_female */
+      if (k === "gender" || v === "male" || v === "female") {
+        if (v === "female" || v === "person_female")
+          look.person = "person_female";
+        else if (v === "male" || v === "person_male")
+          look.person = "person_male";
+        return;
+      }
+      var g = kindMap[k];
+      if (!g) return;
+      if (g === "haircolor" && hairAlias[v]) v = hairAlias[v];
       if (!pxItem(g, v)) {          /* 後端 key 換回前端 key */
         Object.keys(PX_BACKEND_KEY).forEach(function(fk){
           if (PX_BACKEND_KEY[fk] === v) v = fk;
@@ -7596,7 +7609,11 @@ function podLookOf(r, isMe, champ){
       }
       if (pxItem(g, v)) pxSetLookPart(look, g, v);
     });
+    /* hair/hat 分開同步時，頭髮造型由兩者推回（對不到就留空） */
+    look.hairdo = pxHairdoMatch(look);
   }
+  if (r.gender === "female") look.person = "person_female";
+  else if (r.gender === "male") look.person = "person_male";
   if (champ) {
     look.outfit = "outfit_champion";
     look.petacc = "petacc_champcape";
@@ -8417,6 +8434,10 @@ function setShopState(data){
   shopState = data;
   if (typeof renderMailbox === "function") renderMailbox();
   if (typeof pxSanitizeLook === "function") pxSanitizeLook();
+  /* 基本款造型也同步：開遊戲把目前造型全部 equip 到後端，
+     別人點排行榜人物才看得到真正的男女/髮型/臉/寵物/衣服。
+     只送跟後端 equipped_pixel 不一樣的，失敗不擋畫面、不重複打。 */
+  if (typeof pxSyncAllLook === "function") pxSyncAllLook();
   if (typeof house3d !== "undefined" && house3d.open &&
       typeof drawScenes === "function") drawScenes();
 }
@@ -13938,35 +13959,54 @@ $("shop-body").addEventListener("click", function(ev){
   else renderPxCatalog();
   setTimeout(function(){ pxPrevRegisterAll(true); }, 60);
 });
-/* 換像素造型同步後端 equip（kind: hair_color/face/outfit/hat/glasses/
-   pet/pet_accessory）；基本款不在商店表，傳 null 清掉該 kind 的裝備。
-   同步失敗不擋本機造型，person/hair 是純基本款不用同步。 */
+/* 換像素造型同步後端 equip（kind: gender/hair/hair_color/face/outfit/
+   hat/glasses/pet/pet_accessory）。基本款也同步真正的 item_key
+   （gender 傳 male/female），不再傳 null 清掉，別人看排行榜人物
+   才會是本人選的樣子。週/月限定不寫後端（不在商店表、也防冒領），
+   同步失敗不擋本機造型。 */
 var PX_EQUIP_KIND = {
+  person: "gender", hair: "hair",
   haircolor: "hair_color", face: "face", outfit: "outfit", hat: "hat",
   glasses: "glasses", pet: "pet", petacc: "pet_accessory"
 };
-function pxSyncEquip(group, key){
+var pxEquipTimers = {};
+var pxEquipTried = {}; /* 本次開啟已送過的 kind:item_key，全同步不重打 */
+function pxSyncEquip(group, key, fromAll){
   if (group === "set") {
     var sid4 = pxSetIdFromKey(key);
     if (sid4) {
-      pxSyncEquip("hairdo", "set_" + sid4 + "_head");
-      pxSyncEquip("outfit", "set_" + sid4 + "_body");
-      pxSyncEquip("glasses", "set_" + sid4 + "_acc");
+      pxSyncEquip("hairdo", "set_" + sid4 + "_head", fromAll);
+      pxSyncEquip("outfit", "set_" + sid4 + "_body", fromAll);
+      pxSyncEquip("glasses", "set_" + sid4 + "_acc", fromAll);
     }
     return;
   }
   if (group === "hairdo") {
+    /* 髮型＋帽子分開同步：基本髮型也要進後端，不只同步帽子 */
     var hd = pxItem("hairdo", key);
-    if (hd && hd.tier !== "month") pxSyncEquip("hat", hd.hat);
+    if (hd) {
+      pxSyncEquip("hair", hd.hair, fromAll);
+      pxSyncEquip("hat", hd.hat, fromAll);
+    }
     return;
   }
   var kind = PX_EQUIP_KIND[group];
-  if (!kind) return;
+  if (!kind || !key) return;
   var p = getPlayer();
   if (!p || !p.token) return;
   var item = pxItem(group, key);
   if (item && (item.tier === "weekly" || item.tier === "month")) return; /* 週/月限定不寫後端裝備 */
-  var itemKey = (item && item.tier === "basic") ? null : pxBackendKey(key);
+  var itemKey = group === "person"
+    ? ((item && item.gender) ||
+       (key === "person_female" ? "female" : "male"))
+    : pxBackendKey(key);
+  /* 後端已經是這件就不用送；全同步送過（含失敗，SQL 還沒跑時）
+     本次開啟不重複打，換裝時使用者主動切換照樣送。 */
+  var cur = shopState && shopState.equipped_pixel
+    ? shopState.equipped_pixel[kind] : null;
+  if (cur === itemKey) { clearTimeout(pxEquipTimers[kind]); return; }
+  if (fromAll && pxEquipTried[kind + ":" + itemKey]) return;
+  pxEquipTried[kind + ":" + itemKey] = true;
   /* 快速連點換裝只同步最後一件，減少請求；本機造型即時換，不等網路 */
   clearTimeout(pxEquipTimers[kind]);
   pxEquipTimers[kind] = setTimeout(function(){
@@ -13974,14 +14014,23 @@ function pxSyncEquip(group, key){
     .then(function(data){
       if (data && data.ok && shopState) {
         if (!shopState.equipped_pixel) shopState.equipped_pixel = {};
-        if (itemKey) shopState.equipped_pixel[kind] = itemKey;
-        else delete shopState.equipped_pixel[kind];
+        shopState.equipped_pixel[kind] = itemKey;
       }
+      /* ok:false（例如基本款 SQL 還沒跑）不擋畫面，下次開遊戲再同步 */
     })
     .catch(function(){ /* 後端同步失敗，本機造型照樣換 */ });
   }, 600);
 }
-var pxEquipTimers = {};
+/* 開遊戲全造型同步：男女、髮型、髮色、臉、帽子、配件、衣服、
+   寵物、寵物配件全部 equip（含基本款），跟後端一樣的自動跳過。 */
+function pxSyncAllLook(){
+  var p = getPlayer();
+  if (!p || !p.token || !shopState) return;
+  ["person", "hair", "haircolor", "face", "hat", "glasses",
+   "outfit", "pet", "petacc"].forEach(function(g){
+    pxSyncEquip(g, pxLook[g], true);
+  });
+}
 function pxSelect(group, key){
   var item0 = pxItem(group, key);
   if (!item0 || item0.tier === "weekly") return; /* 冠軍裝自動穿，不用選 */
@@ -14660,6 +14709,7 @@ function wardSetGender(key){
   pxLook.person = key;
   pxSetLookPart(pxLook, "hairdo",
     key === "person_female" ? "hairdo_long" : "hairdo_short");
+  pxSyncEquip("person", key); /* gender male/female 也同步 */
   pxSyncEquip("hairdo", pxLook.hairdo);
   pxSaveLook();
   wardrobeState.group = "hairdo";
