@@ -1123,16 +1123,6 @@ details.fold>summary .chev{color:#0b7a55;font-size:14px;font-weight:900;backgrou
 .sc-merged .sc-small-row{margin-top:6px}
 .install-btn{border-radius:20px;font-size:19.5px;padding:18px 22px;min-height:62px}
 .sc-small-link{color:#8a5a33;font-size:15px;font-weight:900;min-height:44px}
-.sc-safari{margin-top:14px;padding-top:14px;border-top:2px dashed #ecd9b8}
-.sc-safari-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
-  min-height:58px;border-radius:18px;padding:14px 12px;text-decoration:none;
-  font-size:clamp(16px,4.8vw,18px);font-weight:900;color:#0b4f7a;
-  background:linear-gradient(165deg,#eaf6ff,#cfeaff);border:2.5px solid #8fc7ef;
-  box-shadow:0 8px 18px rgba(35,120,190,.18),inset 0 -3px 0 rgba(35,120,190,.25)}
-.sc-safari-btn svg{width:23px;height:23px;flex:none}
-.sc-safari-btn:active{transform:translateY(2px)}
-.sc-safari-note{margin:10px 4px 0;text-align:center;font-size:14.5px;line-height:1.65;
-  font-weight:700;color:#6b5a44}
 .sc-confirm{border-color:#ffd98a;background:linear-gradient(165deg,#fffdf4,#fff3d9)}
 .sc-confirm h3{font-size:21px}
 #sc-confirm-btn{border-radius:20px!important}
@@ -2022,24 +2012,17 @@ body.scene-full #lobby-sound span{display:none}
         <p><b>已設定完成</b>，每天 <b class="sc-time">23:59</b> 自動上傳，你不用動手。</p>
       </div>
       <div class="today-actions">
-        <a class="btn btn-mint sc-run-link" id="home-sc-btn" target="_top" href="shortcuts://run-shortcut?name=%E6%AF%8F%E6%97%A5%E5%81%A5%E5%BA%B7%E6%95%B8%E6%93%9A%E8%87%AA%E5%8B%95%E4%B8%8A%E5%82%B3%202">
+        <a class="btn btn-mint sc-run-link" id="home-sc-btn" target="_top" href="x-apple-shortcuts://run-shortcut?name=每日健康數據自動上傳%202">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg>
           <span id="home-sc-label">捷徑自動上傳</span>
         </a>
         <button class="btn btn-ghost" data-goto="upload">手動填步數</button>
       </div>
-      <p class="sc-hint info-src" id="home-sc-hint">按「立即上傳步數」會跳去捷徑 App 執行「每日健康數據自動上傳 2」，跑完回來看排行榜就會更新。按了沒反應的話，檢查捷徑名稱是不是叫這個（不一樣就改名成「每日健康數據自動上傳 2」），或<a href="shortcuts://" target="_top">開啟捷徑 App</a>手動跑一次。</p>
+      <p class="sc-hint info-src" id="home-sc-hint">按「立即上傳步數」會跳去捷徑 App 執行「每日健康數據自動上傳 2」，跑完回來看排行榜就會更新。按了沒反應的話，檢查捷徑名稱是不是叫這個（不一樣就改名成「每日健康數據自動上傳 2」），或<a href="x-apple-shortcuts://" target="_top">開啟捷徑 App</a>手動跑一次。</p>
       <div class="sc-small-row hidden" id="sc-small-row">
-        <a class="sc-small-link" id="sc-run-link2" href="shortcuts://run-shortcut?name=%E6%AF%8F%E6%97%A5%E5%81%A5%E5%BA%B7%E6%95%B8%E6%93%9A%E8%87%AA%E5%8B%95%E4%B8%8A%E5%82%B3%202" target="_top">按了沒跳？點這裡直接執行捷徑</a>
-        <a class="sc-small-link" href="shortcuts://" target="_top">打不開？開啟捷徑 App</a>
+        <a class="sc-small-link" id="sc-run-link2" href="x-apple-shortcuts://run-shortcut?name=每日健康數據自動上傳%202" target="_top">按了沒跳？點這裡直接執行捷徑</a>
+        <a class="sc-small-link" href="x-apple-shortcuts://" target="_top">打不開？開啟捷徑 App</a>
         <button class="sc-small-link" id="sc-reinstall" type="button">重新安裝捷徑</button>
-      </div>
-      <div class="sc-safari">
-        <a class="sc-safari-btn" href="https://dariowu1222.github.io/aerobic-leaderboard/" target="_top" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>
-          用 Safari 開啟遊戲
-        </a>
-        <p class="sc-safari-note">在 Safari 開啟後，立即上傳按鈕就能跳捷徑；也可以加入主畫面</p>
       </div>
     </div>
 
@@ -7111,7 +7094,7 @@ var BASE = "https://bdhxxoefsscfngvozodl.supabase.co/functions/v1";
 var APIKEY = "sb_publishable_KyAGYLk425xRirqrXdB44Q_rZAsL2xp";
 var LS_PLAYER = "aerobic_player_v1", LS_WEIGHT = "aerobic_weight_kg";
 var LS_SHORTCUT = "aerobic_shortcut_installed_v1";
-var SC_RUN_URL = "shortcuts://run-shortcut?name=" + encodeURIComponent("每日健康數據自動上傳 2");
+var SC_RUN_URL = "x-apple-shortcuts://run-shortcut?name=每日健康數據自動上傳%202";
 var scRunPending = false; /* 剛按立即上傳跳去捷徑，回來時強制刷新步數 */
 
 function $(id){ return document.getElementById(id); }
@@ -7413,16 +7396,16 @@ $("home-sc-btn").addEventListener("click", function(ev){
   /* 已安裝：不 preventDefault、不在 iframe 裡 location.assign
      （Muse in-app webview 會靜默擋掉子框架的自訂 scheme 跳轉，
      按了沒跳、步數沒更新）。讓這顆真連結以 target=_top 直接
-     導向 shortcuts://run-shortcut?name=…（名稱已 URL 編碼），
+     導向 x-apple-shortcuts://run-shortcut?name=每日健康數據自動上傳%202，
      由系統接手開啟捷徑 App 執行。 */
   scRunFeedback(this, $("home-sc-label"));
   scRunPending = true;
 });
-/* 備用真連結（按了沒跳？點這裡直接執行捷徑）與其他 shortcuts://
+/* 備用真連結（按了沒跳？點這裡直接執行捷徑）與其他 x-apple-shortcuts://
    連結（打不開？開啟捷徑 App、說明裡的連結）都不攔截，全部是
    <a target="_top"> 真連結；點了只標記回來時刷新步數。 */
 document.addEventListener("click", function(ev){
-  var a = ev.target.closest ? ev.target.closest('a[href^="shortcuts://"]')
+  var a = ev.target.closest ? ev.target.closest('a[href^="x-apple-shortcuts://"]')
                              : null;
   if (!a || a.id === "home-sc-btn") return;
   scRunPending = true;
