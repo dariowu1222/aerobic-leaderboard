@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.18-1 -->
+<!-- app-version: 2026.12.18-2 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -592,6 +592,11 @@ a.qa{text-decoration:none}
 .fit-views button:active,.fit-tools button:active{background:#fff}
 .fit-tools button.on{background:#4a3a2a;color:#fff}
 .fit-side{display:flex;flex-direction:column;flex:1;min-height:0}
+.fit-cat{display:flex;gap:4px;margin:10px 14px 0;padding:4px;flex:none;
+  background:rgba(74,58,42,.1);border-radius:999px}
+.fit-cat button{flex:1;min-height:46px;border-radius:999px;font-size:16px;
+  font-weight:900;color:#6b5844;touch-action:manipulation}
+.fit-cat button.on{background:#4a3a2a;color:#fff;box-shadow:0 4px 12px rgba(74,58,42,.35)}
 .fit-info{display:flex;align-items:flex-start;gap:10px;padding:10px 14px 0;flex:none}
 .fit-info-main{flex:1;min-width:0}
 .fit-name-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -626,6 +631,7 @@ a.qa{text-decoration:none}
   box-shadow:0 3px 10px rgba(90,60,20,.12);padding:0;touch-action:manipulation}
 .fit-card.sel{box-shadow:0 0 0 3px #b85c74,0 6px 16px rgba(184,92,116,.3)}
 .fit-card img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.fit-grid.pet .fit-card img,.fit-grid.pet .fit-thumb-ph{aspect-ratio:1/1}
 .fit-thumb-ph{display:flex;align-items:center;justify-content:center;width:100%;
   aspect-ratio:3/4;font-size:30px}
 .fit-badge{position:absolute;top:6px;border-radius:999px;padding:2px 7px;
@@ -2503,7 +2509,7 @@ body.visit-on .tabbar{visibility:hidden}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.18-1</p>
+    <p class="app-ver">版本 2026.12.18-2</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -2622,9 +2628,9 @@ body.visit-on .tabbar{visibility:hidden}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 4.5 7.5 7.5-7.5 7.5"/></svg></button>
       </div>
     </div>
-    <button id="ward-fit-btn" type="button" aria-label="打開試衣間，看全部衣服和套裝">
+    <button id="ward-fit-btn" type="button" aria-label="打開試衣間，人物和寵物配件慢慢挑">
       <span aria-hidden="true">👕</span><span>試衣間</span>
-      <span class="sub">全部衣服慢慢挑</span><span class="arr" aria-hidden="true">›</span>
+      <span class="sub">人物・寵物慢慢挑</span><span class="arr" aria-hidden="true">›</span>
     </button>
     <div id="ward-colors" role="group" aria-label="髮色"></div>
     <div id="ward-trybar" aria-live="polite">
@@ -2659,6 +2665,10 @@ body.visit-on .tabbar{visibility:hidden}
         </div>
       </section>
       <section class="fit-side">
+        <div class="fit-cat" role="tablist" aria-label="試衣間對象" id="fit-cat">
+          <button type="button" role="tab" data-fit-cat="human" aria-selected="true" class="on">👕 人物</button>
+          <button type="button" role="tab" data-fit-cat="pet" aria-selected="false">🐾 寵物</button>
+        </div>
         <div class="fit-info">
           <div class="fit-info-main">
             <div class="fit-name-row" id="fit-name-row"></div>
@@ -2669,7 +2679,7 @@ body.visit-on .tabbar{visibility:hidden}
         <div class="fit-tabs" role="tablist" aria-label="服裝分類" id="fit-tabs"></div>
         <div class="fit-scroll" id="fit-scroll">
           <div class="fit-grid" id="fit-grid" role="group" aria-label="服裝列表"></div>
-          <p class="fit-note">點卡片先試看，按「穿上」才真的換；套裝整套一起穿、不拆賣。</p>
+          <p class="fit-note" id="fit-note">點卡片先試看，按「穿上」才真的換；套裝整套一起穿、不拆賣。</p>
         </div>
       </section>
     </div>
@@ -15867,7 +15877,9 @@ $("ward-try-buy").addEventListener("click", function(){
 
 /* ---------- 試衣間（正式版） ----------
    模擬屋試衣間整個畫面搬進正式遊戲：衣櫃裡「試衣間」按鈕跳進來，
-   大預覽可拖轉／自動轉／正側背／放大，全部・單件・套裝分頁格狀卡。
+   人物／寵物分頁切換（從衣櫃哪一邊進來就先開哪一邊），
+   大預覽可拖轉／自動轉／正側背／放大；人物全部・單件・套裝分頁，
+   寵物顯示自己寵物實際戴著配件的大預覽＋配件卡，規格跟人物一樣。
    價格用商店真價格（後端 items 為準、套裝只算還沒擁有的件）；
    已擁有按「穿上」，未擁有按「購買」（套裝整套買，買完自動穿上），
    關閉回衣櫃。縮圖分批渲染＋快取，開啟不卡；試衣間開著時小屋
@@ -15890,19 +15902,40 @@ var FIT_DESC = {
   outfit_champion: "週第一名限定：金裝、紅披風與胸前金牌，不販售。",
   outfit_moonwalk: "月目標限定：深藍星空健走裝配月亮徽章，達標自動領。"
 };
+var FIT_PET_DESC = {
+  petacc_none: "不戴配件，露出寵物原本的樣子。",
+  petacc_bow: "粉紅蝴蝶結綁在耳邊，黃色結心是小亮點。",
+  petacc_scarf: "紅色圍巾繞脖子一圈，垂下來的那截有白邊。",
+  petacc_sunglasses: "黑色墨鏡架在眼睛上，走路都有風。",
+  petacc_cape: "紅色小披風滾金邊，領口一顆金扣，轉身看背面最帥。",
+  petacc_sweater: "湖水綠毛衣包住身體，米白與粉紅條紋，前腳還有袖口。",
+  petacc_crown: "金色小皇冠戴在頭上，前面一顆粉紅寶石。",
+  petacc_moon: "深藍項圈配金色月亮吊牌，寵物專屬。",
+  petacc_starcape: "深藍星空披風滾金邊，寵物走路都帶風。",
+  petacc_champcape: "金色冠軍披風配胸前金牌，週第一名寵物專屬，不販售。"
+};
 var FIT_NEW = { outfit_kimono:1, outfit_gardener:1, outfit_fisher:1,
   outfit_chef:1, outfit_astronaut:1, outfit_athlete:1, outfit_tang:1,
   set_royal:1, set_elf:1, set_ninja:1, set_wizard:1, set_pharaoh:1,
   set_santa:1 };
 var FIT_RAR_BG = { "rar-common":"#eef6f1", "rar-rare":"#e8f0fd",
   "rar-epic":"#f1eafd", "rar-legend":"#fdf3d7" };
-var fitState = { open:false, tab:"all", selGroup:"outfit", selKey:"outfit_casual",
+var fitState = { open:false, cat:"human", tab:"all", selGroup:"outfit", selKey:"outfit_casual",
+  saved:{},
   auto:true, zoom:1, rotY:0.32, target:null, drag:false, lastX:0, lastDrag:0,
   raf:0, lastT:0, renderer:null, scene:null, camera:null, person:null,
   builtSig:"", models:{}, thumbs:{}, thumbToken:0, failed:false,
   reduced: !!(window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches) };
 function fitItems(){
+  if (fitState.cat === "pet") {
+    var petItems = pxSection("petacc").items.map(function(it){
+      return { group:"petacc", key:it.key, name:it.name, tier:it.tier,
+               price:it.price || 0, desc:FIT_PET_DESC[it.key] || "",
+               isNew:false };
+    });
+    return { single:petItems, set:[], all:petItems };
+  }
   var singles = pxItemsDedup(pxSection("outfit")).map(function(it){
     return { group:"outfit", key:it.key, name:it.name, tier:it.tier,
              price:it.price || 0, desc:FIT_DESC[it.key] || "",
@@ -15934,6 +15967,10 @@ function fitOwned(sd, item){
   return pxItemOwned(sd, item.group, pxItem(item.group, item.key));
 }
 function fitWearing(item){
+  if (item.group === "petacc") {
+    if (isWeekLeader()) return item.key === "petacc_champcape";
+    return pxLook.petacc === item.key;
+  }
   if (item.group === "set")
     return pxWornSetId(pxLook) === pxSetIdFromKey(item.key);
   if (item.tier === "weekly") return isWeekLeader();
@@ -15970,16 +16007,18 @@ function fitPriceShort(sd, item, owned){
   return "🪙" + fitPrice(sd, item).toLocaleString();
 }
 function fitSig(look){
-  return [look.person, look.hair, look.haircolor, look.face, look.outfit,
-          look.hat, look.glasses].join(":");
+  if (fitState.cat === "pet")
+    return "pet:" + look.pet + ":" + look.petacc;
+  return "human:" + [look.person, look.hair, look.haircolor, look.face,
+          look.outfit, look.hat, look.glasses].join(":");
 }
 function fitPerson(look){
   var sig = fitSig(look);
   if (fitState.models[sig]) return fitState.models[sig];
   var models = px3BuildModels(px3Cfg(look), pxPrevBox);
-  var person = models.person;
-  pxMergeDirect(person, []);
-  var bb = new THREE.Box3().setFromObject(person);
+  var person = fitState.cat === "pet" ? models.pet : models.person;
+  if (fitState.cat !== "pet") pxMergeDirect(person, []);
+  var bb = px3Bounds(person);
   var size = new THREE.Vector3(), center = new THREE.Vector3();
   bb.getSize(size); bb.getCenter(center);
   var entry = { obj:person, cy:center.y,
@@ -16137,7 +16176,7 @@ function fitRenderThumbs(items){
     if (!ph) return;
     var img = document.createElement("img");
     img.src = url;
-    img.alt = item.name + "穿著預覽";
+    img.alt = item.name + (fitState.cat === "pet" ? "戴著預覽" : "穿著預覽");
     img.draggable = false;
     ph.replaceWith(img);
   }
@@ -16156,13 +16195,18 @@ function fitRenderThumbs(items){
             if (!fitState.thumbRenderer) {
               fitState.thumbRenderer = new THREE.WebGLRenderer(
                 { antialias:true, preserveDrawingBuffer:true });
-              fitState.thumbRenderer.setSize(240, 320);
               fitState.thumbRenderer.setPixelRatio(1);
               fitState.thumbRenderer.outputColorSpace =
                 THREE.SRGBColorSpace;
             }
             renderer = fitState.thumbRenderer;
           }
+          /* 寵物橫著長，縮圖用正方形，配件才看得清楚 */
+          var tw = fitState.cat === "pet" ? 288 : 240;
+          var th = fitState.cat === "pet" ? 288 : 320;
+          if (renderer.domElement.width !== tw ||
+              renderer.domElement.height !== th)
+            renderer.setSize(tw, th);
           var rar = pxRarity(item.price, item.tier);
           var scene = fitStage();
           scene.background = new THREE.Color(FIT_RAR_BG[rar.cls]);
@@ -16172,10 +16216,11 @@ function fitRenderThumbs(items){
           var inScene = person.parent;
           person.rotation.y = 0.32;
           scene.add(person);
-          var camera = new THREE.PerspectiveCamera(36, 240 / 320, 0.1, 50);
+          var aspect = tw / th;
+          var camera = new THREE.PerspectiveCamera(36, aspect, 0.1, 50);
           var tan = Math.tan(36 * Math.PI / 360);
           var dist = Math.max((entry.fitH / 2) / tan,
-                              (entry.fitW / 2) / (tan * 0.75));
+                              (entry.fitW / 2) / (tan * aspect));
           camera.position.set(0, entry.cy + 0.1, dist);
           camera.lookAt(0, entry.cy, 0);
           renderer.render(scene, camera);
@@ -16224,12 +16269,24 @@ function fitRender(){
     esc(fitPriceText(sd, item, owned)) + "</span>";
   $("fit-desc").textContent = item.desc +
     (item.group === "set" ? "（整套穿：頭飾＋身體＋配件一起）" : "");
+  var isPet = fitState.cat === "pet";
+  document.querySelectorAll("[data-fit-cat]").forEach(function(b){
+    var on = b.getAttribute("data-fit-cat") === fitState.cat;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-selected", on);
+  });
+  document.querySelector(".fit-stage").setAttribute("aria-label",
+    isPet ? "寵物配件大預覽，可拖動旋轉" : "服裝大預覽，可拖動旋轉");
+  $("fit-grid").setAttribute("aria-label", isPet ? "寵物配件列表" : "服裝列表");
+  $("fit-note").textContent = isPet
+    ? "點卡片先試看，按「戴上」才真的換；冠軍披風是週第一名寵物專屬。"
+    : "點卡片先試看，按「穿上」才真的換；套裝整套一起穿、不拆賣。";
   var act = $("fit-action");
   act.className = "";
   if (wearing) {
-    act.textContent = "穿著中"; act.disabled = true;
+    act.textContent = isPet ? "戴著中" : "穿著中"; act.disabled = true;
   } else if (owned) {
-    act.textContent = "穿上"; act.disabled = false;
+    act.textContent = isPet ? "戴上" : "穿上"; act.disabled = false;
   } else if (item.tier === "weekly") {
     act.textContent = "週第一限定"; act.disabled = true;
   } else if (item.tier === "month") {
@@ -16241,6 +16298,8 @@ function fitRender(){
   var tabs = [["all", "全部 " + groups.all.length],
               ["single", "單件服裝 " + groups.single.length],
               ["set", "套裝 " + groups.set.length]];
+  $("fit-tabs").style.display = isPet ? "none" : "";
+  $("fit-grid").className = "fit-grid" + (isPet ? " pet" : "");
   $("fit-tabs").innerHTML = tabs.map(function(t){
     return '<button type="button" role="tab" data-fit-tab="' + t[0] +
       '" aria-selected="' + (fitState.tab === t[0]) + '"' +
@@ -16256,15 +16315,16 @@ function fitRender(){
     return '<button type="button" class="fit-card' + (sel ? " sel" : "") +
       '" data-fit-card="' + it.group + ":" + it.key + '" aria-pressed="' + sel +
       '" aria-label="預覽' + esc(it.name) + "，" + r2.name + "，" +
-      esc(fitPriceText(sd, it, o)) + (w ? "，目前穿著中" : "") + '">' +
+      esc(fitPriceText(sd, it, o)) +
+      (w ? (isPet ? "，目前戴著中" : "，目前穿著中") : "") + '">' +
       (cachedThumb
         ? '<img src="' + cachedThumb + '" alt="' + esc(it.name) +
-          '穿著預覽" draggable="false">'
+          (isPet ? '戴著預覽" draggable="false">' : '穿著預覽" draggable="false">')
         : '<span class="fit-thumb-ph" data-fit-thumb="' + it.group + ":" +
           it.key + '" style="background:' + FIT_RAR_BG[r2.cls] +
-          '" aria-hidden="true">👕</span>') +
+          '" aria-hidden="true">' + (isPet ? "🐾" : "👕") + '</span>') +
       (it.isNew ? '<span class="fit-badge new">NEW</span>' : "") +
-      (w ? '<span class="fit-badge wear">穿著中</span>'
+      (w ? '<span class="fit-badge wear">' + (isPet ? "戴著中" : "穿著中") + '</span>'
          : o && it.tier !== "basic"
            ? '<span class="fit-badge owned">已擁有</span>' : "") +
       '<span class="fit-card-info"><span class="fit-card-name">' +
@@ -16285,16 +16345,26 @@ function fitRender(){
 function fitRefresh(){
   if (typeof fitState === "undefined" || !fitState.open) return;
   wardShown.outfit = pxLook.outfit;
+  wardShown.petacc = pxLook.petacc;
   fitRender();
 }
-function openFit(){
-  if (wardrobeState.cat !== "human") wardSwitchCat("human");
-  wardResetQueue();
+function fitDefaultSel(cat){
+  if (cat === "pet") {
+    fitState.selGroup = "petacc";
+    fitState.selKey = isWeekLeader() ? "petacc_champcape" : pxLook.petacc;
+    return;
+  }
   var worn = pxWornSetId(pxLook);
   if (isWeekLeader()) {
     fitState.selGroup = "outfit"; fitState.selKey = "outfit_champion";
   } else if (worn) { fitState.selGroup = "set"; fitState.selKey = "set_" + worn; }
   else { fitState.selGroup = "outfit"; fitState.selKey = pxLook.outfit; }
+}
+function openFit(){
+  wardResetQueue();
+  fitState.cat = wardrobeState.cat === "pet" ? "pet" : "human";
+  fitState.saved = {};
+  fitDefaultSel(fitState.cat);
   fitState.tab = "all";
   fitState.rotY = 0.32; fitState.target = null;
   fitState.zoom = 1; fitState.lastDrag = 0;
@@ -16327,8 +16397,9 @@ function closeFit(){
   }
   var a = (typeof houseApi === "function") ? houseApi() : null;
   if (a && a.resume) a.resume();
-  drawScenes(); /* 穿上/買好的造型同步回小屋人物 */
-  renderWardrobe();
+  drawScenes(); /* 穿上/買好的造型同步回小屋人物與寵物 */
+  if (wardrobeState.cat !== fitState.cat) wardSwitchCat(fitState.cat);
+  else renderWardrobe();
 }
 /* 出小屋等情況強制收掉試衣間，不恢復小屋渲染 */
 function fitForceClose(){
@@ -16347,6 +16418,24 @@ function fitForceClose(){
 }
 $("ward-fit-btn").addEventListener("click", openFit);
 $("fit-close").addEventListener("click", closeFit);
+$("fit-cat").addEventListener("click", function(ev){
+  var btn = ev.target.closest ? ev.target.closest("[data-fit-cat]") : null;
+  if (!btn) return;
+  var cat = btn.getAttribute("data-fit-cat");
+  if (fitState.cat === cat) return;
+  fitState.saved[fitState.cat] =
+    { group:fitState.selGroup, key:fitState.selKey, tab:fitState.tab };
+  fitState.cat = cat;
+  var sv = fitState.saved[cat];
+  if (sv) {
+    fitState.selGroup = sv.group; fitState.selKey = sv.key;
+    fitState.tab = sv.tab;
+  } else { fitDefaultSel(cat); fitState.tab = "all"; }
+  fitState.rotY = 0.32; fitState.target = null; fitState.zoom = 1;
+  fitState.lastDrag = 0;
+  $("fit-scroll").scrollTop = 0;
+  fitRender();
+});
 $("fit-tabs").addEventListener("click", function(ev){
   var btn = ev.target.closest ? ev.target.closest("[data-fit-tab]") : null;
   if (!btn || fitState.tab === btn.getAttribute("data-fit-tab")) return;
@@ -16389,11 +16478,18 @@ $("fit-action").addEventListener("click", function(){
     wardrobeState.tryGroup = null; wardrobeState.tryKey = null;
     pxSelect(item.group, item.key);
     wardShown.outfit = pxLook.outfit;
+    wardShown.petacc = pxLook.petacc;
     renderWardrobe();
     fitRender();
-    toast(isWeekLeader()
-      ? "你是當週第一名，冠軍裝先穿著；「" + item.name + "」已記住"
-      : "已換上「" + item.name + "」，回衣櫃就看得到");
+    if (fitState.cat === "pet") {
+      toast(isWeekLeader()
+        ? "你是當週第一名，寵物先披冠軍披風；「" + item.name + "」已記住"
+        : "寵物已戴上「" + item.name + "」，回衣櫃就看得到");
+    } else {
+      toast(isWeekLeader()
+        ? "你是當週第一名，冠軍裝先穿著；「" + item.name + "」已記住"
+        : "已換上「" + item.name + "」，回衣櫃就看得到");
+    }
   } else if (item.tier === "shop") {
     pxBuy(item.group, item.key); /* 確認購買跳窗，買完自動穿上 */
   }
