@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.19-1 -->
+<!-- app-version: 2026.12.19-2 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2513,7 +2513,7 @@ body.visit-on .tabbar{visibility:hidden}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.19-1</p>
+    <p class="app-ver">版本 2026.12.19-2</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -8361,6 +8361,51 @@ function taskSave(st){
   try { localStorage.setItem(LS_TASKS, JSON.stringify(st)); } catch(e) {}
 }
 function taskBonus(){ return taskState().bonus + monthBonus() + collBonus(); }
+/* 任務金幣入帳：本機記「已入帳累計」，待入帳 = taskBonus - 已入帳。
+   開遊戲／領任務後自動 POST shop task_claim 送累計總額，後端只補
+   差額（冪等）。後端還沒部署或連不上就安靜失敗：待入帳標示保留、
+   不跳錯誤、金幣不丟，下次開遊戲或再領到新金幣時自動再送。 */
+var LS_CREDITED = "aerobic_task_credited_v1";
+function taskCredited(){
+  try { return Math.max(0, Number(localStorage.getItem(LS_CREDITED)) || 0); }
+  catch(e) { return 0; }
+}
+function pendingCoins(){ return Math.max(0, taskBonus() - taskCredited()); }
+var taskClaimBusy = false, taskClaimQueued = false, taskClaimTried = -1;
+function syncTaskCoins(){
+  var p = getPlayer();
+  if (!p || !p.token) return Promise.resolve();
+  var total = taskBonus();
+  if (total - taskCredited() <= 0) return Promise.resolve();
+  if (taskClaimBusy) { taskClaimQueued = true; return Promise.resolve(); }
+  if (total === taskClaimTried) return Promise.resolve(); /* 同一總額失敗過，本次開啟不重打 */
+  taskClaimBusy = true;
+  taskClaimTried = total;
+  return api("/shop", { method:"POST", token:p.token,
+      body:{ action:"task_claim", total:total } })
+    .then(function(data){
+      if (!data || !data.ok) return; /* 後端未部署/拒絕：安靜保留待入帳 */
+      var credited = Number(data.claimed_total);
+      if (!isFinite(credited)) credited = total;
+      try {
+        localStorage.setItem(LS_CREDITED,
+          String(Math.max(taskCredited(), credited)));
+      } catch(e) {}
+      var coins = Number(data.coins);
+      if (isFinite(coins)) {
+        if (typeof shopState !== "undefined" && shopState)
+          shopState.coins = coins;
+        setCoins(coins); /* 餘額更新，待入帳歸零（或只剩新領的差額） */
+      } else if (typeof shopState !== "undefined" && shopState) {
+        setCoins(shopState.coins);
+      }
+    })
+    .catch(function(){ /* 連不上/後端還沒這支：安靜保留待入帳標示 */ })
+    .then(function(){
+      taskClaimBusy = false;
+      if (taskClaimQueued) { taskClaimQueued = false; syncTaskCoins(); }
+    });
+}
 function taskClaimedToday(id){
   var day = taskState().days[todayTaipei()];
   return !!(day && day[id]);
@@ -8545,6 +8590,7 @@ function autoRewards(){
   if (msgs.length) {
     if (typeof shopState !== "undefined" && shopState) setCoins(shopState.coins);
     if (typeof renderPxCatalog === "function") renderPxCatalog();
+    syncTaskCoins(); /* 領到就自動送後端入帳，失敗安靜保留待入帳 */
     /* 自動領取不跳訊息，領取照常 */
   }
   renderTasks();
@@ -8572,6 +8618,7 @@ function backfillRewards(){
     if (msgs.length) {
       if (typeof shopState !== "undefined" && shopState) setCoins(shopState.coins);
       if (typeof renderPxCatalog === "function") renderPxCatalog();
+      syncTaskCoins(); /* 補領到的也自動送後端入帳 */
       /* 補領也不跳訊息，領取照常 */
     }
     renderTasks();
@@ -8859,7 +8906,7 @@ function shopData(){
   var d = shopState || {};
   return {
     coins: Number(d.coins) || 0, /* 後端可花費金幣，顯示與購買判斷共用 */
-    pendingCoins: taskBonus(), /* 本機待入帳，只標示、不算進餘額 */
+    pendingCoins: pendingCoins(), /* 本機待入帳（扣掉已入帳累計），只標示、不算進餘額 */
     owned: (d.owned || []).concat(monthOwnedKeys()), /* 含月目標領到的時裝 */
     items: (d.items && d.items.length) ? d.items : FALLBACK_ITEMS,
     recent: d.recent || [],
@@ -8881,7 +8928,7 @@ function setCoins(n){
   var fc = $("fit-coins"); if (fc) fc.textContent = text;
   var pend = $("shop-coins-pending");
   if (pend) {
-    var pending = isFinite(v) ? taskBonus() : 0;
+    var pending = isFinite(v) ? pendingCoins() : 0;
     if (pending > 0) {
       pend.textContent = "另有 " + pending.toLocaleString() +
         " 金幣待入帳（今日任務／月目標／蒐藏），入帳後就能花，不會不見";
@@ -8895,7 +8942,11 @@ function setCoins(n){
 function loadCoins(){
   var p = getPlayer();
   if (!p || !p.token) return;
-  api("/shop", { token: p.token }).then(function(data){
+  /* 開遊戲先把待入帳送後端，再讀商店，餘額就是入帳後的；
+     入帳失敗（後端未部署）照常讀商店，待入帳標示保留。 */
+  syncTaskCoins().then(function(){
+    return api("/shop", { token: p.token });
+  }).then(function(data){
     setShopState(data); setCoins(data.coins);
   }).catch(function(){ /* 大廳金幣讀不到就維持 --，不擋其他功能 */ });
 }
@@ -15067,6 +15118,7 @@ $("coll-body").addEventListener("click", function(ev){
     st2.title = m.title; /* 領到就自動掛上，長輩不用再找按鈕 */
     collSave(st2);
     if (shopState) setCoins(shopState.coins);
+    syncTaskCoins(); /* 里程碑金幣也自動送後端入帳 */
     renderCollection();
     toast("領到了 +" + m.coins.toLocaleString() +
           " 金幣，稱號「" + m.title + "」掛上了！");
@@ -15301,7 +15353,7 @@ function showPayInfo(title, body, okText, onOk){
 }
 function showPayLack(o, coins){
   var lack = Math.max(0, o.price - coins);
-  var pending = (typeof taskBonus === "function") ? taskBonus() : 0;
+  var pending = (typeof pendingCoins === "function") ? pendingCoins() : 0;
   showPay({
     cls: "lack", icon: PAY_COIN_NO, title: "金幣不足",
     body: "「<b>" + esc(o.label) + "</b>」要 <b>" + o.price.toLocaleString() +
@@ -22447,8 +22499,8 @@ function renderProfile(){
         (d.weekDays != null ? "・活躍 " + d.weekDays + " 天" : "") + "</div></div>" +
       '<div class="pf-stat coins"><div class="k">' + COIN_SVG + "我的金幣</div>" +
         '<div class="v">' + pfNum(d.coins) + '<span class="u">金幣</span></div>' +
-        '<div class="s">' + (taskBonus() > 0
-          ? "另有 " + taskBonus().toLocaleString() + " 金幣待入帳"
+        '<div class="s">' + (pendingCoins() > 0
+          ? "另有 " + pendingCoins().toLocaleString() + " 金幣待入帳"
           : "走路拚名次賺金幣") + '</div></div>' +
       '<div class="pf-stat total"><div class="k">' + PF_ICONS.sum + "累計步數</div>" +
         '<div class="v">' + pfNum(d.histSum) + '<span class="u">步</span></div>' +
