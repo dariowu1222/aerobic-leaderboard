@@ -12606,6 +12606,8 @@ function pxBuildHouseExterior(house, h, night) {
 function pxBuildHouseInteriorDecor(house, h, room, opts) {
   const { box, pixelTex } = h;
   const obstacles = [];
+  /* 高的裝飾家具（壁爐/盔甲/王座）登記給室內剖面：擋住角色才淡出 */
+  const cutFurniture = [];
   const id = house.id;
   if (id === "basic")
     return obstacles;
@@ -12696,6 +12698,7 @@ function pxBuildHouseInteriorDecor(house, h, room, opts) {
     const fp = new THREE.Group;
     fp.position.set(-4.12, 0, 0.9);
     room.add(fp);
+    cutFurniture.push(fp);
     box(fp, 0.55, 1.7, 1.5, "#8f8b84", 0, 0.85, 0);
     box(fp, 0.62, 0.18, 1.66, "#6e4a2c", 0.04, 1.78, 0);
     box(fp, 0.4, 0.85, 0.95, "#2e2118", 0.16, 0.55, 0);
@@ -12819,6 +12822,7 @@ function pxBuildHouseInteriorDecor(house, h, room, opts) {
     armor.position.set(-3.95, 0, 0.9);
     armor.rotation.y = Math.PI / 2;
     room.add(armor);
+    cutFurniture.push(armor);
     box(armor, 0.85, 0.22, 0.62, "#8a74a8", 0, 0.11, 0);
     box(armor, 0.7, 0.18, 0.52, "#6a3a7a", 0, 0.31, 0);
     box(armor, 0.78, 1.55, 0.1, "#a02c3a", 0, 1.35, -0.3);
@@ -12861,6 +12865,7 @@ function pxBuildHouseInteriorDecor(house, h, room, opts) {
     const throne = new THREE.Group;
     throne.position.set(-0.75, 0, -3.2);
     room.add(throne);
+    cutFurniture.push(throne);
     box(throne, 0.72, 0.12, 0.56, "#8a74a8", 0, 0.06, -0.02);
     box(throne, 0.68, 0.12, 0.48, "#6a3a7a", 0, 0.18, -0.04);
     box(throne, 0.66, 0.05, 0.05, "#f2c94c", 0, 0.13, 0.25);
@@ -12934,6 +12939,7 @@ function pxBuildHouseInteriorDecor(house, h, room, opts) {
     obstacles.push({ x: -3.95, z: 0.9, r: 0.5 });
     glowBox(room, 1.15, 0.06, 0.06, "#a8d4f0", 3.72, 0.52, -1.28);
   }
+  room.userData.pxCutFurniture = cutFurniture;
   return obstacles;
 }
 
@@ -13909,6 +13915,116 @@ function pxMergeDirect(root, keep){
       list.forEach(function(o){ gr.remove(o); });
     });
   });
+}
+
+/* ---------- 室內轉視角剖面（移植自模型屋 SceneCutaway） ----------
+   房間座標與模型屋相同：後牆 z=-3.8、左牆 x=-4.4，鏡頭位置
+   x 用 sin(yaw)、z 用 cos(yaw)。依包圍盒把 room 直接子物件分組：
+   貼後牆的薄件（牆面/窗框/窗簾/飾條/壁飾）＝back、貼左牆的薄件
+   ＝left、高處橫梁吊燈＝overhead、指定家具各一組。每組先用
+   pxMergeStatic 合併（keep 內的會動小物如吊球排除合併），再把
+   材質 clone 成專屬的，淡出不影響共用同一材質的其他物件。
+   鏡頭轉到左側整面左牆淡到全透明、轉到後方淡後牆、左後角兩面
+   同時淡；橫梁與指定家具只在擋住角色頭部時淡到 0.065。
+   呼叫端合併 room 時要把回傳的 groups 加進 keep 排除清單，
+   每幀 applyCam 後、render 前呼叫 update(camera, dt秒, yaw, 頭1, 頭2)。 */
+function pxRoomCutaway(room, furniture, keep){
+  if (typeof THREE === "undefined")
+    return { groups:[], update:function(){} };
+  furniture = furniture || [];
+  var groups = new Map(), bounds = new Map(), size = new THREE.Vector3();
+  room.updateMatrixWorld(true);
+  room.children.slice().forEach(function(child){
+    if (!child.visible || child.isLight) return;
+    var box = new THREE.Box3().setFromObject(child);
+    if (box.isEmpty()) return;
+    box.getSize(size);
+    var side;
+    if (box.max.z < -3.24 && size.z < 0.85) side = "back";
+    else if (box.max.x < -3.88 && size.x < 0.85) side = "left";
+    else if (box.min.y > 2.48) side = "overhead";
+    else if (furniture.indexOf(child) >= 0) side = "furniture-" + child.id;
+    else return;
+    var group = groups.get(side);
+    if (!group) {
+      group = new THREE.Group();
+      group.name = "cutaway-" + side;
+      room.add(group);
+      groups.set(side, group);
+      bounds.set(side, []);
+    }
+    group.add(child);
+    var regions = bounds.get(side);
+    if (side === "overhead" || regions.length === 0) regions.push(box);
+    else regions[0].union(box);
+  });
+  var layers = [];
+  groups.forEach(function(group, side){
+    pxMergeStatic(group, keep || []);
+    var copies = new Map();
+    function own(m){
+      var copy = copies.get(m);
+      if (!copy) { copy = m.clone(); copies.set(m, copy); }
+      return copy;
+    }
+    group.traverse(function(o){
+      if (o.isMesh)
+        o.material = Array.isArray(o.material) ? o.material.map(own)
+                                               : own(o.material);
+    });
+    var finishes = [];
+    copies.forEach(function(copy, m){
+      finishes.push({ copy:copy, opacity:m.opacity,
+                      depth:m.depthWrite, transparent:m.transparent });
+    });
+    layers.push({ side:side, group:group, cut:false, alpha:1,
+      regions:bounds.get(side).map(function(b){
+        return b.expandByScalar(0.12); }),
+      finishes:finishes });
+  });
+  var ray = new THREE.Ray(), hit = new THREE.Vector3(),
+      target = new THREE.Vector3();
+  function blocked(regions, cameraPos, actor){
+    if (!actor) return false;
+    actor.getWorldPosition(target);
+    var length = target.distanceToSquared(cameraPos);
+    ray.origin.copy(cameraPos);
+    ray.direction.subVectors(target, cameraPos).normalize();
+    return regions.some(function(b){
+      /* 頭已在家具範圍內（貓爬上跳台、人在床上睡）不算被擋 */
+      if (b.containsPoint(target)) return false;
+      return b.containsPoint(cameraPos) ||
+        (ray.intersectBox(b, hit) !== null &&
+         hit.distanceToSquared(cameraPos) < length);
+    });
+  }
+  function update(camera, dt, yaw, first, second){
+    if (!room.visible) return;
+    layers.forEach(function(layer){
+      var wall = layer.side === "left" || layer.side === "back";
+      if (wall) {
+        var facing = layer.side === "left" ? Math.sin(yaw)
+                                           : Math.cos(yaw);
+        /* 用軌道方向判斷，縮放進牆內或俯視越過牆也一樣 */
+        layer.cut = facing < (layer.cut ? 0.035 : -0.035);
+      }
+      var hidden = wall ? layer.cut
+        : blocked(layer.regions, camera.position, first) ||
+          blocked(layer.regions, camera.position, second);
+      var goal = hidden ? (wall ? 0 : 0.065) : 1;
+      if (layer.alpha === goal) return;
+      layer.alpha += (goal - layer.alpha) *
+        (1 - Math.exp(-dt * (hidden ? 18 : 9)));
+      if (Math.abs(goal - layer.alpha) < 0.006) layer.alpha = goal;
+      layer.group.visible = layer.alpha > 0;
+      layer.finishes.forEach(function(f){
+        f.copy.opacity = layer.alpha * f.opacity;
+        f.copy.transparent = layer.alpha < 1 || f.transparent;
+        f.copy.depthWrite = layer.alpha === 1 && f.depth;
+      });
+    });
+  }
+  return { groups:Array.from(groups.values()), update:update };
 }
 
 /* ---------- 商店卡 3D 預覽 ----------
@@ -19943,7 +20059,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     if (dx || dy) camAnim = null;
     if (pointers.size === 1) {
       cam.yaw -= dx * 0.005;
-      cam.pitch = clamp(cam.pitch + dy * 0.004, 0.05, 1.15);
+      cam.pitch = clamp(cam.pitch + dy * 0.004, 0.24, 1.32);
     } else if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
       if (a && b) {
@@ -20037,11 +20153,18 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   const ro = new ResizeObserver(resize);
   ro.observe(mount);
 
+  /* 室內轉視角剖面：先把左牆/後牆/橫梁/指定家具分組各自合併，
+     再合併其餘靜態房間（剖面組排除，才能整面牆獨立淡出）。
+     指定家具＝人的床＋貓跳台＋裝飾高家具，吊球排除合併保留擺動 */
+  const cutaway = pxRoomCutaway(room,
+    [personBed, treeInfo ? treeInfo.group : null]
+      .concat(room.userData.pxCutFurniture || []).filter(Boolean),
+    hangBalls);
   /* 靜態房間合併：牆/地板/家具依材質合成，玩具與會動的小物排除
      （實測每幀 draw 約 200→160） */
   pxMergeStatic(room, [ballToy, yarnToy, ropeToy, boneToy, tunnelToy,
     fountainStream, waterSurface, seesawPlank, launcherBarrel,
-    launcherLamp].concat(hangBalls).filter(Boolean));
+    launcherLamp].concat(hangBalls, cutaway.groups).filter(Boolean));
 
   // ── 動畫 ──
   const clock = new THREE.Clock();
@@ -21095,6 +21218,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     posStore.cam = { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist,
                      tx: camTarget.x, ty: camTarget.y, tz: camTarget.z };
     applyCam();
+    cutaway.update(camera, dt, cam.yaw, petHead, pHead);
     renderer.render(scene, camera);
   };
   raf = requestAnimationFrame(animate);
@@ -23295,6 +23419,13 @@ function buildVisitScene(mount, data, hooks){
     return !(o.x === 0.15 && o.z === 0.85);
   });
 
+  /* 室內轉視角剖面（同單人小屋）：左牆/後牆/橫梁/指定家具分組
+     各自合併後，其餘靜態房間再合併；發球機漏斗與燈號會動，
+     跟剖面組一起排除在房間合併外 */
+  var cutaway = pxRoomCutaway(room,
+    [sofa].concat(room.userData.pxCutFurniture || []), []);
+  pxMergeStatic(room, [launcher].concat(cutaway.groups));
+
   /* 兩組人物（正式版模型，穿各自造型）＋兩隻寵物 */
   function personRig(look){
     var m = px3BuildModels(px3Cfg(look), box);
@@ -23609,7 +23740,8 @@ function buildVisitScene(mount, data, hooks){
     pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
     if (pointers.size === 1) {
       cam.yaw -= (e.clientX - prev.x) * 0.005;
-      cam.pitch = clamp(cam.pitch + (e.clientY - prev.y) * 0.004, 0.1, 1.15);
+      cam.pitch = clamp(cam.pitch + (e.clientY - prev.y) * 0.004,
+        room.visible ? 0.24 : 0.1, room.visible ? 1.32 : 1.15);
     } else if (pointers.size === 2) {
       var pts = Array.from(pointers.values());
       var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
@@ -24956,6 +25088,7 @@ function buildVisitScene(mount, data, hooks){
       }
     }
     applyCam();
+    cutaway.update(camera, dt, cam.yaw, petA.head, petB.head);
     renderer.render(scene, camera);
   }
   tick();
