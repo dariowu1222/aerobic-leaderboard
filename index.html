@@ -10482,9 +10482,10 @@ function renderFurnCatalog(){
   var groups = [
     { id:"tree", title:"貓跳台", keys:["furn_cat_tree_s","furn_cat_tree_m","furn_cat_tree_l","furn_cat_tree_lux"] },
     { id:"cattoy", title:"貓玩具", keys:["furn_cat_yarn","furn_cat_tunnel"] },
-    { id:"dogtoy", title:"狗玩具", keys:["furn_dog_ball","furn_dog_rope","furn_dog_bone"] },
+    { id:"dogtoy", title:"狗玩具", keys:["furn_dog_ball","furn_dog_rope",
+      "furn_dog_bone","furn_dog_launcher"] },
     { id:"course", title:"狗賽道", keys:["furn_dog_course_s","furn_dog_course_m",
-      "furn_dog_course_l","furn_dog_course_lux","furn_dog_launcher"] },
+      "furn_dog_course_l","furn_dog_course_lux"] },
     { id:"shared", title:"共用家具", keys:["furn_water_fountain"] }
   ];
   var active = groups.filter(function(g){ return g.id === shopSub.furn; })[0] || groups[0];
