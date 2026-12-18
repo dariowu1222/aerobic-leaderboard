@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.15-13 -->
+<!-- app-version: 2026.12.18-1 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2503,7 +2503,7 @@ body.visit-on .tabbar{visibility:hidden}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.15-15</p>
+    <p class="app-ver">版本 2026.12.18-1</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -8073,7 +8073,7 @@ function podFigDraw(canvas, look){
     if (pxPrev.current) { scene.remove(pxPrev.current); pxPrev.current = null; }
     pxPrev.ground.visible = false;
     scene.add(grp);
-    var bb = new THREE.Box3().setFromObject(grp);
+    var bb = px3Bounds(grp);
     var size = new THREE.Vector3(), center = new THREE.Vector3();
     bb.getSize(size); bb.getCenter(center);
     var aspect = canvas.width / canvas.height;
@@ -8108,6 +8108,7 @@ function podFigDraw(canvas, look){
     scene.remove(grp);
     grp.traverse(function(o){
       if (o.geometry && o.geometry !== pxPrev.boxGeo) o.geometry.dispose();
+      if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose();
     });
     pxPrev.ground.visible = true;
     pxPrev.renderer.setSize(288, 216);
@@ -8135,24 +8136,17 @@ function drawPodFigures(box, looks){
    （捷徑自動上傳全額、手動填的打七折），前端一律以有效步數
    排名與顯示；有效步數比原始步數少就是手動七折過的。 */
 function effSteps(r){ var p = Number(r && r.points); return isFinite(p) ? p : 0; }
-/* 有效公里：有真實 walk_km 用真實值；walk_km 為 0 但有步數
-   （捷徑沒傳到距離）時，用步數換算約公里（一步約 0.75 公尺）。
-   顯示、公里任務判定與進度、歷史回補都共用這個換算，
-   不要因為距離沒抓到就讓公里任務永遠過不了。 */
-function effWalkKm(steps, walkKm){
-  var km = Number(walkKm) || 0;
-  if (km > 0) return km;
+/* 公里一律用步數估算（一步約 0.75 公尺）：後端 walk_km 只有
+   部分天數有值、本週加總會失真（4 萬步顯示 10.9 km），不再採用。
+   今日／本週排行榜、大廳、個人資訊、公里任務判定與進度、
+   歷史回補都共用這個換算，顯示一律加「約」。 */
+function effWalkKm(steps){
   var st = Number(steps) || 0;
   return st > 0 ? st * 0.00075 : 0;
 }
-/* 走幾公里顯示：換算值前面加「約」，不要顯示走 0.0 km */
-function walkKmText(steps, walkKm){
-  var km = Number(walkKm) || 0;
-  if (km > 0) return km.toFixed(1);
-  var est = effWalkKm(steps, walkKm);
-  if (est > 0)
-    return "約" + (Math.round(est * 10) / 10).toFixed(1);
-  return "0.0";
+function walkKmText(steps){
+  var est = effWalkKm(steps);
+  return "約" + (Math.round(est * 10) / 10).toFixed(1);
 }
 function sortBySteps(rows){
   return (rows || []).slice().sort(function(a, b){
@@ -8227,7 +8221,7 @@ function loadBoard(force){
                 r.nickname === weekLeaderNick);
     }
     function metaOf(r){
-      return "走 " + walkKmText(effSteps(r), r.walk_km) + " km · 活躍 " +
+      return "走 " + walkKmText(effSteps(r)) + " km · 活躍 " +
         r.active_days + " 天";
     }
     /* 前三名站上頒獎台（2、1、3 排列），第四名起維持名次列。
@@ -8250,7 +8244,7 @@ function loadBoard(force){
           (plate ? '<div class="pplate">' + plate + "</div>" : "") +
           '<div class="ppts">' + effSteps(r).toLocaleString() +
             '<span class="u">步</span></div>' +
-          '<div class="pmeta">走 ' + walkKmText(effSteps(r), r.walk_km) + " km</div>" +
+          '<div class="pmeta">走 ' + walkKmText(effSteps(r)) + " km</div>" +
           '<div class="ped"><span class="no">' + (i + 1) + '</span>' +
           '<span class="no-lab">第 ' + (i + 1) + ' 名</span></div></div>';
       }).join("") + "</div></div>";
@@ -8280,7 +8274,7 @@ function loadBoard(force){
 function loadToday(force){
   var p = getPlayer();
   if (!p || !p.token) {
-    todayRow = { steps:0, km:0 };
+    todayRow = { steps:0 };
     $("today-steps").textContent = "--";
     $("today-rank").textContent = "尚未加入";
     $("today-meta").textContent = "加入後設定捷徑，步數會定時自動更新。";
@@ -8295,7 +8289,7 @@ function loadToday(force){
     maybeMarkScFromRows(rows);
     for (var i = 0; i < rows.length; i++) if (rows[i].nickname === p.nickname) { idx = i; break; }
     if (idx < 0) {
-      todayRow = { steps:0, km:0 };
+      todayRow = { steps:0 };
       $("today-steps").textContent = "0";
       $("today-rank").textContent = "今日尚未上傳";
       $("today-meta").textContent = "今天還沒有紀錄，捷徑下次自動上傳就會出現。";
@@ -8303,10 +8297,10 @@ function loadToday(force){
       return;
     }
     var r = rows[idx];
-    todayRow = { steps:Number(r.steps) || 0, km:Number(r.walk_km) || 0 };
+    todayRow = { steps:Number(r.steps) || 0 };
     $("today-steps").textContent = Number(r.steps).toLocaleString();
     $("today-rank").textContent = "今日第 " + (idx + 1) + " 名";
-    $("today-meta").textContent = "走 " + walkKmText(r.steps, r.walk_km) +
+    $("today-meta").textContent = "走 " + walkKmText(r.steps) +
       " km · 定時自動更新";
     lobbySync();
     autoRewards(); /* 今日任務＋月目標：達標自動領取，不用按 */
@@ -8329,7 +8323,7 @@ var DAILY_TASKS = [
   { id:"steps8000", name:"走 8,000 步", level:"medium", metric:"steps", target:8000, reward:30 }
 ];
 var LS_TASKS = "aerobic_daily_tasks_v1";
-var todayRow = { steps:0, km:0 };
+var todayRow = { steps:0 };
 function taskState(){
   var st = { bonus:0, days:{} };
   try {
@@ -8356,9 +8350,9 @@ function taskClaimedToday(id){
   return !!(day && day[id]);
 }
 function taskProgress(t){
-  /* 公里任務：walk_km 沒抓到（0）時用步數換算公里判定與顯示進度，
+  /* 公里任務：用步數估算公里判定與顯示進度（不看 walk_km），
      自動領取照常（autoClaimTasks 共用 taskDone） */
-  return t.metric === "km" ? effWalkKm(todayRow.steps, todayRow.km)
+  return t.metric === "km" ? effWalkKm(todayRow.steps)
                            : todayRow.steps;
 }
 function taskDone(t){ return taskProgress(t) >= t.target; }
@@ -8389,7 +8383,7 @@ function renderTasks(){
     var claimed = taskClaimedToday(t.id);
     var pct = Math.min(100, Math.round(cur / t.target * 100));
     var prog = t.metric === "km"
-      ? ((todayRow.km > 0 || !(todayRow.steps > 0)) ? "" : "約 ") +
+      ? "約 " +
         Math.min(cur, t.target).toFixed(1) + " / " + t.target + " 公里"
       : Math.min(cur, t.target).toLocaleString() + " / " +
         t.target.toLocaleString() + " 步";
@@ -8579,8 +8573,8 @@ function applyBackfill(days){
   /* 每日任務：逐日對任務門檻，沒領過的補領 */
   var st = taskState(), taskSum = 0, taskDays = 0;
   past.forEach(function(d){
-    /* 歷史回補同樣：那天 walk_km 為 0 時用步數換算公里補判定 */
-    var steps = Number(d.steps) || 0, km = effWalkKm(steps, d.walk_km), daySum = 0;
+    /* 歷史回補同樣：用那天步數估算公里補判定（不看 walk_km） */
+    var steps = Number(d.steps) || 0, km = effWalkKm(steps), daySum = 0;
     if (!st.days[d.record_date]) st.days[d.record_date] = {};
     DAILY_TASKS.forEach(function(t){
       var cur = t.metric === "km" ? km : steps;
@@ -14025,6 +14019,7 @@ function pxPrevCacheSet(sig, entry){
       var shared = new Set(pxPrev.matCache.values());
       old.obj.traverse(function(o){
         if (o.geometry && o.geometry !== pxPrev.boxGeo) o.geometry.dispose();
+        if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose();
         var ms = Array.isArray(o.material) ? o.material
           : (o.material ? [o.material] : []);
         ms.forEach(function(m){
@@ -14047,6 +14042,7 @@ function pxPrevReleaseCache(){
     if (!entry || !entry.obj) return;
     entry.obj.traverse(function(o){
       if (o.geometry && o.geometry !== pxPrev.boxGeo) o.geometry.dispose();
+      if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose();
       var ms = Array.isArray(o.material) ? o.material
         : (o.material ? [o.material] : []);
       ms.forEach(function(m){
@@ -14114,7 +14110,7 @@ function pxPrevModel(group, key){
   if (hit) return hit;
   var models = px3BuildModels(px3Cfg(look), pxPrevBox);
   var obj = isPet ? models.pet : models.person;
-  var bb = new THREE.Box3().setFromObject(obj);
+  var bb = px3Bounds(obj);
   var size = new THREE.Vector3(), center = new THREE.Vector3();
   bb.getSize(size); bb.getCenter(center);
   var cy, fitH, groundR;
@@ -16004,6 +16000,7 @@ function fitReleaseModels(){
     if (!entry || !entry.obj) return;
     entry.obj.traverse(function(o){
       if (o.geometry && o.geometry !== pxPrev.boxGeo) o.geometry.dispose();
+      if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose();
     });
   });
   fitState.models = {};
@@ -16528,6 +16525,40 @@ var PX3_THEME = {
   rugBorder: "#b85c74", sofa: "#7fa8a0", sofaDark: "#6f9a92",
   curtain: "#e8b4b8"
 };
+/* ---------- PetV2：新版寵物骨架與動作（布偶貓、柴犬） ----------
+   整隻寵物是一顆蒙皮網格（34 個關節），動作層只負責算姿勢；位置、朝向、
+   速度、各玩法的時間長度仍由小屋／大廳原本的邏輯決定，操作手感不變。
+   下面那一長行是打包產物，原始碼在模型屋的 CatRigV2.ts、DogRigV2.ts、
+   CatAnimV2.ts、RigKitV2.ts（用 .build/build-prod.cjs 重新打包），不要手改。
+   PX_PET_V2_ON 設成 false（或網址加 ?petv1）就整個退回舊模型與舊動畫；
+   程式庫載入或建模失敗時也會自動退回。純前端，不影響後端/SQL。 */
+var PX_PET_V2_ON = !/[?&]petv1\b/.test(location.search);
+var PetV2 = null;
+try { PetV2 = (function(){"use strict";var __PetV2Lib=(()=>{var se=Object.create;var St=Object.defineProperty;var ce=Object.getOwnPropertyDescriptor;var ie=Object.getOwnPropertyNames;var re=Object.getPrototypeOf,le=Object.prototype.hasOwnProperty;var he=(u,g)=>()=>{try{return g||u((g={exports:{}}).exports,g),g.exports}catch(w){throw g=0,w}},fe=(u,g)=>{for(var w in g)St(u,w,{get:g[w],enumerable:!0})},Xt=(u,g,w,h0)=>{if(g&&typeof g=="object"||typeof g=="function")for(let T of ie(g))!le.call(u,T)&&T!==w&&St(u,T,{get:()=>g[T],enumerable:!(h0=ce(g,T))||h0.enumerable});return u};var Wt=(u,g,w)=>(w=u!=null?se(re(u)):{},Xt(g||!u||!u.__esModule?St(w,"default",{value:u,enumerable:!0}):w,u)),ue=u=>Xt(St({},"__esModule",{value:!0}),u);var Ot=he((Pe,zt)=>{zt.exports=globalThis.THREE});var we={};fe(we,{buildCatV2:()=>Vt,buildDogV2:()=>Dt,createCatAnimator:()=>ne});var Zt=Wt(Ot());var X=Wt(Ot()),L=(u,g,w)=>{let h0=new X.Color(u),T=new X.Color(g);return"#"+h0.lerp(T,w).getHexString()};function Gt(u={}){let g=u.skinned!==!1,w=u.shadows!==!1,h0=[],T=[],c=new Map,Q=e0=>{let p=c.get(e0);return p||(p=new X.Color(e0),c.set(e0,p)),p},o0=new X.Euler,_=new X.Quaternion,_0=new X.Vector3,t0=new X.Vector3,X0=(e0,p,P,$)=>{let x=new X.Group;return x.position.set(p,P,$),e0.add(x),T.push(x),x},f0=(e0,p,P,$,x,s,z,w0,Z=0,q=0,O0=0)=>{let g0=Q(x);o0.set(Z,q,O0),_.setFromEuler(o0),_0.set(s,z,w0),t0.set(p,P,$),h0.push({bone:e0,m:new X.Matrix4().compose(_0,_,t0),r:g0.r,g:g0.g,b:g0.b})};return{joint:X0,B:f0,R:(e0,p,P,$,x,s,z,w0,Z)=>{f0(e0,p,P-Z*2,$-Z*2,x,s,z,w0),f0(e0,p-Z*2,P,$-Z*2,x,s,z,w0),f0(e0,p-Z*2,P-Z*2,$,x,s,z,w0)},band:(e0,p,P,$,x,s,z,w0,Z,q)=>{p==="y"?(f0(e0,P,$,x-q*2,s,z,w0,Z),f0(e0,P-q*2,$,x,s,z,w0,Z)):(f0(e0,P,$-q*2,x,s,z,w0,Z),f0(e0,P-q*2,$,x,s,z,w0,Z))},finish:(e0,p)=>{let P=new X.BoxGeometry(1,1,1),$=P.getAttribute("position"),x=P.getAttribute("normal"),s=P.getIndex(),z=$.count,w0=s.count,Z=new X.MeshLambertMaterial({vertexColors:!0}),q=[],O0=[],g0=null,I=new X.Vector3,S=new X.Matrix3,A=(Y,S0,V)=>{let s0=Y.length,Y0=new Float32Array(s0*z*3),q0=new Float32Array(s0*z*3),x0=new Float32Array(s0*z*3),ct=new Uint32Array(s0*w0),v0=V?new Uint16Array(s0*z*4):null,Z0=V?new Float32Array(s0*z*4):null;Y.forEach((i0,W0)=>{let d0=S0(i0);S.getNormalMatrix(d0);let tt=T.indexOf(i0.bone);for(let C=0;C<z;C++){let l=(W0*z+C)*3;if(I.fromBufferAttribute($,C).applyMatrix4(d0),Y0[l]=I.x,Y0[l+1]=I.y,Y0[l+2]=I.z,I.fromBufferAttribute(x,C).applyMatrix3(S).normalize(),q0[l]=I.x,q0[l+1]=I.y,q0[l+2]=I.z,x0[l]=i0.r,x0[l+1]=i0.g,x0[l+2]=i0.b,v0&&Z0){let r0=(W0*z+C)*4;v0[r0]=tt,Z0[r0]=1}}for(let C=0;C<w0;C++)ct[W0*w0+C]=s.getX(C)+W0*z});let M0=new X.BufferGeometry;return M0.setAttribute("position",new X.BufferAttribute(Y0,3)),M0.setAttribute("normal",new X.BufferAttribute(q0,3)),M0.setAttribute("color",new X.BufferAttribute(x0,3)),v0&&Z0&&(M0.setAttribute("skinIndex",new X.Uint16BufferAttribute(v0,4)),M0.setAttribute("skinWeight",new X.BufferAttribute(Z0,4))),M0.setIndex(new X.BufferAttribute(ct,1)),O0.push(M0),M0};if(e0.updateMatrixWorld(!0),g){let Y=new X.Matrix4,S0=A(h0,s0=>Y.multiplyMatrices(s0.bone.matrixWorld,s0.m),!0);S0.boundingSphere=new X.Sphere(new X.Vector3(0,p,0),1.9);let V=new X.SkinnedMesh(S0,Z);V.castShadow=w,V.receiveShadow=w,V.frustumCulled=!1,e0.add(V),V.updateMatrixWorld(!0),g0=new X.Skeleton(T),V.bind(g0),V.boundingSphere=S0.boundingSphere.clone(),q.push(V)}else for(let Y of T){let S0=h0.filter(s0=>s0.bone===Y);if(!S0.length)continue;let V=new X.Mesh(A(S0,s0=>s0.m,!1),Z);V.castShadow=w,V.receiveShadow=w,Y.add(V),q.push(V)}return P.dispose(),{stats:{boxes:h0.length,bones:T.length,meshes:q.length,triangles:h0.length*12},dispose:()=>{for(let Y of O0)Y.dispose();Z.dispose(),g0?.dispose()}}}}}var pe={ragdoll:{body:"#f7f0e5",belly:"#ffffff",dark:"#c1ae9f",paw:"#ffffff",eye:"#3f80ea",earColor:"#b19987",tailColor:"#e6d8c8",blaze:!0,headScale:1.18}};function Vt(u,g={}){let w={...u,...u.id?pe[u.id]:void 0},h0=Gt(g),{joint:T,B:c,R:Q,band:o0}=h0,_=(f,R,m,j,P0,K,k0,U,ft)=>{let V0=P0+m/2;c(f,R-j*2+.012,j+.034,k0,U,0,V0+.03-(j+.034)/2,K),c(f,R+.012,ft,k0,U,0,V0-j+.006-ft/2,K)},_0=(f,R,m,j,P0,K,k0,U,ft,V0,Mt,Lt=.006)=>{let At=P0+m/2;c(f,V0,j+.036,k0,U,ft*(R/2-j+.006-V0/2),At+.032-(j+.036)/2,K),Mt>0&&c(f,j+Lt+.02,Mt,k0,U,ft*(R/2+Lt-(j+Lt+.02)/2),At-j+.006-Mt/2,K)},t0=w.tail===void 0||w.tail==="fluffy",X0=!!w.mask,f0=!!w.stripes,p0=!!w.patches,$0=!!w.tux,n=f=>(parseInt(f.slice(1,3),16)*.299+parseInt(f.slice(3,5),16)*.587+parseInt(f.slice(5,7),16)*.114)/255,e0=n(w.body)<.35,p=n(w.belly)<.5,P=w.body,$=w.belly,x=w.dark,s=w.paw,z=w.earColor??w.body,w0=w.tailColor??w.body,Z="#ffffff",q=L(P,x,.06),O0=w.leg??q,g0=L(P,x,.15),I=L(P,x,.25),S=$0?q:L(P,$,.6),A=L($,Z,p?.1:.55),Y=L(x,P,.42),S0=L(x,P,.7),V=L(x,"#000000",.28),s0=$0?L(s,"#c8c8d2",.45):n(s)>.92?L(s,x,.12):L(s,P,.3),Y0="#e88ca0",q0="#f2a7b5",x0=L(w.eye,"#ffffff",.42),ct=L(w.eye,"#101a2c",.45),v0="#5a4232",Z0=w.blaze?"#f49db1":p?L(Y0,x,.55):X0&&!t0?L(Y0,x,.42):Y0,M0=p||X0&&!t0?L(q0,x,.55):q0,i0=p?L(x,"#000000",.45):w.blaze?"#b98f88":v0,W0=p?L($,Z,.14):Z,d0=w.blaze?"#f4bcc6":e0?L(Y0,P,.3):Y0,tt=e0?L(P,Z,.35):"#fff8ee",C=w.leg?L(w.leg,q,.6):O0,l=L(x,"#a8561a",.45),r0=f0?L(P,l,.7):I,b0="#141c33",J0=w.blaze?.4:1,pt="#f8cdd2",t="#f0a04b",a="#3a3a42",o=w.legLen/.32,e=w.headS,r=w.bodyW,h=w.bodyH,d=w.bodyL,H0=w.legLen+.04,T0=w.legLen+h/2-.06,G0=-.02,A0=.175*o,F0=.16*o,it=.185*o,D=.185*o,gt=.04,dt=new Zt.Group,z0=T(dt,0,0,0);c(z0,r*.97,h*.96,.26,q,0,T0-.003,G0);let a0=T(z0,0,T0,G0);Q(a0,r,h,d*.58,q,0,0,d*.26,.045),p0||(c(a0,r*.8,.03,d*.52,g0,0,h/2+.001,d*.24),c(a0,r*.42,.03,d*.5,r0,0,h/2+.007,d*.23)),c(a0,r*.74,.04,d*.44,$,0,-h/2-.004,d*.24);for(let f of[-1,1])c(a0,.05,h*.52,d*.3,q,(r/2+.008)*f,.01,d*.3),c(a0,.016,h*.34,d*.5,S,(r/2+.002)*f,-h*.28,d*.2),t0&&(c(a0,.04,.1,.08,$,(r/2-.012)*f,-h/2-.01,.04),c(a0,.04,.07,.08,S,(r/2-.008)*f,-h/2+.005,.125));if(t0&&(c(a0,r*.42,.07,.11,A,0,-h/2-.04,.07),c(a0,r*.66,.05,.13,q,0,h/2+.018,d*.47),c(a0,r*.4,.04,.1,g0,0,h/2+.04,d*.5)),Q(a0,r*.86,h*.84,.09,$,0,-.02,d*.55,.035),f0){_(a0,r,h,.045,0,.065,.05,l,h*.4);for(let[f,R]of[[d*.22,h*.36],[d*.36,h*.26]]){c(a0,r-.078,.02,.045,l,0,h/2+.02,f);for(let m of[-1,1])c(a0,.014,R,.045,l,(r/2+.034)*m,.05,f)}}p0&&(_0(a0,r,h,.045,0,d*.2,d*.32,a,1,r*.52,h*.5,.042),_0(a0,r,h,.045,0,d*.4,d*.16,t,-1,r*.4,h*.32,.042));let B0=T(a0,0,h/2-.1,d/2);if(t0){Q(B0,r*1.1,.17,.2,$,0,-.035,.05,.04),c(B0,r*.9,.12,.1,A,0,-.15,.1),c(B0,r*.62,.1,.09,Z,0,-.24,.105);for(let[f,R,m]of[[-.2,.05,A],[-.11,.08,Z],[0,.06,Z],[.11,.08,Z],[.2,.05,A]])c(B0,.075,R,.07,m,f,-.2-R/2,.12);c(B0,.1,.07,.07,Z,-.055,-.315,.115),c(B0,.09,.1,.07,Z,.05,-.33,.115);for(let f of[-1,1])c(B0,.07,.22,.16,S,r*.55*f,-.05,-.04),c(B0,.05,.14,.12,$,(r*.55+.035)*f,-.09,-.07),c(B0,.06,.08,.1,A,r*.5*f,-.19,0)}else Q(B0,r*.8,.16,.13,$,0,-.07,.04,.035),c(B0,r*.46,.07,.07,A,0,-.17,.065);let u0=T(z0,0,T0,G0);Q(u0,r+.01,h+.01,d*.55,q,0,-.005,-d*.23,.05),p0||(c(u0,r*.8,.03,d*.48,g0,0,h/2+.001,-d*.2),c(u0,r*.48,.03,d*.46,r0,0,h/2+.007,-d*.21)),c(u0,r*.74,.04,d*.4,$,0,-h/2-.008,-d*.2);for(let f of[-1,1])c(u0,.016,h*.34,d*.44,S,(r/2+.007)*f,-h*.28,-d*.2),t0&&(c(u0,.04,.085,.08,S,(r/2-.006)*f,-h/2,-.03),c(u0,.09,.09,.09,g0,.13*f,.11,-d*.47));t0&&(c(u0,r*.4,.07,.11,A,0,-h/2-.04,-.08),c(u0,r*.76,h*.58,.06,S,0,-.05,-d*.52),c(u0,r*.52,h*.38,.05,$,0,-.1,-d*.575),c(u0,r*.28,h*.22,.045,A,0,-.145,-d*.62)),f0&&(_(u0,r+.01,h+.01,.05,-.005,-.07,.05,l,h*.46),_(u0,r+.01,h+.01,.05,-.005,-.17,.045,l,h*.3),_(u0,r+.01,h+.01,.05,-.005,-.265,.05,l,h*.42)),p0&&(_0(u0,r+.01,h+.01,.05,-.005,-d*.25,d*.38,t,-1,r*.62,h*.5),c(u0,r*.46,h*.46,.02,t,-r*.2,.05,-d*.505-.004),_0(u0,r+.01,h+.01,.05,-.005,-d*.41,d*.16,a,1,r*.36,h*.3));let ot=T(a0,0,h/2-.02,d/2-.02);Q(ot,r*.7,.26,.22,P,0,-.03,.05,.04),c(ot,r*.42,.03,.14,p0?q:g0,0,.1,-.02);let E=T(ot,0,.06,.14);E.scale.setScalar(w.headScale??1);let Q0=.08+e*.46;if(Q(E,e,e*.92,e*.88,P,0,.08,0,.05),Q(E,e+.06,e*.6,e*.74,P,0,-.025,-.01,.04),c(E,e*.56,.02,e*.36,p0?P:g0,0,Q0+.001,-e*.2),t0)for(let f of[-1,1])c(E,.034,.1,.17,$,(e/2+.04)*f,-.012,0),c(E,.024,.05,.11,A,(e/2+.066)*f,-.02,0);else{let f=e0?P:L(P,$,.4);for(let R of[-1,1])c(E,.04,.13,.18,P,(e/2+.04)*R,-.06,0),c(E,.03,.06,.1,f,(e/2+.062)*R,-.1,0)}let v=e*.44,j0=.08+e*.46-.05,lt=.0745,C0=.134,ht=lt+C0/2;for(let f of[-1,1]){let R=(e/2-.025)*f,m=v-.025;w.blaze?(c(E,.05,.17,.05,x,R,.147,m),c(E,.05,.026,.05,Y,R,.049,m),c(E,.05,.031,.05,P,R,.0205,m)):c(E,.05,.227,.05,X0?x:p0&&f<0?t:P,R,.1185,m)}if(w.mask&&w.blaze){let R=[[.026,.215,j0],[.038,.164,.215],[.064,ht,.164]];for(let m of[-1,1]){for(let[j,P0,K]of R)c(E,e/2-j,K-P0,.03,x,(e/2+j)/2*m,(P0+K)/2,v),c(E,.018,K-P0,.03,Y,(j+.009)*m,(P0+K)/2,v+.002);c(E,.02,.08,.006,x,.175*m,ht-.04,v),c(E,e/2-.026,.014,.062,x,(e/2+.026)/2*m,j0+.005,v-.023),c(E,e/2-.026,.054,.014,x,(e/2+.026)/2*m,j0+.027,v-.045),c(E,.018,.016,.064,Y,(.026+.009)*m,j0+.005,v-.022),c(E,.018,.056,.016,Y,(.026+.009)*m,j0+.027,v-.044),c(E,.19-.026,.02,e*.56,x,(.19+.026)/2*m,Q0+.002,e*.06),c(E,.058,.014,e*.66,x,(e/2-.023)*m,j0+.005,0),c(E,.014,.054,e*.66,x,(e/2-.045)*m,j0+.027,0),c(E,.02,.13,e*.66,x,(e/2+.003)*m,.178,0),c(E,.02,.04,e*.6,Y,(e/2+.003)*m,.094,0),c(E,.05,.024,.03,pt,.155*m,-.014,v-.003)}c(E,.026*2+.004,.02,e*.54,x,0,Q0+.0015,-e*.07),c(E,e*.8,.02,e*.14,x,0,Q0+.002,-e*.27),c(E,e*.78,.014,.058,x,0,j0+.005,-(e*.44-.023)),c(E,e*.78,.054,.014,x,0,j0+.027,-(e*.44-.045)),c(E,e*.78,.15,.02,Y,0,.165,-e*.44-.002)}else if(w.mask){for(let f of[-1,1])c(E,e*.37,e*.54,.03,x,e*.28*f,.125,v),c(E,e*.3,.04,.03,Y,e*.28*f,.125-e*.31,v-.002),c(E,e*.16,.035,.03,S0,e*.34*f,.125-e*.385,v-.004),c(E,.03,e*.4,.03,Y,e*.485*f,.125,v-.004),c(E,.02,e*.4,e*.26,Y,(e/2+.002)*f,.14,e*.28),c(E,.02,e*.3,e*.2,x,(e/2+.006)*f,.14,e*.3),c(E,.02,e*.24,e*.16,S0,(e/2+.002)*f,.13,e*.09);c(E,e*.46,e*.26,.03,x,0,.1+e*.32,v),c(E,e*.2,e*.42,.03,x,0,.11,v+.002),c(E,e*.62,.02,e*.17,x,0,Q0+.001,e*.355),c(E,e*.5,.02,e*.14,Y,0,Q0+.002,e*.21),c(E,e*.34,.02,e*.12,S0,0,Q0+.003,e*.09)}if(f0){c(E,.024,.075,.06,l,0,.26,v-.024);for(let f of[-1,1])c(E,.024,.1,.06,l,e*.15*f,.247,v-.024),c(E,.026,.02,.1,l,e*.15*f,Q0+.002,e*.22),c(E,.02,.022,e*.3,l,(e/2+.003)*f,.11,e*.1),c(E,.02,.022,e*.26,l,(e/2+.033)*f,.035,.02);c(E,.03,.02,e*.62,l,0,Q0+.002,0)}p0&&(c(E,e*.4,e*.42,.03,t,-e*.29,.155,v-.002),c(E,e*.36,.1,.06,t,-e*.27,.247,v-.024),c(E,.02,e*.42,e*.42,t,-(e/2+.003),.14,e*.24),c(E,e*.38,.02,e*.52,t,-e*.22,Q0+.002,e*.1),c(E,e*.34,e*.2,.03,a,e*.31,.2,v-.002),c(E,e*.34,.1,.06,a,e*.29,.247,v-.024),c(E,.02,e*.3,e*.4,a,e/2+.003,.19,e*.25),c(E,e*.44,.02,e*.7,a,e*.2,Q0+.003,-e*.03)),$0&&(c(E,e*.17,e*.3,.03,Z,0,.08,v-.003),c(E,e*.08,e*.16,.03,Z,0,.19,v-.005));let et=v+.023;Q(E,.123,.072,.05,$,0,-.01,v-.002,.012),c(E,.05,.026,.02,Z0,0,.008,et+.005),c(E,.026,.012,.016,L(Z0,"#7a3a48",w.blaze?.2:.5),0,-.011,et+.001),c(E,.01,.02,.02,i0,0,-.026,et-.007);for(let f of[-1,1])c(E,.038,.01,.02,i0,.019*f,-.041,et-.007),c(E,.011,.011,.02,i0,.0435*f,-.0305,et-.007);c(E,.09,.01,.045,"#5a2a33",0,-.047,v-.008),c(E,.075,.035,.004,"#5a2a33",0,-.0645,v+.002);let Tt=f=>{let R=T(E,.045*f,-.005,v+.012);c(R,.036,.034,.026,W0,0,0,0);for(let m=0;m<2;m++)c(R,.19,.008,.008,Z,.19*f,.02-m*.036,-.03,0,-.28*f,(.1-m*.2)*f);return R},rt=Tt(-1),Yt=Tt(1),at=T(E,0,-.05,v-.04);c(at,.105,.04,.06,$,0,-.016,.029),c(at,.08,.009,.05,"#c9546a",0,0,.028),c(at,.08,.03,.05,A,0,-.045,.022);for(let f of[-1,1])c(at,.012,.018,.012,Z,.03*f,.012,.048);let bt=T(at,0,.012,.02);c(bt,.05,.012,.05,"#f28ca8",0,0,.008),c(bt,.036,.012,.012,"#f7a9bd",0,0,.03);let mt=f=>{let R=T(E,e*.278*f,lt,v+.004),m=C0/5;c(R,C0-m,C0,.012,w.eye,0,0,.002),c(R,C0,C0-m,.012,w.eye,0,0,.002),c(R,C0-m,m*.9,.012,ct,0,C0/2-m*.45,.003),c(R,C0,m*.5,.012,ct,0,C0/2-m*.75,.003),c(R,m*3,m*.9,.012,x0,0,-(C0/2-m*.45),.003),c(R,m*1.5,m*1.5,.012,Z,-m*1.05,m*1.05,.012),c(R,m*.8,m*.8,.012,Z,m*1.2,-m,.012);let j=T(R,0,0,.008);return c(j,.062,.056,.012,b0,0,0,0),c(j,.046,.076,.012,b0,0,0,0),{g:R,pupil:j}},Ht=mt(-1),Pt=mt(1),H=t0?.2:.14,F=L(z,P,.3),J=L(z,V,.45),c0=f=>{let R=T(E,e*(t0?.36:.34)*f,.08+e*.42,-.02);R.rotation.z=-H*f;let m=p0?f<0?t:a:z,j=t0?F:L(m,P,p0?.1:.25),P0=t0?J:L(m,"#000000",.18),K=t0?V:L(m,"#000000",.34),k0=X0&&!t0?1.12:1,U=(ft,V0,Mt,Lt,At,kt,It)=>c(R,ft*k0,V0*k0,Mt*k0,Lt,At*k0,kt*k0,It*k0);return t0?(U(.21,.09,.11,j,0,.025,0),U(.17,.08,.1,m,.012*f,.105,0),U(.12,.07,.09,m,.026*f,.172,0),U(.07,.05,.08,P0,.036*f,.226,0),U(.11,.08,.03,d0,.012*f,.07,.048),U(.07,.075,.03,d0,.024*f,.14,.043),U(.035,.04,.03,L(d0,Z,.35),.032*f,.193,.036),U(.07,.08,.03,Z,-.05*f,.05,.062),U(.04,.07,.03,Z,-.058*f,.11,.058),U(.03,.05,.03,Z,-.03*f,.155,.05)):(U(.2,.09,.11,j,0,.025,0),U(.16,.08,.1,m,.012*f,.105,0),U(.12,.07,.09,m,.024*f,.175,0),U(.075,.06,.08,P0,.034*f,.235,0),U(.036,.05,.06,K,.04*f,.285,0),U(.12,.09,.03,d0,.004*f,.065,.048),U(.08,.08,.03,d0,.018*f,.145,.043),U(.04,.05,.03,L(d0,Z,.3),.028*f,.205,.036),U(.05,.06,.03,tt,-.045*f,.045,.062)),U(.17,.06,.05,t0?L(z,P,.6):L(m,P,.45),0,.01,-.062),R},y0=c0(-1),n0=c0(1),l0=t0?1.14:1,m0=(f,R,m)=>{let j=T(f,0,R,0);c(j,.15*l0,.065,.14*l0+m,s,0,-.008,.02+m/2);for(let P0 of[-.05,0,.05])c(j,.042*l0,.042,.045,s0,P0*l0,-.019,.1*l0+m);if(t0)for(let P0 of[-.025,.025])c(j,.018,.024,.03,A,P0*l0,.006,.104*l0+m);c(j,.07,.012,.06,M0,0,-.043,.015+m/2);for(let P0 of[-.048,0,.048])c(j,.03,.012,.03,M0,P0*l0,-.043,.098*l0+m);return j},K0=(f,R,m,j)=>{c(f,m*l0,R*.56+.02,j*l0,O0,0,-R*.28+.01,0),c(f,m*l0+.003,R*.26,j*l0+.003,$0?O0:L(O0,s,.32),0,-R*.62,0),c(f,m*l0+.006,R*.26,j*l0+.006,$0?s:L(O0,s,.68),0,-R*.86,0)},I0=f=>{let R=T(a0,(r/2-.08)*f,H0-T0,d/2-.14-G0);Q(R,.15*l0,A0+.05,.16*l0,p0&&f<0?t:C,0,-A0/2+.015,0,.03),t0&&c(R,.08,.1,.045,S,0,-A0*.55,-.092);let m=T(R,0,-A0,0);K0(m,F0,.12,.13),t0&&c(m,.06,.07,.035,S,0,-F0*.3,-.078);let j=m0(m,-F0,0);return f0&&(o0(R,"y",.158,.028,.168,l,0,-A0*.42,0,.03),c(m,.128,.026,.138,l,0,-F0*.26,0)),{up:R,lo:m,paw:j}},i=f=>{let R=T(u0,(r/2-.07)*f,H0-T0,-d/2+.12-G0);Q(R,.17,it+.07,.24,p0&&f>0?a:C,.01*f,-it/2+.02,0,.04),t0&&(c(R,.12,.13,.06,S,0,-.06,-.135),c(R,.1,.1,.05,$,0,-.135,-.14),c(R,.07,.07,.04,A,0,-.195,-.125));let m=T(R,0,-it,0);K0(m,D,.115,.125),t0&&c(m,.06,.06,.035,S,0,-D*.22,-.075);let j=m0(m,-D,.03);return f0&&(o0(R,"y",.178,.03,.248,l,.01*f,-it*.22,0,.04),o0(R,"y",.178,.03,.248,l,.01*f,-it*.7,0,.04),c(m,.123,.026,.133,l,0,-D*.26,0)),{up:R,lo:m,paw:j}},y=I0(-1),W=I0(1),G=i(-1),B=i(1),k=(f,R,m)=>new Zt.Vector3(f.position.x+R.position.x,gt,f.position.z+R.position.z-m),L0={fl:k(a0,y.up,0),fr:k(a0,W.up,0),bl:k(u0,G.up,.03),br:k(u0,B.up,.03)},N=.14,nt=t0?.11:.062,U0=(f,R,m,j,P0)=>{let K;if(p0)K=[t,t,a,a,t,a][m]??a;else if(X0){let U=L(w0,q,Math.max(0,.5-m*.2));K=m>=4?L(U,V,(m-3)*.3):U}else f0?K=m===j-1?l:q:K=m>=4?L(q,x,(m-3)*.4):q;let k0=R*.26;if(Q(f,R,R,N+.035,K,0,0,P0,k0),c(f,R*.5,.014,N*.8,L(K,"#000000",.14),0,R/2+.001,P0),f0&&m<j-1&&o0(f,"z",R+.008,R+.008,.05,l,0,0,P0-.035,k0),m===j-1){let U=p0?a:f0?l:X0?V:x;c(f,R*.66,R*.66,.05,U,0,0,-N-.03)}},wt=[];{let f=t0?[.15,.185,.21,.21,.185,.14]:[.118,.114,.108,.1,.092,.08],R=u0,m=0,j=.1,P0=-d/2-.03-G0;f.forEach((K,k0)=>{let U=T(R,m,j,P0),ft=L(w0,q,Math.max(0,.5-k0*.2)),V0=k0>=4?L(ft,V,(k0-3)*.3*J0):ft,Mt=w.blaze?L(V0,Z,.55):L(V0,P,.2),Lt=L(V0,V,.3*J0),At=L(V0,V,.14*J0),kt=-N/2-.005;if(t0){Q(U,K,K,N+.06,V0,0,0,kt,K*.24),c(U,K*.56,K*.34,N*.8,Mt,0,-K*.56,kt-.012),c(U,K*.3,K*.26,N*.5,Mt,(k0%2?1:-1)*K*.16,-K*.76,kt+.01),c(U,K*.44,K*.2,N*.7,Lt,0,K*.54,kt);for(let It of[-1,1])c(U,K*.2,K*.5,N*.75,(k0+(It>0?1:0))%2?V0:At,K*.56*It,-K*.05,kt-.01);k0===f.length-1&&(c(U,K*.62,K*.62,.07,w.blaze?V0:V,0,0,-N-.05),c(U,K*.32,K*.32,.05,w.blaze?L(V0,Z,.4):V,0,-.01,-N-.1))}else U0(U,K,k0,f.length,kt);wt.push(U),R=U,m=0,j=.012,P0=-N})}let st=f=>{let R=new Zt.Group;return R.position.copy(f.position).negate(),f.add(R),R},Rt=st(a0),xt=st(u0),Et=h0.finish(dt,T0);return{root:dt,petBody:z0,petHead:E,petEyeL:Ht.g,petEyeR:Pt.g,earL:y0,earR:n0,legFL:y.up,legFR:W.up,legBL:G.up,legBR:B.up,tailSegs:wt,chest:a0,hip:u0,neck:ot,jaw:at,tongue:bt,pupilL:Ht.pupil,pupilR:Pt.pupil,loFL:y.lo,loFR:W.lo,loBL:G.lo,loBR:B.lo,pawFL:y.paw,pawFR:W.paw,pawBL:G.paw,pawBR:B.paw,ruff:B0,whiskL:rt,whiskR:Yt,tailLen:N,tailR:nt,bodyY:T0,earRestZ:H,accChest:Rt,accHip:xt,footRest:L0,stats:Et.stats,dispose:Et.dispose}}var Ft=Wt(Ot());var de={shiba:{body:"#e59c58",belly:"#fff3e2",dark:"#c47a3a",paw:"#fff3e2",eye:"#2b211c",headScale:1.14}};function Dt(u,g={}){let w={...u,...u.id?de[u.id]:void 0},h0=Gt(g),{joint:T,B:c,R:Q}=h0,o0=w.body,_=w.belly,_0=w.dark,t0=w.paw,X0="#ffffff",f0=L(o0,_0,.4),p0=L(o0,_,.5),$0=L(o0,_,.22),n=L(_,o0,.14),e0=L(_,X0,.6),p=L(o0,_0,.45),P=L(o0,_0,.8),$="#f6d2c0",x="#2a2220",s="#6b4a3a",z="#f7b9a6",w0="#5b4642",Z=L(t0,o0,.16),q=w.eye,O0=L(w.eye,"#9a6a45",.55),g0=w.legLen/.32,I=w.headS,S=w.bodyW,A=w.bodyH,Y=w.bodyL,S0=w.legLen+.04,V=w.legLen+A/2-.06,s0=-.02,Y0=.175*g0,q0=.16*g0,x0=.185*g0,ct=.185*g0,v0=.04,Z0=new Ft.Group,M0=T(Z0,0,0,0);c(M0,S*.95,A*.94,.26,o0,0,V-.004,s0),c(M0,S*.7,.03,.26,_,0,V-A*.47-.006,s0),c(M0,S*.46,.02,.26,f0,0,V+A*.47,s0);let i0=T(M0,0,V,s0);Q(i0,S,A,Y*.58,o0,0,0,Y*.26,.05),c(i0,S*.5,.024,Y*.5,f0,0,A/2+.001,Y*.24),c(i0,S*.76,.04,Y*.46,_,0,-A/2-.004,Y*.24);for(let H of[-1,1])c(i0,.05,A*.5,Y*.28,o0,(S/2+.008)*H,.02,Y*.31),c(i0,.016,A*.22,Y*.5,$0,(S/2+.002)*H,-A*.16,Y*.2),c(i0,.02,A*.16,Y*.5,p0,(S/2+.003)*H,-A*.3,Y*.2),c(i0,.05,.05,Y*.5,_,(S/2-.025)*H,-A/2+.025,Y*.2);Q(i0,S*.86,A*.86,.09,_,0,-.015,Y*.55,.035);let W0=T(i0,0,A/2-.1,Y/2);Q(W0,S*.84,.23,.14,_,0,-.07,.05,.04),c(W0,S*.56,.1,.09,e0,0,-.16,.085);for(let[H,F]of[[-.11,.05],[0,.075],[.11,.05]])c(W0,.085,F,.07,e0,H,-.2-F/2,.09);for(let H of[-1,1])c(W0,.06,.16,.12,p0,S*.42*H,-.04,0);let d0=T(M0,0,V,s0);Q(d0,S+.01,A+.01,Y*.55,o0,0,-.005,-Y*.23,.05),c(d0,S*.5,.024,Y*.46,f0,0,A/2+.001,-Y*.2),c(d0,S*.74,.04,Y*.4,_,0,-A/2-.008,-Y*.2);for(let H of[-1,1])c(d0,.016,A*.22,Y*.44,$0,(S/2+.007)*H,-A*.16,-Y*.2),c(d0,.02,A*.16,Y*.44,p0,(S/2+.008)*H,-A*.3,-Y*.2),c(d0,.05,.05,Y*.44,_,(S/2-.02)*H,-A/2+.02,-Y*.2);c(d0,S*.56,A*.46,.02,p0,0,-.075,-Y*.505-.002),c(d0,S*.4,A*.34,.02,_,0,-.095,-Y*.505-.012);let tt=T(i0,0,A/2-.06,Y/2-.07);Q(tt,S*.74,.3,.25,o0,0,.07,.03,.045),c(tt,S*.4,.02,.16,f0,0,.221,0),c(tt,S*.52,.26,.04,_,0,.05,.158);for(let H of[-1,1])c(tt,.03,.2,.12,p0,(S*.37+.004)*H,.03,.08),c(tt,.05,.22,.05,_,(S*.37-.025)*H,.04,.13);let C=T(tt,0,.19,.115);C.scale.setScalar(w.headScale??1);let l=I/18,r0=I*.44,b0=.08+I*.45,J0=b0-.05,pt=.08-I*.45+.05,t=H=>b0-(H-7)*l;Q(C,I,I*.9,I*.88,o0,0,.08,0,.05),c(C,I*.5,.02,I*.42,f0,0,b0+.001,-I*.14);let a=t(14.5);c(C,I-.098,a-pt,.016,_,0,(a+pt)/2,r0-.002),c(C,I-.1,.05,.05,_,0,pt-.025,r0-.025),c(C,I*.78,.02,I*.52,n,0,.08-I*.45-.001,.05);let o=t(12.5);for(let H of[-1,1]){let F=(I/2-.025)*H;c(C,.05,J0-o,.05,o0,F,(J0+o)/2,r0-.025),c(C,.052,o-pt,.052,_,F,(o+pt)/2,r0-.024),c(C,.036,t(13.5)-a,.016,_,(I/2-.05-.018)*H,(t(13.5)+a)/2,r0-.002),c(C,.04,t(14)-t(19),7*l,_,(I/2+.018)*H,(t(14)+t(19))/2,r0-1.5*l-3.5*l),c(C,.03,t(14.8)-t(18.4),5*l,e0,(I/2+.046)*H,(t(14.8)+t(18.4))/2,r0-1.5*l-3.4*l),c(C,.02,o-t(14),6*l,p0,(I/2+.003)*H,(o+t(14))/2,r0-4.4*l),c(C,1.7*l,1.3*l,.012,_,5.2*l*H,t(10.4),r0+.001),c(C,1.1*l,1.7*l,.012,_,5.2*l*H,t(10.4),r0+.001),c(C,2*l,.9*l,.012,z,7.2*l*H,t(16),r0+.004)}let e=t(16.7),r=t(14),h=2.7*l,d=r0+h;Q(C,6*l,r-e,h+.02,_,0,(r+e)/2,r0+h/2-.01,.012),c(C,4.2*l,.012,h*.8,L(_,o0,.3),0,r+.001,r0+h*.42),c(C,2.2*l,1.5*l,.024,x,0,r-.75*l,d+.004),c(C,1.2*l,.008,.014,"#5a4a46",0,r-.001,d+.006),c(C,.4*l,r-1.5*l-e,.012,s,0,(r-1.5*l+e)/2,d-.004);for(let H of[-1,1])c(C,2*l,.4*l,.012,s,1*l*H,e+.2*l,d-.004),c(C,.45*l,.5*l,.012,s,2.2*l*H,e+.55*l,d-.004),c(C,.012,.4*l,h*.7,s,(3*l-.004)*H,e+.2*l,r0+h*.45);c(C,5*l,.008,h*.9,"#7a3440",0,e-.003,r0+h*.45),c(C,5*l,2.2*l,.004,"#5a2a33",0,e-1.1*l,r0+.008);let H0=T(C,-3*l,e+.02,r0+.01),T0=T(C,3*l,e+.02,r0+.01),G0=T(C,0,e-.002,r0-.02);c(G0,5*l,2.1*l,h+.006,_,0,-1.05*l,.02+(h+.006)/2-.006),c(G0,4*l,.008,h*.9,"#c9546a",0,.001,.02+h*.45),c(G0,3.4*l,.02,.03,e0,0,-2.1*l-.006,.02+h*.4);for(let H of[-1,1])c(G0,.012,.016,.012,X0,1.6*l*H,.01,.02+h-.012);let A0=.03,F0=T(G0,0,.006,A0);c(F0,2.5*l,.012,.062,"#f28ca8",0,0,0),c(F0,1.9*l,.012,.016,"#f7a9bd",0,0,.036),c(F0,.2*l,.004,.04,"#e0708f",0,.007,.006);let it=H=>{let F=T(C,5.2*l*H,t(12.75),r0+.004),J=2.5*l,c0=2.8*l;c(F,J-.6*l,c0,.012,q,0,0,.002),c(F,J,c0-.7*l,.012,q,0,0,.002),c(F,J-.9*l,.4*l,.012,O0,0,-(c0/2-.42*l),.004),c(F,.85*l,.85*l,.012,X0,-.55*l,.6*l,.012),c(F,.4*l,.4*l,.012,X0,.6*l,-.5*l,.012);let y0=T(F,0,0,.008);return c(y0,1.1*l,1.3*l,.008,"#140e0c",0,0,0),{g:F,pupil:y0}},D=it(-1),gt=it(1),dt=.1,z0=1.12,a0=H=>{let F=T(C,6.6*l*H,b0-.012,-.03);F.rotation.z=-dt*H;let J=(y0,n0,l0,m0,K0,I0,i)=>c(F,y0*z0,n0*z0,l0*z0,m0,K0*z0*H,I0*z0,i*z0);return[[4.6,0,o0],[4.1,.05,o0],[3.3,.15,p],[2.3,.35,p],[1.3,.5,P]].forEach(([y0,n0,l0],m0)=>{let K0=(m0+.5)*1.05*l,I0=(3.6-m0*.35)*l;if(J(y0*l,1.08*l,I0,l0,n0*l,K0,m0*.005),m0<4){let i=(y0-1.5)*l;i>.012&&J(i,1*l,.012,$,n0*l+.1*l,K0+.004,I0/2+m0*.005+.001),m0<2&&J(.5*l,1*l,.014,_,(n0-y0/2+1)*l,K0,I0/2+m0*.005+.003)}}),J(.7*l,.6*l,2*l,P,.55*l,5.55*l,.025),J(4.2*l,1.2*l,.04,o0,0,.4*l,-1.9*l),F},B0=a0(-1),u0=a0(1),ot=(H,F,J)=>{let c0=T(H,0,F,0);c(c0,.15,.07,.15+J,t0,0,-.006,.02+J/2);for(let y0 of[-.05,0,.05])c(c0,.043,.046,.045,Z,y0,-.018,.105+J);c(c0,.07,.012,.06,w0,0,-.043,.015+J/2);for(let y0 of[-.048,0,.048])c(c0,.03,.012,.03,w0,y0,-.043,.1+J);return c0},E=(H,F,J,c0)=>{c(H,J,F*.5+.02,c0,$0,0,-F*.25+.01,0),c(H,J+.003,F*.28,c0+.003,p0,0,-F*.6,0),c(H,J+.006,F*.28,c0+.006,t0,0,-F*.86,0)},Q0=H=>{let F=T(i0,(S/2-.085)*H,S0-V,Y/2-.13-s0);Q(F,.15,Y0+.05,.16,o0,0,-Y0/2+.015,0,.03),c(F,.09,Y0*.7,.02,p0,-.02*H,-Y0*.5,.075);let J=T(F,0,-Y0,0);E(J,q0,.125,.135);let c0=ot(J,-q0,0);return{up:F,lo:J,paw:c0}},v=H=>{let F=T(d0,(S/2-.075)*H,S0-V,-Y/2+.12-s0);Q(F,.17,x0+.07,.24,o0,.01*H,-x0/2+.02,0,.04),c(F,.12,.15,.03,p0,0,-.06,-.122),c(F,.085,.1,.03,_,0,-.1,-.132);let J=T(F,0,-x0,0);E(J,ct,.12,.13);let c0=ot(J,-ct,.03);return{up:F,lo:J,paw:c0}},j0=Q0(-1),lt=Q0(1),C0=v(-1),ht=v(1),et=(H,F,J)=>new Ft.Vector3(H.position.x+F.position.x,v0,H.position.z+F.position.z-J),Tt={fl:et(i0,j0.up,0),fr:et(i0,lt.up,0),bl:et(d0,C0.up,.03),br:et(d0,ht.up,.03)},rt=.052,Yt=.07,at=[];{let H=[.105,.116,.12,.114,.102,.086],F=d0,J=0,c0=A/2-.02,y0=-Y*.5+.06;H.forEach((n0,l0)=>{let m0=T(F,J,c0,y0),K0=-rt/2,I0=rt+.05;Q(m0,n0,n0,I0,l0%2?$0:o0,0,0,K0,n0*.25),c(m0,n0*.74,n0*.3,I0-.012,_,0,-n0*.42,K0),c(m0,n0*.42,n0*.16,I0*.8,e0,0,-n0*.6,K0),c(m0,n0*.5,.014,I0*.8,f0,0,n0/2+.001,K0);for(let i of[-1,1])c(m0,n0*.16,n0*.46,I0*.8,(l0+(i>0?1:0))%2?o0:$0,n0*.54*i,-n0*.06,K0);l0===H.length-1&&(c(m0,n0*.66,n0*.66,.04,_,0,-n0*.05,-rt-.03),c(m0,n0*.36,n0*.36,.03,e0,0,-n0*.08,-rt-.055)),at.push(m0),F=m0,J=0,c0=0,y0=-rt})}let bt=H=>{let F=new Ft.Group;return F.position.copy(H.position).negate(),H.add(F),F},mt=bt(i0),Ht=bt(d0),Pt=h0.finish(Z0,V);return{root:Z0,petBody:M0,petHead:C,petEyeL:D.g,petEyeR:gt.g,earL:B0,earR:u0,legFL:j0.up,legFR:lt.up,legBL:C0.up,legBR:ht.up,tailSegs:at,chest:i0,hip:d0,neck:tt,jaw:G0,tongue:F0,pupilL:D.pupil,pupilR:gt.pupil,loFL:j0.lo,loFR:lt.lo,loBL:C0.lo,loBR:ht.lo,pawFL:j0.paw,pawFR:lt.paw,pawBL:C0.paw,pawBR:ht.paw,ruff:W0,whiskL:H0,whiskR:T0,tailLen:rt,tailR:Yt,bodyY:V,earRestZ:dt,accChest:mt,accHip:Ht,footRest:Tt,tongueZ0:A0,tongueTravel:.066,mouth:new Ft.Vector3(0,e-.012,d+.03),stats:Pt.stats,dispose:Pt.dispose}}var N0=Wt(Ot()),Nt=["fl","fr","bl","br"],Kt=["bodyX","bodyY","bodyZ","bodyPitch","bodyYaw","bodyRoll","chestPitch","chestYaw","chestRoll","hipPitch","hipYaw","hipRoll","neckPitch","neckYaw","headPitch","headYaw","headRoll","jaw","tongue","eyeOpen","pupil","earFold","earSplay","earFwd","purr","flZ","flH","flX","flIK","flU","flL","flA","flP","frZ","frH","frX","frIK","frU","frL","frA","frP","blZ","blH","blX","blIK","blU","blL","blA","blP","brZ","brH","brX","brIK","brU","brL","brA","brP","pawLevel","tailLift","tailCurl","tailTip","tailSide","tailWrap","tailWag","tailRate","tailPuff","tailGround","whisk","tailDrop","spin","tongueUp"],Ct={fl:{Z:"flZ",H:"flH",X:"flX",IK:"flIK",U:"flU",L:"flL",A:"flA",P:"flP"},fr:{Z:"frZ",H:"frH",X:"frX",IK:"frIK",U:"frU",L:"frL",A:"frA",P:"frP"},bl:{Z:"blZ",H:"blH",X:"blX",IK:"blIK",U:"blU",L:"blL",A:"blA",P:"blP"},br:{Z:"brZ",H:"brH",X:"brX",IK:"brIK",U:"brU",L:"brL",A:"brA",P:"brP"}},jt=()=>{let u={};for(let g of Kt)u[g]=0;return u},Bt=(u,g)=>{for(let w of Kt)u[w]=g[w]},R0=(u,g,w)=>{if(!(w<=5e-4))for(let h0 of Kt)u[h0]+=(g[h0]-u[h0])*w},O=(u,g,w)=>Math.max(g,Math.min(w,u)),M=(u,g,w)=>u+(g-u)*w,E0=(u,g,w)=>{let h0=O((w-u)/(g-u),0,1);return h0*h0*(3-2*h0)},b=(u,g,w,h0,T)=>E0(g,w,u)*(1-E0(h0,T,u)),D0=(u,g)=>u+Math.random()*(g-u),_t=u=>{let g=u%(Math.PI*2);return g>Math.PI&&(g-=Math.PI*2),g<-Math.PI&&(g+=Math.PI*2),g},Ut={...jt(),bodyY:-.012,neckPitch:-.06,headPitch:.02,eyeOpen:1,pupil:.42,flIK:1,frIK:1,blIK:1,brIK:1,pawLevel:1,tailLift:.4,tailCurl:.1,tailWag:.14,tailRate:2.2},yt=u=>({...Ut,...u}),vt=yt({bodyY:-.165,bodyZ:-.02,chestPitch:-.75,hipPitch:-.28,neckPitch:.42,headPitch:.3,blZ:.2,brZ:.2,blX:-.035,brX:.035,tailGround:1,tailLift:-.15,tailCurl:0,tailSide:.3,tailWrap:.7,tailWag:.05,tailRate:1.6}),Jt=yt({bodyY:-.232,chestPitch:-.04,neckPitch:-.14,headPitch:.1,eyeOpen:.62,flZ:-.03,frZ:-.03,flX:.03,frX:-.03,blZ:.05,brZ:.05,tailGround:1,tailLift:-.1,tailCurl:0,tailSide:.35,tailWrap:.7,tailWag:.03,tailRate:1.2}),Qt=yt({bodyY:-.235,chestPitch:.1,chestYaw:.45,hipYaw:-.5,neckYaw:.55,neckPitch:.45,headYaw:.45,headPitch:.2,headRoll:-.25,eyeOpen:.02,earFold:.2,flZ:-.02,frZ:.03,blZ:.06,brZ:.1,tailGround:1,tailLift:-.1,tailCurl:0,tailSide:-.4,tailWrap:-.78,tailWag:0,tailRate:1}),$t=yt({bodyY:-.17,chestPitch:-.1,hipPitch:-.18,neckPitch:-.22,headPitch:.16,flZ:.2,frZ:.2,blZ:.07,brZ:.07,tailGround:1,tailLift:-.05,tailCurl:0,tailSide:.15,tailWrap:.12,tailWag:.2,tailRate:3}),qt=yt({bodyY:-.13,bodyPitch:.08,chestPitch:.1,hipPitch:.12,neckPitch:-.34,headPitch:.1,flZ:.09,frZ:.09,blZ:.03,brZ:.03,pupil:1,earFwd:.5,whisk:.7,tailLift:-.25,tailCurl:.05,tailTip:.2,tailWag:.45,tailRate:9}),te=yt({bodyY:.05,bodyZ:-.04,bodyPitch:-.85,chestPitch:-.3,neckPitch:.6,headPitch:.4,flIK:0,frIK:0,flU:-1.2,frU:-1.2,flL:-.35,frL:-.35,blZ:.1,brZ:.1,pawLevel:0,flP:.5,frP:.5,tailLift:.45,tailCurl:.14,tailWag:.2,tailRate:3}),ee=yt({bodyY:-.2,bodyRoll:1.32,chestYaw:.12,hipYaw:-.1,neckPitch:.1,headRoll:-.85,headPitch:.1,flIK:0,frIK:0,blIK:0,brIK:0,flU:-.55,frU:-.75,flL:-.5,frL:-.9,blU:.3,brU:-.1,blL:.35,brL:.8,pawLevel:0,eyeOpen:.5,tailGround:1,tailLift:.1,tailCurl:0,tailSide:.1,tailWrap:.2,tailWag:.25,tailRate:2.4}),oe=yt({bodyZ:.03,chestPitch:.14,neckPitch:.78,headPitch:.3,tailLift:.15,tailCurl:.06,tailWag:.08}),ae=yt({bodyY:-.11,chestPitch:.26,hipPitch:-.1,neckPitch:.5,headPitch:.15,earFwd:.6,pupil:.8,flZ:.1,frZ:.1,blZ:.04,brZ:.04,tailLift:.1,tailWag:.3,tailRate:4}),be={STAND:Ut,SIT:vt,LOAF:Jt,CURL:Qt,SPHINX:$t,HUNT:qt,UPRIGHT:te,SIDE:ee,EAT:oe,PEEK:ae},ut=(u,g)=>({...u,...g}),me={STAND:ut(Ut,{neckPitch:-.05,headPitch:.05}),SIT:ut(vt,{bodyY:-.2,bodyZ:-.03,chestPitch:-.8,hipPitch:-.3,neckPitch:.5,headPitch:.32,blZ:.21,brZ:.21}),LOAF:ut(Jt,{bodyY:-.255,neckPitch:-.1,headPitch:.1}),CURL:ut(Qt,{bodyY:-.258}),SPHINX:ut($t,{bodyY:-.2,neckPitch:-.16,headPitch:.16}),HUNT:ut(qt,{bodyY:-.14}),UPRIGHT:ut(te,{}),SIDE:ut(ee,{bodyY:-.215}),EAT:ut(oe,{neckPitch:.95,headPitch:.36,chestPitch:.2}),PEEK:ut(ae,{})};function ne(u,g,w={}){let h0=w.auto!==!1,T=w.species==="dog",{STAND:c,SIT:Q,LOAF:o0,CURL:_,SPHINX:_0,HUNT:t0,UPRIGHT:X0,SIDE:f0,EAT:p0,PEEK:$0}=T?me:be,n=jt(),e0=jt();Bt(n,c);let p={sit:0,loaf:0,curl:0,sphinx:0,hunt:0,upright:0,side:0,eat:0,peek:0,jump:0,knead:0,bat:0,scratch:0,crouch:0,purr:0,bunt:0,wiggle:0,hold:0,bow:0,tug:0,paw:0,chew:0},P={...p},$=Object.keys(p),x=Nt.map(t=>{let a=t==="fl"||t==="fr",o=t==="fl"?u.legFL:t==="fr"?u.legFR:t==="bl"?u.legBL:u.legBR,e=t==="fl"?u.loFL:t==="fr"?u.loFR:t==="bl"?u.loBL:u.loBR,r=t==="fl"?u.pawFL:t==="fr"?u.pawFR:t==="bl"?u.pawBL:u.pawBR,h=a?u.chest:u.hip,d=-e.position.y,H0=-r.position.y,T0=u.footRest[t];return{leg:t,front:a,up:o,lo:e,paw:r,parent:h,a:d,b:H0,rest:T0,keys:Ct[t]}}),s={phase:0,speed:0,yawRate:0,lastX:g.position.x,lastZ:g.position.z,lastY:g.position.y,lastYaw:g.rotation.y,vy:0,first:!0,wasJumping:!1,squash:0,squashV:0,tailYaw:0,tailYawV:0,tailPitch:0,tailPitchV:0,earBob:0,earBobV:0,wagPhase:0,blinkT:D0(1.5,3.5),blink:0,blinkAgain:!1,earTL:D0(2,5),earTR:D0(3,6),earL:0,earR:0,lookYaw:0,lookPitch:0,lookYawV:0,lookPitchV:0,gazeX:0,gazeY:0,attn:0,attnT:D0(1,3),wanderYaw:0,wanderPitch:0,stillT:0,gap:D0(1.4,3),modeT:0,lastMode:"",chewT:0,ruff:0,ruffV:0,ruffSway:0,ruffSwayV:0,whT:D0(1,4),wh:0,flickT:D0(2,6),flick:0,joy:0,pant:0,pantHold:0,carry:0,pick:0,spin:0},z=null,w0=0,Z=0,q=!1,O0=[],g0=0,I=(t,a,o,e,r,h=0)=>{let d=Ct[a];t[d.IK]*=1-o,t[d.U]=M(t[d.U],e,o),t[d.L]=M(t[d.L],r,o),t[d.A]=M(t[d.A],h,o)},S=[{id:"stretch",name:"伸懶腰",dur:4.5,perch:!1,from:"stand",w:1,fn:(t,a)=>{let o=b(a,0,.7,1.9,2.5);t.bodyZ-=.07*o,t.bodyY-=.03*o,t.chestPitch+=.52*o,t.hipPitch+=.14*o,t.flZ+=.17*o,t.frZ+=.17*o,t.neckPitch-=.6*o,t.headPitch-=.12*o,t.tailLift+=.75*o,t.tailCurl-=.06*o,t.tailTip+=.3*o,t.earFold+=.35*o,t.eyeOpen*=1-.92*o;let e=b(a,.75,1.1,1.6,1.95);t.jaw+=.95*e,t.tongue+=.45*e;let r=b(a,2.4,3,3.7,4.3);t.bodyZ+=.1*r,t.chestPitch-=.1*r,t.hipPitch-=.08*r,t.neckPitch-=.25*r;let h=b(a,2.5,2.9,3.15,3.45),d=b(a,3.25,3.6,3.85,4.25);t.blZ-=.21*h,t.blH+=.03*h,t.blP+=.9*h,t.brZ-=.21*d,t.brH+=.03*d,t.brP+=.9*d,t.tailLift-=.3*r}},{id:"yawn",name:"打哈欠",dur:2.4,perch:!0,from:"any",w:3,look:!1,fn:(t,a)=>{let o=b(a,.2,.8,1.45,1.95);t.headPitch-=.42*o,t.neckPitch-=.16*o,t.jaw+=1*o,t.tongue+=.55*b(a,.7,1,1.35,1.7),t.eyeOpen*=1-.96*o,t.earFold+=.65*o,t.whisk+=.9*o,t.tongue+=.9*b(a,1.98,2.06,2.14,2.3)}},{id:"groom",name:"舔手洗臉",dur:5.8,perch:!0,from:"sit",w:2,look:!1,fn:(t,a)=>{let o=b(a,0,.55,5.1,5.8);R0(t,Q,o);let e=b(a,.5,.95,4.7,5.15),r=b(a,2,2.3,2.9,3.1)+b(a,3.9,4.2,4.6,4.8),h=e-r;t.frH+=(.4+.16*r)*e,t.frZ+=(.2+.03*Math.cos(a*9)*r)*e,t.frX-=(.09+.03*r)*e,t.frH+=.045*Math.sin(a*9)*r,t.frP-=1.1*e,t.neckPitch+=(.2+.12*r)*e,t.headPitch+=(.34+.1*r)*e,t.headYaw+=.22*e,t.headRoll-=(.12+.24*r)*e,t.chestRoll+=.05*e,t.tongue+=Math.max(0,h)*(.55+.45*Math.sin(a*15)),t.jaw+=.22*Math.max(0,h),t.headPitch+=.045*Math.sin(a*15)*Math.max(0,h),t.eyeOpen*=1-.85*r-.35*Math.max(0,h),t.earFold+=.3*r}},{id:"scratch",name:"後腳抓癢",dur:3.9,perch:!0,from:"sit",w:2,look:!1,fn:(t,a)=>{let o=b(a,0,.5,3.3,3.9);R0(t,Q,o);let e=b(a,.45,.8,2.9,3.3),r=Math.sin(a*34)*b(a,.8,.95,2.75,2.9);I(t,"br",e,-2.75+.2*r,1.05+.25*r,.32),t.brP=M(t.brP,-.5,e),t.hipRoll-=.2*e,t.hipYaw+=.14*e,t.bodyRoll+=.08*e,t.bodyX-=.02*e,t.neckPitch+=.32*e,t.neckYaw+=.3*e,t.headRoll+=.42*e+.05*r,t.headPitch+=.1*e+.03*r,t.eyeOpen*=1-.75*e,t.earFold+=.4*e,t.tailSide-=.5*e,t.tailWag+=.1*e,t.jaw+=.12*e}},{id:"loaf",name:"母雞蹲",dur:7,perch:!0,from:"any",w:1,fn:(t,a)=>{let o=b(a,0,.9,6.2,7);R0(t,o0,o),t.eyeOpen*=1-.9*(b(a,2.2,2.9,3.4,4)+b(a,4.6,5.2,5.6,6.1)),t.headRoll+=.05*Math.sin(a*.9)*o,t.tailTip+=.25*Math.max(0,Math.sin(a*2.6))*o,t.purr+=.6*o}},{id:"shake",name:"甩毛",dur:1.7,perch:!0,from:"any",w:3,look:!1,fn:(t,a)=>{let o=a*30,e=b(a,0,.12,.85,1.15),r=b(a,.1,.3,1,1.3),h=b(a,.25,.45,1.15,1.45);t.headRoll+=.5*e*Math.sin(o),t.headYaw+=.22*e*Math.cos(o),t.chestRoll+=.17*r*Math.sin(o-.9),t.hipRoll+=.2*h*Math.sin(o-1.8),t.bodyX+=.012*r*Math.sin(o-.9),t.earSplay+=.7*e*Math.abs(Math.sin(o)),t.whisk+=.6*e*Math.sin(o),t.eyeOpen*=1-.95*b(a,0,.1,1.1,1.4);let d=b(a,.4,.6,1.3,1.65);t.tailWag+=.75*d,t.tailRate+=26*d,t.tailPuff+=.4*d}},{id:"pounce",name:"扭屁股撲擊",dur:3.3,perch:!1,from:"stand",w:1,fn:(t,a)=>{let o=b(a,0,.5,1.72,1.86);R0(t,t0,o);let e=b(a,.7,.9,1.6,1.74);t.hipYaw+=.14*e*Math.sin(a*24),t.hipRoll+=.07*e*Math.sin(a*24+1),t.bodyY-=.02*e;let r=O((a-1.76)/.5,0,1),h=Math.sin(r*Math.PI),d=E0(1.76,2.26,a)*(1-E0(2.75,3.25,a));t.bodyY+=.3*h,t.bodyZ+=.2*d,t.bodyPitch+=M(-.4,.35,r)*h;let H0=b(a,1.76,1.86,2.16,2.26);I(t,"fl",H0,-1.15,-.3),I(t,"fr",H0,-1.15,-.3),I(t,"bl",H0,.9,.2),I(t,"br",H0,.9,.2),t.pawLevel*=1-H0;let T0=b(a,2.24,2.32,2.75,3.1);t.flZ+=.24*d,t.frZ+=.24*d,t.blZ+=.18*d,t.brZ+=.18*d,t.flX+=.045*T0,t.frX-=.045*T0,t.bodyY-=.07*b(a,2.26,2.34,2.42,2.7),t.chestPitch+=.25*T0,t.neckPitch+=.55*T0,t.headPitch+=.25*T0,t.pupil+=.5*b(a,.3,.6,2.6,3),t.earFwd+=.5*T0,t.tailLift+=.9*b(a,1.76,1.9,2.6,3.1),t.tailWag+=.3*T0,t.tailRate+=6*T0}},{id:"flop",name:"側躺打滾",dur:5.8,perch:!1,from:"stand",w:1,fn:(t,a)=>{let o=b(a,0,.9,4.8,5.7);R0(t,f0,o);let e=b(a,1.2,1.6,4.2,4.6);t.bodyRoll+=.3*e*Math.sin(a*3.1),t.chestYaw+=.2*e*Math.sin(a*3.1+1),t.hipYaw-=.22*e*Math.sin(a*3.1+.4),t.flU+=.35*e*Math.sin(a*9),t.frU-=.35*e*Math.sin(a*9),t.flL-=.3*e*Math.max(0,Math.sin(a*9)),t.frL-=.3*e*Math.max(0,-Math.sin(a*9)),t.blU+=.2*e*Math.sin(a*3.1+2),t.headRoll+=.2*e*Math.sin(a*3.1+.6),t.eyeOpen=M(t.eyeOpen,.35,e),t.tailWag+=.35*e,t.tailRate+=3*e,t.tailTip+=.5*e*Math.max(0,Math.sin(a*2.2)),t.purr+=e}},{id:"arch",name:"拱背橫跳",dur:2.9,perch:!1,from:"stand",w:1,fn:(t,a)=>{let o=b(a,0,.16,2.2,2.75);t.chestPitch+=.42*o,t.hipPitch-=.42*o,t.bodyY+=.075*o,t.neckPitch-=.3*o,t.headPitch-=.05*o,t.tailPuff+=1*o,t.tailLift+=.85*o,t.tailCurl=M(t.tailCurl,.02,o),t.tailTip-=.2*o,t.tailWag*=1-o,t.earFold+=.9*o,t.pupil=M(t.pupil,1,o),t.eyeOpen+=.15*o,t.jaw+=.4*b(a,.1,.25,.6,.8);let e=d=>b(a,d-.14,d-.02,d+.02,d+.14),r=.11*(E0(.5,.78,a)+E0(.95,1.23,a)-E0(1.5,1.78,a)-E0(1.95,2.23,a)),h=e(.64)+e(1.09)+e(1.64)+e(2.09);t.bodyX+=r,t.bodyY+=.07*h;for(let d of Nt)t[Ct[d].X]+=r,t[Ct[d].H]+=.06*h,t[Ct[d].P]+=.35*o;t.bodyYaw+=.3*o}},{id:"tilt",name:"歪頭",dur:2.6,perch:!0,from:"any",w:3,fn:(t,a)=>{let o=b(a,.1,.4,1,1.3),e=b(a,1.25,1.55,2.1,2.5);t.headRoll+=.42*o-.36*e,t.neckYaw+=.1*o-.1*e,t.earFwd+=.6*(o+e),t.pupil+=.35*(o+e),t.jaw+=.3*b(a,.5,.58,.68,.8)}},{id:"sniff",name:"聞一聞",dur:3.3,perch:!1,from:"stand",w:2,look:!1,fn:(t,a)=>{let o=b(a,0,.6,2.55,3.2);t.bodyZ+=.045*o,t.chestPitch+=.22*o,t.neckPitch+=.7*o,t.headPitch+=.12*o,t.headPitch+=.035*Math.sin(a*21)*o,t.jaw+=.05*(1+Math.sin(a*21))*o,t.neckYaw+=.32*Math.sin(a*2.3)*o,t.earFwd+=.5*o,t.whisk+=(.8+.3*Math.sin(a*21))*o,t.tailLift-=.3*o,t.tailWag+=.1*o}},{id:"meow",name:"喵喵叫",dur:1.6,perch:!0,from:"any",w:3,fn:(t,a)=>{let o=b(a,.15,.28,.48,.66),e=b(a,.75,.9,1.12,1.4);t.jaw+=.7*o+.9*e,t.headPitch-=.14*o+.26*e,t.neckPitch-=.08*e,t.eyeOpen*=1-.3*o-.7*e,t.earFwd+=.3*(o+e),t.whisk+=.5*(o+e),t.tongue+=.2*e}},{id:"knead",name:"踩奶",dur:5,perch:!0,from:"stand",w:2,fn:(t,a)=>{let o=b(a,0,.5,4.3,5);Y0(t,a,o)}},{id:"lookback",name:"回頭望",dur:3,perch:!0,from:"any",w:3,look:!1,fn:(t,a)=>{let o=b(a,.1,.55,2.1,2.7);t.chestYaw+=.3*o,t.neckYaw+=.85*o,t.headYaw+=.75*o,t.headRoll+=.12*o,t.headPitch-=.05*o,t.earFwd+=.7*o,t.pupil+=.25*o,t.tailWag*=1-.8*o,t.tailTip+=.3*b(a,1,1.1,1.3,1.5)}},{id:"blink",name:"慢慢眨眼",dur:3.2,perch:!0,from:"any",w:3,lookCam:!0,fn:(t,a)=>{let o=b(a,.5,1.2,1.7,2.5);t.eyeOpen*=1-.97*o,t.headRoll+=.1*b(a,.3,.9,2.3,3),t.headPitch+=.06*o,t.purr+=.5*o,t.whisk-=.4*o,t.earSplay+=.15*o}},{id:"sneeze",name:"打噴嚏",dur:2,perch:!0,from:"any",w:3,look:!1,fn:(t,a)=>{let o=b(a,0,.5,.62,.7),e=b(a,.66,.72,.8,1.05);t.headPitch+=-.32*o+.5*e,t.neckPitch+=-.12*o+.3*e,t.eyeOpen*=1-.6*o-.98*e,t.jaw+=.15*o+.45*e,t.bodyY-=.025*e,t.chestPitch+=.08*e,t.earFold+=.3*o+.8*e,t.whisk+=.6*o-.6*e,t.tailPuff+=.3*e;let r=b(a,1.05,1.15,1.45,1.65);t.headRoll+=.25*r*Math.sin(a*28),t.tongue+=.9*b(a,1.6,1.68,1.78,1.92)}},{id:"chatter",name:"喀喀叫",dur:3,perch:!0,from:"any",w:2,look:!1,fn:(t,a)=>{let o=b(a,0,.4,2.4,2.9);t.neckPitch-=.3*o,t.headPitch-=.2*o,t.neckYaw+=.25*o,t.pupil=M(t.pupil,1,o),t.earFwd+=.9*o,t.whisk+=o;let e=b(a,.6,.7,2.2,2.35);t.jaw+=e*(.16+.16*Math.sin(a*38)),t.headPitch+=.012*Math.sin(a*38)*e,t.tailTip+=.5*e*Math.max(0,Math.sin(a*11)),t.tailWag+=.1*e,t.tailRate+=8*e,t.bodyY-=.02*o}},{id:"meerkat",name:"站立張望",dur:4.2,perch:!1,from:"stand",w:2,look:!1,fn:(t,a)=>{let o=b(a,0,.6,3.4,4.1);R0(t,X0,o),t.bodyPitch+=.12*o,I(t,"fl",o,-.75,-1.55),I(t,"fr",o,-.85,-1.5),t.flP=M(t.flP,.9,o),t.frP=M(t.frP,.9,o);let e=b(a,.7,1.1,1.6,2),r=b(a,1.9,2.3,2.9,3.3);t.neckYaw+=.55*e-.6*r,t.headYaw+=.3*e-.3*r,t.earFwd+=.7*o,t.pupil+=.3*o,t.whisk+=.5*o,t.bodyX+=.006*Math.sin(a*5)*o}},{id:"bug",name:"抓小蟲",dur:4.6,perch:!0,from:"sit",w:2,look:!1,fn:(t,a)=>{let o=b(a,0,.5,4,4.6);R0(t,Q,o);let e=Math.sin(a*2.1)*.5+Math.sin(a*5.3)*.12,r=-.28+Math.sin(a*3.4)*.12;t.neckYaw+=e*.5*o,t.headYaw+=e*.5*o,t.neckPitch+=r*.5*o,t.headPitch+=r*.5*o,t.pupil=M(t.pupil,1,o),t.earFwd+=.8*o,t.whisk+=.7*o,t.tailTip+=.4*Math.max(0,Math.sin(a*7))*o;let h=b(a,1.5,1.62,1.72,1.95),d=b(a,2.6,2.72,2.82,3.05),H0=b(a,3.1,3.2,3.3,3.5);t.frH+=.46*(h+H0),t.frZ+=.2*(h+H0),t.frX-=.05*(h+H0),t.frP-=.8*(h+H0),t.flH+=.46*d,t.flZ+=.2*d,t.flX+=.05*d,t.flP-=.8*d,t.chestPitch-=.1*(h+d+H0),t.bodyY+=.015*(h+d+H0),t.jaw+=.2*b(a,3.5,3.6,3.8,4)}},{id:"nap",name:"打瞌睡",dur:7.5,perch:!0,from:"sit",w:2,look:!1,fn:(t,a)=>{let o=b(a,0,.6,6.8,7.5);R0(t,Q,o);let e=E0(.6,2.2,a)*(1-E0(2.2,2.35,a)),r=E0(2.5,4.4,a)*(1-E0(4.4,4.52,a)),h=Math.max(e*.7,r);t.headPitch+=.55*h*o,t.neckPitch+=.3*h*o,t.headRoll+=.18*h*Math.sin(a*.9)*o,t.bodyX+=.012*h*Math.sin(a*.9)*o,t.eyeOpen*=1-.97*E0(.15,.7,h),t.earFold+=.3*h;let d=b(a,4.4,4.5,5.2,5.9);t.headPitch-=.18*d,t.eyeOpen+=.15*d,t.pupil+=.3*d,t.earFwd+=.6*d,t.neckYaw+=.4*b(a,4.9,5.2,5.5,5.8)-.4*b(a,5.6,5.9,6.2,6.5),t.tailWag*=1-h}},{id:"flank",name:"舔背毛",dur:4.8,perch:!0,from:"sit",w:2,look:!1,fn:(t,a)=>{let o=b(a,0,.5,4.2,4.8);R0(t,Q,o);let e=b(a,.4,.9,3.8,4.3);t.chestYaw-=.35*e,t.neckYaw-=.95*e,t.headYaw-=.75*e,t.neckPitch+=.25*e,t.headPitch+=.5*e,t.headRoll+=.3*e,t.tongue+=e*(.5+.5*Math.sin(a*13)),t.jaw+=.2*e,t.headPitch+=.07*Math.sin(a*13)*e,t.eyeOpen*=1-.8*e,t.earFold+=.25*e}},{id:"tailplay",name:"玩尾巴",dur:5.6,perch:!0,from:"sit",w:2,look:!1,fn:(t,a)=>{let o=b(a,0,.6,5,5.6);R0(t,Q,o);let e=b(a,.5,1.1,4.5,5);t.tailWrap+=.12*e,t.tailTip+=.55*e*Math.max(0,Math.sin(a*6.5)),t.tailWag+=.12*e,t.tailRate+=5*e,t.neckYaw-=.55*e,t.headYaw-=.45*e,t.neckPitch+=.3*e,t.headPitch+=.4*e,t.pupil=M(t.pupil,1,e),t.earFwd+=.7*e,t.whisk+=.6*e;let r=b(a,2,2.12,2.25,2.5)+b(a,3,3.12,3.25,3.5)+b(a,3.5,3.6,3.75,4);t.flH+=.12*r,t.flX-=.14*r,t.flZ-=.03*r,t.flP-=.5*r,t.chestRoll+=.06*r}},{id:"sploot",name:"趴趴伸腿",dur:7,perch:!1,from:"stand",w:1,fn:(t,a)=>{let o=b(a,0,1,6,7);R0(t,_0,o),t.bodyY-=.05*o,I(t,"bl",o,1.5,.08,-.14),I(t,"br",o,1.5,.08,.14),t.blP=M(t.blP,2.9,o),t.brP=M(t.brP,2.9,o),t.hipPitch+=.1*o;let e=E0(1.4,3,a)*(1-E0(5.4,6.2,a));t.neckPitch+=.3*e,t.headPitch+=.12*e,t.eyeOpen=M(t.eyeOpen,.3,e),t.tailWag+=.12*o,t.purr+=.5*e}}],A=(t,a={})=>({...S.find(o=>o.id===t),...a}),Y=(t,a,o)=>{t.bodyZ-=.05*a,t.bodyY-=.04*a-.03*o,t.chestPitch+=.6*a,t.hipPitch+=.1*a,t.flZ+=.17*a,t.frZ+=.17*a,t.flX-=.03*a,t.frX+=.03*a,t.flH+=.04*o,t.frH+=.04*o,t.neckPitch-=.82*a,t.headPitch-=.1*a,t.earFwd+=.5*a},S0=[A("stretch"),A("yawn"),A("shake"),A("scratch"),A("tilt",{w:4}),A("sniff",{name:"嗅地板"}),A("sneeze"),A("lookback"),A("sploot"),A("flop",{name:"翻肚打滾"}),A("nap"),{id:"smile",name:"柴犬笑",dur:3.4,perch:!0,from:"any",w:4,lookCam:!0,fn:(t,a)=>{let o=b(a,0,.45,2.8,3.4);t.neckPitch-=.14*o,t.headPitch-=.08*o,t.headRoll+=.12*Math.sin(a*1.6)*o,t.eyeOpen=M(t.eyeOpen,.1,o),t.jaw=M(t.jaw,.42+.05*Math.sin(a*12),o),t.tongue=M(t.tongue,.9,o),t.earFold+=.75*o,t.earSplay+=.25*o,t.tailWag+=.55*o,t.tailRate+=9*o,t.hipYaw+=.06*Math.sin(a*11)*o}},{id:"bark",name:"汪汪叫",dur:2.4,perch:!0,from:"any",w:3,fn:(t,a)=>{let o=b(a,0,.25,2,2.4),e=0;for(let r of[.3,.85,1.4])e+=b(a,r,r+.08,r+.16,r+.36);t.neckPitch-=(.2+.2*e)*o,t.headPitch-=(.08+.22*e)*o,t.jaw=M(t.jaw,.9*e,o),t.tongue=M(t.tongue,.15*e,o),t.bodyZ+=.025*e,t.bodyY+=.012*e,t.chestPitch-=.08*e,t.flH+=.03*e,t.frH+=.03*e,t.earFwd+=.6*o,t.earFold+=.3*e,t.tailWag+=.3*o,t.tailRate+=5*o}},{id:"lick",name:"舔鼻子",dur:1.5,perch:!0,from:"any",w:4,fn:(t,a)=>{let o=b(a,.1,.3,.5,.7)+b(a,.8,.95,1.1,1.3);t.jaw=M(t.jaw,.3,o),t.tongue=M(t.tongue,.85,o),t.tongueUp+=o,t.headPitch-=.08*o,t.eyeOpen*=1-.5*o}},{id:"paw",name:"握手",dur:4.2,perch:!0,from:"sit",w:2,lookCam:!0,fn:(t,a)=>{let o=b(a,0,.5,3.6,4.2);R0(t,Q,o);let e=b(a,.5,.9,3.2,3.6);V(t,a,e),t.jaw=M(t.jaw,.36,e),t.tongue=M(t.tongue,.8,e),t.tailWag+=.4*e,t.tailRate+=6*e}},{id:"beg",name:"拜託拜託",dur:4.6,perch:!1,from:"sit",w:1,lookCam:!0,fn:(t,a)=>{let o=b(a,0,.7,3.9,4.6);R0(t,Q,o);let e=b(a,.5,1,3.5,3.9);t.chestPitch-=.42*e,t.hipPitch-=.1*e,t.neckPitch+=.36*e,t.headPitch+=.08*e;let r=Math.sin(a*8)*b(a,1.1,1.3,3.2,3.5);I(t,"fl",e,-.5+.2*r,-1.35),I(t,"fr",e,-.56+.2*r,-1.3),t.pawLevel*=1-e,t.flP=M(t.flP,.9,e),t.frP=M(t.frP,.9,e),t.jaw=M(t.jaw,.34,e),t.tongue=M(t.tongue,.7,e),t.eyeOpen=M(t.eyeOpen,1.1,e),t.pupil+=.4*e,t.tailWag+=.5*e,t.tailRate+=8*e}},{id:"playbow",name:"伏地邀玩",dur:3.6,perch:!1,from:"stand",w:2,lookCam:!0,fn:(t,a)=>{let o=b(a,0,.35,2.9,3.4),e=b(a,.9,1,1.15,1.35),r=b(a,1.6,1.7,1.85,2.05);Y(t,o,(e+r)*1.6),t.bodyX+=.045*(e-r),t.chestYaw+=.14*(e-r);let h=b(a,2.2,2.28,2.36,2.6);t.jaw=M(t.jaw,.32+.6*h,o),t.tongue=M(t.tongue,.7*(1-h),o),t.hipYaw+=.12*o*Math.sin(a*12),t.tailWag+=.7*o,t.tailRate+=12*o}},{id:"wiggle",name:"搖屁股撒嬌",dur:3.2,perch:!1,from:"stand",w:2,lookCam:!0,fn:(t,a)=>{let o=b(a,0,.4,2.6,3.2),e=a*10;t.bodyY-=.03*o,t.neckPitch+=.14*o,t.headPitch-=.2*o,t.hipYaw+=.26*Math.sin(e)*o,t.hipRoll+=.1*Math.sin(e+1)*o,t.chestYaw-=.1*Math.sin(e)*o,t.bodyX+=.012*Math.sin(e)*o,t.earFold+=.9*o,t.earSplay+=.3*o,t.eyeOpen=M(t.eyeOpen,.55,o),t.flH+=.035*Math.max(0,Math.sin(e))*o,t.frH+=.035*Math.max(0,-Math.sin(e))*o,t.tailWag+=.7*o,t.tailRate+=12*o}},{id:"zoom",name:"開心小跳",dur:2.6,perch:!1,from:"stand",w:2,fn:(t,a)=>{let o=b(a,0,.2,2.2,2.6),e=a>.25&&a<2.15?1:0,r=(a-.25)/.6333%1,h=Math.sin(Math.PI*r)*e;t.bodyY+=(.1*h-.03*(1-h)*e)*o,t.flH+=.11*h,t.frH+=.11*h,t.blH+=.07*h,t.brH+=.07*h,t.bodyPitch-=.2*Math.sin(Math.PI*2*r)*e*o,t.neckPitch-=.15*o,t.jaw=M(t.jaw,.38,o),t.tongue=M(t.tongue,.85,o),t.earFold+=.5*h,t.tailWag+=.7*o,t.tailRate+=12*o}},{id:"chasetail",name:"追尾巴",dur:4.6,perch:!1,from:"stand",w:1,look:!1,fn:(t,a)=>{let o=b(a,0,.5,3.7,4.2);t.spin+=Math.PI*4*E0(.5,3.6,a),t.chestYaw+=.5*o,t.hipYaw-=.45*o,t.neckYaw+=.75*o,t.headYaw+=.5*o,t.headPitch+=.15*o;let e=b(a,.5,.9,3.2,3.6),r=a*16;t.flH+=.05*Math.max(0,Math.sin(r))*e,t.brH+=.05*Math.max(0,Math.sin(r))*e,t.frH+=.05*Math.max(0,-Math.sin(r))*e,t.blH+=.05*Math.max(0,-Math.sin(r))*e,t.bodyY+=.012*Math.abs(Math.sin(r))*e,t.bodyRoll+=.1*e,t.jaw=M(t.jaw,.5*Math.max(0,Math.sin(a*7)),e),t.earFold+=.3*e,t.tailWag+=.4*o,t.tailRate+=8*o;let h=b(a,3.7,3.9,4.2,4.6);t.headRoll+=.2*Math.sin(a*13)*h,t.eyeOpen*=1-.4*h,t.bodyX+=.012*Math.sin(a*13)*h}},{id:"dig",name:"挖挖挖",dur:3.6,perch:!1,from:"stand",w:2,look:!1,fn:(t,a)=>{let o=b(a,0,.5,3,3.6),e=b(a,.45,.7,2.6,2.9),r=a*15;t.bodyY-=.04*o,t.bodyZ-=.02*o,t.chestPitch+=.36*o,t.hipPitch+=.06*o,t.neckPitch+=.42*o,t.headPitch+=.2*o,t.flZ+=(.1+.08*Math.cos(r))*e,t.flH+=.06*Math.max(0,Math.sin(r))*e,t.frZ+=(.1-.08*Math.cos(r))*e,t.frH+=.06*Math.max(0,-Math.sin(r))*e,t.chestRoll+=.05*Math.sin(r)*e,t.headYaw+=.06*Math.sin(r*.5)*e,t.earFold+=.3*o,t.tailWag+=.35*o,t.tailRate+=6*o,t.neckPitch+=.16*b(a,2.9,3.05,3.3,3.5)}},{id:"kick",name:"後腳刨地",dur:2.6,perch:!1,from:"stand",w:1,look:!1,fn:(t,a)=>{let o=b(a,0,.3,2.1,2.6),e=b(a,.3,.45,1.9,2.1),r=a*11,h=Math.max(0,Math.sin(r)),d=Math.max(0,-Math.sin(r));t.blZ-=.16*h*e,t.blH+=.05*h*e,t.blP+=.7*h*e,t.brZ-=.16*d*e,t.brH+=.05*d*e,t.brP+=.7*d*e,t.hipPitch-=.06*o,t.chestPitch-=.04*o,t.neckPitch-=.18*o,t.headPitch-=.05*o,t.hipRoll+=.06*Math.sin(r)*e,t.eyeOpen=M(t.eyeOpen,.5,o),t.tailWag+=.2*o}},{id:"howl",name:"仰頭嗚～",dur:3.8,perch:!0,from:"sit",w:1,look:!1,fn:(t,a)=>{let o=b(a,0,.6,3.2,3.8);R0(t,Q,o);let e=b(a,.6,1.1,2.8,3.2);t.neckPitch-=.4*e,t.headPitch-=.3*e,t.jaw=M(t.jaw,.34+.06*Math.sin(a*5),e),t.tongue*=1-e,t.eyeOpen=M(t.eyeOpen,.08,e),t.earFold+=.7*e,t.chestPitch-=.06*e,t.headRoll+=.04*Math.sin(a*5)*e,t.tailWag*=1-e}},{id:"down",name:"趴著發呆",dur:7,perch:!0,from:"any",w:2,fn:(t,a)=>{let o=b(a,0,.9,6,6.9);R0(t,_0,o);let e=b(a,1,1.6,5.4,5.9);t.neckPitch+=.6*e,t.headPitch-=.12*e,t.eyeOpen=M(t.eyeOpen,.6,e),t.earFold+=.3*e;let r=b(a,3,3.3,3.6,4.2);t.chestPitch-=.03*r,t.bodyY+=.008*r,t.tailDrop+=.5*o,t.tailWag*=1-.6*o,t.jaw*=1-o,t.tongue*=1-o}}];function V(t,a,o){I(t,"fr",o,-.72+.1*Math.sin(a*6),-.45,-.08),t.frP=M(t.frP,.3,o),t.chestRoll+=.05*o,t.headRoll-=.16*o,t.earFwd+=.4*o}let s0=T?S0:S;function Y0(t,a,o){let e=a*5.2,r=Math.max(0,Math.sin(e)),h=Math.max(0,-Math.sin(e));t.bodyY-=.03*o,t.chestPitch+=.1*o,t.flH+=.055*r*o,t.frH+=.055*h*o,t.flZ+=.03*o,t.frZ+=.03*o,t.flP+=(.5*r-.15)*o,t.frP+=(.5*h-.15)*o,t.chestRoll+=.035*Math.sin(e)*o,t.neckPitch+=.3*o,t.headPitch+=.08*o,t.eyeOpen=M(t.eyeOpen,.22,o),t.tailLift+=.55*o,t.tailTip+=.25*o,t.tailWag=M(t.tailWag,.07,o),t.tailRate=M(t.tailRate,14,o),t.purr+=o}let q0=t=>{z=t,w0=0,Z=0,q=!1,O0.push(t.id),O0.length>7&&O0.shift()},x0=new N0.Matrix4,ct=new N0.Matrix3,v0=new N0.Vector3,Z0=new N0.Vector3,M0=new N0.Vector3,i0=new N0.Euler,W0=new N0.Vector3,d0=new N0.Quaternion,tt=new N0.Quaternion,C=new N0.Quaternion,l=new N0.Euler(0,0,0,"YXZ"),r0=[0,1.3,1,1,.57,.14],b0={x:0,v:0},J0=(t,a,o,e,r,h)=>{let d=(o-t)*e-a*r;b0.v=a+d*h,b0.x=t+b0.v*h};function pt(t,a,o){let e=t.quality>=2,r=g.scale.x||1;s.first&&(s.lastX=g.position.x,s.lastZ=g.position.z,s.lastY=g.position.y,s.lastYaw=g.rotation.y,s.first=!1);let h=Math.max(a,1e-4),d=Math.hypot(g.position.x-s.lastX,g.position.z-s.lastZ)/h/r,H0=_t(g.rotation.y-s.lastYaw)/h,T0=(g.position.y-s.lastY)/h/r;s.lastX=g.position.x,s.lastZ=g.position.z,s.lastY=g.position.y,s.lastYaw=g.rotation.y;let G0=1-Math.exp(-a*10);s.speed+=((t.speed??O(d,0,4))-s.speed)*G0,s.yawRate+=(O(H0,-6,6)-s.yawRate)*G0,s.vy+=(O(T0,-6,6)-s.vy)*G0,t.mode!==s.lastMode&&(s.lastMode=t.mode,s.modeT=0),s.modeT+=a;for(let i of $)P[i]=0;let A0=t.mode,F0=A0==="use"?t.useKind:null;if(A0==="sit")P.sit=1;else if(A0==="pet")t.petStyle==="belly"?P.side=1:t.petStyle==="knead"?T?(P.sit=1,P.paw=1):P.knead=1:t.petStyle==="bunt"?P.bunt=1:(P.sit=1,P.purr=1);else if(A0==="wand")t.wandPhase==="stalk"?(P.hunt=1,P.wiggle=t.wandT>.7?1:0):t.wandPhase==="bat"?(P.upright=.6,P.bat=1):(P.sit=1,P.hold=1);else if(A0==="tunnel")P.crouch=1;else if(F0==="drink"||F0==="eat")P.eat=1;else if(F0==="scratch"||F0==="treeScratch")P.upright=1,P.scratch=1;else if(F0==="bed")P.curl=1;else if(F0==="watch")P.sit=1;else if(F0==="play")T?(P.sphinx=1,P.chew=1):(P.hunt=.55,P.bat=1);else if(F0==="cubby")P.sphinx=1;else if(F0==="tree"){let i=t.treeAct;i==="nest"?P.curl=1:i==="peek"?P.peek=1:i==="bat"?(P.sit=1,P.bat=1):i==="scratch"?(P.upright=.75,P.scratch=1):P.sit=1}T&&(A0==="feed"&&t.moving<.05&&(P.sit=1),P.bow=O(t.bow??0,0,1),P.tug=O(t.shake??0,0,1)),t.jumpK>=0&&(P.jump=1);for(let i of $){let y=i==="jump"?16:i==="bow"||i==="tug"?18:i==="side"?4:i==="wiggle"?8:5.5;p[i]+=(P[i]-p[i])*(1-Math.exp(-a*y))}let it=(A0==="idle"||A0==="sit")&&!t.busy&&t.moving<.03&&t.jumpK<0;if(z)!it&&!q&&(q=!0),w0+=a,Z+=((q?0:1)-Z)*(1-Math.exp(-a*(q?14:9))),(w0>=z.dur||q&&Z<.02)&&(z=null,s.stillT=0,s.gap=D0(2.2,5));else if(it&&h0&&e){if(s.stillT+=a,s.stillT>s.gap){let i=t.baseY>.1,y=s0.filter(k=>(!i||k.perch)&&(k.from==="any"||(A0==="sit"?k.from==="sit":!0))&&!O0.includes(k.id)),W=0;for(let k of y)W+=k.w;let G=Math.random()*W,B;for(let k of y)if(G-=k.w,G<=0){B=k;break}B?q0(B):O0.length=0}}else s.stillT=0;Bt(n,c),R0(n,Q,p.sit),R0(n,_0,p.sphinx),R0(n,t0,p.hunt),R0(n,p0,p.eat),R0(n,$0,p.peek),R0(n,X0,p.upright),R0(n,_,p.curl),R0(n,f0,p.side);let D=t.moving,gt=0,dt=0;if(D>.001){let i=E0(1.2,1.65,s.speed),y=p.crouch,W=M(.15,.2,i)*(1-.35*y),G=M(.09,.125,i)*(1-.45*y),B=M(.62,.5,i),k=O(Math.max(s.speed,.35)*B/(2*W),1.1,3.4);s.phase=(s.phase+a*k)%1;let L0=s.phase;for(let U0 of x){let wt=U0.leg==="bl"?0:U0.leg==="fl"?.25+.25*i:U0.leg==="br"?.5:.75+.25*i,st=(L0+wt)%1,Rt,xt=0,Et=0;if(st<B)Rt=W*(1-2*st/B);else{let f=(st-B)/(1-B);Rt=W*(-1+2*(f*f*(3-2*f))),xt=G*Math.sin(Math.PI*f),Et=.85*Math.sin(Math.PI*2*f)}n[U0.keys.Z]+=Rt*D,n[U0.keys.H]+=xt*D,n[U0.keys.P]+=Et*D}let N=L0*Math.PI*2;n.bodyY+=(.012*Math.cos(N*2)-.016-.03*i)*D,n.bodyZ+=.008*Math.sin(N*2+.9)*D,n.bodyRoll+=.03*Math.sin(N)*D,n.chestYaw+=.07*Math.sin(N+.6)*D,n.chestRoll-=.045*Math.sin(N+1.9)*D,n.chestPitch+=.02*Math.sin(N*2+.4)*D,n.hipYaw-=.1*Math.sin(N)*D,n.hipRoll+=.06*Math.sin(N)*D,n.headYaw-=.05*Math.sin(N+.6)*D,n.headRoll+=.03*Math.sin(N+1.9)*D,n.headPitch+=.025*Math.sin(N*2+.5)*D,n.neckPitch+=(.05*i-.02*Math.sin(N*2+.4))*D,gt=.05*Math.sin(N*2+1.2)*D,dt=.05*Math.sin(N+1.2)*D;let nt=O(s.yawRate*.07,-.28,.28)*D;n.chestYaw+=nt,n.hipYaw-=nt*.6,n.headYaw+=nt*.9,n.tailLift=M(n.tailLift,.95-.5*i,D*(1-y)),n.tailCurl=M(n.tailCurl,.02,D),n.tailTip+=.45*D*(1-i),n.tailWag=M(n.tailWag,.1,D),n.earFwd+=.15*D,n.earFold+=.35*i*D}if(p.crouch>.001&&(n.bodyY-=.11*p.crouch,n.neckPitch-=.2*p.crouch,n.earFold+=.5*p.crouch,n.tailLift=M(n.tailLift,-.1,p.crouch)),p.jump>.001){let i=O(t.jumpK,0,1),y=p.jump,W=O(t.jumpDy/.8,-1,1),G=b(i,.1,.3,.6,.85),B=E0(.6,.92,i),k=1-E0(.05,.3,i);n.bodyPitch+=M(-.5-.25*Math.max(0,W),.42+.2*Math.max(0,-W),E0(.25,.8,i))*y,n.chestPitch-=.14*G*y,n.hipPitch+=.14*G*y;let L0=-.85*k-1.15*G-.75*B+.9*k*0,N=-1.3*k-.25*G-.12*B,nt=.95*k+.8*G-.9*B,U0=.15*k+.4*G+1.7*B;I(n,"fl",y,L0,N),I(n,"fr",y,L0+.08,N),I(n,"bl",y,nt,U0),I(n,"br",y,nt+.08,U0),n.pawLevel*=1-y,n.flP+=.4*G*y,n.frP+=.4*G*y,n.blP+=.7*(k+G)*y,n.brP+=.7*(k+G)*y,n.tailLift=M(n.tailLift,.55-.5*B,y),n.tailCurl=M(n.tailCurl,.04,y),n.earFold+=.6*y,n.pupil+=.4*y,n.neckPitch+=(-.2*k+.25*B)*y}if(s.wasJumping&&t.jumpK<0&&(s.squashV=-1.5),s.wasJumping=t.jumpK>=0,J0(s.squash,s.squashV,0,150,15,a),s.squash=b0.x,s.squashV=b0.v,n.bodyY+=s.squash,n.chestPitch-=s.squash*1.1,n.neckPitch+=s.squash*1.4,p.eat>.01){let i=p.eat;if(t.useKind==="drink")n.tongue+=i*(.55+.45*Math.sin(o*22)),n.jaw+=.28*i,n.headPitch+=.02*Math.sin(o*22)*i;else{s.chewT+=a;let y=s.chewT%3.1,W=b(y,1.9,2.15,2.75,3);n.neckPitch-=.42*W*i,n.headPitch-=.16*W*i;let G=M(9,13,W);n.jaw+=(.22+.2*Math.sin(o*G))*i,n.headPitch+=.045*Math.sin(o*G)*i*(1-W),n.eyeOpen*=1-.3*W*i,n.tongue+=.7*b(y,2.8,2.88,2.96,3.06)*i}n.earFwd+=.2*i}if(p.scratch>.01){let i=p.scratch,y=o*9.5;n.flU+=.42*Math.sin(y)*i,n.frU-=.42*Math.sin(y)*i,n.flL+=.25*Math.cos(y)*i,n.frL-=.25*Math.cos(y)*i,n.flP+=.35*Math.max(0,Math.cos(y))*i,n.frP+=.35*Math.max(0,-Math.cos(y))*i,n.chestRoll+=.05*Math.sin(y)*i,n.chestPitch-=.04*Math.abs(Math.sin(y))*i,n.headPitch+=.03*Math.sin(y*2)*i,n.earFold+=.2*i,n.tailTip+=.3*i}if(p.bat>.01){let i=p.bat,y=o*10.5,W=p.upright>.3||p.sit>.5&&p.hunt<.2;if(p.upright>.3)n.flU+=.55*Math.sin(y)*i,n.frU-=.55*Math.sin(y)*i,n.flL-=.3*Math.max(0,Math.sin(y))*i,n.frL-=.3*Math.max(0,-Math.sin(y))*i;else{let G=Math.max(0,Math.sin(y)),B=Math.max(0,Math.sin(y*.5+2))*(W?0:.6);n.frH+=(W?.42:.11)*G*i,n.frZ+=(W?.16:.13)*G*i,n.frP-=.7*G*i,n.flH+=.09*B*i,n.flZ+=.1*B*i,n.chestRoll-=.06*G*i}n.pupil+=.45*i,n.earFwd+=.5*i,n.headPitch+=.03*Math.sin(y)*i,n.tailTip+=.25*i,n.tailWag+=.2*i,n.tailRate+=5*i}if(p.wiggle>.01){let i=p.wiggle;n.hipYaw+=.14*i*Math.sin(o*24),n.hipRoll+=.07*i*Math.sin(o*24+1),n.bodyY-=.015*i}if(p.hold>.01&&(n.frZ+=.12*p.hold,n.frX-=.04*p.hold,n.neckPitch+=.3*p.hold,n.headPitch+=.2*p.hold,n.tailLift+=.4*p.hold,n.eyeOpen=M(n.eyeOpen,.55,p.hold)),p.knead>.01&&Y0(n,o,p.knead),p.bunt>.01){let i=p.bunt;n.bodyZ+=.045*i,n.neckPitch-=.28*i,n.headPitch+=.2*i,n.headRoll+=.3*Math.sin(o*2.6)*i,n.headYaw+=.16*Math.sin(o*1.3)*i,n.bodyRoll+=.04*Math.sin(o*2.6)*i,n.eyeOpen=M(n.eyeOpen,.12,i),n.tailLift=M(n.tailLift,1.15,i),n.tailCurl=M(n.tailCurl,0,i),n.tailTip+=.35*i,n.tailWag=M(n.tailWag,.06,i),n.tailRate=M(n.tailRate,17,i),n.purr+=i}if(p.purr>.01&&(n.eyeOpen=M(n.eyeOpen,.1,p.purr),n.neckPitch-=.2*p.purr,n.headRoll+=.08*Math.sin(o*1.6)*p.purr,n.purr+=p.purr),p.side>.3){let i=E0(.3,.9,p.side);n.bodyRoll+=.16*i*Math.sin(o*2.8),n.flU+=.3*i*Math.sin(o*8),n.frU-=.3*i*Math.sin(o*8),n.eyeOpen=M(n.eyeOpen,.3,i),n.purr+=i}if(p.curl>.5&&(n.eyeOpen=Math.min(n.eyeOpen,.04)),A0==="use"&&t.useKind==="watch"&&(n.neckPitch-=.1,n.tailTip+=.3*Math.max(0,Math.sin(o*3.3)),n.headRoll+=.07*Math.sin(o*.5)),n.tailWag+=t.wagBoost*.3,n.tailLift+=t.wagBoost*.35,t.roll>.001&&(n.bodyRoll+=.5*t.roll,n.headRoll-=.32*t.roll,n.bodyX-=.03*t.roll,n.eyeOpen=M(n.eyeOpen,.25,t.roll)),T){let i=O(t.happy??0,0,1),y=O(Math.max(i,t.wagBoost,p.bow,p.tug*.8,p.purr,p.bunt,p.paw*.8,D*.45),0,1);if(s.joy+=(y-s.joy)*(1-Math.exp(-a*4)),s.carry+=(O(t.carry??0,0,1)-s.carry)*(1-Math.exp(-a*12)),s.pick+=(O(t.pick??0,0,1)-s.pick)*(1-Math.exp(-a*9)),p.bow>.01&&(Y(n,p.bow,Math.max(0,Math.sin(o*7.5))*p.bow),n.hipYaw+=.1*p.bow*Math.sin(o*12)),p.tug>.01){let k=p.tug,L0=o*17;n.bodyZ-=.06*k,n.bodyY-=.045*k,n.chestPitch+=.3*k,n.hipPitch-=.12*k,n.flZ+=.1*k,n.frZ+=.1*k,n.blZ-=.03*k,n.brZ-=.03*k,n.neckPitch-=.3*k,n.neckYaw+=.4*Math.sin(L0)*k,n.headYaw+=.28*Math.sin(L0)*k,n.headRoll+=.2*Math.cos(L0)*k,n.chestYaw+=.08*Math.sin(L0)*k,n.hipYaw-=.1*Math.sin(L0)*k,n.earFold+=(.3+.3*Math.abs(Math.sin(L0)))*k,n.eyeOpen=M(n.eyeOpen,.45,k),n.jaw+=.3*k}if(p.chew>.01){let k=p.chew;n.neckPitch+=.5*k,n.headPitch+=.2*k,n.headRoll+=(.3+.08*Math.sin(o*1.3))*k,n.jaw+=(.22+.18*Math.sin(o*9))*k,n.headPitch+=.04*Math.sin(o*9)*k,n.flX+=.035*k,n.frX-=.035*k,n.eyeOpen=M(n.eyeOpen,.6,k)}p.paw>.01&&V(n,o,p.paw),s.carry>.01&&(n.jaw+=.36*s.carry,n.neckPitch-=.1*s.carry,n.headPitch-=.05*s.carry,n.earFwd+=.3*s.carry),s.pick>.01&&(n.neckPitch+=.95*s.pick,n.headPitch+=.3*s.pick,n.chestPitch+=.2*s.pick,n.jaw+=.3*s.pick),D>.5&&(s.pantHold=3.5),s.pantHold=Math.max(0,s.pantHold-a);let G=!(Math.max(s.carry,p.eat,p.curl,p.tug,p.chew,s.pick)>.3)&&(s.joy>.4||D>.25||s.pantHold>0)?1:0;if(s.pant+=(G-s.pant)*(1-Math.exp(-a*5)),s.pant>.01){let k=Math.sin(o*12);n.jaw+=(.36+.05*k)*s.pant,n.tongue+=(.85+.1*k)*s.pant,n.chestPitch-=.008*k*s.pant,n.headPitch-=.012*k*s.pant}n.eyeOpen=M(n.eyeOpen,.2,i*(1-D)*.8),n.earFold+=.55*s.joy*s.joy;let B=Math.max(p.curl,p.side*.6);n.tailWag=(.14+.62*s.joy)*(1-B),n.tailRate=6+14*s.joy,n.tailDrop=Math.max(p.curl*.85,p.eat*.25,p.chew*.2,p.side*.55,p.crouch*.6),n.hipYaw+=.05*s.joy*Math.sin(s.wagPhase)}let z0=NaN;z&&Z>.001&&(Bt(e0,n),z.fn(e0,w0),R0(n,e0,Z),z0=e0.spin);{let i=Math.PI*2,y=!q&&z0===z0,W=y?z0:Math.round(s.spin/i)*i;s.spin+=(W-s.spin)*(1-Math.exp(-a*(y?30:9))),!z&&Math.abs(s.spin-W)<.004&&(s.spin=0)}let a0=(1-D)*(1-p.jump),B0=Math.max(p.curl,p.loaf),u0=Math.sin(o*M(2.3,1.3,B0));n.bodyY+=u0*M(.004,.008,B0)*a0,n.chestPitch-=u0*.012*a0,n.bodyX+=Math.sin(o*.55)*.008*a0*(1-p.side),n.hipRoll+=Math.sin(o*.55+.8)*.012*a0,T||(n.bodyX+=Math.sin(o*58)*.0022*O(n.purr,0,1));let ot=0,E=0;if(t.quality>=1&&p.curl<.3&&p.eat<.3&&p.jump<.3&&p.side<.5&&!(z&&z.look===!1)){if(s.attnT-=a,s.attnT<=0){let y=Math.random();s.attn=y<.45?1:y<.65?2:0,s.attnT=D0(1.4,4.2),s.wanderYaw=D0(-.8,.8),s.wanderPitch=D0(-.2,.15)}let i=t.lookToy??(z?.lookCam?t.lookCam:s.attn===1?t.lookPerson:s.attn===2?t.lookCam:null);if(i){u.petHead.getWorldPosition(W0);let y=i.x-W0.x,W=i.y-W0.y,G=i.z-W0.z,B=g.rotation.y+n.bodyYaw+s.spin,k=Math.cos(B),L0=Math.sin(B),N=y*k-G*L0,nt=y*L0+G*k,U0=Math.atan2(N,nt),wt=-Math.atan2(W,Math.hypot(N,nt)),st=1-E0(1.5,2.4,Math.abs(U0));ot=O(U0,-1.2,1.2)*st,E=O(wt,-.7,.55)*st}else ot=s.wanderYaw,E=s.wanderPitch;D>.3&&!t.lookToy&&(ot*=.35,E*=.35)}J0(s.lookYaw,s.lookYawV,ot,60,12,a),s.lookYaw=b0.x,s.lookYawV=b0.v,J0(s.lookPitch,s.lookPitchV,E,60,12,a),s.lookPitch=b0.x,s.lookPitchV=b0.v,s.gazeX+=(O((ot-s.lookYaw)*2.2,-1,1)-s.gazeX)*(1-Math.exp(-a*18)),s.gazeY+=(O(-(E-s.lookPitch)*2.2,-1,1)-s.gazeY)*(1-Math.exp(-a*18)),n.neckYaw+=s.lookYaw*.42,n.headYaw+=s.lookYaw*.58,n.neckPitch+=s.lookPitch*.35,n.headPitch+=s.lookPitch*.65,n.headRoll+=s.lookYaw*.08;let v=Math.abs(n.bodyRoll);if(v>.5){let i=E0(.5,1,v)*(1-E0(1.75,2.1,v)),y=n.bodyRoll>0?1:-1,W=y*(Math.PI/2-v+.06)*i,G=-y*.25*i;n.flA+=(y>0?W:G)*(1-n.flIK),n.blA+=(y>0?W:G)*(1-n.blIK),n.frA+=(y>0?G:W)*(1-n.frIK),n.brA+=(y>0?G:W)*(1-n.brIK)}let j0=u.bodyY;i0.set(n.bodyPitch,n.bodyYaw,n.bodyRoll),M0.set(0,j0,0).applyEuler(i0),u.petBody.position.set(n.bodyX-M0.x,n.bodyY+j0-M0.y,n.bodyZ-M0.z),u.petBody.rotation.copy(i0),u.root.rotation.y=s.spin,u.chest.rotation.set(n.chestPitch,n.chestYaw,n.chestRoll),u.hip.rotation.set(n.hipPitch,n.hipYaw,n.hipRoll),u.neck.rotation.set(n.neckPitch,n.neckYaw,0),u.petHead.rotation.set(n.headPitch,n.headYaw,n.headRoll),u.jaw.rotation.x=O(n.jaw,0,1.15)*.8;let lt=O(n.tongue,0,1.2);u.tongue.position.z=(u.tongueZ0??.02)+lt*(u.tongueTravel??.075),u.tongue.rotation.x=lt*(T?.62:.3)-O(n.tongueUp,0,1)*1.05,u.petBody.updateMatrix(),u.chest.updateMatrix(),u.hip.updateMatrix();for(let i of x){let y=i.keys;x0.multiplyMatrices(u.petBody.matrix,i.parent.matrix),v0.copy(i.up.position).applyMatrix4(x0);let W=x0.elements,G=Math.atan2(-W[9],Math.hypot(W[8],W[10])),B=n[y.U],k=n[y.L],L0=n[y.A],N=O(n[y.IK],0,1);if(N>.001){Z0.set(i.rest.x+n[y.X]-v0.x,i.rest.y+Math.max(0,n[y.H])-v0.y,i.rest.z+n[y.Z]-v0.z),ct.setFromMatrix4(x0).transpose(),Z0.applyMatrix3(ct);let nt=Math.max(Z0.length(),1e-4),U0=O(nt,Math.abs(i.a-i.b)+.006,i.a+i.b-.0015),wt=O((U0*U0-i.a*i.a-i.b*i.b)/(2*i.a*i.b),-1,1),st=Math.acos(wt)*(i.front?-1:1),Rt=-(i.a+i.b*wt),xt=-i.b*Math.sin(st),Et=Math.asin(O(Z0.x/Math.max(1e-4,-Rt),-.9,.9)),f=_t(Math.atan2(Z0.z,Z0.y)-Math.atan2(xt,Rt*Math.cos(Et)));B=M(B,f,N),k=M(k,st,N),L0=M(L0,Et,N)}i.up.rotation.set(B,0,L0),i.lo.rotation.x=k,i.paw.rotation.x=n[y.P]-O(n.pawLevel,0,1)*(G+B+k)}s.blinkT-=a,s.blinkT<=0&&(s.blink=1,s.blinkAgain=!s.blinkAgain&&Math.random()<.22,s.blinkT=s.blinkAgain?.24:D0(1.8,4.6)),s.blink=Math.max(0,s.blink-a*6.5);let C0=O(n.eyeOpen,0,1.15)*(1-Math.sin(s.blink*Math.PI)*.95),ht=Math.max(.07,C0);u.petEyeL.scale.y=ht,u.petEyeR.scale.y=ht;let et=O(n.pupil,0,1),Tt=M(.5,1.75,et);u.pupilL.scale.set(Tt,M(1,1.14,et),1),u.pupilR.scale.set(Tt,M(1,1.14,et),1);let rt=s.gazeX*.02,Yt=s.gazeY*.012;u.pupilL.position.x=rt,u.pupilR.position.x=rt,u.pupilL.position.y=Yt,u.pupilR.position.y=Yt,s.earTL-=a,s.earTR-=a,s.earTL<=0&&(s.earTL=D0(2,6),s.earL=1),s.earTR<=0&&(s.earTR=D0(2.5,7),s.earR=1),s.earL=Math.max(0,s.earL-a*5),s.earR=Math.max(0,s.earR-a*5),e?(J0(s.earBob,s.earBobV,-s.vy*.05-s.squash*2,90,9,a),s.earBob=O(b0.x,-.5,.5),s.earBobV=b0.v):s.earBob=0;let at=O(n.earFold,0,1.2),bt=O(n.earSplay,0,1.2),mt=O(n.earFwd,0,1),Ht=-.75*at+.22*mt+s.earBob;u.earL.rotation.set(Ht-Math.sin(s.earL*Math.PI)*.4,-.25*mt+s.lookYaw*.2,u.earRestZ+.45*at+.8*bt),u.earR.rotation.set(Ht-Math.sin(s.earR*Math.PI)*.4,.25*mt+s.lookYaw*.2,-u.earRestZ-.45*at-.8*bt),s.whT-=a,s.whT<=0&&(s.whT=D0(1.5,5),s.wh=1),s.wh=Math.max(0,s.wh-a*6);let Pt=O(n.whisk+.25*mt-.3*O(n.purr,0,1),-1,1.2)*.38+Math.sin(s.wh*Math.PI*2)*.1;u.whiskL.rotation.y=Pt,u.whiskR.rotation.y=-Pt,e?(J0(s.ruff,s.ruffV,O(-s.vy*.12-s.squash*2.2,-.35,.35),140,11,a),s.ruff=O(b0.x,-.5,.5),s.ruffV=b0.v,J0(s.ruffSway,s.ruffSwayV,O(-s.yawRate*.035,-.22,.22),90,10,a),s.ruffSway=O(b0.x,-.4,.4),s.ruffSwayV=b0.v):(s.ruff=0,s.ruffSway=0),u.ruff.rotation.set(n.neckPitch*.12+s.ruff+gt,(n.neckYaw+n.headYaw*.4)*.35,n.headRoll*.2+s.ruffSway+dt),e?(J0(s.tailYaw,s.tailYawV,-s.yawRate*.11,38,6.5,a),s.tailYaw=O(b0.x,-.7,.7),s.tailYawV=b0.v,J0(s.tailPitch,s.tailPitchV,s.vy*.07+s.squash*1.5,38,6.5,a),s.tailPitch=O(b0.x,-.5,.5),s.tailPitchV=b0.v):(s.tailYaw=0,s.tailPitch=0),s.wagPhase+=a*n.tailRate;let H=.4+.6*Math.max(0,Math.sin(o*.43+1.7*Math.sin(o*.17))),F=n.tailWag*(n.tailRate>6?1:H);s.flickT-=a,s.flickT<=0&&(s.flickT=D0(2.5,7),s.flick=1),s.flick=Math.max(0,s.flick-a*3.5);let J=n.tailTip+(t.quality>=1?Math.sin(s.flick*Math.PI)*.45:0),c0=u.tailSegs,y0=c0.length,n0=1+O(n.tailPuff,0,1.2)*.32;c0[0].scale.setScalar(n0);let l0=T?0:O(n.tailGround,0,1)*(1-p.jump),m0=0,K0=0,I0=0;if(l0>.001){x0.multiplyMatrices(u.petBody.matrix,u.hip.matrix);let i=x0.elements;I0=Math.atan2(i[8],i[10]),v0.copy(c0[0].position).applyMatrix4(x0);let y=O((v0.y-u.tailR*n0)/u.tailLen,-.5,1.9);m0=O(y*.62,-.5,.96),K0=O(y-m0,-.5,.96),C.setFromRotationMatrix(x0)}for(let i=0;i<y0;i++){let y=c0[i],W=i/(y0-1),G=Math.sin(s.wagPhase-i*.75)*F*(.25+W*1.1),B=i>=y0-2?J*(i===y0-1?1:.6):0;if(y.rotation.set((i===0?n.tailLift:n.tailCurl)+B+s.tailPitch*(.3+W*.5),(i===0?n.tailSide:n.tailWrap)+G+s.tailYaw*(.35+W*.6),0),l0>.001){I0+=(i===0?n.tailSide:n.tailWrap*(r0[i]??1))+G;let k=(i===0?-Math.asin(m0):i===1?-Math.asin(K0):0)+(i===y0-1?J*1.6:i===y0-2?J*.6:0);l.set(k,I0,0),d0.setFromEuler(l),tt.copy(C).invert().multiply(d0),y.quaternion.slerp(tt,l0),C.multiply(y.quaternion)}}if(T){let i=O(n.tailDrop,0,1),y=M(1.75,.3,i)-O(n.hipPitch+n.bodyPitch,-.6,.6)*.7,W=M(.6,.16,i),G=Math.sin(s.wagPhase)*O(n.tailWag,0,1.3);for(let B=0;B<y0;B++){let k=Math.sin(s.wagPhase-.5-B*.45)*O(n.tailWag,0,1.3);c0[B].rotation.set((B===0?y:W)+s.tailPitch*(B===0?.3:.12),B===0?G*.8+s.tailYaw*.4+n.tailSide*i:k*.1+s.tailYaw*.1+n.tailWrap*i*.7,0)}}}return{update:pt,play(t){let a=s0.find(o=>o.id===t);return a&&q0(a),a?.name??null},next(t=!1){for(let a=0;a<s0.length;a++){let o=s0[g0%s0.length];if(g0+=1,!(t&&!o.perch))return q0(o),{name:o.name,from:o.from}}return null},holding:()=>z!==null&&!q,mouthWorld(t){return u.mouth?(u.petHead.updateWorldMatrix(!0,!1),t.copy(u.mouth).applyMatrix4(u.petHead.matrixWorld)):null},current:()=>z?.name??null,actions:s0.map(t=>({id:t.id,name:t.name,dur:t.dur}))}}return ue(we);})();
+return __PetV2Lib; })(); } catch (e) { PetV2 = null; }
+function px3PetAnimInput(){
+  return { mode: "idle", useKind: null, treeAct: "sit", petStyle: "purr",
+    wandPhase: "stalk", wandT: 0, moving: 0, jumpK: -1, jumpDy: 0,
+    baseY: 0, wagBoost: 0, roll: 0, busy: false,
+    lookPerson: null, lookCam: null, lookToy: null, quality: 2,
+    bow: 0, shake: 0, happy: 0, carry: 0, pick: 0 };
+}
+/* 幫 px3BuildModels 建出來的新版寵物配一個動作層；舊模型回傳 null */
+function px3PetAnimator(models, opts){
+  if (!models || !models.petRig || !PetV2) return null;
+  try {
+    var o = { species: models.petId === "shiba" ? "dog" : "cat" };
+    if (opts) for (var k in opts) o[k] = opts[k];
+    return PetV2.createCatAnimator(models.petRig, models.pet, o);
+  } catch (e) { return null; }
+}
+/* 量模型外框：有蒙皮網格時要照實際姿勢逐點量（預設的量法不含骨架變形） */
+function px3Bounds(obj){
+  obj.updateMatrixWorld(true);
+  var skinned = false;
+  obj.traverse(function(o){ if (o.isSkinnedMesh) skinned = true; });
+  return new THREE.Box3().setFromObject(obj, skinned);
+}
 function px3Find(list, id){ for (var i=0;i<list.length;i++) if (list[i].id===id) return list[i]; return list[0]; }
 function px3Cfg(look){
   var petMap = { pet_ragdoll:"ragdoll", pet_orange:"orange", pet_shiba:"shiba",
@@ -16587,9 +16618,19 @@ function px3BuildModels(cfg, box){
   const PINK = "#e88ca0";
   const pet = new THREE.Group();
   pet.scale.setScalar(PET.scale);
+  const bodyY = PET.legLen + PET.bodyH / 2 - 0.06;
+  /* 新版骨架（布偶貓、柴犬）：建得起來就整隻換成單一蒙皮網格，否則走下面的舊模型 */
+  let petRig = null;
+  if (PX_PET_V2_ON && PetV2) {
+    try {
+      if (PET.id === "ragdoll") petRig = PetV2.buildCatV2(PET);
+      else if (PET.id === "shiba") petRig = PetV2.buildDogV2(PET);
+    } catch (e) { petRig = null; }
+  }
+  const dogRig = !!petRig && PET.id === "shiba";
+  const buildPetV1 = () => {
   const petBody = new THREE.Group();
   pet.add(petBody);
-  const bodyY = PET.legLen + PET.bodyH / 2 - 0.06;
   box(petBody, PET.bodyW, PET.bodyH, PET.bodyL, PET.body, 0, bodyY, -0.02);
   // 胸口／肚子
   box(petBody, PET.bodyW + 0.04, PET.bodyH * 0.82, 0.3, PET.belly, 0, bodyY - 0.03, PET.bodyL / 2 - 0.12);
@@ -16786,6 +16827,20 @@ function px3BuildModels(cfg, box){
       parent = g;
     }
   }
+  return { petBody: petBody, petHead: petHead, petEyeL: petEyeL, petEyeR: petEyeR,
+    earL: earL, earR: earR, legFL: legFL, legFR: legFR, legBL: legBL, legBR: legBR,
+    tailSegs: tailSegs };
+  };
+  const _pp = petRig || buildPetV1();
+  if (petRig) pet.add(petRig.root);
+  const petBody = _pp.petBody, petHead = _pp.petHead;
+  const petEyeL = _pp.petEyeL, petEyeR = _pp.petEyeR, earL = _pp.earL, earR = _pp.earR;
+  const legFL = _pp.legFL, legFR = _pp.legFR, legBL = _pp.legBL, legBR = _pp.legBR;
+  const tailSegs = _pp.tailSegs;
+  const HS = PET.headS;
+  /* 配件掛點：新骨架前後半身分開彎，身上的配件跟前半身、披風下襬跟後半身 */
+  const accBody = petRig ? petRig.accChest : petBody;
+  const accRear = petRig ? petRig.accHip : petBody;
 
   // 寵物配件
   if (petAcc === "bow") {
@@ -16801,6 +16856,12 @@ function px3BuildModels(cfg, box){
     const crown = new THREE.Group();
     crown.position.set(0, 0.08 + HS * 0.52, -0.02);
     crown.rotation.z = 0.12;
+    if (petRig) {
+      /* 新版耳朵比較靠中間：皇冠縮小、移到兩耳前面，才不會插進耳朵 */
+      crown.scale.setScalar(0.6);
+      if (dogRig) crown.position.set(0, 0.08 + HS * 0.45, 0.085);
+      else crown.position.set(0.012, 0.08 + HS * 0.455, 0.122);
+    }
     petHead.add(crown);
     box(crown, 0.3, 0.1, 0.3, "#f2c94c", 0, 0.05, 0);
     for (const [cx, cz] of [[-0.11, -0.11], [0.11, -0.11], [-0.11, 0.11], [0.11, 0.11], [0, 0]] )
@@ -16809,7 +16870,7 @@ function px3BuildModels(cfg, box){
   } else if (petAcc === "scarf") {
     const scarf = new THREE.Group();
     scarf.position.set(0, PET.legLen + PET.bodyH - 0.14, PET.bodyL / 2 - 0.02);
-    petBody.add(scarf);
+    accBody.add(scarf);
     box(scarf, PET.bodyW + 0.12, 0.16, 0.3, "#c95d5d", 0, 0, 0);
     box(scarf, PET.bodyW + 0.14, 0.06, 0.32, "#e8e0d0", 0, 0.06, 0);
     box(scarf, 0.14, 0.34, 0.06, "#c95d5d", PET.bodyW / 2 - 0.04, -0.22, 0.14);
@@ -16821,46 +16882,46 @@ function px3BuildModels(cfg, box){
     const capeCol = gold ? "#f2c94c" : star ? "#2c3868" : "#c93a4a";
     const trimCol = gold ? "#fff3d6" : "#ffd34d";
     // 披風：背後階梯垂下＋領口
-    box(petBody, PET.bodyW + 0.16, 0.14, 0.34, capeCol, 0, bodyY + PET.bodyH / 2 + 0.04, PET.bodyL / 2 - 0.22);
-    const drape1 = box(petBody, PET.bodyW + 0.14, 0.5, 0.07, capeCol, 0, bodyY + 0.08, -PET.bodyL / 2 - 0.1);
+    box(accBody, PET.bodyW + 0.16, 0.14, 0.34, capeCol, 0, bodyY + PET.bodyH / 2 + 0.04, PET.bodyL / 2 - 0.22);
+    const drape1 = box(accRear, PET.bodyW + 0.14, 0.5, 0.07, capeCol, 0, bodyY + 0.08, -PET.bodyL / 2 - 0.1);
     drape1.rotation.x = 0.22;
-    const drape2 = box(petBody, PET.bodyW + 0.2, 0.42, 0.07, capeCol, 0, bodyY - 0.22, -PET.bodyL / 2 - 0.2);
+    const drape2 = box(accRear, PET.bodyW + 0.2, 0.42, 0.07, capeCol, 0, bodyY - 0.22, -PET.bodyL / 2 - 0.2);
     drape2.rotation.x = 0.3;
-    const drape3 = box(petBody, PET.bodyW + 0.2, 0.1, 0.07, trimCol, 0, bodyY - 0.42, -PET.bodyL / 2 - 0.26);
+    const drape3 = box(accRear, PET.bodyW + 0.2, 0.1, 0.07, trimCol, 0, bodyY - 0.42, -PET.bodyL / 2 - 0.26);
     drape3.rotation.x = 0.3;
     if (star) {
       // 星空披風背後小星星＋月牙
       for (const [fx, fy] of [[-0.14, 0.1], [0.12, -0.02], [-0.04, -0.24], [0.16, 0.22]])
-        box(petBody, 0.06, 0.06, 0.03, "#ffd34d", fx, bodyY + fy,
+        box(accRear, 0.06, 0.06, 0.03, "#ffd34d", fx, bodyY + fy,
             -PET.bodyL / 2 - 0.24);
-      box(petBody, 0.04, 0.14, 0.03, "#fff3d6", -0.16, bodyY - 0.14,
+      box(accRear, 0.04, 0.14, 0.03, "#fff3d6", -0.16, bodyY - 0.14,
           -PET.bodyL / 2 - 0.25);
     }
     // 領口蝴蝶結／冠軍獎牌
     if (gold) {
-      box(petBody, 0.07, 0.16, 0.04, "#c93a4a", -0.05, bodyY + 0.02, PET.bodyL / 2 + 0.1);
-      box(petBody, 0.07, 0.16, 0.04, "#5d8ac9", 0.05, bodyY + 0.02, PET.bodyL / 2 + 0.1);
-      box(petBody, 0.15, 0.15, 0.05, "#ffd94d", 0, bodyY - 0.12, PET.bodyL / 2 + 0.1);
-      box(petBody, 0.08, 0.08, 0.055, "#f2a93e", 0, bodyY - 0.12, PET.bodyL / 2 + 0.1);
+      box(accBody, 0.07, 0.16, 0.04, "#c93a4a", -0.05, bodyY + 0.02, PET.bodyL / 2 + 0.1);
+      box(accBody, 0.07, 0.16, 0.04, "#5d8ac9", 0.05, bodyY + 0.02, PET.bodyL / 2 + 0.1);
+      box(accBody, 0.15, 0.15, 0.05, "#ffd94d", 0, bodyY - 0.12, PET.bodyL / 2 + 0.1);
+      box(accBody, 0.08, 0.08, 0.055, "#f2a93e", 0, bodyY - 0.12, PET.bodyL / 2 + 0.1);
     } else if (star) {
       // 月牙領口扣
-      box(petBody, 0.04, 0.16, 0.05, "#ffd34d", -0.03, bodyY + 0.04, PET.bodyL / 2 + 0.1);
-      box(petBody, 0.1, 0.04, 0.05, "#ffd34d", 0.01, bodyY + 0.12, PET.bodyL / 2 + 0.1);
-      box(petBody, 0.1, 0.04, 0.05, "#ffd34d", 0.01, bodyY - 0.04, PET.bodyL / 2 + 0.1);
+      box(accBody, 0.04, 0.16, 0.05, "#ffd34d", -0.03, bodyY + 0.04, PET.bodyL / 2 + 0.1);
+      box(accBody, 0.1, 0.04, 0.05, "#ffd34d", 0.01, bodyY + 0.12, PET.bodyL / 2 + 0.1);
+      box(accBody, 0.1, 0.04, 0.05, "#ffd34d", 0.01, bodyY - 0.04, PET.bodyL / 2 + 0.1);
     } else {
-      box(petBody, 0.11, 0.11, 0.06, trimCol, 0, bodyY + 0.1, PET.bodyL / 2 + 0.08);
+      box(accBody, 0.11, 0.11, 0.06, trimCol, 0, bodyY + 0.1, PET.bodyL / 2 + 0.08);
     }
   } else if (petAcc === "sweater") {
     // 毛衣：包住身體＋條紋＋前腳袖口
-    box(petBody, PET.bodyW + 0.09, PET.bodyH + 0.07, PET.bodyL * 0.66, "#5da8a0", 0, bodyY, -0.04);
-    box(petBody, PET.bodyW + 0.11, PET.bodyH + 0.09, 0.1, "#f6e3d3", 0, bodyY, 0.1);
-    box(petBody, PET.bodyW + 0.11, PET.bodyH + 0.09, 0.1, "#e2728a", 0, bodyY, -0.16);
-    box(petBody, PET.bodyW + 0.12, 0.14, 0.2, "#4c9189", 0, bodyY + PET.bodyH / 2 - 0.02, PET.bodyL / 2 - 0.16);
+    box(accBody, PET.bodyW + 0.09, PET.bodyH + 0.07, PET.bodyL * 0.66, "#5da8a0", 0, bodyY, -0.04);
+    box(accBody, PET.bodyW + 0.11, PET.bodyH + 0.09, 0.1, "#f6e3d3", 0, bodyY, 0.1);
+    box(accBody, PET.bodyW + 0.11, PET.bodyH + 0.09, 0.1, "#e2728a", 0, bodyY, -0.16);
+    box(accBody, PET.bodyW + 0.12, 0.14, 0.2, "#4c9189", 0, bodyY + PET.bodyH / 2 - 0.02, PET.bodyL / 2 - 0.16);
     for (const sx of [-1, 1])
-      box(petBody, 0.17, 0.2, 0.18, "#4c9189", (PET.bodyW / 2 - 0.08) * sx, PET.legLen + 0.02, PET.bodyL / 2 - 0.14);
+      box(accBody, 0.17, 0.2, 0.18, "#4c9189", (PET.bodyW / 2 - 0.08) * sx, PET.legLen + 0.02, PET.bodyL / 2 - 0.14);
   } else if (petAcc === "sunglasses") {
     const g = new THREE.Group();
-    g.position.set(0, 0.15, HS * 0.48);
+    g.position.set(0, dogRig ? 0.135 : petRig ? 0.085 : 0.15, HS * 0.48); /* 新版眼睛位置比較低 */
     petHead.add(g);
     for (const sx of [-1, 1]) {
       box(g, HS * 0.4, HS * 0.3, 0.04, "#22222a", HS * 0.27 * sx, 0, 0);
@@ -16872,7 +16933,7 @@ function px3BuildModels(cfg, box){
     // 月亮吊牌：深藍項圈＋金色月牙吊牌
     const collar = new THREE.Group();
     collar.position.set(0, PET.legLen + PET.bodyH - 0.12, PET.bodyL / 2 - 0.04);
-    petBody.add(collar);
+    accBody.add(collar);
     box(collar, PET.bodyW + 0.1, 0.13, 0.28, "#2c3868", 0, 0, 0);
     box(collar, PET.bodyW + 0.12, 0.045, 0.3, "#ffd34d", 0, 0.055, 0);
     box(collar, 0.045, 0.2, 0.04, "#ffd34d", -0.04, -0.2, 0.15);
@@ -17910,12 +17971,23 @@ function px3BuildModels(cfg, box){
   if (SPEC && !SPEC.set && SPEC.acc)
     pxDrawAccessories(box, pBody, pHead, SPEC.acc);
   pxMergeDirect(pet, [petEyeL, petEyeR]);
+  if (petRig) {
+    /* 先擺好自然的待機姿勢：商店預覽、頒獎台這些不跑動畫的地方也不會是僵直的站姿 */
+    try {
+      const a0 = PetV2.createCatAnimator(petRig, pet,
+        { auto: false, species: dogRig ? "dog" : "cat" });
+      const in0 = px3PetAnimInput();
+      in0.quality = 0;
+      for (let i = 0; i < 40; i++) a0.update(in0, 1 / 30, i / 30);
+    } catch (e) {}
+  }
   pxMergeDirect(person, [pEyeL, pEyeR]);
   return { pet: pet, person: person, petBody: petBody, petHead: petHead,
     petEyeL: petEyeL, petEyeR: petEyeR, earL: earL, earR: earR,
     legFL: legFL, legFR: legFR, legBL: legBL, legBR: legBR, tailSegs: tailSegs,
     pBody: pBody, pLegL: pLegL, pLegR: pLegR, armL: armL, armR: armR,
-    pHead: pHead, pEyeL: pEyeL, pEyeR: pEyeR };
+    pHead: pHead, pEyeL: pEyeL, pEyeR: pEyeR,
+    petRig: petRig, petId: PET.id };
 }
 
 /* 家具 3D 模型：商店卡預覽與小屋共用同一份（box 為方塊工具）。
@@ -19032,6 +19104,27 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   const pBody = _m.pBody, pLegL = _m.pLegL, pLegR = _m.pLegR;
   const armL = _m.armL, armR = _m.armR, pHead = _m.pHead;
   const pEyeL = _m.pEyeL, pEyeR = _m.pEyeR;
+  /* 新版寵物（布偶貓、柴犬）的動作層；petAnim 為 null 時完全走原本的舊模型與舊動畫 */
+  const petRig = _m.petRig || null;
+  const petAnim = px3PetAnimator(_m);
+  const dogV2 = !!petAnim && PET.id === "shiba";
+  const petIn = px3PetAnimInput();
+  const petLookPerson = new THREE.Vector3(), petMouthPos = new THREE.Vector3();
+  const petToyBox = new THREE.Box3(), petToyTmp = new THREE.Vector3();
+  const boneHome = boneToy ? boneToy.position.clone() : null;
+  let petStride = 0;
+  /* 把玩具的中心移到嘴邊（玩具原點在地面、各款高度不同，所以每次量實際中心）；k<1 是慢慢靠過去 */
+  const toyToMouth = (toy, dy, k) => {
+    if (!toy || !petAnim || !petAnim.mouthWorld(petMouthPos)) return false;
+    toy.updateMatrixWorld(true);
+    petToyBox.setFromObject(toy);
+    if (petToyBox.isEmpty()) return false;
+    petToyBox.getCenter(petToyTmp);
+    toy.position.x += (petMouthPos.x - petToyTmp.x) * k;
+    toy.position.y += (petMouthPos.y + dy - petToyTmp.y) * k;
+    toy.position.z += (petMouthPos.z - petToyTmp.z) * k;
+    return true;
+  };
   pet.position.set(posStore.pet.x, 0, posStore.pet.z);
   scene.add(pet);
   person.position.set(posStore.person.x, 0, posStore.person.z);
@@ -19145,7 +19238,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     ballFrom: new THREE.Vector3(), ballTo: new THREE.Vector3(),
     ropePhase: "go", ropeT: 0, shakeAmt: 0,
     // 障礙賽道：照 courseSteps 一步步跑，jump 步驟用拋物線
-    agilityStep: -1, agilityJumpT: -1,
+    agilityStep: -1, agilityJumpT: -1, agilityNearT: 0,
     agilityFrom: new THREE.Vector3(), agilityTo: new THREE.Vector3(),
     agilityDur: 0.5, agilityPeak: 0.5, onSeesaw: false,
     // 自動丟球機：等球→瞄準→拋射→追球→叼回→放漏斗，循環三球
@@ -19378,6 +19471,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     C.use = null;
     C.mode = "agility";
     C.agilityStep = 0;
+    C.agilityNearT = 0;
     C.agilityJumpT = -1;
     C.onSeesaw = false;
     C.wagBoost = 1;
@@ -20123,6 +20217,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       const step = courseSteps[C.agilityStep];
       const advance = () => {
         C.agilityStep += 1;
+        C.agilityNearT = 0;
         const ns = courseSteps[C.agilityStep];
         if (ns && ns.label && ns.kind !== "jump" && ns.kind !== "finish")
           setStatus(`${PET.name}${ns.label}`);
@@ -20171,7 +20266,10 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         C.onSeesaw = step.kind === "seesaw";
         const distLeft = Math.hypot(pet.position.x - step.x,
                                     pet.position.z - step.z);
-        if (r.arrived || distLeft < (step.kind === "go" ? 0.3 : 0.17)) {
+        /* 卡住保護：在賽道點附近繞圈超過 0.6 秒就視為到達（正常跑不會觸發） */
+        C.agilityNearT = distLeft < 0.5 ? C.agilityNearT + dt : 0;
+        if (r.arrived || distLeft < (step.kind === "go" ? 0.3 : 0.17) ||
+            C.agilityNearT > 0.6) {
           if (step.kind === "go") {
             C.yaw = 0; // 起點面朝賽道前方
             setStatus(`預備——${PET.name}衝出去了！`);
@@ -20340,7 +20438,8 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         }
       }
     } else if (!busy && !posStore.focus && (C.mode === "idle" || C.mode === "sit")) {
-      C.timer -= dt;
+      /* 新版待機小動作做到一半時，先不換下一個自主行為（按鈕不受影響） */
+      if (!(petAnim && petAnim.holding())) C.timer -= dt;
       if (C.timer <= 0) {
         const roll = Math.random();
         if (isDog && roll < 0.12) {
@@ -20489,6 +20588,58 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       : C.mode === "agility" && C.agilityJumpT >= 0
         ? Math.sin(clamp(C.agilityJumpT, 0, 1) * Math.PI) : 0;
     const tunnelSquash = C.mode === "tunnel" ? 0.55 : 0;
+    if (petAnim) {
+      /* 新版寵物：位置、朝向、速度、各模式的時間仍由上面原本的邏輯決定，這裡只算姿勢 */
+      pet.rotation.y = C.yaw;
+      const agJump = C.mode === "agility" && C.agilityJumpT >= 0; /* 障礙賽跳欄也是跳躍 */
+      if (C.mode !== "jump" && !agJump) pet.position.y = C.baseY;
+      petStride += ((+petMoving || 0) - petStride) * (1 - Math.exp(-dt * 14));
+      petIn.mode = C.mode;
+      petIn.useKind = C.mode === "use" && C.use ? C.use.kind : null;
+      petIn.treeAct = C.treeAct;
+      petIn.petStyle = C.petStyle;
+      petIn.moving = petStride < 0.001 ? 0 : petStride;
+      petIn.jumpK = C.mode === "jump" && C.jumpT >= 0 ? clamp(C.jumpT, 0, 1)
+        : agJump ? clamp(C.agilityJumpT, 0, 1) : -1;
+      petIn.jumpDy = agJump ? C.agilityTo.y - C.agilityFrom.y : C.jumpTo.y - C.jumpFrom.y;
+      petIn.baseY = C.baseY;
+      petIn.wagBoost = C.wagBoost;
+      /* 互動中、合照、衣櫃試穿時不自己加待機小動作，乖乖站好 */
+      petIn.busy = busy || photoPose || !!posStore.focus;
+      petIn.lookPerson = photoPose ? null : pHead.getWorldPosition(petLookPerson);
+      petIn.lookCam = camera.position;
+      petIn.lookToy = yarnToy && C.mode === "use" && C.use && C.use.kind === "play"
+        ? yarnToy.position : null;
+      /* 效能降級：降一階關跟隨擺動與待機小動作，降到底再關視線 */
+      petIn.quality = Math.max(0, 2 - pxPerfTier);
+      let carrying = false;
+      if (dogV2) {
+        /* 狗專屬：伏地邀玩、咬繩甩頭、開心程度、叼球、低頭撿放 */
+        const lp = C.launcherPhase;
+        carrying = (C.mode === "chase" && C.chasePhase === "return") ||
+          (C.mode === "launcher" && (lp === "pickup" || lp === "return"));
+        petIn.bow = C.bowAmt;
+        petIn.shake = C.shakeAmt;
+        petIn.happy = C.happy;
+        petIn.carry = carrying ? 1 : 0;
+        petIn.pick = C.mode === "launcher" && (lp === "pickup" || lp === "drop") ? 1 : 0;
+        petIn.lookToy = ballToy && ((C.mode === "chase" && C.chasePhase !== "return") ||
+          (C.mode === "launcher" && (lp === "aim" || lp === "launch" || lp === "chase")))
+          ? ballToy.position : null;
+      }
+      petAnim.update(petIn, dt, t);
+      if (dogV2) {
+        /* 叼著的玩具跟著嘴巴走（新版的頭比舊版高，原本寫死的高度對不上） */
+        if (carrying) toyToMouth(ballToy, 0, 1);
+        if (C.mode === "rope" && C.ropePhase === "shake" && C.ropeT > 0)
+          toyToMouth(ropeToy, 0, 1);
+        if (boneToy && boneHome) {
+          const kb = clamp(dt * 6, 0, 1);
+          const chewing = C.mode === "use" && C.use && C.use.kind === "play";
+          if (!chewing || !toyToMouth(boneToy, -0.03, kb)) boneToy.position.lerp(boneHome, kb);
+        }
+      }
+    } else {
     legFL.rotation.x =
       sw - jumpPose * 0.7 + C.sitAmt * 0.4 + C.lieAmt * 1.25 - C.pawAmt * 0.55 +
       C.bowAmt * 1.3;
@@ -20577,6 +20728,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
           lerp(0.3, -0.33, C.tailUp) + i * lerp(0.1, -0.06, C.tailUp);
       }
     });
+    }
 
     hangBalls.forEach((p, i) => {
       const batBoost = C.mode === "use" && C.use && C.use.kind === "tree" &&
@@ -20782,13 +20934,14 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         spin = swapAnim.dir * (1 - e) * Math.PI;
         sc = 0.82 + 0.18 * e;
       }
-      const body = swapAnim.who === "pet" ? petBody : pBody;
+      const v2Swap = !!petRig && swapAnim.who === "pet"; /* 新版寵物：整個骨架根節點一起動 */
+      const body = swapAnim.who === "pet" ? (petRig ? petRig.root : petBody) : pBody;
       body.position.x = ox;
-      body.position.y += oy;
+      if (v2Swap) body.position.y = oy; else body.position.y += oy;
       body.scale.x = sc;
       body.scale.z = sc;
       if (swapAnim.who === "pet") {
-        body.scale.y = (1 - tunnelSquash * 0.22) * sc;
+        body.scale.y = (v2Swap ? 1 : 1 - tunnelSquash * 0.22) * sc;
         pet.rotation.y = C.yaw + spin;
       } else {
         body.scale.y = sc;
@@ -20796,7 +20949,8 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       }
       if (k >= 1) {
         body.position.x = 0;
-        body.scale.set(1, swapAnim.who === "pet" ? 1 - tunnelSquash * 0.22 : 1, 1);
+        if (v2Swap) body.position.y = 0;
+        body.scale.set(1, swapAnim.who === "pet" && !v2Swap ? 1 - tunnelSquash * 0.22 : 1, 1);
         swapAnim = null;
       }
     }
@@ -20858,6 +21012,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
 
   const dispose = (release) => {
     disposed = true;
+    if (petRig) { try { petRig.dispose(); } catch (e) {} } /* 蒙皮網格的骨架貼圖一起釋放 */
     cancelAnimationFrame(raf);
     document.removeEventListener("visibilitychange", onVis);
     ro.disconnect();
@@ -22159,8 +22314,8 @@ function renderPlayerModal(){
   function sub(rank, row, kind, loaded){
     if (!rank) return loaded ? (kind === "today" ? "今日尚未上榜" : "本週尚未上榜") : "--";
     var t = "第 " + rank + " 名";
-    if (kind === "today" && row && isFinite(Number(row.walk_km)))
-      t += "・走 " + walkKmText(effSteps(row) || row.steps, row.walk_km) + " km";
+    if (kind === "today" && row)
+      t += "・走 " + walkKmText(effSteps(row) || row.steps) + " km";
     if (kind === "week" && row && isFinite(Number(row.active_days)))
       t += "・活躍 " + Number(row.active_days) + " 天";
     return t;
@@ -22395,12 +22550,49 @@ function visitMouthLocal(cfg){
     : { y:-hs * 0.34, z:hs * 0.5 + 0.12 };
 }
 function visitMouthFwd(cfg){
+  /* 新版布偶貓／柴犬的嘴巴位置跟舊模型不同，站位照新模型量 */
+  if (cfg.v2 && cfg.id === "ragdoll") return 0.66;
+  if (cfg.v2 && cfg.id === "shiba") return 0.7;
   return (cfg.bodyL / 2 + cfg.headS * 0.3 +
           visitMouthLocal(cfg).z) * cfg.scale;
 }
 /* 拜訪寵物模型（搬自模擬屋，含寵物配件：蝴蝶結/皇冠/圍巾/墨鏡/
    披風/星空披風/冠軍披風/毛衣/月亮吊牌，座標換算到這隻的身體） */
 function visitBuildPet(box, cfg, petAcc){
+  /* 新版布偶貓／柴犬：拜訪場景也用同一隻蒙皮模型與動作層，
+     配件直接沿用 px3BuildModels 的掛法；建不起來就退回下面的舊模型。
+     其他寵物完全走原本的模型與動畫。 */
+  if ((cfg.id === "ragdoll" || cfg.id === "shiba") &&
+      PX_PET_V2_ON && PetV2) {
+    try {
+      var models = px3BuildModels({
+        pet: px3Find(PX3_PETS, cfg.id), person: PX3_PEOPLE[0],
+        hair: "short", hairColor: PX3_HAIR_COLORS[0].color,
+        face: "smile", outfit: "daily", hat: "", glasses: "",
+        petAcc: petAcc, furn: null, house: null
+      }, box);
+      var anim = px3PetAnimator(models);
+      if (models.petRig && anim) {
+        cfg.v2 = true;
+        var mouth2 = new THREE.Object3D();
+        mouth2.position.set(0, cfg.id === "shiba" ? 0.04 : -0.06,
+                            cfg.id === "shiba" ? 0.34 : 0.24);
+        models.petHead.add(mouth2);
+        return { group:models.pet, body:models.petBody,
+                 head:models.petHead,
+                 tail:models.tailSegs[0] || models.petBody,
+                 legs:[models.legFL, models.legFR,
+                       models.legBL, models.legBR],
+                 ears:[models.earL, models.earR],
+                 tongue:models.petRig.tongue, cheeks:[], baseY:0,
+                 mouth:mouth2, cfg:cfg, cur:visitZeroPose(),
+                 petRig:models.petRig, petAnim:anim,
+                 petIn:px3PetAnimInput(), stride:0 };
+      }
+      if (models.petRig) models.petRig.dispose();
+    } catch (e) {}
+  }
+  cfg.v2 = false;
   var group = new THREE.Group();
   group.scale.setScalar(cfg.scale);
   var body = new THREE.Group();
@@ -22622,9 +22814,12 @@ function visitBuildPet(box, cfg, petAcc){
            mouth:mouth, cfg:cfg, cur:visitZeroPose() };
 }
 function visitMouthPos(cfg, pos, yaw, out){
+  /* 叼球位置：新版模型照實際嘴巴高度／距離，舊模型照原本公式 */
   var fwd = (cfg.bodyL / 2 + cfg.headS * 0.85) * cfg.scale;
-  out.set(pos.x + Math.sin(yaw) * fwd,
-          (cfg.legLen + cfg.bodyH * 0.72) * cfg.scale,
+  var y = (cfg.legLen + cfg.bodyH * 0.72) * cfg.scale;
+  if (cfg.v2 && cfg.id === "ragdoll") { fwd = 0.66; y = 0.6; }
+  if (cfg.v2 && cfg.id === "shiba") { fwd = 0.7; y = 0.86; }
+  out.set(pos.x + Math.sin(yaw) * fwd, y,
           pos.z + Math.cos(yaw) * fwd);
   return out;
 }
@@ -23008,6 +23203,7 @@ function buildVisitScene(mount, data, hooks){
   function personRig(look){
     var m = px3BuildModels(px3Cfg(look), box);
     /* 這裡只要人物，順手建的寵物模型釋放合併幾何不進場景 */
+    if (m.petRig) { try { m.petRig.dispose(); } catch (e) {} }
     m.pet.traverse(function(o){
       if (o.geometry && o.geometry !== boxGeo) o.geometry.dispose();
     });
@@ -23438,6 +23634,40 @@ function buildVisitScene(mount, data, hooks){
       cur.jump + hop,
       a.pos.z + Math.cos(a.yaw) * cur.fwd - Math.sin(a.yaw) * zigzag);
     rig.group.rotation.y = a.yaw + cur.spin * Math.PI * 2;
+    if (rig.petAnim) {
+      /* 新版布偶貓／柴犬：拜訪的玩法邏輯與位置不變，只把姿勢
+         翻譯給動作層（走／坐／低頭吃／玩／伏地／甩頭），
+         不再直接轉舊模型的身體、頭、腳、耳朵與尾巴。 */
+      var pin = rig.petIn;
+      rig.stride += ((a.moving ? 1 : 0) - rig.stride) *
+        (1 - Math.exp(-dt * 14));
+      pin.moving = rig.stride < 0.001 ? 0 : rig.stride;
+      pin.bow = cur.bow;
+      pin.shake = cur.shake;
+      pin.happy = happyAmt;
+      pin.wagBoost = happyAmt;
+      pin.quality = Math.max(0, 2 - pxPerfTier);
+      pin.busy = false;
+      pin.lookPerson = null;
+      pin.lookCam = camera.position;
+      pin.lookToy = null;
+      pin.carry = 0; pin.pick = 0; pin.roll = 0;
+      pin.jumpK = -1; pin.jumpDy = 0; pin.baseY = 0;
+      pin.useKind = null;
+      if (cur.jump > 0.02) { pin.mode = "jump"; pin.jumpK = 0.5; }
+      else if (a.moving || pin.moving > 0.08) pin.mode = "walk";
+      else if (cur.sit > 0.4 ||
+               (cfg.species === "cat" && cur.bow > 0.4))
+        pin.mode = "sit";
+      else if (cur.headDown > 0.35) {
+        pin.mode = "use"; pin.useKind = "eat";
+      } else if (cur.crouch > 0.35 || cur.pawUp > 0.35) {
+        pin.mode = "use"; pin.useKind = "play";
+      } else pin.mode = "idle";
+      a.tailPhase += dt * (4 + happyAmt * 7);
+      rig.petAnim.update(pin, dt, t);
+      return;
+    }
     var sw = Math.sin(a.gait) * 0.62 * a.moveAmt;
     var legs = rig.legs;
     var sitPitch = cur.sit * 0.62 + cur.stand * 1.0;
@@ -24663,6 +24893,7 @@ function buildVisitScene(mount, data, hooks){
       var mats = new Set();
       scene.traverse(function(o){
         if (o.geometry && o.geometry !== boxGeo) o.geometry.dispose();
+        if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose();
         if (o.material) {
           (Array.isArray(o.material) ? o.material : [o.material])
             .forEach(function(m){ mats.add(m); });
@@ -24978,6 +25209,7 @@ function lobbyInit(){
 
   /* ── 人物與寵物（沿用屋內模型） ── */
   var models = null, lookSig = "";
+  var lobbyPetAnim = null, lobbyPetIn = px3PetAnimInput(), lobbyPetT = -1, lobbyStride = 0;
   var person = { obj:null, x:-1.55, z:3.35, yaw:0.3, tx:-1.55, tz:3.35,
     pause:1.4, phase:0, speed:0.85, moving:false };
   var pet = { obj:null, x:1.05, z:3.9, yaw:-0.35, tx:1.05, tz:3.9,
@@ -24996,7 +25228,9 @@ function lobbyInit(){
         });
       });
     }
+    if (models && models.petRig) { try { models.petRig.dispose(); } catch (e) {} }
     models = px3BuildModels(px3Cfg(look), box);
+    lobbyPetAnim = px3PetAnimator(models); lobbyPetT = -1; lobbyStride = 0;
     person.obj = models.person; pet.obj = models.pet;
     scene.add(person.obj); scene.add(pet.obj);
     place(person); place(pet);
@@ -25045,6 +25279,19 @@ function lobbyInit(){
       ? Math.abs(Math.cos(person.phase)) * 0.055
       : Math.sin(t * 1.7) * 0.014;
     models.pHead.rotation.y = person.moving ? 0 : Math.sin(t * 0.55) * 0.16;
+    if (lobbyPetAnim) {
+      /* 新版寵物：大廳只告訴動作層「在走／沒在走」，姿勢由動作層算 */
+      var pdt = lobbyPetT < 0 ? 0.016 : Math.min(0.05, Math.max(0, t - lobbyPetT));
+      lobbyPetT = t;
+      lobbyStride += ((pet.moving ? 1 : 0) - lobbyStride) * (1 - Math.exp(-pdt * 14));
+      lobbyPetIn.mode = pet.moving ? "walk" : "idle";
+      lobbyPetIn.moving = lobbyStride < 0.001 ? 0 : lobbyStride;
+      lobbyPetIn.quality = lobby.reduced ? 0 : Math.max(0, 2 - pxPerfTier);
+      lobbyPetAnim.update(lobbyPetIn, pdt, t);
+      var blink2 = (t % 3.8) < 0.13 ? 0.12 : 1;
+      [models.pEyeL, models.pEyeR].forEach(function(e){ if (e) e.scale.y = blink2; });
+      return;
+    }
     var tp = pet.moving ? Math.sin(pet.phase) : 0;
     models.legFL.rotation.x = tp * 0.7;
     models.legBR.rotation.x = tp * 0.7;
