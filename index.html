@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.19-10 -->
+<!-- app-version: 2026.12.19-11 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -834,6 +834,11 @@ body.lobby-on{background:linear-gradient(180deg,#a8ddf2 0%,#d8f0e8 34%,#fff3d9 7
   pointer-events:none;transition:transform .08s}
 #lobby-joy.on .joy-knob{transition:none}
 body.test-version.scene-full #lobby-joy{display:block}
+.lobby-view-btn{display:none;position:absolute;right:16px;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:3;
+  min-height:44px;padding:0 16px;border-radius:22px;background:rgba(255,248,238,.9);color:#4a3220;
+  font-weight:900;font-size:14px;box-shadow:0 4px 12px rgba(60,40,20,.25);border:1px solid rgba(255,255,255,.7)}
+.lobby-view-btn[aria-pressed="true"]{background:rgba(74,50,32,.92);color:#fff}
+body.test-version.scene-full .lobby-view-btn{display:block}
 .scene-steps{position:absolute;top:46px;left:0;right:0;z-index:2;pointer-events:none;
   text-align:center;color:rgba(255,255,255,.86)}
 .scene-steps .lab{display:block;font-size:14px;font-weight:900;letter-spacing:.35em;
@@ -2247,6 +2252,8 @@ body.visit-on .tabbar{visibility:hidden}
         <div id="lobby-stage"></div>
         <div id="lobby-joy" role="application" aria-label="在院子散步的搖桿，按住往想去的方向拖">
           <div class="joy-knob"></div></div>
+        <button class="lobby-view-btn" id="lobby-view" type="button" aria-pressed="false"
+          aria-label="切換肩後視角">肩後視角</button>
         <button class="sound-toggle off" id="lobby-sound" type="button"
           aria-pressed="false" aria-label="房屋聲音開關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" fill="currentColor" stroke="none"/><path class="snd-on" d="M14.5 9.5a3.6 3.6 0 0 1 0 5"/><path class="snd-on" d="M17 7a7 7 0 0 1 0 10"/><path class="snd-off" d="m15 9.5 5 5M20 9.5l-5 5"/></svg><span>聲音</span></button>
         <div class="scene-steps" aria-label="今日步數">
@@ -2597,13 +2604,13 @@ body.visit-on .tabbar{visibility:hidden}
         <button type="button" data-version-mode="orig">原本版</button>
         <button type="button" data-version-mode="test">測試版</button>
       </div>
-      <p class="sub">預設是原本版。測試版多了院子散步、小屋自由移動和第一人稱；切換後畫面會重新載入一次，資料不影響。</p>
+      <p class="sub">預設是原本版。測試版多了院子散步＋肩後視角＋院子造景、小屋自由移動和俯瞰／肩後／第一人稱三種視角；切換後畫面會重新載入一次，資料不影響。</p>
       <p class="sub" id="me-sc-status" style="margin-top:14px">捷徑自動上傳還沒設定好，去「捷徑」分頁照教學裝一次就好。</p>
       <div class="sc-small-row" style="justify-content:flex-start;margin-top:6px">
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.19-10</p>
+    <p class="app-ver">版本 2026.12.19-11</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -7652,8 +7659,9 @@ var LS_SHORTCUT = "aerobic_shortcut_installed_v1";
 var LS_PET_STYLE = "aerobic_pet_style_v1";
 var LS_VERSION_MODE = "aerobic_version_mode_v1";
 /* 版本切換：「我的→設定」可切原本版／測試版，預設原本版，選擇存本機。
-   測試版才有的新功能（院子散步、小屋自由移動＋第一人稱、房間放大、
-   外觀精度提升、蝴蝶）全部用 TEST_VERSION_ON 擋著，原本版維持原樣；
+   測試版才有的新功能（院子散步＋肩後視角＋造景、小屋自由移動＋
+   俯瞰／肩後／第一人稱、房間放大、外觀精度提升、蝴蝶）全部用
+   TEST_VERSION_ON 擋著，原本版維持原樣；
    切換時存好就整頁重載，資料（帳號/金幣/佈置/造型）兩版共用不影響。 */
 var TEST_VERSION_ON = (function(){
   try { return localStorage.getItem(LS_VERSION_MODE) === "test"; }
@@ -11213,7 +11221,12 @@ function pxBuildHouseExterior(house, h, night) {
   };
   lampPost(doorX - 1.3, 0.9);
   lampPost(doorX + 1.3, 3.55);
+  const passable = [];
   const fenceRun = (cx, cz, len, rotY) => {
+    const along = Math.abs(Math.sin(rotY)) > 0.5;
+    passable.push(along
+      ? { x0: cx - 0.35, x1: cx + 0.35, z0: cz - len / 2 - 0.1, z1: cz + len / 2 + 0.1 }
+      : { x0: cx - len / 2 - 0.1, x1: cx + len / 2 + 0.1, z0: cz - 0.35, z1: cz + 0.35 });
     const fg = new THREE.Group;
     fg.position.set(cx, 0, cz);
     fg.rotation.y = rotY;
@@ -13123,6 +13136,7 @@ function pxBuildHouseExterior(house, h, night) {
     doors,
     doorX,
     facadeZ: FACADE_Z,
+    passable: passable.concat([{ x0: doorX - 2.9, x1: doorX + 2.9, z0: 4.4, z1: 5.95 }]),
     tick: (t) => tickers.forEach((fn) => fn(t))
   };
 }
@@ -20716,7 +20730,9 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   let photoPose = false; /* 合照擺姿勢中：兩邊都正對鏡頭 */
   /* 自由移動＋第一人稱：搖桿/方向鍵輸入、第一人稱視線；換裝重建場景時沿用 */
   const ctl = { jx: 0, jy: 0, lastT: -99, manual: false, speed: 1.25,
-    fp: TEST_VERSION_ON && !!posStore.fp, fpYaw: P.yaw, fpPitch: -0.08, hold: false };
+    view: TEST_VERSION_ON ? (posStore.view || (posStore.fp ? "fp" : "tp")) : "tp",
+    fp: false, fpYaw: P.yaw, fpPitch: -0.08, hold: false };
+  ctl.fp = ctl.view !== "tp"; /* 沉浸視角（肩後／第一人稱）：拖拉＝轉視線 */
   let nowT = 0;
   /* 衣櫃切換動畫：out=舊款滑出轉身，in=新款滑入小跳轉身（重建後接續） */
   let swapAnim = posStore.swapIn
@@ -21276,24 +21292,33 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
        障礙與互動站位照新位置重新算 */
     /* 搖桿：x 右正、y 下正（-1..1） */
     setJoy: (x, y) => { if (!TEST_VERSION_ON) return; ctl.jx = x; ctl.jy = y; },
-    /* 第三人稱／第一人稱切換 */
-    setView: (fp) => {
+    /* 視角切換：俯瞰／肩後／第一人稱（測試版） */
+    setView: (v) => {
       if (!TEST_VERSION_ON) return false;
-      ctl.fp = !!fp;
-      posStore.fp = ctl.fp;
+      ctl.view = v === true ? "fp" : v === false ? "tp"
+        : (v === "ots" || v === "fp" ? v : "tp");
+      ctl.fp = ctl.view !== "tp";
+      posStore.view = ctl.view;
+      posStore.fp = ctl.view === "fp";
       /* 進第一人稱先面向房間中央，不會一開始就貼著牆 */
-      if (ctl.fp) {
+      if (ctl.view === "fp") {
         ctl.fpYaw = Math.atan2(1.2 - person.position.x, 1.1 - person.position.z);
         ctl.fpPitch = -0.12;
+      } else if (ctl.view === "ots") {
+        ctl.fpYaw = P.yaw;
+        ctl.fpPitch = -0.12;
       }
-      setStatus(ctl.fp ? "第一人稱：拖畫面轉頭看，搖桿往前走。"
-                       : "第三人稱：拖畫面轉視角，搖桿讓人物走。");
-      return ctl.fp;
+      setStatus(ctl.view === "fp" ? "第一人稱：拖畫面轉頭看，搖桿往前走。"
+        : ctl.view === "ots" ? "肩後視角：鏡頭在人物背後，拖畫面轉方向，搖桿往前走。"
+        : "俯瞰視角：拖畫面轉視角，搖桿讓人物走。");
+      return ctl.view;
     },
-    isFP: () => ctl.fp,
+    isFP: () => ctl.view === "fp",
+    getView: () => ctl.view,
     furniChoices: () => Array.from(furniReg.keys()),
     setEditMode: (on) => {
-      if (on && ctl.fp) { ctl.fp = false; posStore.fp = false;
+      if (on && ctl.fp) { ctl.fp = false; ctl.view = "tp";
+        posStore.fp = false; posStore.view = "tp";
         if (typeof houseViewSync === "function") houseViewSync(); }
       editOn = !!on;
       editGrid.visible = editOn;
@@ -21502,7 +21527,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     if (dx || dy) camAnim = null;
     if (pointers.size === 1 && ctl.fp && !ctl.hold) {
       ctl.fpYaw -= dx * 0.0065;
-      ctl.fpPitch = clamp(ctl.fpPitch + dy * 0.005, -1.05, 0.95);
+      ctl.fpPitch = clamp(ctl.fpPitch - dy * 0.005, -1.05, 0.95);
     } else if (pointers.size === 1) {
       cam.yaw -= dx * 0.005;
       cam.pitch = clamp(cam.pitch + dy * 0.004, 0.24, 1.32);
@@ -21537,7 +21562,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     );
     raycaster.setFromCamera(ndc, camera);
     const hits = raycaster.intersectObjects(
-      ctl.fp && !ctl.hold ? [pet] : [pet, person], true);
+      ctl.view === "fp" ? [pet] : [pet, person], true);
     const who = hits[0]?.object.userData.who ;
     if (who === "pet" && !busy && C.mode !== "jump" &&
         C.mode !== "chase" && C.mode !== "rope" &&
@@ -21710,6 +21735,30 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     m.castShadow = false;
     m.receiveShadow = false;
   });
+  if (TEST_VERSION_ON) {
+    const dx = 1.2, wz = 5.87;
+    const fb = (w, hh, d, col, x, y, z) => { const m = box(fpShell, w, hh, d, col, x, y, z); m.castShadow = false; return m; };
+    fb(0.2, 2.55, 0.18, HOUSE.trim || "#8a5f36", dx - 0.74, 1.27, wz - 0.02);
+    fb(0.2, 2.55, 0.18, HOUSE.trim || "#8a5f36", dx + 0.74, 1.27, wz - 0.02);
+    fb(1.68, 0.22, 0.18, HOUSE.trim || "#8a5f36", dx, 2.62, wz - 0.02);
+    fb(1.28, 2.45, 0.08, "#9a6640", dx, 1.24, wz + 0.03);
+    for (const py of [0.62, 1.62]) {
+      fb(0.98, 0.72, 0.05, "#b07a4c", dx, py, wz - 0.02);
+      fb(0.86, 0.6, 0.05, "#a06d42", dx, py, wz - 0.04);
+    }
+    fb(0.5, 0.34, 0.05, "#bfe3f2", dx, 2.15, wz - 0.02);
+    fb(0.06, 0.34, 0.06, "#9a6640", dx, 2.15, wz - 0.05);
+    fb(0.12, 0.12, 0.12, "#f2c94c", dx + 0.44, 1.12, wz - 0.08);
+    fb(0.06, 0.06, 0.16, "#d9a92e", dx + 0.44, 1.12, wz - 0.14);
+    fb(1.4, 0.03, 0.8, "#c95d5d", dx, 0.015, wz - 0.65);
+    fb(1.2, 0.035, 0.6, "#e8b06a", dx, 0.02, wz - 0.65);
+    fb(0.9, 0.55, 0.36, "#8a5f36", dx + 1.55, 0.28, wz - 0.26);
+    fb(0.24, 0.12, 0.3, "#5d8ac9", dx + 1.35, 0.62, wz - 0.26);
+    fb(0.24, 0.12, 0.3, "#e2728a", dx + 1.7, 0.62, wz - 0.26);
+    fb(0.9, 0.08, 0.1, "#8a5f36", dx + 1.55, 1.75, wz - 0.08);
+    for (const hx of [-0.3, 0, 0.3]) fb(0.05, 0.12, 0.16, "#3a2e26", dx + 1.55 + hx, 1.68, wz - 0.16);
+    fb(0.32, 0.6, 0.1, "#5da8a0", dx + 1.85, 1.38, wz - 0.24);
+  }
   const fpEye = new THREE.Vector3();
   const fpLook = new THREE.Vector3();
 
@@ -22534,7 +22583,8 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
 
     // ── 自由移動（搖桿／方向鍵） ──
     nowT += dt;
-    ctl.hold = ctl.fp && (busy || photoPose || P.mode === "sleep" || P.mode === "pet");
+    ctl.hold = TEST_VERSION_ON ? false /* 摸摸、合照、躺床也維持目前視角 */
+      : ctl.fp && (busy || photoPose || P.mode === "sleep" || P.mode === "pet");
     const jl = Math.hypot(ctl.jx, ctl.jy);
     if (TEST_VERSION_ON && jl > 0.18 && !busy && !editOn && !posStore.focus && P.mode !== "sleep" && P.mode !== "pet") {
       const fpOnNow = ctl.fp && !ctl.hold;
@@ -22634,7 +22684,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         personWalkTo(p.x, p.z);
       }
     } else if (!busy && !editOn && !posStore.focus && P.mode === "idle" &&
-               nowT - ctl.lastT > 12) {
+               (TEST_VERSION_ON || !ctl.fp) && nowT - ctl.lastT > 12) {
       P.timer -= dt;
       if (P.timer <= 0) {
         const roll = Math.random();
@@ -22806,15 +22856,44 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     posStore.cam = { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist,
                      tx: camTarget.x, ty: camTarget.y, tz: camTarget.z };
     applyCam();
-    const fpOn = TEST_VERSION_ON && ctl.fp && !ctl.hold;
+    const fpOn = TEST_VERSION_ON && ctl.view === "fp" && !ctl.hold;
+    const otsOn = TEST_VERSION_ON && ctl.view === "ots" && !ctl.hold;
+    /* 摸摸寵物時視線自動轉向寵物、往下看 */
+    if (TEST_VERSION_ON && ctl.fp && P.mode === "pet") {
+      const wy = Math.atan2(pet.position.x - person.position.x, pet.position.z - person.position.z);
+      ctl.fpYaw = lerpAngle(ctl.fpYaw, wy, clamp(dt * 3, 0, 1));
+      if (fpOn) ctl.fpPitch = lerp(ctl.fpPitch, -0.75, clamp(dt * 2.5, 0, 1));
+    }
+    if (otsOn) {
+      /* 肩後視角（像 GTA）：鏡頭在人物右肩後方，跟著走，撞牆會拉近 */
+      pHead.getWorldPosition(fpEye);
+      const fx = Math.sin(ctl.fpYaw), fz = Math.cos(ctl.fpYaw);
+      const rx = -fz, rz = fx;
+      const pitch = ctl.fpPitch;
+      const pivY = Math.max(fpEye.y, 0.9);
+      let d = 3.6;
+      let cx = 0, cy = 0, cz = 0;
+      for (let k = 0; k < 6; k++) {
+        cx = fpEye.x - fx * d * Math.cos(pitch) + rx * 0.32;
+        cz = fpEye.z - fz * d * Math.cos(pitch) + rz * 0.32;
+        cy = pivY + 0.25 - Math.sin(pitch) * d;
+        if (cx > -4.15 && cx < 6.55 && cz > -3.55 && cz < 5.75 && cy > 0.35 && cy < 3.6) break;
+        d *= 0.72;
+      }
+      camera.position.set(clamp(cx, -4.15, 6.55), clamp(cy, 0.35, 3.6), clamp(cz, -3.55, 5.75));
+      fpLook.set(fpEye.x + fx * 4 + rx * 0.32, pivY - 0.35 + Math.sin(pitch) * 4, fpEye.z + fz * 4 + rz * 0.4);
+      camera.lookAt(fpLook);
+    }
     if (fpOn) {
-      /* 第一人稱：鏡頭放在人物眼睛高度，看的方向＝拖拉的視線 */
+      /* 第一人稱：鏡頭放在人物眼睛高度（蹲下、躺床也跟著頭走），看的方向＝拖拉的視線 */
       pHead.getWorldPosition(fpEye);
       const cpch = Math.cos(ctl.fpPitch);
+      /* 蹲下摸寵物時鏡頭往後拉一點，不會貼到寵物身上 */
+      const back = P.mode === "pet" ? -0.42 : 0.16;
       camera.position.set(
-        person.position.x + Math.sin(ctl.fpYaw) * 0.16,
-        fpEye.y + 0.06,
-        person.position.z + Math.cos(ctl.fpYaw) * 0.16);
+        fpEye.x + Math.sin(ctl.fpYaw) * back,
+        fpEye.y + (P.mode === "pet" ? 0.22 : 0.06),
+        fpEye.z + Math.cos(ctl.fpYaw) * back);
       fpLook.set(
         camera.position.x + Math.sin(ctl.fpYaw) * cpch,
         camera.position.y + Math.sin(ctl.fpPitch),
@@ -22823,15 +22902,17 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       if (!ctl.manual && P.mode === "idle")
         P.yaw = lerpAngle(P.yaw, ctl.fpYaw, clamp(dt * 8, 0, 1));
     }
-    if (TEST_VERSION_ON && camera.fov !== (fpOn ? 68 : 42)) {
-      camera.fov = fpOn ? 68 : 42;
+    const fovGoal = fpOn ? 68 : otsOn ? 58 : 42;
+    if (TEST_VERSION_ON && camera.fov !== fovGoal) {
+      camera.fov = fovGoal;
       camera.near = fpOn ? 0.05 : 0.1;
       camera.updateProjectionMatrix();
     }
     person.visible = !fpOn;
-    fpShell.visible = fpOn;
-    /* 第一人稱在屋裡：牆都不淡出（剖面只給第三人稱用） */
+    fpShell.visible = TEST_VERSION_ON && ctl.fp;
+    /* 沉浸視角在屋裡：牆都不淡出；肩後視角時擋住人物的家具照舊變透明 */
     if (fpOn) cutaway.update(camera, dt, Math.PI / 4, null, null);
+    else if (otsOn) cutaway.update(camera, dt, Math.PI / 4, petHead, pHead);
     else cutaway.update(camera, dt, cam.yaw, petHead, pHead);
     renderer.render(scene, camera);
   };
@@ -24011,17 +24092,47 @@ $("heb-reset-all-no").addEventListener("click", function(){
   window.addEventListener("keydown", onKey(true));
   window.addEventListener("keyup", onKey(false));
 })();
-/* 第三人稱／第一人稱切換 */
+/* 院子肩後視角切換（測試版） */
+function lobbyViewSync(){
+  var b = $("lobby-view"); if (!b) return;
+  var on = !!(lobby._isOts && lobby._isOts());
+  b.setAttribute("aria-pressed", on ? "true" : "false");
+  b.textContent = on ? "環景視角" : "肩後視角";
+  b.setAttribute("aria-label", on ? "切回環景視角" : "切換肩後視角");
+}
+(function(){
+  var b = $("lobby-view"); if (!b) return;
+  b.addEventListener("click", function(e){
+    e.stopPropagation();
+    if (!TEST_VERSION_ON || !lobby._setOts) return;
+    lobby._setOts(!lobby._isOts()); lobbyViewSync();
+  });
+})();
+/* 小屋視角切換：測試版俯瞰→肩後→第一人稱輪流，原本版維持原樣 */
+var HOUSE_VIEWS = { tp:"俯瞰", ots:"肩後", fp:"第一人稱" };
+var HOUSE_VIEW_NEXT = { tp:"ots", ots:"fp", fp:"tp" };
 function houseViewSync(){
-  var a = houseApi(), on = !!(a && a.isFP && a.isFP());
+  var a = houseApi();
   var b = $("house-act-view"); if (!b) return;
+  if (TEST_VERSION_ON && a && a.getView) {
+    var v = a.getView();
+    b.setAttribute("aria-pressed", v !== "tp" ? "true" : "false");
+    b.querySelector("span").textContent = HOUSE_VIEWS[v];
+    b.setAttribute("aria-label", "切換視角，目前是" + HOUSE_VIEWS[v] +
+      "，下一個是" + HOUSE_VIEWS[HOUSE_VIEW_NEXT[v]]);
+    return;
+  }
+  var on = !!(a && a.isFP && a.isFP());
   b.setAttribute("aria-pressed", on ? "true" : "false");
   b.querySelector("span").textContent = on ? "第三人稱" : "第一人稱";
   b.setAttribute("aria-label", on ? "切回第三人稱視角" : "切換第一人稱視角");
 }
 $("house-act-view").addEventListener("click", function(){
   var a = houseApi(); if (!a || !a.setView) return;
-  a.setView(!a.isFP()); houseViewSync();
+  if (TEST_VERSION_ON && a.getView)
+    a.setView(HOUSE_VIEW_NEXT[a.getView()] || "tp");
+  else a.setView(!a.isFP());
+  houseViewSync();
 });
 /* 移動搖桿（觸控/滑鼠）＋鍵盤方向鍵／WASD */
 (function(){
@@ -27685,6 +27796,8 @@ function lobbyInit(){
      （城堡 42），之前固定距離、房子太大。 */
   var cam = { yaw:0.36, pitch:0.3, dist:13 };
   var focus = { x:0, z:-0.7 }; /* 測試版院子散步時鏡頭焦點跟著人物 */
+  var ots = false; /* 肩後視角（像 GTA，測試版）：鏡頭貼在人物右肩後方 */
+  var otsLift = 0;
   var yawGoal = null, pitchGoal = null, distGoal = null;
   function clampNum(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
   function maxDist(){ return extId === "castle" ? 42 : 38; }
@@ -27696,14 +27809,54 @@ function lobbyInit(){
     return a < 0.55 ? 20.5 : a < 0.8 ? 16.5 : a < 1.2 ? 13 : 11;
   }
   function applyCam(){
-    var ty = extId === "castle" ? 2.15 : 1.5;
-    var cp = Math.cos(cam.pitch);
-    camera.position.set(
-      focus.x + cam.dist * cp * Math.sin(cam.yaw),
-      ty + cam.dist * Math.sin(cam.pitch),
-      focus.z + cam.dist * cp * Math.cos(cam.yaw));
-    camera.lookAt(focus.x, ty, focus.z);
+    var ty = ots ? 1.55 : extId === "castle" ? 2.15 : 1.5;
+    var d = cam.dist;
+    var sx = ots ? -Math.cos(cam.yaw) * 0.38 : 0, sz = ots ? Math.sin(cam.yaw) * 0.38 : 0;
+    var sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
+    if (ots) {
+      /* 肩後：從人物往後一路檢查，碰到房子/樹就停在它前面，不穿牆；
+         背後太擠時鏡頭往上抬，從上面越過去看 */
+      var clearD = function(pt){
+        var c = Math.cos(pt), sp = Math.sin(pt);
+        for (var dd = 0.5; dd <= d; dd += 0.2)
+          if (camBlocked(focus.x + sx + dd * c * sy, Math.max(0.35, ty + dd * sp), focus.z + sz + dd * c * cy))
+            return Math.max(0.8, dd - 0.3);
+        return d;
+      };
+      var d0 = clearD(cam.pitch), liftGoal = 0;
+      if (d0 < 2.4) {
+        var p2 = Math.min(1.15, cam.pitch + 0.5), d2 = clearD(p2);
+        if (d2 > d0 + 0.6) liftGoal = p2 - cam.pitch;
+      }
+      otsLift += (liftGoal - otsLift) * 0.18;
+      var pNow = cam.pitch + otsLift;
+      d = Math.min(clearD(pNow), d);
+      var cp = Math.cos(pNow), spch = Math.sin(pNow);
+    } else {
+      var cp = Math.cos(cam.pitch), spch = Math.sin(cam.pitch);
+    }
+    camera.position.set(focus.x + sx + d * cp * sy, Math.max(0.35, ty + d * spch), focus.z + sz + d * cp * cy);
+    camera.lookAt(focus.x + sx, ty + (ots ? 0.55 : 0), focus.z + sz);
   }
+  lobby._setOts = function(on){
+    if (!TEST_VERSION_ON) return false;
+    ots = !!on;
+    if (ots) {
+      cam.pitch = 0.2; cam.dist = 4.8; /* 保留目前看的方向，鏡頭不會突然翻到房子裡 */
+      focus.x = person.x; focus.z = person.z;
+      yawGoal = null; pitchGoal = null; distGoal = null;
+      roam.lastT = performance.now() / 1000;
+      /* 人物背對鏡頭，一開就是從肩膀後面看出去 */
+      person.yaw = cam.yaw + Math.PI; person.tx = person.x; person.tz = person.z; place(person);
+    } else {
+      cam.pitch = 0.3; cam.dist = fitDist();
+    }
+    camera.fov = ots ? 56 : 42; camera.updateProjectionMatrix();
+    if (lobby._kick) lobby._kick();
+    return ots;
+  };
+  lobby._isOts = function(){ return ots; };
+  lobby._pos = function(){ return { x: person.x, z: person.z, px: pet.x, pz: pet.z }; };
 
   scene.add(new THREE.HemisphereLight(0xfff6e0, 0x9fc98a, 1.15));
   var sun = new THREE.DirectionalLight(0xffe8c4, 2.2);
@@ -27791,7 +27944,12 @@ function lobbyInit(){
     extHouse = pxBuildHouseExterior(cfg,
       { box: box, texBox: texBox, pixelTex: pixelTex }, false);
     scene.add(extHouse.group);
-    if (TEST_VERSION_ON) buildBlockGrid();
+    if (TEST_VERSION_ON) {
+      buildBlockGrid();
+      extHouse.group.add(buildExtras()); /* 柵欄外造景（測試版） */
+      buildBlockGrid();
+      clearPassable(); /* 柵欄可穿過（測試版散步） */
+    }
     cam.dist = clampNum(cam.dist, 4.2, maxDist());
     doorOpen = 0; doorTarget = 0; applyDoor();
   }
@@ -27901,7 +28059,7 @@ function lobbyInit(){
   function wander(a, dt, isPet){
     if (a.pause > 0) {
       a.pause -= dt; a.moving = false;
-      a.yaw = lerpAngle(a.yaw, isPet ? -0.2 : 0.15, Math.min(1, dt * 2.2));
+      if (isPet || !ots) a.yaw = lerpAngle(a.yaw, isPet ? -0.2 : 0.15, Math.min(1, dt * 2.2));
       place(a);
       return;
     }
@@ -27924,17 +28082,31 @@ function lobbyInit(){
   /* ── 院子自由散步：碰撞格（0.25m 一格，島上 ±20m）。把房子外觀
      每個三角形在人身高度（0.35~2m）內的部分投影到地面標成擋路，
      草地/步道/花太矮不擋，樹冠/屋簷太高不擋（樹幹、牆、圍籬才擋） ── */
-  var GRID = { n:160, c:0.25, o:-20, a:new Uint8Array(160 * 160) };
-  function gridMark(x0, z0, x1, z1){
-    var r = 0.2, n = GRID.n;
+  var GRID = { n:160, c:0.25, o:-20, a:new Uint8Array(160 * 160), tlo:new Float32Array(160 * 160), thi:new Float32Array(160 * 160) };
+  /* 肩後鏡頭用：每格記下東西佔的高度範圍（最低、最高），鏡頭只在那個高度內才算撞到 */
+  function camMark(x0, z0, x1, z1, lo, hi){
+    var n = GRID.n, r = 0.12;
     var i0 = Math.max(0, Math.floor((x0 - r - GRID.o) / GRID.c));
     var i1 = Math.min(n - 1, Math.floor((x1 + r - GRID.o) / GRID.c));
     var j0 = Math.max(0, Math.floor((z0 - r - GRID.o) / GRID.c));
     var j1 = Math.min(n - 1, Math.floor((z1 + r - GRID.o) / GRID.c));
-    for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) GRID.a[j * n + i] = 1;
+    for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) {
+      var k = j * n + i;
+      if (lo < GRID.tlo[k]) GRID.tlo[k] = lo;
+      if (hi > GRID.thi[k]) GRID.thi[k] = hi;
+    }
+  }
+  function gridMark(x0, z0, x1, z1, arr, r){
+    arr = arr || GRID.a; r = r == null ? 0.2 : r;
+    var n = GRID.n;
+    var i0 = Math.max(0, Math.floor((x0 - r - GRID.o) / GRID.c));
+    var i1 = Math.min(n - 1, Math.floor((x1 + r - GRID.o) / GRID.c));
+    var j0 = Math.max(0, Math.floor((z0 - r - GRID.o) / GRID.c));
+    var j1 = Math.min(n - 1, Math.floor((z1 + r - GRID.o) / GRID.c));
+    for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) arr[j * n + i] = 1;
   }
   function buildBlockGrid(){
-    GRID.a.fill(0);
+    GRID.a.fill(0); GRID.tlo.fill(99); GRID.thi.fill(-99);
     if (!extHouse) return;
     extHouse.group.updateMatrixWorld(true);
     var bb = new THREE.Box3(), v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
@@ -27943,22 +28115,156 @@ function lobbyInit(){
       var geo = o.geometry;
       if (!geo.boundingBox) geo.computeBoundingBox();
       bb.copy(geo.boundingBox).applyMatrix4(o.matrixWorld);
-      if (bb.max.y < 0.35 || bb.min.y > 2.0 || bb.min.x > 19.5 || bb.max.x < -19.5 ||
-          bb.min.z > 19.5 || bb.max.z < -19.5) return;
       var pos = geo.attributes.position, idx = geo.index;
-      if (pos.count <= 24 && !idx || pos.count <= 24) {
-        gridMark(bb.min.x, bb.min.z, bb.max.x, bb.max.z); return;
+      var tallHit = bb.max.y > 0.9 && bb.min.y < 3.6;
+      var lowHit = !(bb.max.y < 0.35 || bb.min.y > 2.0 || bb.min.x > 19.5 || bb.max.x < -19.5 ||
+          bb.min.z > 19.5 || bb.max.z < -19.5);
+      if (!tallHit && !lowHit) return;
+      if (pos.count <= 24) {
+        if (tallHit) camMark(bb.min.x, bb.min.z, bb.max.x, bb.max.z, bb.min.y, bb.max.y);
+        if (lowHit) gridMark(bb.min.x, bb.min.z, bb.max.x, bb.max.z);
+        return;
       }
       var cnt = idx ? idx.count : pos.count, mw = o.matrixWorld;
       for (var t = 0; t + 2 < cnt; t += 3) {
         for (var k = 0; k < 3; k++)
           v[k].fromBufferAttribute(pos, idx ? idx.getX(t + k) : t + k).applyMatrix4(mw);
         var hy = Math.max(v[0].y, v[1].y, v[2].y), ly = Math.min(v[0].y, v[1].y, v[2].y);
-        if (hy < 0.35 || ly > 2.0) continue;
+        /* 高處（牆、屋簷、樹冠）另記一張：肩後鏡頭不要鑽進去；逐個三角形記，合併過的模型才不會整片擋住 */
+        if (tallHit && hy > 0.9 && ly < 3.6)
+          camMark(Math.min(v[0].x, v[1].x, v[2].x), Math.min(v[0].z, v[1].z, v[2].z),
+                  Math.max(v[0].x, v[1].x, v[2].x), Math.max(v[0].z, v[1].z, v[2].z), ly, hy);
+        if (!lowHit || hy < 0.35 || ly > 2.0) continue;
         gridMark(Math.min(v[0].x, v[1].x, v[2].x), Math.min(v[0].z, v[1].z, v[2].z),
                  Math.max(v[0].x, v[1].x, v[2].x), Math.max(v[0].z, v[1].z, v[2].z));
       }
     });
+  }
+  /* 柵欄的範圍清掉擋路，人物寵物可以直接穿過柵欄 */
+  function clearPassable(){
+    if (!extHouse || !extHouse.passable) return;
+    var n = GRID.n;
+    extHouse.passable.forEach(function(r){
+      var i0 = Math.max(0, Math.floor((r.x0 - GRID.o) / GRID.c)), i1 = Math.min(n - 1, Math.floor((r.x1 - GRID.o) / GRID.c));
+      var j0 = Math.max(0, Math.floor((r.z0 - GRID.o) / GRID.c)), j1 = Math.min(n - 1, Math.floor((r.z1 - GRID.o) / GRID.c));
+      for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) GRID.a[j * n + i] = 0;
+    });
+  }
+  /* 柵欄外多一些造景：圓樹、灌木、石頭、花叢、蘑菇、長椅、小池塘、路標、
+     草堆、野餐墊。用固定亂數擺在房子周圍空地（避開房子和原本的東西），
+     合併成少數網格，幾乎不加負擔；樹幹石頭長椅會擋路 */
+  function buildExtras(){
+    var grp = new THREE.Group();
+    var seed = 7 + extId.length * 13;
+    function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    var used = [];
+    function freeSpot(r, minR, maxR){
+      for (var k = 0; k < 60; k++) {
+        var a = rnd() * Math.PI * 2, rr = minR + rnd() * (maxR - minR);
+        var x = Math.cos(a) * rr, z = Math.sin(a) * rr - 0.5;
+        if (Math.abs(x) > 17.5 || Math.abs(z) > 17.5) continue;
+        if (z > 3.5 && Math.abs(x) < 3.2) continue; /* 門前小路留空 */
+        var ok = true;
+        for (var dx = -r; dx <= r && ok; dx += 0.25) for (var dz = -r; dz <= r && ok; dz += 0.25)
+          if (blockedAt(x + dx, z + dz)) ok = false;
+        for (var u = 0; u < used.length && ok; u++)
+          if (Math.hypot(used[u].x - x, used[u].z - z) < used[u].r + r + 0.4) ok = false;
+        if (ok) { used.push({ x:x, z:z, r:r }); return { x:x, z:z }; }
+      }
+      return null;
+    }
+    var night = false;
+    var leaf = extId === "stone" ? ["#6f8f5a", "#5f7f4c", "#82a26c"] : extId === "modern" ? ["#4fae6a", "#3f9a5a", "#66c27c"] : ["#5da85f", "#4c9a52", "#73bd6a"];
+    var flowers = ["#e2728a", "#f2c94c", "#ffffff", "#c9a2e8", "#f28c4b", "#7fb8e6"];
+    function tree(p){
+      var s = 0.85 + rnd() * 0.5;
+      box(grp, 0.32 * s, 1.3 * s, 0.32 * s, "#7a5638", p.x, 0.65 * s, p.z);
+      box(grp, 1.5 * s, 0.9 * s, 1.5 * s, leaf[0], p.x, 1.65 * s, p.z);
+      box(grp, 1.15 * s, 0.75 * s, 1.15 * s, leaf[1], p.x, 2.35 * s, p.z);
+      box(grp, 0.7 * s, 0.55 * s, 0.7 * s, leaf[2], p.x, 2.95 * s, p.z);
+      if (rnd() < 0.4) box(grp, 0.18, 0.18, 0.18, "#e2574c", p.x + 0.55 * s, 1.75 * s, p.z + 0.3);
+    }
+    function bush(p){
+      var s = 0.7 + rnd() * 0.5;
+      box(grp, 0.9 * s, 0.55 * s, 0.8 * s, leaf[1], p.x, 0.27 * s, p.z);
+      box(grp, 0.6 * s, 0.35 * s, 0.55 * s, leaf[2], p.x + 0.15, 0.6 * s, p.z - 0.05);
+      for (var i = 0; i < 3; i++) box(grp, 0.12, 0.12, 0.12, flowers[(i + Math.floor(rnd() * 6)) % 6],
+        p.x - 0.3 * s + i * 0.3 * s, 0.6 * s, p.z + 0.38 * s);
+    }
+    function rock(p){
+      var s = 0.6 + rnd() * 0.7;
+      box(grp, 0.9 * s, 0.5 * s, 0.75 * s, "#9a978e", p.x, 0.25 * s, p.z);
+      box(grp, 0.55 * s, 0.3 * s, 0.5 * s, "#b3b0a6", p.x - 0.12 * s, 0.6 * s, p.z + 0.05);
+      box(grp, 0.3 * s, 0.06, 0.3 * s, "#6fa05a", p.x + 0.2 * s, 0.53 * s, p.z - 0.15);
+    }
+    function flowerPatch(p){
+      for (var i = 0; i < 9; i++) {
+        var fx = p.x + (rnd() - 0.5) * 1.6, fz = p.z + (rnd() - 0.5) * 1.6;
+        box(grp, 0.06, 0.3, 0.06, "#4e8a54", fx, 0.15, fz).castShadow = false;
+        box(grp, 0.18, 0.14, 0.18, flowers[i % 6], fx, 0.34, fz).castShadow = false;
+      }
+    }
+    function mushrooms(p){
+      for (var i = 0; i < 3; i++) {
+        var mx = p.x + (i - 1) * 0.3, mz = p.z + (rnd() - 0.5) * 0.4, h = 0.18 + i * 0.06;
+        box(grp, 0.08, h, 0.08, "#f3e6d4", mx, h / 2, mz).castShadow = false;
+        box(grp, 0.26, 0.1, 0.26, i % 2 ? "#e2574c" : "#c98a4a", mx, h + 0.04, mz).castShadow = false;
+        box(grp, 0.06, 0.03, 0.06, "#ffffff", mx + 0.05, h + 0.1, mz + 0.04).castShadow = false;
+      }
+    }
+    function bench(p){
+      var r = rnd() < 0.5 ? 0 : 1;
+      var w = r ? 0.55 : 1.6, d = r ? 1.6 : 0.55;
+      box(grp, w, 0.1, d, "#b07a4c", p.x, 0.48, p.z);
+      box(grp, r ? 0.1 : 1.6, 0.45, r ? 1.6 : 0.1, "#9a6640", p.x + (r ? -0.26 : 0), 0.78, p.z + (r ? 0 : -0.26));
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function(q){
+        box(grp, 0.09, 0.46, 0.09, "#5a4232", p.x + q[0] * (w / 2 - 0.08), 0.23, p.z + q[1] * (d / 2 - 0.08));
+      });
+    }
+    function pond(p){
+      var pw = 2.6, pd = 1.8;
+      box(grp, pw + 0.5, 0.06, pd + 0.5, "#8a7f72", p.x, 0.03, p.z).castShadow = false;
+      box(grp, pw, 0.08, pd, "#5fb2d9", p.x, 0.05, p.z).castShadow = false;
+      box(grp, pw * 0.5, 0.085, pd * 0.12, "#bfe3f2", p.x - 0.3, 0.055, p.z - 0.3).castShadow = false;
+      box(grp, 0.5, 0.06, 0.5, "#4c9a52", p.x + 0.6, 0.1, p.z + 0.2).castShadow = false;
+      box(grp, 0.12, 0.1, 0.12, "#f6a6c1", p.x + 0.6, 0.16, p.z + 0.2).castShadow = false;
+      for (var i = 0; i < 10; i++) {
+        var a = i / 10 * Math.PI * 2;
+        box(grp, 0.4, 0.22, 0.34, i % 2 ? "#9a978e" : "#b3b0a6",
+            p.x + Math.cos(a) * (pw / 2 + 0.2), 0.11, p.z + Math.sin(a) * (pd / 2 + 0.2)).castShadow = false;
+      }
+    }
+    function sign(p){
+      box(grp, 0.12, 1.3, 0.12, "#7a5638", p.x, 0.65, p.z);
+      box(grp, 0.9, 0.3, 0.08, "#c49a68", p.x + 0.25, 1.05, p.z);
+      box(grp, 0.7, 0.26, 0.08, "#b07a4c", p.x - 0.2, 0.72, p.z + 0.02);
+    }
+    function hay(p){
+      box(grp, 0.9, 0.7, 0.9, "#e8c86a", p.x, 0.35, p.z);
+      box(grp, 0.92, 0.08, 0.92, "#c9a24a", p.x, 0.5, p.z);
+    }
+    function picnic(p){
+      box(grp, 1.6, 0.03, 1.3, "#e2728a", p.x, 0.02, p.z).castShadow = false;
+      for (var i = 0; i < 4; i++) box(grp, 0.4, 0.035, 0.32, "#ffffff", p.x - 0.6 + i * 0.4 + (i % 2) * 0, 0.025, p.z - 0.45 + (i % 2) * 0.33).castShadow = false;
+      box(grp, 0.5, 0.3, 0.36, "#b07a4c", p.x + 0.35, 0.18, p.z + 0.25);
+      box(grp, 0.18, 0.12, 0.18, "#e2574c", p.x - 0.35, 0.08, p.z + 0.1).castShadow = false;
+    }
+    var plan = [[pond, 1.9, 9, 14], [bench, 1.0, 8.5, 14], [picnic, 0.9, 8.5, 13], [sign, 0.6, 8, 12],
+                [hay, 0.6, 9, 16], [hay, 0.6, 9, 16]];
+    for (var i = 0; i < 16; i++) plan.push([tree, 0.9, 9, 17]);
+    for (var j = 0; j < 12; j++) plan.push([bush, 0.6, 8, 17]);
+    for (var k = 0; k < 9; k++) plan.push([rock, 0.6, 8, 17]);
+    for (var f = 0; f < 10; f++) plan.push([flowerPatch, 0.9, 8, 17]);
+    for (var m = 0; m < 6; m++) plan.push([mushrooms, 0.4, 8, 17]);
+    plan.forEach(function(it){ var pt = freeSpot(it[1], it[2], it[3]); if (pt) it[0](pt); });
+    pxMergeHouseStatic(grp);
+    return grp;
+  }
+  function camBlocked(x, y, z){
+    if (x < -18.5 || x > 18.5 || z < -18.5 || z > 18.5) return true;
+    var i = Math.floor((x - GRID.o) / GRID.c), j = Math.floor((z - GRID.o) / GRID.c);
+    var k = j * GRID.n + i;
+    return GRID.tlo[k] < y + 0.15 && GRID.thi[k] > y - 0.15;
   }
   function blockedAt(x, z){
     if (x < -18.5 || x > 18.5 || z < -18.5 || z > 18.5) return true;
@@ -28007,13 +28313,15 @@ function lobbyInit(){
     if (pointers.size === 1) {
       yawGoal = null; pitchGoal = null;
       cam.yaw -= dx * 0.005;
-      cam.pitch = clampNum(cam.pitch + dy * 0.004, 0.1, 1.15);
+      cam.pitch = ots ? clampNum(cam.pitch + dy * 0.004, -0.35, 0.85)
+                      : clampNum(cam.pitch + dy * 0.004, 0.1, 1.15);
     } else if (pointers.size === 2) {
       var pts = Array.from(pointers.values());
       var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
       if (pinchDist > 0 && d > 0) {
         distGoal = null;
-        cam.dist = clampNum(cam.dist * (pinchDist / d), 4.2, maxDist());
+        cam.dist = ots ? clampNum(cam.dist * (pinchDist / d), 1.6, 6)
+                       : clampNum(cam.dist * (pinchDist / d), 4.2, maxDist());
       }
       pinchDist = d;
     }
@@ -28047,8 +28355,8 @@ function lobbyInit(){
     e.preventDefault();
     if (lobby.entering) return;
     distGoal = null;
-    cam.dist = clampNum(cam.dist * (e.deltaY > 0 ? 1.08 : 0.93),
-      4.2, maxDist());
+    cam.dist = ots ? clampNum(cam.dist * (e.deltaY > 0 ? 1.08 : 0.93), 1.6, 6)
+                   : clampNum(cam.dist * (e.deltaY > 0 ? 1.08 : 0.93), 4.2, maxDist());
     if (lobby._kick) lobby._kick();
   }, { passive:false });
   $("lobby-scene").addEventListener("keydown", function(e){
@@ -28070,6 +28378,8 @@ function lobbyInit(){
   lobby._beginEnter = function(){
     syncExterior();
     if (TEST_VERSION_ON) {
+      if (ots) { lobby._setOts(false);
+        if (typeof lobbyViewSync === "function") lobbyViewSync(); }
       roam.tap = null; roam.jx = 0; roam.jy = 0;
       if (!inYard(person) || !inYard(pet)) {
         /* 在院子遠處：人和寵物回到門前小路再走進去 */
@@ -28238,7 +28548,7 @@ function lobbyInit(){
     var camMoving = pointers.size > 0 || yawGoal != null ||
       pitchGoal != null || distGoal != null ||
       (TEST_VERSION_ON && (Math.hypot(roam.jx, roam.jy) > 0.18 ||
-       !!roam.tap || now / 1000 - roam.lastT < 10));
+       !!roam.tap || ots || now / 1000 - roam.lastT < 10));
     if (!lobby.entering && !camMoving && now - lastRender < 30) return;
     var dt = Math.min(0.085, (now - last) / 1000);
     last = now; lastRender = now;
@@ -28261,7 +28571,7 @@ function lobbyInit(){
         if (td < 0.12 || !stepCol(person, tdx / td, tdz / td, 2.0, dt)) { roam.tap = null; person.moving = false; }
         roam.lastT = t;
       }
-      roaming = t - roam.lastT < 10 || !inYard(person);
+      roaming = ots || t - roam.lastT < 10 || !inYard(person);
     }
     if (lobby.entering) updateEnter(dt);
     else if (lobby.reduced && !roaming) { person.moving = false; pet.moving = false; }
@@ -28280,8 +28590,9 @@ function lobbyInit(){
     else { person.moving = false; pet.moving = false; }
     if (TEST_VERSION_ON) {
       var fxGoal = roaming ? person.x : 0, fzGoal = roaming ? person.z : -0.7;
-      focus.x += (fxGoal - focus.x) * Math.min(1, dt * 2.4);
-      focus.z += (fzGoal - focus.z) * Math.min(1, dt * 2.4);
+      var fk = ots ? Math.min(1, dt * 9) : Math.min(1, dt * 2.4);
+      focus.x += (fxGoal - focus.x) * fk;
+      focus.z += (fzGoal - focus.z) * fk;
       sun.target.position.set(focus.x, 0, focus.z);
       sun.position.set(focus.x + 5, 9, focus.z + 6);
     }
@@ -28397,6 +28708,10 @@ function setSceneFull(on){
     if (t) t.textContent = on ? "縮小" : "全螢幕";
   }
   document.body.classList.toggle("scene-full", on);
+  if (!on && TEST_VERSION_ON && typeof lobby !== "undefined" &&
+      lobby._isOts && lobby._isOts()) {
+    lobby._setOts(false); lobbyViewSync();
+  }
   if (typeof lobby !== "undefined" && lobby._kick) lobby._kick();
 }
 $("scene-expand").addEventListener("click", function(){
