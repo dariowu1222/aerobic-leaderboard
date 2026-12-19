@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.19-4 -->
+<!-- app-version: 2026.12.19-6 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2519,7 +2519,7 @@ body.visit-on .tabbar{visibility:hidden}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.19-5</p>
+    <p class="app-ver">版本 2026.12.19-6</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -2764,6 +2764,8 @@ body.visit-on .tabbar{visibility:hidden}
       <button type="button" data-visit-play="ball" aria-pressed="false">搶球</button>
       <button type="button" data-visit-play="rope" aria-pressed="false">甩繩</button>
       <button type="button" data-visit-play="launcher" aria-pressed="false">發球機</button>
+      <button type="button" data-visit-play="course" aria-pressed="false">賽道</button>
+      <button type="button" data-visit-play="tree" aria-pressed="false">跳台</button>
       <button type="button" data-visit-play="dine" aria-pressed="false">一起吃飯</button>
     </div>
   </div>
@@ -19064,6 +19066,7 @@ function px3BuildFurniture(key, box){
     var funnel = new THREE.Group();
     funnel.position.set(0, 0.92, -0.18);
     g.add(funnel);
+    out.funnel = funnel;
     for (var pi = 0; pi < 4; pi++) {
       var pa = (pi / 4) * Math.PI * 2;
       var panel = box(funnel, 0.62, 0.34, 0.05, "#f2c94c",
@@ -23030,6 +23033,7 @@ function openPlayer(idx, el){
   playerData = {
     nick: row.nickname, isMe: isMe,
     houseId: isMe ? houseSelectedId() : visitHouseIdOf(row),
+    furn: isMe ? null : visitFurnOf(row),
     look: podLookOf(row, isMe, playerChamp(row.nickname)),
     todayRow: lbLastRange === "today" ? row : null,
     todayRank: lbLastRange === "today" ? idx + 1 : null,
@@ -23065,8 +23069,12 @@ function openPlayer(idx, el){
         if (src) {
           playerData.look =
             podLookOf(src, playerData.isMe, playerChamp(playerData.nick));
-          if (!playerData.isMe)
+          if (!playerData.isMe) {
             playerData.houseId = visitHouseIdOf(src);
+            /* 主人買過的家具跟著最新排行榜資料更新，拜訪時顯示 */
+            playerData.furn = visitFurnUnion(
+              [playerData.todayRow, playerData.weekRow]);
+          }
         }
       }
       renderPlayerModal();
@@ -23104,12 +23112,15 @@ $("lb-rows").addEventListener("keydown", function(ev){
    排行榜點人物 → 個人資訊「進入對方小屋」→ 我方人物＋寵物走進
    對方院子，雙方揮手打招呼（不用 emoji 泡泡、沒有愛心）→ 打完
    停在屋外看房子外觀（拖拉 360 環景、雙指縮放），按「進入小屋」
-   才開門進屋 → 屋內是對方房屋的裝潢＋主人真的有的寵物家具
-   （飼料盆/飲水盆、寵物窩是基本；自動發球機、甩繩、玩具籃、
-   抓柱、貓跳台買了才出現，沒買的連玩法按鈕一起收回），
-   兩隻寵物一起玩：追逐（路線模板＋中途小把戲）、玩耍姿勢、
-   搶球、甩繩、發球機、一起吃飯（主人餐盤食材掉落組盤＋乾杯，
-   寵物去原本的飼料盆/飲水盆吃喝並交換）。
+   才開門進屋 → 屋內是對方房屋的裝潢＋主人真的買過的寵物家具
+   （飼料盆/飲水盆、寵物窩是基本；貓跳台、毛線球、貓隧道、
+   彈力球、甩繩、大骨頭、飲水機、障礙賽道、自動發球機用
+   自己小屋同一套模型建，買了才出現，沒買的連玩法按鈕一起
+   收回），兩隻寵物一起玩：追逐（路線模板＋中途去玩主人
+   家具的小把戲）、玩耍姿勢、搶球、甩繩、發球機（兩隻輪流
+   撿球）、賽道（兩隻輪流跑）、跳台（兩隻輪流爬）、一起
+   吃飯（主人餐盤食材掉落組盤＋乾杯，寵物去原本的飼料盆/
+   飲水盆吃喝並交換）。
    對方房屋/造型/寵物讀排行榜後端 pixel 資料（房屋同步在
    pixel.furniture，見 houseSyncEquip），我方用自己目前造型。
    人物模型重用 px3BuildModels（整套造型含套裝配件），寵物模型
@@ -23150,13 +23161,13 @@ function visitHouseIdOf(row){
   }
   return "basic";
 }
-/* 主人真的有的寵物家具：排行榜後端目前只回 equipped_pixel
-   （furniture 欄存房屋 key），還沒有主人已購/已擺家具清單，
-   所以現在讀不到＝當作沒買，付費家具與對應玩法先收回，
-   只留基本配備（飼料盆/飲水盆、寵物窩、房屋裝潢）。
-   後端在 leaderboard row 補 placed_furniture（優先）或
-   owned_furniture（item_key 陣列）後，這裡自動讀得到，
-   買了的家具與玩法就會回來，不用再改前端。 */
+/* 主人真的買過的寵物家具：讀排行榜 row 的 owned_furniture
+   （item_key 陣列，後端 leaderboard 從 player_items 查 furn_*
+   回傳；placed_furniture 若之後有就優先，只顯示真的擺出來的）。
+   回傳形狀跟自己小屋的 furnHouseState 一致，跳台/賽道給最高
+   等級那件的 key，場景直接用 px3BuildFurniture 建同一套模型。
+   後端還沒回傳這個欄位時讀不到＝當作沒買，只留基本配備
+   （飼料盆/飲水盆、寵物窩、房屋裝潢），不假裝主人有家具。 */
 function visitFurnOf(row){
   var px = (row && (row.pixel || row.equipped_pixel ||
                     row.pixel_look)) || {};
@@ -23171,14 +23182,36 @@ function visitFurnOf(row){
     if (k && typeof k === "object") k = k.item_key || k.key || k.id;
     if (typeof k === "string") keys[k] = true;
   });
+  function bestOf(tiers){
+    for (var i = tiers.length - 1; i >= 0; i--)
+      if (keys[tiers[i]]) return tiers[i];
+    return null;
+  }
   var ball = !!keys.furn_dog_ball, rope = !!keys.furn_dog_rope,
       bone = !!keys.furn_dog_bone;
   return {
-    tree:Object.keys(keys).some(function(k){ return furnIsTree(k); }),
+    tree:bestOf(["furn_cat_tree_s", "furn_cat_tree_m",
+                 "furn_cat_tree_l", "furn_cat_tree_lux"]),
+    course:bestOf(["furn_dog_course_s", "furn_dog_course_m",
+                   "furn_dog_course_l", "furn_dog_course_lux"]),
+    yarn:!!keys.furn_cat_yarn, tunnel:!!keys.furn_cat_tunnel,
     ball:ball, rope:rope, bone:bone,
+    fountain:!!keys.furn_water_fountain,
     launcher:!!keys.furn_dog_launcher,
     basket:ball || rope || bone
   };
+}
+/* 今日/週榜兩份 row 的家具取聯集（任一份有回傳就用得到） */
+function visitFurnUnion(rows){
+  var merged = { owned_furniture:[] };
+  (rows || []).forEach(function(row){
+    if (!row) return;
+    ["placed_furniture", "owned_furniture"].forEach(function(f){
+      if (Array.isArray(row[f]))
+        merged.owned_furniture = merged.owned_furniture.concat(row[f]);
+    });
+  });
+  return visitFurnOf(merged);
 }
 function visitZeroPose(){
   return { bow:0, headDown:0, shake:0, crouch:0, sit:0, stand:0,
@@ -23527,10 +23560,11 @@ function buildVisitScene(mount, data, hooks){
     return a + d * t;
   };
   var HOUSE = houseCfg(data.houseId);
-  /* 主人真的有的寵物家具才建（visitFurnOf）；沒買的發球機/
-     貓跳台/抓柱/玩具籃不進場景，飼料盆/飲水盆/寵物窩是基本 */
-  var FURN = data.furn || { tree:false, ball:false, rope:false,
-                            bone:false, launcher:false, basket:false };
+  /* 主人真的買過的寵物家具才建（visitFurnOf）；沒買的不進
+     場景，飼料盆/飲水盆/寵物窩是基本配備 */
+  var FURN = data.furn || { tree:null, course:null, yarn:false,
+    tunnel:false, ball:false, rope:false, bone:false,
+    fountain:false, launcher:false, basket:false };
   var myCfg = visitPetCfg(data.myLook);
   var hostCfg = visitPetCfg(data.hostLook);
   var myAcc = String(data.myLook.petacc || "").replace(/^petacc_/, "");
@@ -23778,10 +23812,13 @@ function buildVisitScene(mount, data, hooks){
   box(room, 0.84, 0.26, 0.7, "#f3e0c8", -3.6, 0.13, 2.6);
 
   /* 主人家寵物家具：飼料盆＋飲水盆在後牆窗下，吃飯時寵物真的
-     去這裡吃喝（右牆在預設鏡頭下會被畫面邊緣擋住） */
-  box(room, 1.55, 0.04, 1.0, "#5da8a0", -2.42, 0.02, -3.28).castShadow = false;
-  box(room, 1.4, 0.05, 0.86, "#a8dcd2", -2.42, 0.03, -3.28).castShadow = false;
-  var foodBowl = { x:-2.75, z:-3.32 }, waterBowl = { x:-2.1, z:-3.32 };
+     去這裡吃喝（右牆在預設鏡頭下會被畫面邊緣擋住）；主人有
+     貓跳台時盆子往右挪，讓跳台沿後牆左邊擺得下 */
+  var bowlCx = FURN.tree ? -1.87 : -2.42;
+  box(room, 1.55, 0.04, 1.0, "#5da8a0", bowlCx, 0.02, -3.28).castShadow = false;
+  box(room, 1.4, 0.05, 0.86, "#a8dcd2", bowlCx, 0.03, -3.28).castShadow = false;
+  var foodBowl = { x:bowlCx - 0.33, z:-3.32 },
+      waterBowl = { x:bowlCx + 0.33, z:-3.32 };
   box(room, 0.5, 0.2, 0.5, "#c95d5d", foodBowl.x, 0.1, foodBowl.z);
   box(room, 0.42, 0.08, 0.42, "#a97a4b", foodBowl.x, 0.22, foodBowl.z);
   box(room, 0.13, 0.1, 0.13, "#8a5f36", foodBowl.x - 0.09, 0.28, foodBowl.z + 0.05);
@@ -23790,45 +23827,50 @@ function buildVisitScene(mount, data, hooks){
   box(room, 0.5, 0.2, 0.5, "#4a90c9", waterBowl.x, 0.1, waterBowl.z);
   box(room, 0.42, 0.06, 0.42, "#a8dcf2", waterBowl.x, 0.21, waterBowl.z);
   box(room, 0.2, 0.03, 0.12, "#e8f6fc", waterBowl.x - 0.06, 0.25, waterBowl.z - 0.05).castShadow = false;
-  box(room, 0.3, 0.1, 0.08, "#fdf6ea", -2.42, 0.06, -2.92);
-  box(room, 0.12, 0.16, 0.08, "#fdf6ea", -2.58, 0.06, -2.92);
-  box(room, 0.12, 0.16, 0.08, "#fdf6ea", -2.26, 0.06, -2.92);
+  box(room, 0.3, 0.1, 0.08, "#fdf6ea", bowlCx, 0.06, -2.92);
+  box(room, 0.12, 0.16, 0.08, "#fdf6ea", bowlCx - 0.16, 0.06, -2.92);
+  box(room, 0.12, 0.16, 0.08, "#fdf6ea", bowlCx + 0.16, 0.06, -2.92);
 
-  /* 自動發球機（右前角，漏斗/燈號會動） */
-  var launcher = new THREE.Group();
-  var launcherBase = { x:3.6, z:3.05 };
-  var launcherYaw = Math.atan2(-3.9, -0.45);
-  launcher.position.set(launcherBase.x, 0, launcherBase.z);
-  launcher.rotation.y = launcherYaw;
-  if (FURN.launcher) room.add(launcher);
-  box(launcher, 0.74, 0.5, 0.9, "#3e7a8a", 0, 0.32, 0);
-  box(launcher, 0.8, 0.14, 0.96, "#2e5f6e", 0, 0.08, 0);
-  box(launcher, 0.6, 0.34, 0.7, "#5da8a0", 0, 0.62, -0.05);
-  box(launcher, 0.4, 0.3, 0.24, "#2e5f6e", 0, 0.52, 0.52);
-  box(launcher, 0.28, 0.2, 0.1, "#1e3a42", 0, 0.52, 0.66);
-  [-1, 1].forEach(function(sx){
-    box(launcher, 0.14, 0.3, 0.3, "#2b211c", sx * 0.4, 0.16, 0.28);
-    box(launcher, 0.14, 0.3, 0.3, "#2b211c", sx * 0.4, 0.16, -0.3);
-    box(launcher, 0.08, 0.34, 0.6, "#f2c94c", sx * 0.39, 0.55, -0.05);
-  });
-  var funnel = new THREE.Group();
-  funnel.position.set(0, 0.82, -0.12);
-  launcher.add(funnel);
-  box(funnel, 0.34, 0.18, 0.34, "#e2728a", 0, 0.05, 0);
-  box(funnel, 0.52, 0.16, 0.52, "#e88aa2", 0, 0.2, 0);
-  box(funnel, 0.68, 0.14, 0.68, "#f4a7b9", 0, 0.34, 0);
-  var launcherLight = new THREE.Mesh(boxGeo,
-    new THREE.MeshBasicMaterial({ color:new THREE.Color("#7fc96b") }));
-  launcherLight.scale.set(0.14, 0.14, 0.06);
-  launcherLight.position.set(0.22, 0.72, 0.32);
-  launcher.add(launcherLight);
-  var muzzlePos = new THREE.Vector3(
-    launcherBase.x + Math.sin(launcherYaw) * 0.72, 0.55,
-    launcherBase.z + Math.cos(launcherYaw) * 0.72);
-  var funnelPos = new THREE.Vector3(
-    launcherBase.x + Math.sin(launcherYaw) * -0.12, 1.28,
-    launcherBase.z + Math.cos(launcherYaw) * -0.12);
+  /* 主人買過的家具全部用自己小屋同一套模型建（px3BuildFurniture），
+     買什麼顯示什麼，沒買的不建；位置沿用自己小屋的擺法再微調
+     避開拜訪的餐桌/沙發/玩法站位。會動的（發球機砲管燈號、
+     跳台吊球、賽道翹翹板、飲水機水柱、毛線球/大骨頭被玩時
+     移動）收集在 furnKeep，靜態合併時排除。 */
+  var furnKeep = [];
 
+  /* 自動發球機（右前角朝房間中央，砲管/漏斗/警示燈會動，
+     旁邊放備用球籃，跟自己小屋一樣） */
+  var launcherBase = { x:3.45, z:2.95 };
+  var launcherYaw = Math.atan2(0.15 - launcherBase.x,
+                               1.0 - launcherBase.z);
+  var launcher = null, launcherBarrel = null, launcherLightMat = null;
+  var funnel = null;
+  if (FURN.launcher) {
+    var lBuilt = px3BuildFurniture("furn_dog_launcher", box);
+    launcher = lBuilt.group;
+    launcher.position.set(launcherBase.x, 0, launcherBase.z);
+    launcher.rotation.y = launcherYaw;
+    room.add(launcher);
+    furnKeep.push(launcher);
+    launcherBarrel = lBuilt.barrel;
+    launcherLightMat = lBuilt.lightMat;
+    funnel = lBuilt.funnel;
+    if (lBuilt.basket) {
+      lBuilt.basket.position.set(4.0, 0, 2.0);
+      room.add(lBuilt.basket);
+    }
+  }
+  function launcherLocal(lx, ly, lz){
+    return new THREE.Vector3(
+      launcherBase.x + lx * Math.cos(launcherYaw) +
+        lz * Math.sin(launcherYaw), ly,
+      launcherBase.z - lx * Math.sin(launcherYaw) +
+        lz * Math.cos(launcherYaw));
+  }
+  var muzzlePos = launcherLocal(0, 0.92, 0.82);
+  var funnelPos = launcherLocal(0, 1.18, -0.18);
+
+  /* 狗玩具籃（右牆）：主人有球/甩繩/大骨頭才出現 */
   var basket = new THREE.Group();
   basket.position.set(3.82, 0, -1.95);
   if (FURN.basket) room.add(basket);
@@ -23838,29 +23880,87 @@ function buildVisitScene(mount, data, hooks){
   box(basket, 0.26, 0.26, 0.26, "#d9e64c", -0.14, 0.55, 0.08);
   box(basket, 0.24, 0.24, 0.24, "#e2728a", 0.16, 0.53, -0.1);
   box(basket, 0.36, 0.1, 0.1, "#fdf6ea", 0.05, 0.62, 0.16).rotation.z = 0.5;
+  /* 彈力球平常放在玩具籃前面（搶球/發球機玩法時才被拿去玩） */
+  var ballRest = { x:3.3, z:-1.45 };
 
-  var scratchPost = { x:-3.95, z:-1.55 };
+  /* 貓跳台（後牆左邊）：主人買的等級原模型，拜訪房間比自己
+     小屋窄一點，整體縮小擺；吊球會晃，平台位置換算成世界
+     座標給跳台玩法爬。抓柱就是跳台的劍麻柱，不另外建。 */
+  var treePos = { x:-3.5, z:-2.58 }, treeScale = 0.7;
+  var treePerches = [], hangBallsV = [];
+  var scratchPost = { x:-3.5, z:-2.58 };
   if (FURN.tree) {
-  box(room, 0.62, 0.1, 0.62, "#8a5f36", scratchPost.x, 0.05, scratchPost.z);
-  box(room, 0.3, 1.05, 0.3, "#d8b98a", scratchPost.x, 0.58, scratchPost.z);
-  for (var si = 0; si < 5; si++)
-    box(room, 0.34, 0.07, 0.34, "#c9a87c", scratchPost.x, 0.2 + si * 0.2, scratchPost.z);
-  box(room, 0.56, 0.12, 0.56, "#c95d5d", scratchPost.x, 1.16, scratchPost.z);
-  box(room, 0.04, 0.34, 0.04, "#8a5f36", scratchPost.x + 0.3, 0.98, scratchPost.z);
-  box(room, 0.16, 0.16, 0.16, "#f2c94c", scratchPost.x + 0.3, 0.76, scratchPost.z);
+    var bigTree = FURN.tree === "furn_cat_tree_l" ||
+                  FURN.tree === "furn_cat_tree_lux";
+    treeScale = bigTree ? 0.62 : 0.78;
+    treePos.x = bigTree ? -3.42 : -3.55;
+    var tBuilt = px3BuildFurniture(FURN.tree, box);
+    tBuilt.group.position.set(treePos.x, 0, treePos.z);
+    tBuilt.group.scale.setScalar(treeScale);
+    room.add(tBuilt.group);
+    furnKeep.push(tBuilt.group);
+    hangBallsV = tBuilt.hangBalls || [];
+    treePerches = (tBuilt.perches || []).map(function(p){
+      return { x:treePos.x + p.x * treeScale, y:p.y * treeScale,
+               z:treePos.z + p.z * treeScale, top:!!p.top };
+    });
+    if (tBuilt.scratchStand)
+      scratchPost = { x:treePos.x + tBuilt.scratchStand.x * treeScale,
+                      z:treePos.z };
   }
 
-  var catTree = new THREE.Group();
-  catTree.position.set(-3.68, 0, -2.78);
-  if (FURN.tree) room.add(catTree);
-  box(catTree, 0.95, 0.12, 0.85, "#8a5f36", 0, 0.06, 0);
-  box(catTree, 0.3, 0.75, 0.3, "#d8b98a", -0.22, 0.42, -0.15);
-  box(catTree, 0.85, 0.13, 0.75, "#a8dcd2", -0.05, 0.84, -0.05);
-  box(catTree, 0.28, 0.62, 0.28, "#d8b98a", 0.24, 1.18, 0.12);
-  box(catTree, 0.8, 0.13, 0.72, "#f4a7b9", 0.1, 1.54, 0.05);
-  box(catTree, 0.66, 0.16, 0.58, "#f3e0c8", 0.1, 1.66, 0.05);
-  box(catTree, 0.04, 0.3, 0.04, "#8a5f36", -0.42, 0.66, 0.28);
-  box(catTree, 0.15, 0.15, 0.15, "#e2728a", -0.42, 0.46, 0.28);
+  /* 狗狗障礙賽道（沿左牆）：主人買的等級原模型縮小一點擺，
+     路徑步驟換算成世界座標給賽道玩法跑，翹翹板會翻面 */
+  var coursePos = { x:-3.55, z:0.05 }, courseScale = 0.85;
+  var courseStepsV = [], seesawPlankV = null, seesawCenterZV = 0;
+  if (FURN.course) {
+    var cBuilt = px3BuildFurniture(FURN.course, box);
+    cBuilt.group.position.set(coursePos.x, 0, coursePos.z);
+    cBuilt.group.scale.setScalar(courseScale);
+    room.add(cBuilt.group);
+    furnKeep.push(cBuilt.group);
+    courseStepsV = (cBuilt.steps || []).map(function(st){
+      return { x:coursePos.x + st.x * courseScale,
+               z:coursePos.z + st.z * courseScale,
+               y:(st.y || 0) * courseScale,
+               kind:st.kind, speed:st.speed || 1.8 };
+    });
+    seesawPlankV = cBuilt.seesawPlank || null;
+    seesawCenterZV = coursePos.z +
+      (cBuilt.seesawCenterZ || 0) * courseScale;
+  }
+
+  /* 毛線球/貓隧道/大骨頭/飲水機：買了就擺出來，追逐小把戲
+     會跑去玩（撥毛線球、鑽隧道、啃骨頭、喝飲水機的水） */
+  var yarnToyV = null, yarnHome = { x:1.2, z:3.05 };
+  if (FURN.yarn) {
+    yarnToyV = px3BuildFurniture("furn_cat_yarn", box).group;
+    yarnToyV.position.set(yarnHome.x, 0, yarnHome.z);
+    room.add(yarnToyV);
+    furnKeep.push(yarnToyV);
+  }
+  var tunnelToyV = null, tunnelHome = { x:-0.55, z:3.15 };
+  if (FURN.tunnel) {
+    tunnelToyV = px3BuildFurniture("furn_cat_tunnel", box).group;
+    tunnelToyV.position.set(tunnelHome.x, 0, tunnelHome.z);
+    room.add(tunnelToyV);
+  }
+  var boneToyV = null, boneHome = { x:2.35, z:3.2 };
+  if (FURN.bone) {
+    boneToyV = px3BuildFurniture("furn_dog_bone", box).group;
+    boneToyV.position.set(boneHome.x, 0, boneHome.z);
+    boneToyV.rotation.y = -0.5;
+    room.add(boneToyV);
+    furnKeep.push(boneToyV);
+  }
+  var fountainStreamV = null, fountainHome = { x:3.85, z:0.35 };
+  if (FURN.fountain) {
+    var fBuilt = px3BuildFurniture("furn_water_fountain", box);
+    fBuilt.group.position.set(fountainHome.x, 0, fountainHome.z);
+    room.add(fBuilt.group);
+    furnKeep.push(fBuilt.group);
+    fountainStreamV = fBuilt.stream;
+  }
 
   var decorObstacles = pxBuildHouseInteriorDecor(HOUSE,
     { box:box, pixelTex:pixelTex }, room,
@@ -23872,12 +23972,15 @@ function buildVisitScene(mount, data, hooks){
     { x:waterBowl.x, z:waterBowl.z, r:0.27 }
   ]);
   if (FURN.launcher)
-    obstacles.push({ x:launcherBase.x, z:launcherBase.z, r:0.4 });
+    obstacles.push({ x:launcherBase.x, z:launcherBase.z, r:0.45 });
   if (FURN.basket) obstacles.push({ x:3.82, z:-1.95, r:0.36 });
-  if (FURN.tree) {
-    obstacles.push({ x:scratchPost.x, z:scratchPost.z, r:0.3 });
-    obstacles.push({ x:-3.68, z:-2.78, r:0.48 });
-  }
+  if (FURN.tree)
+    obstacles.push({ x:-3.75, z:-2.75, r:0.42 });
+  if (FURN.tunnel)
+    obstacles.push({ x:tunnelHome.x, z:tunnelHome.z, r:0.5 });
+  if (FURN.fountain)
+    obstacles.push({ x:fountainHome.x, z:fountainHome.z, r:0.38 });
+  /* 賽道不設障礙：跑賽道要照路徑走，追逐路線另外繞開左牆 */
   /* 放大後的餐桌用矩形障礙（圓形太胖，寵物會被頂在桌邊卡住） */
   var tableRect = HOUSE.id === "cabin" ? { hx:1.02, hz:0.68 }
     : HOUSE.id === "stone" ? { hx:0.92, hz:0.85 }
@@ -23887,11 +23990,11 @@ function buildVisitScene(mount, data, hooks){
   });
 
   /* 室內轉視角剖面（同單人小屋）：左牆/後牆/橫梁/指定家具分組
-     各自合併後，其餘靜態房間再合併；發球機漏斗與燈號會動，
-     跟剖面組一起排除在房間合併外 */
+     各自合併後，其餘靜態房間再合併；會動的主人家具跟剖面組
+     一起排除在房間合併外 */
   var cutaway = pxRoomCutaway(room,
     [sofa].concat(room.userData.pxCutFurniture || []), []);
-  pxMergeStatic(room, [launcher].concat(cutaway.groups));
+  pxMergeStatic(room, furnKeep.concat(cutaway.groups));
 
   /* 兩組人物（正式版模型，穿各自造型）＋兩隻寵物 */
   function personRig(look){
@@ -24455,6 +24558,15 @@ function buildVisitScene(mount, data, hooks){
     { speed:2.6, make:function(){ return [
         { x:1.2, z:2.6 }, { x:1.75, z:-0.55, visit:1 } ]; } }
   ];
+  /* 主人左牆有賽道/後牆有跳台時，追逐路線左邊往內收，
+     不穿過賽道障礙跟跳台；有賽道時只留不穿左牆的路線 */
+  if (FURN.course || FURN.tree)
+    outerLoop.forEach(function(p){
+      if (p.x < -2.6 && p.z < 1.4) p.x = -1.85;
+    });
+  if (FURN.course)
+    chaseTemplates = [chaseTemplates[0], chaseTemplates[1],
+      chaseTemplates[3], chaseTemplates[4], chaseTemplates[8]];
   var chaseQueue = [], chaseSpeed = 2.8, lastTemplate = -1;
   var chaseWait = 0, visitWho = -1, trail = [], prevPlayKind = null;
   var wpAge = 0, petAEscape = null, petBEscape = null;
@@ -24489,6 +24601,10 @@ function buildVisitScene(mount, data, hooks){
     { x:-3.05, z:-0.2 }, { x:3.1, z:0.4 }, { x:-2.9, z:-1.9 },
     { x:0.2, z:-2.45 }
   ];
+  if (FURN.course || FURN.tree)
+    openSpots.forEach(function(p){
+      if (p.x < -2.6 && p.z < 1.4) p.x = -1.85;
+    });
   function pickEscape(pet, other){
     var best = openSpots[0], bestScore = -Infinity;
     openSpots.forEach(function(s){
@@ -24563,6 +24679,9 @@ function buildVisitScene(mount, data, hooks){
   var ropeStage = "grab", ropeT = 0, ropeShaker = 0;
   var ropeCenter = { x:0.1, z:2.35 };
   var launcherStage = "wait", launcherT = 0, fetcher = 0;
+  var courseRunner = 0, courseStepI = 0, courseStepT = 0,
+      courseStage = "run", courseT = 0;
+  var treeClimber = 0, treeStage = "go", treePerchI = 0, treeT = 0;
   var launchTo = new THREE.Vector3(-1, 0.16, 2.55);
   var bowT = 0, lastBowCycle = -1;
 
@@ -24613,8 +24732,21 @@ function buildVisitScene(mount, data, hooks){
         ropeEnds.b.copy(ropeRest.b);
       }
     }
-    ball.visible = phaseNow === "play" &&
+    /* 主人的彈力球：搶球/發球機玩法時跟著玩法走，其他時候
+       就放在玩具籃前面（進屋就看得到主人買的球） */
+    var ballInPlay = phaseNow === "play" &&
       (playKind === "ball" || playKind === "launcher");
+    ball.visible = ballInPlay ||
+      (!!FURN.ball && (phaseNow === "inside" || phaseNow === "play"));
+    if (!ballInPlay && FURN.ball)
+      ball.position.set(ballRest.x, 0.16, ballRest.z);
+    /* 跳台吊球輕晃、飲水機水柱流動（主人買了才有） */
+    hangBallsV.forEach(function(hb, hi){
+      hb.rotation.z = Math.sin(t * 1.7 + hi * 1.9) * 0.16;
+      hb.rotation.x = Math.cos(t * 1.3 + hi * 2.4) * 0.1;
+    });
+    if (fountainStreamV)
+      fountainStreamV.scale.y = 0.3 * (0.85 + Math.sin(t * 9) * 0.15);
 
     if (phaseNow === "arrive") {
       happyTarget = 0.35;
@@ -24745,6 +24877,9 @@ function buildVisitScene(mount, data, hooks){
         ropeStage = "grab"; ropeT = 0; ropeShaker = 0;
         ropeCenter = { x:0.1, z:2.35 };
         launcherStage = "wait"; launcherT = 0; fetcher = 0;
+        courseRunner = 0; courseStepI = 0; courseStepT = 0;
+        courseStage = "run"; courseT = 0;
+        treeClimber = 0; treeStage = "go"; treePerchI = 0; treeT = 0;
         bowT = 0; lastBowCycle = -1;
         if (kind === "dine") { resetDining(); chairScale = 0; }
       }
@@ -24967,7 +25102,7 @@ function buildVisitScene(mount, data, hooks){
           var tr = chaseTrick;
           tr.t += dt;
           if (tr.kind === "scratch") {
-            var spotS = { x:scratchPost.x + 0.64, z:scratchPost.z };
+            var spotS = { x:scratchPost.x, z:scratchPost.z + 0.62 };
             if (tr.stage === "go") {
               var doneS = walkTo(A.petA, spotS.x, spotS.z,
                                  3 * myCfg.speedMul, dt);
@@ -24994,6 +25129,57 @@ function buildVisitScene(mount, data, hooks){
               ropeHold = { kind:"shake", who:0 };
               ropeSag = 0.12;
               if (tr.t > 1.5) chaseTrick = null;
+            }
+          } else if (tr.kind === "yarn" || tr.kind === "tunnel" ||
+                     tr.kind === "bone" || tr.kind === "fountain") {
+            /* 去玩主人買的家具：撥毛線球/鑽隧道/啃大骨頭/喝飲水機 */
+            var furnSpot = tr.kind === "yarn"
+              ? { x:yarnHome.x, z:yarnHome.z - 0.5 }
+              : tr.kind === "tunnel"
+              ? { x:tunnelHome.x - 1.0, z:tunnelHome.z }
+              : tr.kind === "bone"
+              ? { x:boneHome.x, z:boneHome.z - 0.48 }
+              : { x:fountainHome.x - 0.55, z:fountainHome.z };
+            if (tr.stage === "go") {
+              var doneF = walkTo(A.petA, furnSpot.x, furnSpot.z,
+                                 3 * myCfg.speedMul, dt);
+              if (doneF || tr.t > 3.5) { tr.stage = "act"; tr.t = 0; }
+            } else if (tr.kind === "tunnel") {
+              var doneT = walkTo(A.petA, tunnelHome.x + 1.0,
+                                 tunnelHome.z, 2.2 * myCfg.speedMul, dt);
+              leader.pose.crouch = 0.45;
+              leader.pose.headDown = 0.2;
+              if (doneT || tr.t > 2.6) chaseTrick = null;
+            } else {
+              var furnTarget = tr.kind === "yarn" ? yarnHome
+                : tr.kind === "bone" ? boneHome : fountainHome;
+              faceTo(A.petA, furnTarget.x, furnTarget.z, dt);
+              if (tr.kind === "yarn") {
+                leader.pose.crouch = 0.35;
+                leader.pose.pawUp = Math.sin(t * 11) > 0 ? 1 : 0.15;
+                if (yarnToyV) {
+                  yarnToyV.position.x =
+                    yarnHome.x + Math.sin(tr.t * 5.5) * 0.16;
+                  yarnToyV.rotation.z -= dt * 4;
+                }
+              } else if (tr.kind === "bone") {
+                leader.pose.crouch = 0.55;
+                leader.pose.headDown = 0.65;
+                leader.pose.shake = 0.35;
+                if (boneToyV)
+                  boneToyV.rotation.y = -0.5 + Math.sin(t * 13) * 0.08;
+              } else {
+                leader.pose.headDown = 0.7;
+                leader.pose.crouch = 0.15;
+              }
+              if (tr.t > 1.7) {
+                if (yarnToyV) {
+                  yarnToyV.position.set(yarnHome.x, 0, yarnHome.z);
+                  yarnToyV.rotation.z = 0;
+                }
+                if (boneToyV) boneToyV.rotation.y = -0.5;
+                chaseTrick = null;
+              }
             }
           } else {
             var dur = 1.25;
@@ -25042,12 +25228,25 @@ function buildVisitScene(mount, data, hooks){
             wpAge = 0;
             if (trickCooldown <= 0 && Math.random() < 0.42) {
               trickCooldown = 6 + Math.random() * 4;
-              if (FURN.tree && myCfg.species === "cat" &&
-                  Math.random() < 0.45)
-                chaseTrick = { kind:"scratch", variant:0, t:0, stage:"go" };
-              else if (FURN.rope && myCfg.species === "dog" &&
-                       Math.random() < 0.4)
-                chaseTrick = { kind:"rope", variant:0, t:0, stage:"go" };
+              /* 中途小把戲優先去玩主人買的家具（依我方寵物物種
+                 挑適合的），沒有適合的家具才做一般小把戲 */
+              var furnTricks = [];
+              if (FURN.tree && myCfg.species === "cat")
+                furnTricks.push("scratch");
+              if (FURN.rope && myCfg.species === "dog")
+                furnTricks.push("rope");
+              if (FURN.yarn && myCfg.species !== "panda")
+                furnTricks.push("yarn");
+              if (FURN.tunnel && myCfg.species !== "panda")
+                furnTricks.push("tunnel");
+              if (FURN.bone && myCfg.species === "dog")
+                furnTricks.push("bone");
+              if (FURN.fountain) furnTricks.push("fountain");
+              if (furnTricks.length && Math.random() < 0.75)
+                chaseTrick = {
+                  kind:furnTricks[Math.floor(
+                    Math.random() * furnTricks.length)],
+                  variant:0, t:0, stage:"go" };
               else
                 chaseTrick = { kind:"trick",
                   variant:Math.random() < 0.5 ? 0 : 1, t:0, stage:"act" };
@@ -25402,10 +25601,14 @@ function buildVisitScene(mount, data, hooks){
           faceTo(fetcherPet.actor, launcherBase.x, launcherBase.z, dt);
           fetcherPet.pose.sit = 0.85;
           fetcherPet.pose.crouch = launcherT > 0.95 ? 0.5 : 0;
-          launcherLight.material.color.set(
-            Math.sin(t * 14) > 0 ? "#f2c94c" : "#c93a3a");
-          funnel.rotation.z =
+          if (launcherLightMat)
+            launcherLightMat.emissive.set(
+              Math.sin(t * 14) > 0 ? "#aa7700" : "#550000");
+          if (funnel) funnel.rotation.z =
             launcherT > 0.95 ? Math.sin(t * 40) * 0.06 : 0;
+          if (launcherBarrel)
+            launcherBarrel.rotation.y =
+              launcherT > 0.95 ? Math.sin(t * 7) * 0.07 : 0;
           if (launcherT > 1.45) {
             launcherStage = "launch";
             launcherT = 0;
@@ -25417,16 +25620,21 @@ function buildVisitScene(mount, data, hooks){
           var uL = clamp(launcherT / 0.85, 0, 1);
           arcPos(ballFrom, launchTo, uL, 1.05, ballPos);
           ball.rotation.x += dt * 11;
-          launcherLight.material.color.set("#7fc96b");
-          funnel.rotation.z = 0;
+          if (launcherLightMat)
+            launcherLightMat.emissive.set("#2a6600");
+          if (funnel) funnel.rotation.z = 0;
           var recoil = env(uL) * 0.13;
-          launcher.position.set(
+          if (launcher) launcher.position.set(
             launcherBase.x - Math.sin(launcherYaw) * recoil, 0,
             launcherBase.z - Math.cos(launcherYaw) * recoil);
+          if (launcherBarrel)
+            launcherBarrel.position.z = 0.38 - recoil * 0.8;
           faceTo(fetcherPet.actor, ballPos.x, ballPos.z, dt);
           fetcherPet.pose.crouch = 0.6 * env(uL);
           if (uL >= 1) {
-            launcher.position.set(launcherBase.x, 0, launcherBase.z);
+            if (launcher)
+              launcher.position.set(launcherBase.x, 0, launcherBase.z);
+            if (launcherBarrel) launcherBarrel.position.z = 0.38;
             launcherStage = "fetch";
             launcherT = 0;
           }
@@ -25481,6 +25689,148 @@ function buildVisitScene(mount, data, hooks){
         ball.position.copy(ballPos);
         ball.scale.setScalar(launcherStage === "return"
           ? clamp(fetcherPet.cfg.scale, 0.68, 1) : 1);
+      }
+
+      else if (kind === "course" && courseStepsV.length) {
+        /* 主人的障礙賽道：兩隻輪流跑完整條路徑（跳欄跳起來、
+           繞桿蛇行、翹翹板走上去板子翻面、跳圈/A字架照高度），
+           另一隻在賽道旁邊伏地加油，跑完慶祝完換手 */
+        var runnerPet = pets[courseRunner];
+        var cheerPet = pets[1 - courseRunner];
+        var cheerSpot = { x:-1.55, z:0.95 };
+        var cheerArrived = walkTo(cheerPet.actor, cheerSpot.x,
+          cheerSpot.z, 2.4 * cheerPet.cfg.speedMul, dt);
+        faceTo(cheerPet.actor, runnerPet.actor.pos.x,
+               runnerPet.actor.pos.z, dt);
+        if (cheerArrived) {
+          var uCh = (t % 2.6) / 2.6;
+          if (uCh < 0.5) cheerPet.pose.bow = env(uCh * 2);
+          else visitApplyTrick(cheerPet.pose, cheerPet.cfg,
+            Math.floor(t / 2.6) % 2, (uCh - 0.5) * 2, t);
+        }
+        if (courseStage === "celebrate") {
+          courseT += dt;
+          faceTo(runnerPet.actor, cheerPet.actor.pos.x,
+                 cheerPet.actor.pos.z, dt);
+          visitApplyTrick(runnerPet.pose, runnerPet.cfg,
+            Math.floor(t / 3) % 2, clamp(courseT / 1.5, 0, 1), t);
+          if (courseT > 1.5) {
+            courseRunner = 1 - courseRunner;
+            courseStepI = 0; courseStepT = 0;
+            courseStage = "run"; courseT = 0;
+          }
+        } else {
+          var cStep = courseStepsV[courseStepI];
+          if (!cStep) {
+            courseStage = "celebrate"; courseT = 0;
+          } else {
+            courseStepT += dt;
+            var cDist = Math.hypot(cStep.x - runnerPet.actor.pos.x,
+                                   cStep.z - runnerPet.actor.pos.z);
+            var cDone = walkTo(runnerPet.actor, cStep.x, cStep.z,
+              cStep.speed * 1.45 * runnerPet.cfg.speedMul, dt);
+            if (cStep.kind === "jump")
+              runnerPet.pose.jump =
+                env(clamp(1 - cDist / 0.95, 0, 1)) * 0.45;
+            else if (cStep.y > 0)
+              runnerPet.pose.jump = cStep.y;
+            if (seesawPlankV) {
+              var onSeesaw = cStep.kind === "seesaw";
+              var plankGoal = onSeesaw
+                ? clamp((runnerPet.actor.pos.z - seesawCenterZV) * 0.6,
+                        -0.3, 0.3)
+                : -0.3;
+              seesawPlankV.rotation.x = lerp(seesawPlankV.rotation.x,
+                plankGoal, clamp(dt * 6, 0, 1));
+            }
+            if (cDone || cDist < 0.16 || courseStepT > 4) {
+              courseStepI += 1;
+              courseStepT = 0;
+              if (courseStepI >= courseStepsV.length) {
+                courseStage = "celebrate"; courseT = 0;
+              }
+            }
+          }
+        }
+      }
+
+      else if (kind === "tree" && treePerches.length) {
+        /* 主人的貓跳台：兩隻輪流爬（貓跳上平台坐好揮爪，
+           狗狗在跳台前站起來扒），另一隻在旁邊看，爬完換手 */
+        var climberPet = pets[treeClimber];
+        var watcherPet = pets[1 - treeClimber];
+        var watchSpot = { x:-2.15, z:-1.55 };
+        var watchArrived = walkTo(watcherPet.actor, watchSpot.x,
+          watchSpot.z, 2.4 * watcherPet.cfg.speedMul, dt);
+        faceTo(watcherPet.actor, climberPet.actor.pos.x,
+               climberPet.actor.pos.z, dt);
+        if (watchArrived) {
+          if (watcherPet.cfg.species === "cat") {
+            watcherPet.pose.sit = 0.8;
+            watcherPet.pose.pawUp = 0.6;
+          } else watcherPet.pose.bow = 0.7;
+        }
+        treeT += dt;
+        var treeStandSpot = { x:scratchPost.x, z:scratchPost.z + 0.72 };
+        if (treeStage === "go") {
+          var doneGo = walkTo(climberPet.actor, treeStandSpot.x,
+            treeStandSpot.z, 2.6 * climberPet.cfg.speedMul, dt);
+          if (doneGo || treeT > 4) {
+            treeStage = climberPet.cfg.species === "cat"
+              ? "climb" : "paw";
+            treePerchI = 0; treeT = 0;
+          }
+        } else if (treeStage === "paw") {
+          faceTo(climberPet.actor, scratchPost.x, scratchPost.z, dt);
+          climberPet.pose.stand = 0.55;
+          climberPet.pose.pawUp = Math.sin(t * 10) > 0 ? 1 : 0.2;
+          climberPet.pose.pawUpL = Math.sin(t * 10) > 0 ? 0.2 : 1;
+          if (treeT > 2.2) {
+            treeClimber = 1 - treeClimber;
+            treeStage = "go"; treeT = 0;
+          }
+        } else if (treeStage === "climb") {
+          var perch = treePerches[treePerchI];
+          if (!perch) { treeStage = "sit"; treeT = 0; }
+          else {
+            var pDist = Math.hypot(perch.x - climberPet.actor.pos.x,
+                                   perch.z - climberPet.actor.pos.z);
+            var pDone = walkTo(climberPet.actor, perch.x, perch.z,
+              2.2 * climberPet.cfg.speedMul, dt);
+            var climbU = clamp(1 - pDist / 1.1, 0, 1);
+            climberPet.pose.jump = perch.y * ease(climbU) +
+              env(climbU) * 0.18;
+            climberPet.pose.crouch = 0.3 * env(climbU);
+            if (pDone || pDist < 0.14 || treeT > 3.5) {
+              treePerchI += 1; treeT = 0;
+              if (treePerchI >= treePerches.length) {
+                treeStage = "sit"; treeT = 0;
+              }
+            }
+          }
+        } else if (treeStage === "sit") {
+          var topPerch = treePerches[treePerches.length - 1];
+          climberPet.pose.jump = topPerch.y;
+          climberPet.pose.sit = 0.9;
+          climberPet.pose.pawUp =
+            Math.sin(t * 6) > 0.3 ? 0.9 : 0.2;
+          faceTo(climberPet.actor, watcherPet.actor.pos.x,
+                 watcherPet.actor.pos.z, dt);
+          if (treeT > 2.4) { treeStage = "down"; treeT = 0; }
+        } else {
+          var topPerch2 = treePerches[treePerches.length - 1];
+          var doneDown = walkTo(climberPet.actor, treeStandSpot.x,
+            treeStandSpot.z, 2.4 * climberPet.cfg.speedMul, dt);
+          var downDist = Math.hypot(
+            treeStandSpot.x - climberPet.actor.pos.x,
+            treeStandSpot.z - climberPet.actor.pos.z);
+          climberPet.pose.jump =
+            topPerch2.y * clamp(downDist / 1.1, 0, 1);
+          if (doneDown || treeT > 3.5) {
+            treeClimber = 1 - treeClimber;
+            treeStage = "go"; treeT = 0;
+          }
+        }
       }
     }
 
@@ -25557,7 +25907,8 @@ function buildVisitScene(mount, data, hooks){
     phase:function(){ return phaseNow; },
     setPlay:function(kind){
       if ((kind === "ball" || kind === "rope" ||
-           kind === "launcher") && !FURN[kind]) kind = "chase";
+           kind === "launcher" || kind === "course" ||
+           kind === "tree") && !FURN[kind]) kind = "chase";
       playKind = kind;
     },
     enterHouse:function(){
@@ -25616,9 +25967,10 @@ function visitSyncUi(){
   var furn = (visitState.data && visitState.data.furn) || {};
   document.querySelectorAll("[data-visit-play]").forEach(function(b){
     var kind = b.getAttribute("data-visit-play");
-    /* 主人沒買的家具玩法不給按鈕（搶球/甩繩/發球機） */
+    /* 主人沒買的家具玩法不給按鈕（搶球/甩繩/發球機/賽道/跳台） */
     var avail = kind !== "ball" && kind !== "rope" &&
-                kind !== "launcher" ? true : !!furn[kind];
+                kind !== "launcher" && kind !== "course" &&
+                kind !== "tree" ? true : !!furn[kind];
     b.style.display = avail ? "" : "none";
     var on = kind === visitState.play;
     b.classList.toggle("on", on);
@@ -25635,7 +25987,8 @@ function openVisit(){
   var data = {
     nick:playerData.nick,
     houseId:playerData.houseId || visitHouseIdOf(row),
-    furn:playerData.furn || visitFurnOf(row),
+    furn:playerData.furn || visitFurnUnion(
+      [playerData.todayRow, playerData.weekRow]),
     myLook:pxEffectiveLook(),
     hostLook:playerData.look
   };
