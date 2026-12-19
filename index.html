@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.19-6 -->
+<!-- app-version: 2026.12.19-8 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2519,7 +2519,7 @@ body.visit-on .tabbar{visibility:hidden}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.19-6</p>
+    <p class="app-ver">版本 2026.12.19-8</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -9410,10 +9410,11 @@ var PX_SECTIONS = [
     { key:"set_moon_m", name:"月光騎士套裝", tier:"month", price:3000 },
     { key:"set_moon_f", name:"月光公主套裝", tier:"month", price:3000 }
   ]},
-  { cat:"pet", group:"pet", title:"寵物", sub:"布偶貓、橘貓、柴犬免費陪你；其他寵物用金幣買。", items:[
+  { cat:"pet", group:"pet", title:"寵物", sub:"布偶貓、橘貓、柴犬、黑柴免費陪你；其他寵物用金幣買。", items:[
     { key:"pet_ragdoll", name:"布偶貓", tier:"basic" },
     { key:"pet_orange", name:"橘貓", tier:"basic" },
     { key:"pet_shiba", name:"柴犬", tier:"basic" },
+    { key:"pet_blackshiba", name:"黑柴", tier:"basic" },
     { key:"pet_blackcat", name:"黑貓", tier:"shop", price:300 },
     { key:"pet_tuxedo", name:"賓士貓", tier:"shop", price:300 },
     { key:"pet_calico", name:"三花貓", tier:"shop", price:400 },
@@ -10565,7 +10566,8 @@ function furnShopClick(ev){
   pxPreviewLook = null;
   drawScenes();
   var petKey = pxEffectiveLook().pet;
-  var isDogPet = petKey === "pet_shiba" || petKey === "pet_corgi";
+  var isDogPet = petKey === "pet_shiba" || petKey === "pet_corgi" ||
+                 petKey === "pet_blackshiba";
   var isCatPet = ["pet_ragdoll","pet_orange","pet_blackcat","pet_tuxedo",
                   "pet_calico","pet_siamese"].indexOf(petKey) >= 0;
   if ((item.sp === "cat" && !isCatPet) || (item.sp === "dog" && !isDogPet))
@@ -13748,6 +13750,10 @@ var PET_STYLE_V2 = {
   pet_shiba:    { body:"#e08a3e", belly:"#fff6ea", dark:"#b96a28", ear:"#e08a3e", inner:"#f7cf9f",
                   earType:"dog", muzzle:"#fff6ea", chest:"#fff6ea", brows:true, eye:"#2b211c", nose:"#2b211c",
                   paw:"#fff6ea", tail:"curl", tailColor:"#e08a3e" },
+  /* 黑柴：黑毛＋裏白（白臉頰/口鼻/胸口）＋茶色眉點，配色照模型屋優化版 */
+  pet_blackshiba: { body:"#33302f", belly:"#fbf3e6", dark:"#1f1d1f", ear:"#2a2726", inner:"#f3d8c8",
+                  earType:"dog", muzzle:"#fbf3e6", chest:"#fbf3e6", brows:true, brow:"#e3b27c", eye:"#4a3022", nose:"#2b211c",
+                  paw:"#f6ecdc", tail:"curl", tailColor:"#33302f" },
   pet_blackcat: { body:"#3a3a42", belly:"#454552", dark:"#26262e", ear:"#3a3a42", inner:"#6a6a78",
                   earType:"cat", eye:"#ffd94d", nose:"#8a8f9c",
                   paw:"#26262e", tail:"long", tailColor:"#3a3a42", whisker:"rgba(255,255,255,.55)" },
@@ -13957,8 +13963,8 @@ function drawPetV2(g, cx, gy, u, petKey, accKey){
     ell(2.75, 7.65, 1.5, 2.05, S.dark, -0.38);
   }
   if (S.brows) {
-    ell(-2.7, 5.85, 0.72, 0.46, S.belly);
-    ell(2.7, 5.85, 0.72, 0.46, S.belly);
+    ell(-2.7, 5.85, 0.72, 0.46, S.brow || S.belly);
+    ell(2.7, 5.85, 0.72, 0.46, S.brow || S.belly);
   }
   /* 腮紅（深色寵物不加，免得糊掉） */
   if (!S.panda && S.body !== "#3a3a42" && S.body !== "#33333c") {
@@ -14045,6 +14051,8 @@ var PET_STYLE_V1 = {
                   stripe:"#d97c26", muzzle:"#ffe3c2", eye:"#2b2118", nose:"#c97b8a", paw:"#ffe3c2", tail:"#f59e42", whisker:true },
   pet_shiba:    { body:"#d98e4a", head:"#d98e4a", ear:"#c47a38", inner:"#f2c79b", earType:"dog",
                   muzzle:"#fff3e2", chest:"#fff3e2", eye:"#2b2118", nose:"#2b2118", paw:"#fff3e2", tail:"#d98e4a" },
+  pet_blackshiba: { body:"#33302f", head:"#33302f", ear:"#2a2726", inner:"#f3d8c8", earType:"dog",
+                  muzzle:"#fbf3e6", chest:"#fbf3e6", brow:"#e3b27c", eye:"#2b2118", nose:"#2b2118", paw:"#f6ecdc", tail:"#33302f" },
   pet_blackcat: { body:"#33363f", head:"#33363f", ear:"#33363f", inner:"#5a5e6b", earType:"cat",
                   eye:"#ffd34d", nose:"#8a8f9c", paw:"#33363f", tail:"#33363f", whisker:true },
   pet_tuxedo:   { body:"#2e3138", head:"#2e3138", ear:"#2e3138", inner:"#5a5e6b", earType:"cat",
@@ -14126,6 +14134,7 @@ function drawPetV1(g, cx, gy, u, petKey, accKey){
   /* 臉 */
   r(-3.7, 7.5, 1.4, 1.9, S.eye); r(2.3, 7.5, 1.4, 1.9, S.eye);
   r(-3.4, 7.7, 0.55, 0.65, "#ffffff"); r(2.6, 7.7, 0.55, 0.65, "#ffffff");
+  if (S.brow) { r(-3.7, 6.1, 1.4, 0.8, S.brow); r(2.3, 6.1, 1.4, 0.8, S.brow); } /* 黑柴茶色眉點 */
   r(-0.85, 10.1, 1.7, 1.05, S.nose);
   if (S.teeth) { r(-0.95, 11.3, 1.9, 1.5, "#ffffff"); r(-0.18, 11.3, 0.36, 1.5, "#c9ced6"); }
   else {
@@ -17109,6 +17118,18 @@ var PX3_PETS = [
     lines: ["汪！散步散步！", "汪～（尾巴捲成圈圈）", "汪！我聞到零食的味道。"],
   },
   {
+    // 黑柴（照模型屋優化版）：柴犬同骨架，黑毛＋裏白臉頰/胸口＋茶色眉點、
+    // 小臉大眼、短耳、捲在背上的尾巴。新版骨架用柴犬蒙皮模型換黑柴配色，
+    // headScale 比柴犬小一點（臉不要太大）；舊版方塊模型走 urajiro 分支
+    id: "blackshiba", name: "黑柴", sound: "汪", dot: "#33302f",
+    body: "#33302f", belly: "#fbf3e6", dark: "#1f1d1f", paw: "#f6ecdc",
+    eye: "#2b211c", ear: "pointy", earColor: "#2a2726", tail: "curl",
+    tailColor: "#33302f", snout: "#fbf3e6", brows: true, brow: "#e3b27c",
+    socks: "#c99566", urajiro: true, headScale: 1.06,
+    scale: 1.05, legLen: 0.28, bodyW: 0.47, bodyH: 0.41, bodyL: 0.56, headS: 0.40,
+    lines: ["汪！黑柴登場，帥吧？", "汪～（茶色眉點動呀動）", "汪！晚上我會跟影子融在一起喔。"],
+  },
+  {
     id: "corgi", name: "柯基", sound: "汪", dot: "#e59a4f",
     body: "#e59a4f", belly: "#ffffff", dark: "#c47a34", paw: "#ffffff",
     eye: "#2b211c", ear: "big", tail: "nub", snout: "#ffffff", faceStripe: true,
@@ -17200,7 +17221,7 @@ function px3PetAnimInput(){
 }
 /* 動作層的物種：狗、三種小動物各有自己的步態與小動作，其餘是貓 */
 function px3PetSpecies(id){
-  return id === "shiba" || id === "corgi" ? "dog" : id === "lop" ? "rabbit"
+  return id === "shiba" || id === "corgi" || id === "blackshiba" ? "dog" : id === "lop" ? "rabbit"
     : id === "rabbit" || id === "hamster" || id === "panda" ? id : "cat";
 }
 /* 幫 px3BuildModels 建出來的新版寵物配一個動作層；舊模型回傳 null */
@@ -17224,7 +17245,7 @@ function px3Cfg(look){
   var petMap = { pet_ragdoll:"ragdoll", pet_orange:"orange", pet_shiba:"shiba",
     pet_blackcat:"black", pet_tuxedo:"tuxedo", pet_calico:"calico",
     pet_siamese:"siamese", pet_corgi:"corgi", pet_rabbit:"rabbit", pet_lop:"lop",
-    pet_hamster:"hamster", pet_panda:"panda" };
+    pet_hamster:"hamster", pet_panda:"panda", pet_blackshiba:"blackshiba" };
   var hairMap = { hair_short:"short", hair_long:"long", hair_ponytail:"ponytail",
     hair_curly:"curly", hair_twin:"twintail", hair_bun:"bun", hair_bob:"bob",
     hair_buzz:"spiky" };
@@ -17284,17 +17305,26 @@ function px3BuildModels(cfg, box){
   if (PX_PET_V2_ON && PetV2) {
     try {
       if (/^(ragdoll|orange|black|tuxedo|calico|siamese)$/.test(PET.id)) petRig = PetV2.buildCatV2(PET);
-      else if (PET.id === "shiba" || PET.id === "corgi") petRig = PetV2.buildDogV2(PET);
+      else if (PET.id === "shiba" || PET.id === "corgi" || PET.id === "blackshiba") petRig = PetV2.buildDogV2(PET);
       else if (/^(rabbit|lop|hamster|panda)$/.test(PET.id)) petRig = PetV2.buildCritterV2(PET);
     } catch (e) { petRig = null; }
   }
-  const dogRig = !!petRig && (PET.id === "shiba" || PET.id === "corgi");
+  const dogRig = !!petRig && (PET.id === "shiba" || PET.id === "corgi" || PET.id === "blackshiba");
   const critRig = !!petRig && /^(rabbit|lop|hamster|panda)$/.test(PET.id);
   const buildPetV1 = () => {
   const petBody = new THREE.Group();
   pet.add(petBody);
   box(petBody, PET.bodyW, PET.bodyH, PET.bodyL, PET.body, 0, bodyY, -0.02);
-  // 胸口／肚子
+  // 胸口／肚子（黑柴：白圍兜只在胸前，身體兩側保持黑）
+  if (PET.urajiro) {
+    const fz = PET.bodyL / 2 - 0.02;
+    box(petBody, PET.bodyW * 0.62, PET.bodyH * 0.9, 0.05, PET.belly, 0, bodyY - 0.01, fz + 0.01);
+    box(petBody, PET.bodyW * 0.44, 0.14, 0.12, PET.belly, 0, bodyY + PET.bodyH / 2 - 0.03, fz - 0.03);
+    box(petBody, PET.bodyW * 0.42, PET.bodyH * 0.3, 0.06, PET.belly, 0, bodyY - PET.bodyH * 0.36, fz + 0.02);
+    box(petBody, PET.bodyW * 0.6, 0.03, PET.bodyL * 0.6, PET.belly, 0, bodyY - PET.bodyH / 2 - 0.005, 0.02);
+    for (const sx of [-1, 1])
+      box(petBody, 0.03, PET.bodyH * 0.5, 0.08, PET.belly, (PET.bodyW / 2 + 0.005) * sx, bodyY - 0.06, fz - 0.03);
+  } else
   box(petBody, PET.bodyW + 0.04, PET.bodyH * 0.82, 0.3, PET.belly, 0, bodyY - 0.03, PET.bodyL / 2 - 0.12);
   box(petBody, PET.bodyW * 0.86, 0.12, PET.bodyL * 0.66, PET.body, 0, bodyY + PET.bodyH / 2 + 0.02, -0.08);
   box(petBody, PET.bodyW * 0.96, PET.bodyH * 0.6, 0.24, PET.body, 0, bodyY - 0.02, -PET.bodyL / 2 + 0.02);
@@ -17328,7 +17358,7 @@ function px3BuildModels(cfg, box){
   petBody.add(petHead);
   const HS = PET.headS;
   box(petHead, HS, HS * 0.92, HS * 0.88, PET.body, 0, 0.08, 0);
-  box(petHead, HS + 0.05, HS * 0.64, HS * 0.74, PET.body, 0, -0.02, -0.03); // 臉頰
+  box(petHead, HS + (PET.urajiro ? 0.03 : 0.05), HS * 0.64, HS * 0.74, PET.body, 0, -0.02, -0.03); // 臉頰
   if (PET.mask) {
     const mc = PET.dark;
     box(petHead, HS * 0.36, HS * 0.52, 0.04, mc, -HS * 0.28, 0.12, HS * 0.43);
@@ -17351,7 +17381,19 @@ function px3BuildModels(cfg, box){
       patch.rotation.z = 0.35 * sx;
     }
   }
-  if (PET.brows) {
+  if (PET.brows && PET.urajiro) {
+    // 黑柴：茶色小眉點、眼睛正下方開始的白臉頰、白下巴連胸口、淡腮紅
+    const browCol = PET.brow || "#e3b27c";
+    for (const sx of [-1, 1]) {
+      box(petHead, 0.07, 0.045, 0.03, browCol, HS * 0.27 * sx, 0.232, HS * 0.45);
+      box(petHead, 0.04, 0.025, 0.03, browCol, HS * 0.27 * sx, 0.262, HS * 0.45);
+      box(petHead, HS * 0.4, 0.2, 0.04, PET.belly, HS * 0.29 * sx, -0.035, HS * 0.435);
+      box(petHead, HS * 0.22, 0.05, 0.04, PET.belly, HS * 0.37 * sx, 0.075, HS * 0.435);
+      box(petHead, 0.04, 0.2, HS * 0.52, PET.belly, (HS / 2 + 0.025) * sx, -0.06, HS * 0.1);
+      box(petHead, 0.075, 0.04, 0.02, "#f2aaa6", HS * 0.36 * sx, -0.045, HS * 0.435 + 0.025);
+    }
+    box(petHead, HS * 0.7, HS * 0.24, HS * 0.66, PET.belly, 0, -0.17, HS * 0.16);
+  } else if (PET.brows) {
     box(petHead, 0.09, 0.05, 0.03, "#fff6ea", -HS * 0.27, 0.3, HS * 0.45);
     box(petHead, 0.09, 0.05, 0.03, "#fff6ea", HS * 0.27, 0.3, HS * 0.45);
     // 柴犬白臉頰
@@ -17365,7 +17407,14 @@ function px3BuildModels(cfg, box){
   // 口鼻
   if (PET.snout) {
     box(petHead, HS * 0.52, HS * 0.36, HS * 0.34, PET.snout, 0, -0.06, HS * 0.52);
+    if (PET.urajiro) box(petHead, HS * 0.14, 0.03, HS * 0.3, PET.body, 0, 0.018, HS * 0.5); // 黑柴細鼻樑
     box(petHead, 0.1, 0.08, 0.05, "#2b211c", 0, 0.0, HS * 0.7);
+    if (PET.urajiro) {
+      // 黑柴：鼻子亮點＋小嘴線＋只露一點小舌尖
+      box(petHead, 0.03, 0.02, 0.02, "#6a5a52", -0.022, 0.022, HS * 0.7 + 0.02);
+      box(petHead, 0.018, 0.05, 0.02, "#2b211c", 0, -0.055, HS * 0.69);
+      box(petHead, 0.1, 0.066, 0.03, "#f28ca8", 0, -0.156, HS * 0.62);
+    } else
     box(petHead, 0.1, 0.12, 0.03, "#f28ca8", 0, -0.18, HS * 0.62); // 舌頭
   } else {
     box(petHead, HS * 0.52, HS * 0.36, 0.04, PET.belly, 0, -0.07, HS * 0.44);
@@ -17384,6 +17433,15 @@ function px3BuildModels(cfg, box){
     g.position.set(HS * 0.28 * sx, 0.14, HS * 0.46);
     petHead.add(g);
     if (PET.pandaEyes) box(g, 0.09, 0.11, 0.03, "#ffffff", 0, 0, 0);
+    if (PET.urajiro) {
+      // 黑柴：大一點的圓亮眼（茶色瞳＋兩顆亮點）
+      box(g, 0.095, 0.115, 0.035, "#4a3022", 0, 0, 0.004);
+      box(g, 0.075, 0.13, 0.034, "#4a3022", 0, 0, 0.004);
+      box(g, 0.05, 0.07, 0.04, "#140e0b", 0, -0.008, 0.008);
+      box(g, 0.034, 0.034, 0.045, "#ffffff", 0.02 * sx, 0.03, 0.01);
+      box(g, 0.016, 0.016, 0.045, "#ffffff", -0.022 * sx, -0.03, 0.01);
+      return g;
+    }
     box(g, 0.075, 0.11, 0.035, PET.eye, 0, 0, 0.004);
     if (!PET.pandaEyes) box(g, 0.035, 0.065, 0.04, "#1c2b3a", 0, 0, 0.008);
     box(g, 0.028, 0.028, 0.045, "#ffffff", 0.018 * sx, 0.032, 0.01);
@@ -17397,7 +17455,15 @@ function px3BuildModels(cfg, box){
     const g = new THREE.Group();
     g.position.set(HS * 0.34 * sx, 0.08 + HS * 0.42, -0.02);
     petHead.add(g);
-    if (PET.ear === "pointy") {
+    if (PET.ear === "pointy" && PET.urajiro) {
+      // 黑柴：短一點、底寬一點的小三角耳，耳內奶油粉
+      box(g, 0.18, 0.11, 0.1, earCol, 0, 0.035, 0);
+      box(g, 0.13, 0.09, 0.09, earCol, 0.012 * sx, 0.12, 0);
+      box(g, 0.07, 0.07, 0.08, earCol, 0.024 * sx, 0.195, 0);
+      box(g, 0.09, 0.12, 0.03, "#f3d8c8", 0.01 * sx, 0.09, 0.052);
+      box(g, 0.05, 0.06, 0.03, "#f8e6da", 0.02 * sx, 0.165, 0.05);
+      g.rotation.z = -0.18 * sx;
+    } else if (PET.ear === "pointy") {
       box(g, 0.17, 0.12, 0.1, earCol, 0, 0.04, 0);
       box(g, 0.12, 0.12, 0.09, earCol, 0.015 * sx, 0.15, 0);
       box(g, 0.07, 0.11, 0.08, earCol, 0.03 * sx, 0.26, 0);
@@ -17441,6 +17507,7 @@ function px3BuildModels(cfg, box){
     g.position.set(x, PET.legLen + 0.04, z);
     petBody.add(g);
     box(g, 0.13, PET.legLen + 0.08, 0.14, legCol, 0, -(PET.legLen + 0.08) / 2 + 0.04, 0);
+    if (PET.socks) box(g, 0.14, PET.legLen * 0.5, 0.15, PET.socks, 0, -PET.legLen * 0.72, 0); // 黑柴茶色小腿
     box(g, 0.15, 0.09, 0.19, PET.paw, 0, -PET.legLen + 0.005, 0.03);
     if (PET.stripes)
       box(g, 0.14, 0.05, 0.15, PET.dark, 0, -PET.legLen * 0.45, 0);
@@ -17450,6 +17517,13 @@ function px3BuildModels(cfg, box){
   const legFR = mkLeg(PET.bodyW / 2 - 0.08, PET.bodyL / 2 - 0.14);
   const legBL = mkLeg(-PET.bodyW / 2 + 0.07, -PET.bodyL / 2 + 0.12);
   const legBR = mkLeg(PET.bodyW / 2 - 0.07, -PET.bodyL / 2 + 0.12);
+  if (PET.urajiro) {
+    // 黑柴：前腳正面一條白、後腳後側奶油色
+    for (const lg of [legFL, legFR])
+      box(lg, 0.08, PET.legLen * 0.62, 0.02, PET.belly, 0, -PET.legLen * 0.55, 0.075);
+    for (const lg of [legBL, legBR])
+      box(lg, 0.1, PET.legLen * 0.75, 0.02, "#e2c9a2", 0, -PET.legLen * 0.45, -0.075);
+  }
   box(petBody, 0.15, PET.bodyH * 0.8, 0.28, PET.body, -PET.bodyW / 2 - 0.02, bodyY - 0.04, -PET.bodyL / 2 + 0.1);
   box(petBody, 0.15, PET.bodyH * 0.8, 0.28, PET.body, PET.bodyW / 2 + 0.02, bodyY - 0.04, -PET.bodyL / 2 + 0.1);
 
@@ -17460,7 +17534,31 @@ function px3BuildModels(cfg, box){
     let parent = petBody;
     let pos = new THREE.Vector3(0, bodyY + 0.1, -PET.bodyL / 2 - 0.04);
     const segCount =
-      PET.tail === "fluffy" ? 4 : PET.tail === "long" ? 4 : PET.tail === "curl" ? 4 : 1;
+      PET.urajiro ? 0 : PET.tail === "fluffy" ? 4 : PET.tail === "long" ? 4 : PET.tail === "curl" ? 4 : 1;
+    if (PET.urajiro) {
+      // 黑柴：真正捲在背上的圈圈尾（上黑、內側奶油色）。只交出根部給動畫搖，
+      // 小屋動畫把捲尾每節 rotation.x 設成 -0.85，內層 +0.85 抵銷才不會下垂
+      const root = new THREE.Group();
+      root.position.set(0, bodyY + PET.bodyH / 2 - 0.04, -PET.bodyL / 2 + 0.04);
+      root.rotation.x = -0.85;
+      petBody.add(root);
+      const inner = new THREE.Group();
+      inner.rotation.x = 0.85;
+      root.add(inner);
+      let par = inner;
+      const curl = [-0.55, 0.95, 0.95, 0.95, 0.9];
+      for (let i = 0; i < curl.length; i++) {
+        const sg = new THREE.Group();
+        if (i > 0) sg.position.set(0, 0.11, 0);
+        sg.rotation.x = curl[i];
+        par.add(sg);
+        const w = 0.16 - i * 0.012;
+        box(sg, w, 0.13, w, i === curl.length - 1 ? PET.belly : tailCol, 0, 0.055, 0);
+        if (i < curl.length - 1) box(sg, w * 0.8, 0.12, 0.03, PET.belly, 0, 0.055, w / 2);
+        par = sg;
+      }
+      tailSegs.push(root);
+    }
     for (let i = 0; i < segCount; i++) {
       const g = new THREE.Group();
       g.position.copy(pos);
@@ -19492,7 +19590,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   // 飲水機共用。
   // 切換寵物時只建對應物種的物件，不增加負荷。其他動物先用基本配備。
   const CAT_IDS = ["ragdoll","orange","black","tuxedo","calico","siamese"];
-  const DOG_IDS = ["shiba","corgi"];
+  const DOG_IDS = ["shiba","corgi","blackshiba"];
   const isCat = CAT_IDS.indexOf(PET.id) >= 0;
   const isDog = DOG_IDS.indexOf(PET.id) >= 0;
   const FURN = cfg.furn || { tree:null, course:null, yarn:false, tunnel:false,
@@ -19771,7 +19869,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   /* 新版寵物（布偶貓、柴犬）的動作層；petAnim 為 null 時完全走原本的舊模型與舊動畫 */
   const petRig = _m.petRig || null;
   const petAnim = px3PetAnimator(_m);
-  const dogV2 = !!petAnim && (PET.id === "shiba" || PET.id === "corgi");
+  const dogV2 = !!petAnim && (PET.id === "shiba" || PET.id === "corgi" || PET.id === "blackshiba");
   const petIn = px3PetAnimInput();
   const petLookPerson = new THREE.Vector3(), petMouthPos = new THREE.Vector3();
   const petToyBox = new THREE.Box3(), petToyTmp = new THREE.Vector3();
@@ -22585,7 +22683,8 @@ function syncHouseLook(){
   /* 賽道/發球按鈕：狗＋已擺（或試看中）才出現 */
   var furnNow = furnHouseState();
   var isDogLook = house3d.look.pet === "pet_shiba" ||
-                  house3d.look.pet === "pet_corgi";
+                  house3d.look.pet === "pet_corgi" ||
+                  house3d.look.pet === "pet_blackshiba";
   $("house-act-course").hidden = !(isDogLook && furnNow.course);
   $("house-act-launcher").hidden = !(isDogLook && furnNow.launcher);
 }
@@ -23127,6 +23226,7 @@ $("lb-rows").addEventListener("keydown", function(ev){
    與玩法邏輯搬自模擬屋 VisitSample（已修上下翻轉：側身只小幅
    扭扭、四腳留在地上），房屋外觀/內裝重用正式版建構器。 */
 var VISIT_PETS = [
+  { id:"blackshiba", name:"黑柴", species:"dog", body:"#33302f", belly:"#fbf3e6", dark:"#1f1d1f", paw:"#f6ecdc", eye:"#2b211c", ear:"pointy", earColor:"#2a2726", tail:"curl", tailColor:"#33302f", collar:"#c93a3a", brows:true, brow:"#e3b27c", urajiro:true, socks:"#c99566", scale:1.05, legLen:0.28, bodyW:0.47, bodyH:0.41, bodyL:0.56, headS:0.40, speedMul:1 },
   { id:"shiba", name:"柴犬", species:"dog", body:"#e08a3e", belly:"#fff6ea", dark:"#b96a28", paw:"#fff6ea", eye:"#2b211c", ear:"pointy", tail:"curl", collar:"#c93a3a", brows:true, scale:1.05, legLen:0.34, bodyW:0.44, bodyH:0.38, bodyL:0.62, headS:0.44, speedMul:1 },
   { id:"corgi", name:"柯基", species:"dog", body:"#e59a4f", belly:"#ffffff", dark:"#c47a34", paw:"#ffffff", eye:"#2b211c", ear:"big", tail:"nub", collar:"#5da8a0", faceStripe:true, scale:1, legLen:0.18, bodyW:0.47, bodyH:0.37, bodyL:0.74, headS:0.46, speedMul:0.95 },
   { id:"ragdoll", name:"布偶貓", species:"cat", body:"#f3e6d4", belly:"#fdf6ea", dark:"#5a4232", paw:"#6b4f3a", eye:"#4a90d9", ear:"pointy", earColor:"#5a4232", tail:"fluffy", tailColor:"#5a4232", collar:"#e2728a", mask:true, whiskers:true, scale:1, legLen:0.32, bodyW:0.46, bodyH:0.36, bodyL:0.66, headS:0.46, speedMul:1.05 },
@@ -23145,7 +23245,7 @@ function visitPetCfg(look){
   try { id = px3Cfg(look).pet.id; } catch (e) {}
   for (var i = 0; i < VISIT_PETS.length; i++)
     if (VISIT_PETS[i].id === id) return VISIT_PETS[i];
-  return VISIT_PETS[2];
+  return VISIT_PETS[3];
 }
 /* 對方住哪間：後端 pixel.furniture 存房屋 key（house_cozy 等，
    房屋在 shop_items 的 kind 就是 furniture）；還沒同步過的玩家
@@ -23257,7 +23357,7 @@ function visitMouthLocal(cfg){
 function visitMouthFwd(cfg){
   /* 新版布偶貓／柴犬的嘴巴位置跟舊模型不同，站位照新模型量 */
   if (cfg.v2 && cfg.species === "cat") return 0.66;
-  if (cfg.v2 && cfg.id === "shiba") return 0.7;
+  if (cfg.v2 && (cfg.id === "shiba" || cfg.id === "blackshiba")) return 0.7;
   return (cfg.bodyL / 2 + cfg.headS * 0.3 +
           visitMouthLocal(cfg).z) * cfg.scale;
 }
@@ -23267,7 +23367,7 @@ function visitBuildPet(box, cfg, petAcc, ownerHead){
   /* 新版六種貓／柴犬：拜訪場景也用同一隻蒙皮模型與動作層，
      配件直接沿用 px3BuildModels 的掛法；建不起來就退回下面的舊模型。
      其他寵物完全走原本的模型與動畫。 */
-  if (/^(ragdoll|orange|black|tuxedo|calico|siamese|shiba)$/.test(cfg.id) &&
+  if (/^(ragdoll|orange|black|tuxedo|calico|siamese|shiba|blackshiba)$/.test(cfg.id) &&
       PX_PET_V2_ON && PetV2) {
     try {
       var models = px3BuildModels({
@@ -23281,8 +23381,8 @@ function visitBuildPet(box, cfg, petAcc, ownerHead){
         cfg.v2 = true;
         var mouth2 = new THREE.Object3D();
         if (models.petRig.mouth) mouth2.position.copy(models.petRig.mouth);
-        else mouth2.position.set(0, cfg.id === "shiba" ? 0.04 : -0.06,
-                                 cfg.id === "shiba" ? 0.34 : 0.24);
+        else mouth2.position.set(0, (cfg.id === "shiba" || cfg.id === "blackshiba") ? 0.04 : -0.06,
+                                 (cfg.id === "shiba" || cfg.id === "blackshiba") ? 0.34 : 0.24);
         models.petHead.add(mouth2);
         var petIn = px3PetAnimInput();
         petIn.ext = { sit:0, upright:0, crouch:0, bow:0, tug:0,
@@ -23359,6 +23459,10 @@ function visitBuildPet(box, cfg, petAcc, ownerHead){
   tongue.visible = false;
   if (cfg.teeth) box(head, 0.1, 0.12, 0.04, "#ffffff", 0, -hs * 0.42, hs * 0.54);
   var cheeks = [];
+  if (cfg.urajiro) /* 黑柴舊版：白臉頰連白下巴 */
+    [-1, 1].forEach(function(sx){
+      cheeks.push(box(head, hs * 0.34, hs * 0.52, 0.06, cfg.belly, sx * hs * 0.32, -hs * 0.2, hs * 0.46));
+    });
   if (cfg.cheeks)
     [-1, 1].forEach(function(sx){
       cheeks.push(box(head, 0.16, 0.2, 0.2, cfg.belly, sx * hs * 0.48, -hs * 0.22, hs * 0.3));
@@ -23379,7 +23483,7 @@ function visitBuildPet(box, cfg, petAcc, ownerHead){
       patch.rotation.z = sx * -0.35;
     }
     box(head, 0.08, 0.11, 0.04, cfg.eye, sx * hs * 0.28, hs * 0.12, hs * 0.5);
-    if (cfg.brows) box(head, 0.1, 0.05, 0.04, cfg.belly, sx * hs * 0.28, hs * 0.34, hs * 0.5);
+    if (cfg.brows) box(head, 0.1, 0.05, 0.04, cfg.brow || cfg.belly, sx * hs * 0.28, hs * 0.34, hs * 0.5);
     var ear = new THREE.Group();
     ear.position.set(sx * hs * 0.34, hs * 0.46, -hs * 0.08);
     head.add(ear);
@@ -23410,6 +23514,7 @@ function visitBuildPet(box, cfg, petAcc, ownerHead){
     body.add(leg);
     var legH = cfg.legLen + cfg.bodyH * 0.42;
     box(leg, 0.14, legH, 0.15, legCol, 0, -legH / 2, 0);
+    if (cfg.socks) box(leg, 0.145, legH * 0.42, 0.155, cfg.socks, 0, -legH * 0.72, 0); /* 黑柴茶色小腿 */
     var footD = cfg.species === "rabbit" && p[1] < 0 ? 0.3 : 0.19;
     box(leg, 0.15, 0.08, footD, cfg.paw, 0, -legH + 0.02, 0.03);
     legs.push(leg);
@@ -23528,7 +23633,7 @@ function visitMouthPos(cfg, pos, yaw, out){
   var fwd = (cfg.bodyL / 2 + cfg.headS * 0.85) * cfg.scale;
   var y = (cfg.legLen + cfg.bodyH * 0.72) * cfg.scale;
   if (cfg.v2 && cfg.species === "cat") { fwd = 0.66; y = 0.6; }
-  if (cfg.v2 && cfg.id === "shiba") { fwd = 0.7; y = 0.86; }
+  if (cfg.v2 && (cfg.id === "shiba" || cfg.id === "blackshiba")) { fwd = 0.7; y = 0.86; }
   out.set(pos.x + Math.sin(yaw) * fwd, y,
           pos.z + Math.cos(yaw) * fwd);
   return out;
