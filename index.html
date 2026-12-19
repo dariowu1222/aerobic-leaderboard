@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.19-8 -->
+<!-- app-version: 2026.12.19-9 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -398,6 +398,60 @@ a.qa{text-decoration:none}
 #house-overlay.wardrobe-open #house-controls,
 #house-overlay.wardrobe-open #house-toggle{display:none}
 #house-overlay.wardrobe-open #house-bubble{top:calc(76px + env(safe-area-inset-top,0px))}
+/* 小屋佈置：底部小工具列（兩列：選到的家具＋轉向/微調/完成，
+   家具晶片單列橫向捲動），不蓋畫面；拖家具時整條收起 */
+#house-overlay.edit-open #house-controls,
+#house-overlay.edit-open #house-toggle,
+#house-overlay.edit-open #house-bubble{display:none}
+#house-editbar{position:absolute;left:8px;right:8px;z-index:9;margin:0 auto;
+  max-width:620px;bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:rgba(255,248,238,.92);backdrop-filter:blur(14px) saturate(1.3);
+  -webkit-backdrop-filter:blur(14px) saturate(1.3);
+  border:1px solid rgba(255,255,255,.65);border-radius:24px;padding:8px;
+  box-shadow:0 14px 40px rgba(60,40,20,.35);color:#4a3220;
+  transform:translateY(140%);opacity:0;visibility:hidden;pointer-events:none;
+  transition:transform .28s cubic-bezier(.32,.9,.3,1),opacity .2s,visibility 0s .28s}
+#house-overlay.edit-open #house-editbar{transform:translateY(0);opacity:1;
+  visibility:visible;pointer-events:auto;
+  transition:transform .28s cubic-bezier(.32,.9,.3,1),opacity .2s}
+#house-overlay.edit-open #house-editbar.dragging{transform:translateY(140%);
+  opacity:0;pointer-events:none}
+.heb-row{display:flex;align-items:center;gap:5px;min-height:42px}
+.heb-row[hidden]{display:none}
+#heb-name{flex:1;min-width:0;margin:0;padding:0 6px;font-size:13.5px;
+  font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#heb-tools{display:flex;align-items:center;gap:4px;flex:none}
+#heb-tools[hidden]{display:none}
+.heb-btn{flex:none;width:42px;height:42px;border-radius:999px;border:0;
+  background:rgba(255,255,255,.88);color:#4a3220;font-weight:900;font-size:14px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  box-shadow:0 3px 10px rgba(60,40,20,.18);padding:0}
+.heb-btn small{font-size:9px;font-weight:800;line-height:1}
+.heb-btn:active{transform:scale(.93)}
+.heb-btn.dark{background:#4a3a2a;color:#fff7e8}
+.heb-nudge{width:36px;font-size:12px}
+#heb-done{flex:none;min-height:42px;border:0;border-radius:999px;padding:0 18px;
+  background:#c2546e;color:#fff;font-size:15px;font-weight:900;
+  box-shadow:0 4px 14px rgba(160,60,90,.4)}
+#heb-done:active{transform:scale(.95)}
+.heb-confirm-text{flex:1;min-width:0;padding:0 6px;font-size:13.5px;
+  font-weight:900;color:#8a4a5e;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.heb-confirm-btn{flex:none;min-height:40px;border:0;border-radius:999px;
+  padding:0 16px;background:#c2546e;color:#fff;font-size:13.5px;font-weight:900}
+.heb-cancel-btn{flex:none;min-height:40px;border:0;border-radius:999px;
+  padding:0 16px;background:rgba(255,255,255,.88);color:#4a3220;
+  font-size:13.5px;font-weight:900}
+#heb-chips{display:flex;gap:6px;overflow-x:auto;padding:7px 1px 1px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#heb-chips::-webkit-scrollbar{display:none}
+.heb-chip{flex:none;display:inline-flex;align-items:center;gap:5px;
+  min-height:38px;border:0;border-radius:999px;padding:0 13px;
+  background:rgba(255,255,255,.85);color:#4a3220;font-size:13px;
+  font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(60,40,20,.14)}
+.heb-chip.on{background:#4a3a2a;color:#fff7e8}
+.heb-chip .dot{width:6px;height:6px;border-radius:999px;background:#e2728a;flex:none}
+.heb-chip.reset{background:rgba(255,255,255,.55);color:#8a6a4f}
 /* 衣櫃：底部毛玻璃抽屜 */
 #wardrobe{position:absolute;left:0;right:0;bottom:0;z-index:8;margin:0 auto;max-width:620px;
   display:flex;flex-direction:column;
@@ -2519,7 +2573,7 @@ body.visit-on .tabbar{visibility:hidden}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.19-8</p>
+    <p class="app-ver">版本 2026.12.19-9</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -2580,6 +2634,9 @@ body.visit-on .tabbar{visibility:hidden}
       <button class="gold" id="house-act-wardrobe" type="button" aria-label="打開衣櫃換造型">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8a2.2 2.2 0 1 1 2.2-2.2"/><path d="M12 8v1.5L3.6 16.6A1.9 1.9 0 0 0 5.2 20h13.6a1.9 1.9 0 0 0 1.6-3.4Z"/></svg>
         <span>衣櫃</span></button>
+      <button id="house-act-edit" type="button" aria-label="佈置小屋，拖家具自訂擺放位置">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11V7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v4"/><path d="M4 13a2 2 0 0 1 4 0v1h8v-1a2 2 0 0 1 4 0v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M7 20v1M17 20v1"/></svg>
+        <span>佈置</span></button>
       <button id="house-act-wave" type="button" aria-label="人物揮手">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="4.8" r="2.4"/><path d="M10 7.5V14M10 9.5 6.2 12M10 9.5l4.8-4.7M10 14l-2.8 6M10 14l2.8 6"/></svg>
         <span>揮手</span></button>
@@ -2596,6 +2653,36 @@ body.visit-on .tabbar{visibility:hidden}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 7 1.4-3h12.2l1.4 3"/><path d="M4 7h16v2.6a3.2 3.2 0 0 1-6.4 0 3.2 3.2 0 0 1-6.4 0A3.2 3.2 0 0 1 4 9.6Z"/><path d="M5.5 13v7.5h13V13M9.5 20.5v-4h5v4"/></svg>
         <span>商店</span></button>
     </div>
+  </div>
+
+  <div id="house-editbar" role="group" aria-label="小屋佈置">
+    <div class="heb-row" id="heb-main-row">
+      <p id="heb-name" aria-live="polite">🛋️ 點家具拖位置</p>
+      <div id="heb-tools" hidden>
+        <button class="heb-btn dark" id="heb-rotate" type="button"
+          aria-label="把選到的家具轉四十五度"><span aria-hidden="true">⟳</span><small aria-hidden="true">轉向</small></button>
+        <button class="heb-btn heb-nudge" type="button" data-heb-nudge="left"
+          aria-label="把選到的家具往左移一點"><span aria-hidden="true">◀</span></button>
+        <button class="heb-btn heb-nudge" type="button" data-heb-nudge="up"
+          aria-label="把選到的家具往裡面移一點"><span aria-hidden="true">▲</span></button>
+        <button class="heb-btn heb-nudge" type="button" data-heb-nudge="down"
+          aria-label="把選到的家具往外面移一點"><span aria-hidden="true">▼</span></button>
+        <button class="heb-btn heb-nudge" type="button" data-heb-nudge="right"
+          aria-label="把選到的家具往右移一點"><span aria-hidden="true">▶</span></button>
+        <button class="heb-btn" id="heb-reset-one" type="button"
+          aria-label="把選到的家具放回原來的位置"><span aria-hidden="true">↩</span><small aria-hidden="true">原位</small></button>
+      </div>
+      <button id="heb-done" type="button"
+        aria-label="完成小屋佈置，家具就放這樣">完成</button>
+    </div>
+    <div class="heb-row" id="heb-confirm-row" hidden>
+      <span class="heb-confirm-text">全部家具都回原位？</span>
+      <button class="heb-confirm-btn" id="heb-reset-all-yes" type="button"
+        aria-label="確定把全部家具放回原來的位置">確定還原</button>
+      <button class="heb-cancel-btn" id="heb-reset-all-no" type="button"
+        aria-label="取消全部還原">取消</button>
+    </div>
+    <div id="heb-chips" role="group" aria-label="選擇要編輯的家具"></div>
   </div>
 
   <div class="house-preview-bar inside" role="group" aria-label="房屋預覽">
@@ -8927,6 +9014,7 @@ function setShopState(data){
      別人點排行榜人物才看得到真正的男女/髮型/臉/寵物/衣服。
      只送跟後端 equipped_pixel 不一樣的，失敗不擋畫面、不重複打。 */
   if (typeof pxSyncAllLook === "function") pxSyncAllLook();
+  if (typeof layoutAdoptBackend === "function") layoutAdoptBackend(data);
   if (typeof house3d !== "undefined" && house3d.open &&
       typeof drawScenes === "function") drawScenes();
 }
@@ -10460,6 +10548,121 @@ function furnHouseState(){
     else if (map[furnPreview]) out[map[furnPreview]] = true;
   }
   return out;
+}
+/* ---------- 小屋佈置（家具自由擺放，搬自模型屋房子編輯） ----------
+   每件家具存「相對預設位置的位移＋轉向」{dx,dz,drot}，沒存就是
+   原位，沒佈置過的小屋完全維持原樣。佈置先存本機，再同步後端
+   （shop POST action:"layout" → players.house_layout，SQL 見
+   layout-v23.sql）；拜訪讀排行榜 row.house_layout 顯示主人佈置。
+   後端還沒部署時本機先存著（pending 記號），下次開遊戲再送。
+   hw/hd＝家具平面半寬/半深（擺放範圍與碰撞檢查用），
+   ring＝選取圈半徑，solid:false 的地毯不擋路、不算碰撞。 */
+var FURNI_DEFS = [
+  { id:"rug",       name:"地毯",       icon:"🟪", hw:1.85, hd:1.5,  ring:2.0,  solid:false },
+  { id:"bowls",     name:"飼料盆",     icon:"🍚", hw:0.62, hd:0.32, ring:0.72 },
+  { id:"petbed",    name:"寵物窩",     icon:"🛏️", hw:0.66, hd:0.55, ring:0.82 },
+  { id:"personbed", name:"人的床",     icon:"🛌", hw:1.14, hd:0.54, ring:1.32 },
+  { id:"yarn",      name:"毛線球",     icon:"🧶", hw:0.32, hd:0.32, ring:0.48 },
+  { id:"tree",      name:"貓跳台",     icon:"🌳", hw:1.0,  hd:0.55, ring:1.25 },
+  { id:"tunnel",    name:"貓隧道",     icon:"🌈", hw:0.74, hd:0.44, ring:0.92 },
+  { id:"corner",    name:"玩具籃",     icon:"🧺", hw:0.95, hd:0.58, ring:1.02 },
+  { id:"rope",      name:"甩繩玩具",   icon:"🪢", hw:0.66, hd:0.24, ring:0.68 },
+  { id:"bone",      name:"大骨頭",     icon:"🦴", hw:0.46, hd:0.24, ring:0.52 },
+  { id:"course",    name:"障礙賽道",   icon:"🏁", hw:1.18, hd:1.92, ring:2.15 },
+  { id:"launcher",  name:"自動丟球機", icon:"🚀", hw:0.5,  hd:0.55, ring:0.78 },
+  { id:"basket",    name:"備用球籃",   icon:"🧺", hw:0.3,  hd:0.25, ring:0.52 },
+  { id:"fountain",  name:"飲水機",     icon:"💧", hw:0.3,  hd:0.3,  ring:0.56 }
+];
+function furniDef(id){
+  for (var i = 0; i < FURNI_DEFS.length; i++)
+    if (FURNI_DEFS[i].id === id) return FURNI_DEFS[i];
+  return null;
+}
+/* 佈置資料清洗：只留白名單家具、數字夾範圍、轉向正規化，
+   本機/後端/拜訪讀到的都先過這裡，壞資料當沒佈置 */
+function layoutSanitize(raw){
+  var out = {};
+  if (!raw || typeof raw !== "object") return out;
+  FURNI_DEFS.forEach(function(f){
+    var v = raw[f.id];
+    if (!v || typeof v !== "object") return;
+    var dx = Number(v.dx), dz = Number(v.dz), drot = Number(v.drot);
+    if (!isFinite(dx) || !isFinite(dz) || !isFinite(drot)) return;
+    dx = Math.max(-8, Math.min(8, dx));
+    dz = Math.max(-8, Math.min(8, dz));
+    drot = ((drot + Math.PI) % (Math.PI * 2) + Math.PI * 2) %
+           (Math.PI * 2) - Math.PI;
+    if (Math.abs(dx) < 0.001 && Math.abs(dz) < 0.001 &&
+        Math.abs(drot) < 0.001) return;
+    out[f.id] = { dx:Math.round(dx * 1000) / 1000,
+                  dz:Math.round(dz * 1000) / 1000,
+                  drot:Math.round(drot * 1000) / 1000 };
+  });
+  return out;
+}
+var LS_LAYOUT = "aerobic_house_layout_v1";
+var LS_LAYOUT_PENDING = "aerobic_house_layout_pending_v1";
+function layoutLoadLocal(){
+  try { return layoutSanitize(JSON.parse(
+    localStorage.getItem(LS_LAYOUT) || "null")); }
+  catch(e){ return {}; }
+}
+var houseLayout = layoutLoadLocal();
+function houseLayoutState(){ return houseLayout; }
+function layoutSaveLocal(pending){
+  try {
+    localStorage.setItem(LS_LAYOUT, JSON.stringify(houseLayout));
+    if (pending) localStorage.setItem(LS_LAYOUT_PENDING, "1");
+    else localStorage.removeItem(LS_LAYOUT_PENDING);
+  } catch(e) {}
+}
+function layoutPending(){
+  try { return localStorage.getItem(LS_LAYOUT_PENDING) === "1"; }
+  catch(e){ return false; }
+}
+function layoutSet(next){
+  houseLayout = layoutSanitize(next);
+  layoutSaveLocal(true);
+}
+var layoutSyncAt = 0;
+function layoutSyncBackend(force){
+  var p = getPlayer();
+  if (!p || !p.token) return;
+  if (!force && Date.now() - layoutSyncAt < 60000) return;
+  layoutSyncAt = Date.now();
+  shopPost({ action:"layout", layout:houseLayout }).then(function(data){
+    if (data && data.ok) layoutSaveLocal(false);
+    /* ok:false（後端還沒部署）保留 pending，下次開遊戲再送 */
+  }).catch(function(){ /* 連不上先存本機，不擋畫面 */ });
+}
+/* 商店資料回來時對帳佈置：後端有佈置就以後端為準（換手機也跟著），
+   後端還空著但本機有（部署前先佈置的）就把本機送上去 */
+function layoutAdoptBackend(data){
+  if (!data || !("house_layout" in data)) {
+    if (layoutPending()) layoutSyncBackend(false);
+    return;
+  }
+  /* 本機有還沒同步成功的佈置（剛調整/全部還原、同步失敗或還沒送）：
+     以本機為準重送，不讓後端舊佈置把新佈置蓋回去；同步成功清掉
+     pending 後，之後的對帳才以後端為準（換手機帶佈置過來） */
+  if (layoutPending()) { layoutSyncBackend(false); return; }
+  var remote = layoutSanitize(data.house_layout);
+  if (Object.keys(remote).length) {
+    if (JSON.stringify(remote) !== JSON.stringify(houseLayout)) {
+      houseLayout = remote;
+      layoutSaveLocal(false);
+      if (typeof house3d !== "undefined" && house3d.open &&
+          !(typeof houseEdit !== "undefined" && houseEdit.on) &&
+          typeof syncHouseLook === "function") {
+        house3d.sig = "";
+        syncHouseLook();
+      }
+    } else if (layoutPending()) {
+      layoutSaveLocal(false);
+    }
+  } else if (Object.keys(houseLayout).length) {
+    layoutSyncBackend(false);
+  }
 }
 function furnCardHtml(item, sd){
   var owned = sd.owned.indexOf(item.key) >= 0;
@@ -17281,6 +17484,7 @@ function px3Cfg(look){
     outfit: outfitMap[look.outfit] || "daily",
     hat: strip(look.hat), glasses: strip(look.glasses), petAcc: strip(look.petacc),
     furn: (typeof furnHouseState === "function") ? furnHouseState() : null,
+    layout: (typeof houseLayoutState === "function") ? houseLayoutState() : null,
     house: (typeof houseCfg === "function") ? houseCfg(houseEffectiveId()) : null
   };
 }
@@ -19596,6 +19800,172 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   const FURN = cfg.furn || { tree:null, course:null, yarn:false, tunnel:false,
     ball:false, rope:false, bone:false, fountain:false, launcher:false };
 
+  // ── 小屋佈置工具（搬自模型屋房子編輯）──
+  // 每件家具登記預設中心/面向，照 layout 的位移擺放；互動站位、
+  // 障礙、賽道步驟、丟球機落點等附屬點用 xformFurni 跟著搬
+  // （繞家具中心轉，face 跟著加 drot）。編輯時拖曳/轉向/微調先過
+  // 擺放範圍（家具不出牆）＋碰撞檢查（不跟別的家具/固定裝潢重疊），
+  // 過不了就擋下、選取圈變橘色；預設位置本來就微重疊的組合
+  // （備用球籃靠飼料盆、賽道靠壁爐）登記豁免，不會卡死搬不動。
+  const layout = layoutSanitize(cfg.layout);
+  const furniReg = new Map();
+  let editOn = false;
+  let editSelected = null;
+  let editBlocked = false;
+  let decorObs = [];
+  const grandPairs = new Set();
+  const grandDecor = new Map();
+  const poseOf = (id) => layout[id] || { dx:0, dz:0, drot:0 };
+  const applyFurniPose = (e) => {
+    const pose = poseOf(e.id);
+    e.obj.position.x = e.cx + pose.dx;
+    e.obj.position.z = e.cz + pose.dz;
+    e.obj.rotation.y = e.rot0 + pose.drot;
+  };
+  const regFurni = (id, obj, cx, cz, rot0, hw) => {
+    const def = furniDef(id);
+    const e = { id:id, obj:obj, cx:cx, cz:cz, rot0:rot0 || 0,
+                hw:hw || def.hw, hd:def.hd, ring:def.ring,
+                solid:def.solid !== false };
+    furniReg.set(id, e);
+    obj.userData.furniId = id;
+    applyFurniPose(e);
+    return e;
+  };
+  const xformFurni = (id, cx, cz, pt) => {
+    const pose = poseOf(id);
+    const c = Math.cos(pose.drot), sn = Math.sin(pose.drot);
+    const lx = pt.x - cx, lz = pt.z - cz;
+    return { x:cx + pose.dx + lx * c + lz * sn,
+             z:cz + pose.dz - lx * sn + lz * c };
+  };
+  const furniCenter = (id, cx, cz) => {
+    const pose = poseOf(id);
+    return { x:cx + pose.dx, z:cz + pose.dz };
+  };
+  const facePlus = (id, face) => face + poseOf(id).drot;
+  const clampWalk = (pt) => ({
+    x:clamp(pt.x, -3.85, 3.85), z:clamp(pt.z, -3.15, 3.3) });
+  /* 家具中心可放範圍：照轉向後的實際半寬/半深夾，家具不出牆 */
+  const clampFurniCenter = (e, x, z, drot) => {
+    const rot = e.rot0 + drot;
+    const c = Math.abs(Math.cos(rot)), sn = Math.abs(Math.sin(rot));
+    const ex = c * e.hw + sn * e.hd;
+    const ez = sn * e.hw + c * e.hd;
+    return { x:clamp(x, -4.3 + ex, 4.3 - ex),
+             z:clamp(z, -3.7 + ez, 3.7 - ez) };
+  };
+  const obbOverlap = (a, b) => {
+    const axes = [];
+    [a.rot, b.rot].forEach((r) => {
+      axes.push([Math.cos(r), -Math.sin(r)], [Math.sin(r), Math.cos(r)]);
+    });
+    const dx = b.x - a.x, dz = b.z - a.z;
+    for (const ax of axes) {
+      const dist = Math.abs(dx * ax[0] + dz * ax[1]);
+      const ra = a.hw * Math.abs(Math.cos(a.rot) * ax[0] -
+                   Math.sin(a.rot) * ax[1]) +
+                 a.hd * Math.abs(Math.sin(a.rot) * ax[0] +
+                   Math.cos(a.rot) * ax[1]);
+      const rb = b.hw * Math.abs(Math.cos(b.rot) * ax[0] -
+                   Math.sin(b.rot) * ax[1]) +
+                 b.hd * Math.abs(Math.sin(b.rot) * ax[0] +
+                   Math.cos(b.rot) * ax[1]);
+      if (dist > (ra + rb) * 0.94) return false;
+    }
+    return true;
+  };
+  const circleObbOverlap = (o, b) => {
+    const c = Math.cos(-b.rot), sn = Math.sin(-b.rot);
+    const lx = (o.x - b.x) * c + (o.z - b.z) * sn;
+    const lz = -(o.x - b.x) * sn + (o.z - b.z) * c;
+    const qx = clamp(lx, -b.hw, b.hw), qz = clamp(lz, -b.hd, b.hd);
+    return Math.hypot(lx - qx, lz - qz) < o.r * 0.92;
+  };
+  const furniCollides = (e, x, z, drot) => {
+    if (!e.solid) return false;
+    const cand = { x:x, z:z, rot:e.rot0 + drot, hw:e.hw, hd:e.hd };
+    for (const o of furniReg.values()) {
+      if (o.id === e.id || !o.solid) continue;
+      if (grandPairs.has(e.id + "|" + o.id)) continue;
+      if (obbOverlap(cand, { x:o.obj.position.x, z:o.obj.position.z,
+                             rot:o.obj.rotation.y, hw:o.hw, hd:o.hd }))
+        return true;
+    }
+    const skip = grandDecor.get(e.id);
+    for (let i = 0; i < decorObs.length; i++) {
+      if (skip && skip.has(i)) continue;
+      if (circleObbOverlap(decorObs[i], cand)) return true;
+    }
+    return false;
+  };
+  /* 佈置輔助：地板格線＋選取圈（圈前小方塊是家具正面），
+     只在佈置模式顯示；圈變橘色＝剛才那一下被碰撞檢查擋下 */
+  const editGrid = (() => {
+    const pts = [];
+    for (let x = -4.4; x <= 4.41; x += 0.4) pts.push(x, 0, -3.8, x, 0, 3.8);
+    for (let z = -3.8; z <= 3.81; z += 0.4) pts.push(-4.4, 0, z, 4.4, 0, z);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position",
+      new THREE.Float32BufferAttribute(pts, 3));
+    const lines = new THREE.LineSegments(geo,
+      new THREE.LineBasicMaterial({ color:0x8a5f36, transparent:true,
+        opacity:0.16, depthWrite:false }));
+    lines.position.y = 0.02;
+    lines.visible = false;
+    scene.add(lines);
+    return lines;
+  })();
+  const selRing = new THREE.Group();
+  const ringMat = new THREE.MeshBasicMaterial({ color:0xb85c74,
+    transparent:true, opacity:0.9, depthWrite:false,
+    side:THREE.DoubleSide });
+  {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 48), ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    selRing.add(ring);
+    const marker = new THREE.Mesh(boxGeo, ringMat);
+    marker.scale.set(0.16, 0.03, 0.24);
+    marker.position.set(0, 0, 0.98);
+    selRing.add(marker);
+    selRing.position.y = 0.045;
+    selRing.visible = false;
+    scene.add(selRing);
+  }
+  const updateSelRing = () => {
+    const e = editSelected ? furniReg.get(editSelected) : null;
+    if (!editOn || !e) { selRing.visible = false; return; }
+    selRing.visible = true;
+    selRing.position.set(e.obj.position.x, 0.045, e.obj.position.z);
+    selRing.rotation.y = e.obj.rotation.y;
+    selRing.scale.setScalar(e.ring);
+    ringMat.color.set(editBlocked ? "#e0a83e" : "#b85c74");
+  };
+  const commitLayout = () => {
+    if (hooks.onLayout) hooks.onLayout(Object.assign({}, layout));
+  };
+  /* 移動選到的家具到 (x,z)：先夾範圍、再碰撞檢查，
+     斜拖被擋時試只走 x／只走 z 沿著家具滑，不會卡死 */
+  const moveFurniTo = (e, x, z) => {
+    const pose = poseOf(e.id);
+    const tries = [[x, z], [x, e.obj.position.z], [e.obj.position.x, z]];
+    for (const t of tries) {
+      const c = clampFurniCenter(e, t[0], t[1], pose.drot);
+      if (!furniCollides(e, c.x, c.z, pose.drot)) {
+        e.obj.position.x = c.x;
+        e.obj.position.z = c.z;
+        layout[e.id] = { dx:c.x - e.cx, dz:c.z - e.cz, drot:pose.drot };
+        editBlocked = false;
+        commitLayout();
+        updateSelRing();
+        return true;
+      }
+    }
+    editBlocked = true;
+    updateSelRing();
+    return false;
+  };
+
   // 地毯
   const rugTex = pixelTex(128, (g, s) => {
     const cols = [TH.rugA, TH.rugB, TH.rugBorder, TH.rugB];
@@ -19607,13 +19977,18 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         g.fillRect(x * cell, y * cell, cell, cell);
       }
   });
-  const rug = texBox(room, 3.7, 0.05, 3.0, rugTex, 0.15, 0.025, 0.85);
+  const rugGroup = new THREE.Group();
+  rugGroup.position.set(0.15, 0, 0.85);
+  room.add(rugGroup);
+  const rug = texBox(rugGroup, 3.7, 0.05, 3.0, rugTex, 0, 0.025, 0);
   rug.castShadow = false;
+  regFurni("rug", rugGroup, 0.15, 0.85);
 
   // 水碗＋飼料碗（右前）：狗碗大一點，貓碗小巧
   const bowls = new THREE.Group();
   bowls.position.set(3.4, 0, 1.5);
   room.add(bowls);
+  regFurni("bowls", bowls, 3.4, 1.5);
   box(bowls, 1.25, 0.04, 0.62, "#a8d4f0", 0, 0.02, 0);
   const bowlS = isDog ? 1.18 : 1;
   box(bowls, 0.44 * bowlS, 0.16, 0.44 * bowlS, "#5d8ac9", -0.3, 0.1, 0);
@@ -19640,6 +20015,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   const petBed = new THREE.Group();
   petBed.position.set(-3.55, 0, 2.35);
   room.add(petBed);
+  regFurni("petbed", petBed, -3.55, 2.35);
   if (isDog) {
     box(petBed, 1.3, 0.16, 0.98, "#5d8ac9", 0, 0.08, 0);
     box(petBed, 1.3, 0.34, 0.18, "#4a76b8", 0, 0.17, -0.4);
@@ -19659,6 +20035,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   const personBed = new THREE.Group();
   personBed.position.set(2.35, 0, -3.15);
   room.add(personBed);
+  regFurni("personbed", personBed, 2.35, -3.15);
   box(personBed, 2.2, 0.26, 1.05, "#9a6b3f", 0, 0.16, 0);
   box(personBed, 0.12, 0.95, 1.05, "#8a5f36", -1.07, 0.55, 0);
   box(personBed, 0.1, 0.5, 1.05, "#8a5f36", 1.08, 0.32, 0);
@@ -19698,6 +20075,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     }
     yarnToy.position.set(1.3, 0, 2.35);
     room.add(yarnToy);
+    regFurni("yarn", yarnToy, 1.3, 2.35);
   }
 
   // 商店家具（買了/試看才建，貓狗分開）
@@ -19711,24 +20089,37 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     treeInfo = px3BuildFurniture(FURN.tree, box);
     treeInfo.group.position.set(treeInfo.pos.x, 0, treeInfo.pos.z);
     room.add(treeInfo.group);
+    regFurni("tree", treeInfo.group, treeInfo.pos.x, treeInfo.pos.z, 0,
+      FURN.tree === "furn_cat_tree_s" ? 0.95 :
+      FURN.tree === "furn_cat_tree_m" ? 1.0 : 1.45);
     hangBalls = treeInfo.hangBalls;
-    treePerches = treeInfo.perches.map((p) => ({
-      pos: new THREE.Vector3(treeInfo.pos.x + p.x, p.y, treeInfo.pos.z + p.z),
-      face: p.face, top: !!p.top,
-    }));
-    treeStand = { x: treeInfo.pos.x + treeInfo.stand.x,
-                  z: treeInfo.pos.z + treeInfo.stand.z };
-    treeCubbyStand = { x: treeInfo.pos.x + treeInfo.cubbyStand.x,
-                       z: treeInfo.pos.z + treeInfo.cubbyStand.z };
-    treeScratchStand = { x: treeInfo.pos.x + treeInfo.scratchStand.x,
-                         z: treeInfo.pos.z + treeInfo.scratchStand.z,
-                         face: Math.PI };
+    treePerches = treeInfo.perches.map((p) => {
+      const w = xformFurni("tree", treeInfo.pos.x, treeInfo.pos.z,
+        { x:treeInfo.pos.x + p.x, z:treeInfo.pos.z + p.z });
+      return { pos:new THREE.Vector3(w.x, p.y, w.z),
+               face:facePlus("tree", p.face), top:!!p.top };
+    });
+    treeStand = clampWalk(xformFurni("tree", treeInfo.pos.x, treeInfo.pos.z,
+      { x:treeInfo.pos.x + treeInfo.stand.x,
+        z:treeInfo.pos.z + treeInfo.stand.z }));
+    treeCubbyStand = clampWalk(xformFurni("tree",
+      treeInfo.pos.x, treeInfo.pos.z,
+      { x:treeInfo.pos.x + treeInfo.cubbyStand.x,
+        z:treeInfo.pos.z + treeInfo.cubbyStand.z }));
+    const scratchW = xformFurni("tree", treeInfo.pos.x, treeInfo.pos.z,
+      { x:treeInfo.pos.x + treeInfo.scratchStand.x,
+        z:treeInfo.pos.z + treeInfo.scratchStand.z });
+    treeScratchStand = { x:clampWalk(scratchW).x, z:clampWalk(scratchW).z,
+                         face:facePlus("tree", Math.PI) };
   }
   let tunnelToy = null;
+  let tunnelExit = { x:0.25, z:3.05 };
   if (isCat && FURN.tunnel) {
     tunnelToy = px3BuildFurniture("furn_cat_tunnel", box).group;
     tunnelToy.position.set(-1.05, 0, 3.05);
     room.add(tunnelToy);
+    regFurni("tunnel", tunnelToy, -1.05, 3.05);
+    tunnelExit = clampWalk(xformFurni("tunnel", -1.05, 3.05, tunnelExit));
   }
   let ropeToy = null;
   let boneToy = null;
@@ -19738,6 +20129,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     const corner = new THREE.Group();
     corner.position.set(-3.3, 0, -2.9);
     room.add(corner);
+    regFurni("corner", corner, -3.3, -2.9);
     box(corner, 1.9, 0.1, 1.15, TH.rugB, 0, 0.05, 0);
     box(corner, 1.7, 0.08, 0.95, TH.rugA, 0, 0.12, 0);
     const basket = new THREE.Group();
@@ -19758,12 +20150,14 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     ropeToy.position.set(0.2, 0, -2.0);
     ropeToy.rotation.y = 0.55;
     room.add(ropeToy);
+    regFurni("rope", ropeToy, 0.2, -2.0, 0.55);
   }
   if (isDog && FURN.bone) {
     boneToy = px3BuildFurniture("furn_dog_bone", box).group;
     boneToy.position.set(1.4, 0, 3.15);
     boneToy.rotation.y = -0.5;
     room.add(boneToy);
+    regFurni("bone", boneToy, 1.4, 3.15, -0.5);
   }
   /* 狗狗障礙賽道＋自動丟球機（商店買了/試看才建，貓不建）：
      賽道沿左牆，路徑步驟平移到世界座標；丟球機在右前角朝中央拋球，
@@ -19771,32 +20165,55 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   let courseSteps = [];
   let seesawPlank = null;
   let seesawCenterZ = 0;
+  /* 賽道編輯中心（兩道中間）：整組包一層 pivot，拖曳/轉向繞中心，
+     路徑步驟與障礙照同一個變換搬，狗照新位置跑 */
+  const COURSE_C = { x:-2.875, z:-1.06 };
   let launcherGroup = null;
   let launcherBarrel = null;
   let launcherLightMat = null;
   let launcherLamp = null;
-  const hopperPos = new THREE.Vector3(3.61, 0.98, 3.04);
-  const launcherPos = { x: 3.45, z: 2.95 };
   const launcherAim = { x: 0.15, z: 1.0 };
-  const launcherYaw = Math.atan2(
-    launcherAim.x - launcherPos.x, launcherAim.z - launcherPos.z);
-  const launcherWait = { x: 2.35, z: 3.35 };
-  const launcherDrop = { x: 2.4, z: 2.3 };
+  const launcherYaw0 = Math.atan2(
+    launcherAim.x - 3.45, launcherAim.z - 2.95);
+  const launcherPos = furniCenter("launcher", 3.45, 2.95);
+  const launcherYaw = launcherYaw0 + poseOf("launcher").drot;
+  const hopperW = xformFurni("launcher", 3.45, 2.95, { x:3.61, z:3.04 });
+  const hopperPos = new THREE.Vector3(hopperW.x, 0.98, hopperW.z);
+  const launcherWait = clampWalk(xformFurni("launcher", 3.45, 2.95,
+    { x:2.35, z:3.35 }));
+  const launcherDrop = clampWalk(xformFurni("launcher", 3.45, 2.95,
+    { x:2.4, z:2.3 }));
   if (isDog && FURN.course) {
     const built = px3BuildFurniture(FURN.course, box);
-    built.group.position.set(-3.45, 0, -0.45);
-    room.add(built.group);
-    courseSteps = (built.steps || []).map((st) => ({
-      x: st.x - 3.45, z: st.z - 0.45, y: st.y,
-      kind: st.kind, speed: st.speed, label: st.label }));
+    const pivot = new THREE.Group();
+    pivot.position.set(COURSE_C.x, 0, COURSE_C.z);
+    built.group.position.set(-3.45 - COURSE_C.x, 0, -0.45 - COURSE_C.z);
+    pivot.add(built.group);
+    room.add(pivot);
+    regFurni("course", pivot, COURSE_C.x, COURSE_C.z);
+    courseSteps = (built.steps || []).map((st) => {
+      const w = xformFurni("course", COURSE_C.x, COURSE_C.z,
+        { x:st.x - 3.45, z:st.z - 0.45 });
+      return { x:w.x, z:w.z, y:st.y,
+               kind:st.kind, speed:st.speed, label:st.label };
+    });
     seesawPlank = built.seesawPlank || null;
     seesawCenterZ = (built.seesawCenterZ || 0) - 0.45;
   }
+  /* 翹翹板傾斜照賽道本地 z 算（賽道轉向後也對） */
+  const courseLocalZ = (x, z) => {
+    const pose = poseOf("course");
+    const dx = x - (COURSE_C.x + pose.dx);
+    const dz = z - (COURSE_C.z + pose.dz);
+    return COURSE_C.z + dx * Math.sin(pose.drot) +
+           dz * Math.cos(pose.drot);
+  };
   if (isDog && FURN.launcher) {
     const built = px3BuildFurniture("furn_dog_launcher", box);
-    built.group.position.set(launcherPos.x, 0, launcherPos.z);
-    built.group.rotation.y = launcherYaw;
+    built.group.position.set(3.45, 0, 2.95);
+    built.group.rotation.y = launcherYaw0;
     room.add(built.group);
+    regFurni("launcher", built.group, 3.45, 2.95, launcherYaw0);
     launcherGroup = built.group;
     launcherBarrel = built.barrel;
     launcherLightMat = built.lightMat;
@@ -19804,15 +20221,19 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     if (built.basket) {
       built.basket.position.set(4.0, 0, 2.0);
       room.add(built.basket);
+      regFurni("basket", built.basket, 4.0, 2.0);
     }
     /* 狗的球平常放在丟球機漏斗裡，等機器拋出去 */
     if (ballToy) ballToy.position.copy(hopperPos);
   }
   let fountainStream = null;
+  let fountainGroup = null;
   if (FURN.fountain) {
     const fnt = px3BuildFurniture("furn_water_fountain", box);
     fnt.group.position.set(3.85, 0, 0.2);
     room.add(fnt.group);
+    regFurni("fountain", fnt.group, 3.85, 0.2);
+    fountainGroup = fnt.group;
     fountainStream = fnt.stream;
   }
 
@@ -19820,29 +20241,63 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
      回傳的障礙讓人物寵物走路避開（城堡王座靠後牆、中央留空） */
   const decorObstacles = pxBuildHouseInteriorDecor(
     HOUSE, { box: box, texBox: texBox, pixelTex: pixelTex }, room);
+  decorObs = decorObstacles;
+  /* 預設位置本來就微重疊的組合登記豁免，佈置碰撞檢查不卡死 */
+  for (const a of furniReg.values()) {
+    if (!a.solid) continue;
+    const aDef = { x:a.cx, z:a.cz, rot:a.rot0, hw:a.hw, hd:a.hd };
+    for (const b of furniReg.values()) {
+      if (b.id === a.id || !b.solid) continue;
+      if (obbOverlap(aDef, { x:b.cx, z:b.cz, rot:b.rot0,
+                             hw:b.hw, hd:b.hd }))
+        grandPairs.add(a.id + "|" + b.id);
+    }
+    const skip = new Set();
+    decorObstacles.forEach((o, i) => {
+      if (circleObbOverlap(o, aDef)) skip.add(i);
+    });
+    if (skip.size) grandDecor.set(a.id, skip);
+  }
+  const bowlsC = furniCenter("bowls", 3.4, 1.5);
+  const petBedC = furniCenter("petbed", -3.55, 2.35);
+  const personBedC = furniCenter("personbed", 2.35, -3.15);
   const obstacles = decorObstacles.concat([
-    { x: 3.4, z: 1.5, r: 0.62 },
-    { x: -3.55, z: 2.35, r: 0.8 },
-    { x: 2.35, z: -3.15, r: 1.2 },
+    { x: bowlsC.x, z: bowlsC.z, r: 0.62 },
+    { x: petBedC.x, z: petBedC.z, r: 0.8 },
+    { x: personBedC.x, z: personBedC.z, r: 1.2 },
   ]);
-  if (treeInfo) obstacles.push({
-    x: treeInfo.pos.x, z: treeInfo.pos.z,
-    r: FURN.tree === "furn_cat_tree_s" ? 0.95 : 1.35,
-  });
-  if (isDog && !FURN.course && (FURN.rope || FURN.bone || FURN.ball))
-    obstacles.push({ x: -3.3, z: -2.9, r: 0.9 });
-  if (tunnelToy) obstacles.push({ x: -1.05, z: 3.05, r: 0.85 });
-  if (FURN.fountain) obstacles.push({ x: 3.85, z: 0.2, r: 0.5 });
+  if (treeInfo) {
+    const tc = furniCenter("tree", treeInfo.pos.x, treeInfo.pos.z);
+    obstacles.push({ x: tc.x, z: tc.z,
+      r: FURN.tree === "furn_cat_tree_s" ? 0.95 : 1.35 });
+  }
+  if (isDog && !FURN.course && (FURN.rope || FURN.bone || FURN.ball)) {
+    const cc = furniCenter("corner", -3.3, -2.9);
+    obstacles.push({ x: cc.x, z: cc.z, r: 0.9 });
+  }
+  if (tunnelToy) {
+    const tc2 = furniCenter("tunnel", -1.05, 3.05);
+    obstacles.push({ x: tc2.x, z: tc2.z, r: 0.85 });
+  }
+  if (FURN.fountain) {
+    const fc = furniCenter("fountain", 3.85, 0.2);
+    obstacles.push({ x: fc.x, z: fc.z, r: 0.5 });
+  }
   if (isDog && FURN.course) {
-    /* 賽道：平常走路繞開，跑賽道時不避障照路徑走 */
-    obstacles.push({ x: -3.45, z: -2.35, r: 0.8 }, { x: -3.45, z: -1.15, r: 0.8 });
-    if (FURN.course !== "furn_dog_course_s")
-      obstacles.push({ x: -3.45, z: 0.1, r: 0.8 });
+    /* 賽道：平常走路繞開，跑賽道時不避障照路徑走；障礙跟著賽道搬 */
+    const courseObs = (x, z) => {
+      const w = xformFurni("course", COURSE_C.x, COURSE_C.z, { x:x, z:z });
+      obstacles.push({ x:w.x, z:w.z, r:0.8 });
+    };
+    courseObs(-3.45, -2.35);
+    courseObs(-3.45, -1.15);
+    if (FURN.course !== "furn_dog_course_s") courseObs(-3.45, 0.1);
     if (FURN.course === "furn_dog_course_l" ||
-        FURN.course === "furn_dog_course_lux")
-      obstacles.push({ x: -2.3, z: -2.35, r: 0.8 },
-                     { x: -2.3, z: -1.05, r: 0.8 },
-                     { x: -2.3, z: 0.15, r: 0.8 });
+        FURN.course === "furn_dog_course_lux") {
+      courseObs(-2.3, -2.35);
+      courseObs(-2.3, -1.05);
+      courseObs(-2.3, 0.15);
+    }
   }
   if (isDog && FURN.launcher)
     obstacles.push({ x: launcherPos.x, z: launcherPos.z, r: 0.72 });
@@ -19931,37 +20386,62 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   // ── 家具互動點（基本配備永遠在，商店家具擺了才加入）──
   const usePoints = [];
   if (isCat && treeInfo) {
+    const treeC = furniCenter("tree", treeInfo.pos.x, treeInfo.pos.z);
     usePoints.push(
       { kind:"tree", label:"貓跳台", x:treeStand.x, z:treeStand.z,
-        face:Math.atan2(treeInfo.pos.x - treeStand.x, treeInfo.pos.z - treeStand.z),
+        face:Math.atan2(treeC.x - treeStand.x, treeC.z - treeStand.z),
         msg:`${PET.name}跳上跳台，居高臨下看著大家。` },
       { kind:"cubby", label:"跳台小屋", x:treeCubbyStand.x, z:treeCubbyStand.z,
-        face:Math.PI, msg:`${PET.name}鑽進跳台小屋，只探出一顆頭。` },
+        face:facePlus("tree", Math.PI),
+        msg:`${PET.name}鑽進跳台小屋，只探出一顆頭。` },
       { kind:"treeScratch", label:"跳台抓柱", x:treeScratchStand.x,
-        z:treeScratchStand.z, face:Math.PI,
+        z:treeScratchStand.z, face:treeScratchStand.face,
         msg:`${PET.name}站起來抓跳台的柱子，伸個大懶腰。` });
   }
-  if (FURN.fountain)
-    usePoints.push({ kind:"drink", label:"飲水機", x:3.2, z:0.2,
-      face:Math.PI / 2, msg:`${PET.name}在飲水機前小口小口喝水。` });
+  if (FURN.fountain) {
+    const fw = clampWalk(xformFurni("fountain", 3.85, 0.2,
+      { x:3.2, z:0.2 }));
+    usePoints.push({ kind:"drink", label:"飲水機", x:fw.x, z:fw.z,
+      face:facePlus("fountain", Math.PI / 2),
+      msg:`${PET.name}在飲水機前小口小口喝水。` });
+  }
+  const drinkW = clampWalk(xformFurni("bowls", 3.4, 1.5, { x:3.1, z:2.18 }));
+  const eatW = clampWalk(xformFurni("bowls", 3.4, 1.5, { x:3.7, z:2.18 }));
+  const bedW = clampWalk(xformFurni("petbed", -3.55, 2.35,
+    { x:-3.55, z:2.35 }));
   usePoints.push(
-    { kind:"drink", label:"水碗", x:3.1, z:2.18, face:Math.PI,
+    { kind:"drink", label:"水碗", x:drinkW.x, z:drinkW.z,
+      face:facePlus("bowls", Math.PI),
       msg:`${PET.name}走到水碗邊，低頭喝水。` },
-    { kind:"eat", label:"飼料碗", x:3.7, z:2.18, face:Math.PI,
+    { kind:"eat", label:"飼料碗", x:eatW.x, z:eatW.z,
+      face:facePlus("bowls", Math.PI),
       msg:`${PET.name}低頭吃飼料，吃得津津有味。` },
-    { kind:"bed", label:isDog ? "狗床" : "貓窩", x:-3.55, z:2.35, face:0.4,
+    { kind:"bed", label:isDog ? "狗床" : "貓窩", x:bedW.x, z:bedW.z,
+      face:facePlus("petbed", 0.4),
       msg:`${PET.name}窩進自己的睡床，準備睡一下。` });
-  if (!isDog)
+  if (!isDog) {
     /* 站在球旁邊面朝球（球心 x=1.3）：前爪在球緣前撥球，
        身體不壓球。舊站位 x=1.5 面朝 +x，球正好在屁股底下穿模。 */
-    usePoints.push({ kind:"play", label:"毛線球", x:0.72, z:2.35,
-      face:Math.PI / 2, msg:`${PET.name}用爪子撥弄毛線球，玩得不亦樂乎。` });
-  if (isDog && boneToy)
-    usePoints.push({ kind:"play", label:"大骨頭", x:0.95, z:3.15,
-      face:Math.PI / 2, msg:`${PET.name}趴著啃大骨頭，啃得津津有味。` });
-  if (tunnelToy)
-    usePoints.push({ kind:"tunnel", label:"貓隧道", x:-2.35, z:3.05,
-      face:Math.PI / 2, msg:`${PET.name}鑽進隧道，從另一頭探出頭來。` });
+    const yarnW = clampWalk(xformFurni("yarn", 1.3, 2.35,
+      { x:0.72, z:2.35 }));
+    usePoints.push({ kind:"play", label:"毛線球", x:yarnW.x, z:yarnW.z,
+      face:facePlus("yarn", Math.PI / 2),
+      msg:`${PET.name}用爪子撥弄毛線球，玩得不亦樂乎。` });
+  }
+  if (isDog && boneToy) {
+    const boneW = clampWalk(xformFurni("bone", 1.4, 3.15,
+      { x:0.95, z:3.15 }));
+    usePoints.push({ kind:"play", label:"大骨頭", x:boneW.x, z:boneW.z,
+      face:facePlus("bone", Math.PI / 2),
+      msg:`${PET.name}趴著啃大骨頭，啃得津津有味。` });
+  }
+  if (tunnelToy) {
+    const tunW = clampWalk(xformFurni("tunnel", -1.05, 3.05,
+      { x:-2.35, z:3.05 }));
+    usePoints.push({ kind:"tunnel", label:"貓隧道", x:tunW.x, z:tunW.z,
+      face:facePlus("tunnel", Math.PI / 2),
+      msg:`${PET.name}鑽進隧道，從另一頭探出頭來。` });
+  }
   const usePointOf = (kind) => usePoints.find((u) => u.kind === kind);
 
   // ── 行為狀態 ──
@@ -20154,7 +20634,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     }
     if (u.kind === "tunnel") {
       C.mode = "tunnel";
-      C.target = { x: 0.25, z: 3.05 };
+      C.target = { x: tunnelExit.x, z: tunnelExit.z };
       setStatus(u.msg);
       showBubble(`${PET.sound}～鑽隧道！`, 2400);
       return;
@@ -20241,7 +20721,9 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     const courseItem = furnItem(FURN.course);
     showBubble(`${PET.sound}！障礙賽道，我來了！`, 2600);
     setStatus(`${PET.name}衝向${courseItem ? courseItem.name : "賽道"}起點，準備開跑！`);
-    personWalkTo(-1.15, -0.8, () => {
+    const cheer = clampWalk(xformFurni("course", COURSE_C.x, COURSE_C.z,
+      { x:-1.15, z:-0.8 }));
+    personWalkTo(cheer.x, cheer.z, () => {
       P.mode = "wave"; P.waveT = 0;
     });
   };
@@ -20265,12 +20747,15 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     }
     showBubble(`${PET.sound}！丟球機，發球發球！`, 2600);
     setStatus(`${PET.name}跑到自動丟球機旁邊等球，尾巴搖不停。`);
-    personWalkTo(1.15, 0.15, () => {
+    const cheer2 = clampWalk(xformFurni("launcher", 3.45, 2.95,
+      { x:1.15, z:0.15 }));
+    personWalkTo(cheer2.x, cheer2.z, () => {
       P.mode = "wave"; P.waveT = 0;
     });
   };
   /* 人物躺床：走到床邊，躺上去睡一下，再起身走開 */
-  const BED_SIDE = { x: 2.35, z: -2.3 };
+  const BED_SIDE = clampWalk(xformFurni("personbed", 2.35, -3.15,
+    { x:2.35, z:-2.3 }));
   const startPersonSleep = () => {
     if (busy || P.mode === "sleep" || P.mode === "toPet" || P.mode === "pet")
       return;
@@ -20567,6 +21052,120 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       tweenCam({ yaw: 0.52, pitch: 0.4, dist: fitDist(),
                  tx: 0, ty: 0.75, tz: -0.2 }, 0.8);
     },
+    /* 小屋佈置：進編輯人物寵物安份站好、玩具回自訂的家位置，
+       鏡頭抬高俯看地板拖家具比較準；完成後由外面重建場景，
+       障礙與互動站位照新位置重新算 */
+    furniChoices: () => Array.from(furniReg.keys()),
+    setEditMode: (on) => {
+      editOn = !!on;
+      editGrid.visible = editOn;
+      if (editOn) {
+        busy = false;
+        photoPose = false;
+        posStore.focus = null;
+        C.use = null;
+        C.afterWalk = null;
+        P.afterWalk = null;
+        C.wagBoost = 0;
+        if (P.mode === "sleep" || P.lieAmt > 0.02) {
+          P.lieAmt = 0;
+          person.position.set(BED_SIDE.x, 0, BED_SIDE.z);
+        }
+        P.mode = "idle";
+        P.timer = rand(4, 8);
+        ["yarn", "rope", "bone"].forEach((id) => {
+          const e = furniReg.get(id);
+          if (e) {
+            applyFurniPose(e);
+            e.obj.position.y = 0;
+            e.obj.rotation.x = 0;
+            e.obj.rotation.z = 0;
+          }
+        });
+        if (ballToy) {
+          if (launcherGroup) {
+            ballToy.position.copy(hopperPos);
+            C.ballInHopper = true;
+          } else {
+            ballToy.position.set(1.6, 0, 2.4);
+          }
+          ballToy.rotation.set(0, 0, 0);
+        }
+        const sitDown = () => {
+          C.mode = "sit";
+          C.timer = rand(3, 6);
+          C.baseY = 0;
+          pet.position.y = 0;
+        };
+        if (C.mode === "jump") C.afterJump = sitDown;
+        else if (C.baseY > 0.1) descendTree(sitDown);
+        else sitDown();
+        tweenCam({ yaw: cam.yaw, pitch: 0.62,
+                   dist: clamp(fitDist() * 1.05, 7, 16),
+                   tx: 0, ty: 0.35, tz: 0 }, 0.8);
+      } else {
+        editSelected = null;
+        editBlocked = false;
+        C.timer = rand(2.5, 5);
+        P.timer = rand(4, 8);
+      }
+      updateSelRing();
+    },
+    selectFurni: (id) => {
+      editSelected = id && furniReg.has(id) ? id : null;
+      editBlocked = false;
+      updateSelRing();
+      if (hooks.onSelect) hooks.onSelect(editSelected);
+    },
+    rotateSelected: () => {
+      const e = editSelected ? furniReg.get(editSelected) : null;
+      if (!e) return;
+      const pose = poseOf(e.id);
+      const drot = ((pose.drot + Math.PI / 4 + Math.PI) %
+                    (Math.PI * 2)) - Math.PI;
+      const c = clampFurniCenter(e, e.obj.position.x,
+                                 e.obj.position.z, drot);
+      if (furniCollides(e, c.x, c.z, drot)) {
+        editBlocked = true;
+        updateSelRing();
+        return;
+      }
+      layout[e.id] = { dx:c.x - e.cx, dz:c.z - e.cz, drot:drot };
+      editBlocked = false;
+      applyFurniPose(e);
+      commitLayout();
+      updateSelRing();
+    },
+    nudgeSelected: (dir) => {
+      const e = editSelected ? furniReg.get(editSelected) : null;
+      if (!e) return;
+      /* 方向跟著鏡頭：▲往畫面裡面、▶往畫面右邊 */
+      const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw);
+      const rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
+      const step = 0.25;
+      const mx = dir === "up" ? fx * step : dir === "down" ? -fx * step
+               : dir === "right" ? rx * step : -rx * step;
+      const mz = dir === "up" ? fz * step : dir === "down" ? -fz * step
+               : dir === "right" ? rz * step : -rz * step;
+      moveFurniTo(e, e.obj.position.x + mx, e.obj.position.z + mz);
+    },
+    resetSelected: () => {
+      const e = editSelected ? furniReg.get(editSelected) : null;
+      if (!e) return;
+      delete layout[e.id];
+      editBlocked = false;
+      applyFurniPose(e);
+      commitLayout();
+      updateSelRing();
+    },
+    resetAllFurni: () => {
+      Object.keys(layout).forEach((k) => delete layout[k]);
+      editBlocked = false;
+      for (const e of furniReg.values()) applyFurniPose(e);
+      if (ballToy && launcherGroup) ballToy.position.copy(hopperPos);
+      commitLayout();
+      updateSelRing();
+    },
     /* 試衣間蓋住小屋時暫停渲染，關閉再恢復（不重建場景） */
     pause: () => {
       posStore.paused = true;
@@ -20588,14 +21187,55 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   let downAt = 0;
   let downPos = { x: 0, y: 0 };
   let pinchDist = 0;
+  /* 佈置拖曳：按住家具拖，沒按到家具就照常轉鏡頭 */
+  let dragFurni = null;
+  const raycaster = new THREE.Raycaster();
+  const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const rayFromEvent = (e) => {
+    const rect = el.getBoundingClientRect();
+    const ndc = new THREE.Vector2(
+      ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      -((e.clientY - rect.top) / rect.height) * 2 + 1,
+    );
+    raycaster.setFromCamera(ndc, camera);
+  };
+  const groundHit = (e) => {
+    rayFromEvent(e);
+    const hit = new THREE.Vector3();
+    return raycaster.ray.intersectPlane(groundPlane, hit) ? hit : null;
+  };
+  const pickFurni = (e) => {
+    rayFromEvent(e);
+    const hits = raycaster.intersectObjects(
+      Array.from(furniReg.values()).map((en) => en.obj), true);
+    let o = hits[0] ? hits[0].object : null;
+    while (o && !o.userData.furniId) o = o.parent;
+    return o ? o.userData.furniId : null;
+  };
   const onDown = (e) => {
     el.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1) {
       downAt = performance.now();
       downPos = { x: e.clientX, y: e.clientY };
+      if (editOn) {
+        const id = pickFurni(e);
+        const hit = id ? groundHit(e) : null;
+        const entry = id ? furniReg.get(id) : null;
+        if (id && hit && entry) {
+          editSelected = id;
+          editBlocked = false;
+          dragFurni = { id:id, pointerId:e.pointerId,
+            offX:entry.obj.position.x - hit.x,
+            offZ:entry.obj.position.z - hit.z };
+          updateSelRing();
+          if (hooks.onSelect) hooks.onSelect(id);
+        }
+      }
     }
     if (pointers.size === 2) {
+      dragFurni = null; /* 雙指縮放優先，取消拖曳 */
+      if (hooks.onDrag) hooks.onDrag(false);
       const [a, b] = [...pointers.values()];
       if (a && b) pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
     }
@@ -20606,6 +21246,21 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     const dx = e.clientX - prev.x;
     const dy = e.clientY - prev.y;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (dragFurni && e.pointerId === dragFurni.pointerId &&
+        pointers.size === 1) {
+      /* 真的拖動了才收起底部工具列，單純點選不閃爍 */
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 8 &&
+          hooks.onDrag)
+        hooks.onDrag(true);
+      const hit = groundHit(e);
+      const entry = furniReg.get(dragFurni.id);
+      if (hit && entry) {
+        const snap = (v) => Math.round(v * 20) / 20;
+        moveFurniTo(entry, snap(hit.x + dragFurni.offX),
+                    snap(hit.z + dragFurni.offZ));
+      }
+      return;
+    }
     if (dx || dy) camAnim = null;
     if (pointers.size === 1) {
       cam.yaw -= dx * 0.005;
@@ -20620,8 +21275,14 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       }
     }
   };
-  const raycaster = new THREE.Raycaster();
   const onUp = (e) => {
+    if (editOn) {
+      if (dragFurni && e.pointerId === dragFurni.pointerId)
+        dragFurni = null;
+      if (hooks.onDrag) hooks.onDrag(false);
+      pointers.delete(e.pointerId);
+      return;
+    }
     const wasTap =
       pointers.size === 1 &&
       performance.now() - downAt < 350 &&
@@ -20705,16 +21366,23 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
 
   /* 室內轉視角剖面：先把左牆/後牆/橫梁/指定家具分組各自合併，
      再合併其餘靜態房間（剖面組排除，才能整面牆獨立淡出）。
-     指定家具＝人的床＋貓跳台＋裝飾高家具，吊球排除合併保留擺動 */
+     指定家具＝房屋裝飾高家具（可佈置家具另外組內合併），吊球保留擺動 */
+  /* 可佈置家具不進剖面組（合併後就拖不動了），改在家具組內合併：
+     方塊依材質合成、整組照樣能拖/轉；會動的小物（水面/飼料/
+     水柱/警示燈）保留不合併 */
+  const furniObjs = Array.from(furniReg.values()).map((e) => e.obj);
+  const mergeKeep = [waterSurface, fountainStream, launcherLamp]
+    .concat(kibble.map((k) => k.m)).filter(Boolean);
+  furniObjs.forEach((o) => pxMergeDirect(o, mergeKeep));
   const cutaway = pxRoomCutaway(room,
-    [personBed, treeInfo ? treeInfo.group : null]
-      .concat(room.userData.pxCutFurniture || []).filter(Boolean),
+    (room.userData.pxCutFurniture || []).filter(Boolean),
     hangBalls);
-  /* 靜態房間合併：牆/地板/家具依材質合成，玩具與會動的小物排除
-     （實測每幀 draw 約 200→160） */
+  /* 靜態房間合併：牆/地板/固定裝潢依材質合成，玩具、可佈置家具
+     與會動的小物排除（實測每幀 draw 約 200→160） */
   pxMergeStatic(room, [ballToy, yarnToy, ropeToy, boneToy, tunnelToy,
     fountainStream, waterSurface, seesawPlank, launcherBarrel,
-    launcherLamp].concat(hangBalls, cutaway.groups).filter(Boolean));
+    launcherLamp].concat(hangBalls, furniObjs, cutaway.groups)
+    .filter(Boolean));
 
   // ── 動畫 ──
   const clock = new THREE.Clock();
@@ -21067,7 +21735,8 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       // 翹翹板：狗過中心板子就翻面；沒在跑時慢慢復位
       if (seesawPlank) {
         const tilt = C.onSeesaw
-          ? clamp((pet.position.z - seesawCenterZ) * 1.15, -0.3, 0.3)
+          ? clamp((courseLocalZ(pet.position.x, pet.position.z) -
+                   seesawCenterZ) * 1.15, -0.3, 0.3)
           : C.mode === "agility" ? seesawPlank.rotation.x : -0.3;
         seesawPlank.rotation.x = lerp(
           seesawPlank.rotation.x, tilt, clamp(dt * 5, 0, 1));
@@ -21108,7 +21777,10 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
           C.ballFrom.set(
             launcherPos.x + Math.sin(launcherYaw) * 0.78, 0.88,
             launcherPos.z + Math.cos(launcherYaw) * 0.78);
-          C.ballTo.set(rand(-0.55, 0.95), 0, rand(0.35, 1.6));
+          const landW = xformFurni("launcher", 3.45, 2.95,
+            { x:rand(-0.55, 0.95), z:rand(0.35, 1.6) });
+          C.ballTo.set(clamp(landW.x, -3.7, 3.7), 0,
+                       clamp(landW.z, -2.9, 3.1));
           C.launcherPhase = "launch";
           C.launcherT = 0;
           C.recoil = 1;
@@ -21206,7 +21878,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
           }
         }
       }
-    } else if (!busy && !posStore.focus && (C.mode === "idle" || C.mode === "sit")) {
+    } else if (!busy && !editOn && !posStore.focus && (C.mode === "idle" || C.mode === "sit")) {
       /* 新版待機小動作做到一半時，先不換下一個自主行為（按鈕不受影響） */
       if (!(petAnim && petAnim.holding())) C.timer -= dt;
       if (C.timer <= 0) {
@@ -21580,8 +22252,10 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
          person 原點在腳底，躺下後頭朝 -x 伸出約 1.9（男）/1.77（女），
          所以腳底要放在床尾端，整個人才置中躺在床面、頭落在枕頭上。
          y=0.85 讓背貼合被面（頂 0.73）與枕頭（頂 0.58），不懸空不穿模。 */
-      const BED_LIE = { x: PERSON.gender === "female" ? 3.12 : 3.26,
-        y: 0.85, z: -3.15, yaw: Math.PI / 2 };
+      const lieW = xformFurni("personbed", 2.35, -3.15,
+        { x:PERSON.gender === "female" ? 3.12 : 3.26, z:-3.15 });
+      const BED_LIE = { x: lieW.x, y: 0.85, z: lieW.z,
+        yaw: facePlus("personbed", Math.PI / 2) };
       const smooth = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
       let k;
       if (P.sleepT < 1.1) k = smooth(P.sleepT / 1.1);
@@ -21603,7 +22277,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         const p = freePoint();
         personWalkTo(p.x, p.z);
       }
-    } else if (!busy && !posStore.focus && P.mode === "idle") {
+    } else if (!busy && !editOn && !posStore.focus && P.mode === "idle") {
       P.timer -= dt;
       if (P.timer <= 0) {
         const roll = Math.random();
@@ -22638,8 +23312,11 @@ function disposeHouseScene(release){
 function syncHouseLook(){
   if (!house3d.open || !house3d.look) return;
   if (houseHoldRebuild > 0) return; /* 連點合併中，釋放時統一重建一次 */
+  if (typeof houseEdit !== "undefined" && houseEdit.on)
+    return; /* 佈置中不重建場景，完成時統一重建讓互動點跟上 */
   var sig = JSON.stringify(house3d.look) + "|" +
-    JSON.stringify(furnHouseState()) + "|" + houseEffectiveId();
+    JSON.stringify(furnHouseState()) + "|" + houseEffectiveId() + "|" +
+    JSON.stringify(houseLayoutState());
   if (house3d.scene && sig === house3d.sig) {
     house3d.pos.swapIn = null; /* 造型沒變不重建，切入動畫不要殘留到下次 */
     return;
@@ -22648,7 +23325,19 @@ function syncHouseLook(){
   try {
     house3d.scene = buildPixelHouseScene($("house-stage"), px3Cfg(house3d.look),
       house3d.pos, { bubble:houseSay, status:houseStatus,
-                     renderer:house3d.renderer });
+                     renderer:house3d.renderer,
+                     onLayout:function(next){
+                       layoutSet(next);
+                       houseEditRenderChips();
+                     },
+                     onSelect:function(id){
+                       houseEdit.selected = id;
+                       houseEditRender();
+                     },
+                     onDrag:function(dragging){
+                       $("house-editbar").classList.toggle(
+                         "dragging", !!dragging);
+                     } });
   } catch (e) {
     /* 建場景失敗留在小屋裡提示，不閃退回主頁；下次換裝會再試 */
     house3d.scene = null; house3d.renderer = null; house3d.sig = "";
@@ -22694,7 +23383,10 @@ function openHouse(usePreview, fromLobby){
   wardrobeState.open = false;
   wardResetQueue();
   wardrobeState.tryGroup = null; wardrobeState.tryKey = null;
-  $("house-overlay").classList.remove("wardrobe-open");
+  houseEdit.on = false;
+  houseEdit.selected = null;
+  houseEdit.confirmReset = false;
+  $("house-overlay").classList.remove("wardrobe-open", "edit-open");
   $("house-close").textContent = "← 返回";
   house3d.pos.focus = null;
   house3d.pos.cam = null;
@@ -22722,6 +23414,12 @@ function openHouse(usePreview, fromLobby){
 function closeHouse(){
   if (typeof fitForceClose === "function") fitForceClose();
   var wasOpen = house3d.open;
+  if (houseEdit.on) {
+    houseEdit.on = false;
+    houseEdit.selected = null;
+    houseEdit.confirmReset = false;
+    layoutSyncBackend(true);
+  }
   house3d.open = false;
   wardrobeState.open = false;
   wardResetQueue();
@@ -22734,7 +23432,7 @@ function closeHouse(){
   house3d.pos.focus = null;
   house3d.pos.cam = null;
   $("house-close").textContent = "← 返回";
-  $("house-overlay").classList.remove("on", "wardrobe-open");
+  $("house-overlay").classList.remove("on", "wardrobe-open", "edit-open");
   /* 出屋只釋放場景模型、保留 renderer/context 下次進屋重用：
      反覆建立/銷毀 WebGL context 本身就是 iPhone WebView 閃退的
      常見原因。畫布縮到 1×1 把繪圖 buffer 還給系統，不佔記憶體。 */
@@ -22753,7 +23451,8 @@ function houseApi(){ return house3d.scene ? house3d.scene.api : null; }
 $("house-enter-home").addEventListener("click", function(){ lobbyEnter(); });
 $("house-enter-shop").addEventListener("click", function(){ openHouse(true); });
 $("house-close").addEventListener("click", function(){
-  /* 衣櫃開著時，返回先回到小屋，不直接跳回列表頁 */
+  /* 佈置/衣櫃開著時，返回先回到小屋，不直接跳回列表頁 */
+  if (house3d.open && houseEdit.on) { houseEditExit(); return; }
   if (house3d.open && wardrobeState.open) { closeWardrobe(); return; }
   closeHouse();
 });
@@ -22777,6 +23476,115 @@ $("house-act-shop").addEventListener("click", function(){
     return;
   }
   closeHouse(); goto("shop");
+});
+/* ---------- 小屋佈置 UI（底部小工具列） ----------
+   進佈置：左右按鈕欄收起、底部小工具列出現，點家具或選名字
+   按住拖位置（拖的時候工具列整條收起，房子全露出來）、
+   ⟳轉向、方向鈕微調、回原位/全部還原。完成後重建場景，
+   寵物互動站位與障礙照新位置走，佈置同步後端拜訪看得到。 */
+var houseEdit = { on:false, selected:null, confirmReset:false };
+function houseEditRenderChips(){
+  var box = $("heb-chips");
+  if (!box) return;
+  var a = houseApi();
+  var ids = a && a.furniChoices ? a.furniChoices() : [];
+  var moved = houseLayoutState();
+  box.innerHTML = ids.map(function(id){
+    var def = furniDef(id);
+    if (!def) return "";
+    var on = houseEdit.selected === id;
+    return '<button type="button" class="heb-chip' + (on ? " on" : "") +
+      '" data-heb-furni="' + id + '" aria-pressed="' + on +
+      '" aria-label="選' + def.name + '來編輯位置' +
+      (moved[id] ? "（已自訂位置）" : "") + '">' +
+      '<span aria-hidden="true">' + def.icon + "</span>" + def.name +
+      (moved[id] ? '<span class="dot" aria-hidden="true"></span>' : "") +
+      "</button>";
+  }).join("") +
+    '<button type="button" class="heb-chip reset" id="heb-reset-all"' +
+    ' aria-label="把全部家具放回原來的位置">' +
+    '<span aria-hidden="true">↺</span>全部還原</button>';
+  var sel = box.querySelector(".heb-chip.on");
+  if (sel && sel.scrollIntoView)
+    sel.scrollIntoView({ behavior:"smooth", inline:"center",
+                         block:"nearest" });
+}
+function houseEditRender(){
+  var def = houseEdit.selected ? furniDef(houseEdit.selected) : null;
+  $("heb-name").textContent = def
+    ? def.icon + " " + def.name : "🛋️ 點家具拖位置";
+  $("heb-tools").hidden = !def;
+  $("heb-main-row").hidden = houseEdit.confirmReset;
+  $("heb-confirm-row").hidden = !houseEdit.confirmReset;
+  houseEditRenderChips();
+}
+function houseEditEnter(){
+  var a = houseApi();
+  if (!a || !a.setEditMode) return;
+  if (typeof housePreviewMode !== "undefined" && housePreviewMode) {
+    toast("預覽房屋時先不能佈置，買好住進來再佈置");
+    return;
+  }
+  if (wardrobeState.open) return;
+  houseEdit.on = true;
+  houseEdit.selected = null;
+  houseEdit.confirmReset = false;
+  $("house-overlay").classList.add("edit-open");
+  $("house-editbar").classList.remove("dragging");
+  a.setEditMode(true);
+  houseEditRender();
+}
+function houseEditExit(){
+  if (!houseEdit.on) return;
+  var a = houseApi();
+  if (a && a.setEditMode) a.setEditMode(false);
+  houseEdit.on = false;
+  houseEdit.selected = null;
+  houseEdit.confirmReset = false;
+  $("house-overlay").classList.remove("edit-open");
+  $("house-editbar").classList.remove("dragging");
+  layoutSyncBackend(true);
+  /* 重建場景：障礙與寵物互動站位照新佈置重新算 */
+  house3d.sig = "";
+  syncHouseLook();
+  toast("佈置好了，家具就放這樣");
+}
+$("house-act-edit").addEventListener("click", houseEditEnter);
+$("heb-done").addEventListener("click", houseEditExit);
+$("heb-rotate").addEventListener("click", function(){
+  var a = houseApi(); if (a && a.rotateSelected) a.rotateSelected();
+});
+$("heb-reset-one").addEventListener("click", function(){
+  var a = houseApi(); if (a && a.resetSelected) a.resetSelected();
+});
+document.querySelectorAll("[data-heb-nudge]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var a = houseApi();
+    if (a && a.nudgeSelected) a.nudgeSelected(b.getAttribute("data-heb-nudge"));
+  });
+});
+$("heb-chips").addEventListener("click", function(ev){
+  var chip = ev.target.closest ? ev.target.closest("[data-heb-furni]") : null;
+  if (chip) {
+    var a = houseApi();
+    if (a && a.selectFurni) a.selectFurni(chip.getAttribute("data-heb-furni"));
+    return;
+  }
+  if (ev.target.closest && ev.target.closest("#heb-reset-all")) {
+    houseEdit.confirmReset = true;
+    houseEditRender();
+  }
+});
+$("heb-reset-all-yes").addEventListener("click", function(){
+  var a = houseApi();
+  if (a && a.resetAllFurni) a.resetAllFurni();
+  houseEdit.confirmReset = false;
+  houseEditRender();
+  toast("全部家具都回原位了");
+});
+$("heb-reset-all-no").addEventListener("click", function(){
+  houseEdit.confirmReset = false;
+  houseEditRender();
 });
 $("house-act-wardrobe").addEventListener("click", openWardrobe);
 $("lobby-sound").addEventListener("click", houseSoundToggle);
@@ -22826,6 +23634,7 @@ document.addEventListener("keydown", function(e){
     $("mail-modal").classList.remove("on"); return;
   }
   if (typeof fitState !== "undefined" && fitState.open) { closeFit(); return; }
+  if (house3d.open && houseEdit.on) { houseEditExit(); return; }
   if (house3d.open && wardrobeState.open) { closeWardrobe(); return; }
   if (house3d.open) { closeHouse(); return; }
   if (typeof housePreviewMode !== "undefined" && housePreviewMode) {
@@ -23133,6 +23942,7 @@ function openPlayer(idx, el){
     nick: row.nickname, isMe: isMe,
     houseId: isMe ? houseSelectedId() : visitHouseIdOf(row),
     furn: isMe ? null : visitFurnOf(row),
+    layout: isMe ? null : visitLayoutOf(row),
     look: podLookOf(row, isMe, playerChamp(row.nickname)),
     todayRow: lbLastRange === "today" ? row : null,
     todayRank: lbLastRange === "today" ? idx + 1 : null,
@@ -23172,6 +23982,8 @@ function openPlayer(idx, el){
             playerData.houseId = visitHouseIdOf(src);
             /* 主人買過的家具跟著最新排行榜資料更新，拜訪時顯示 */
             playerData.furn = visitFurnUnion(
+              [playerData.todayRow, playerData.weekRow]);
+            playerData.layout = visitLayoutOf(
               [playerData.todayRow, playerData.weekRow]);
           }
         }
@@ -23312,6 +24124,21 @@ function visitFurnUnion(rows){
     });
   });
   return visitFurnOf(merged);
+}
+/* 主人的小屋佈置：讀排行榜 row.house_layout（後端 players.house_layout，
+   主人佈置完成同步上去的）；今日/週榜任一份有就用那份，
+   沒佈置過/後端還沒部署＝空佈置，拜訪維持原本擺法 */
+function visitLayoutOf(rows){
+  var list = Array.isArray(rows) ? rows : [rows];
+  for (var i = 0; i < list.length; i++) {
+    var row = list[i];
+    if (!row) continue;
+    var px = row.pixel || row.equipped_pixel || row.pixel_look || {};
+    var raw = row.house_layout || px.house_layout;
+    if (raw && typeof raw === "object" && Object.keys(raw).length)
+      return layoutSanitize(raw);
+  }
+  return {};
 }
 function visitZeroPose(){
   return { bow:0, headDown:0, shake:0, crouch:0, sit:0, stand:0,
@@ -23670,6 +24497,43 @@ function buildVisitScene(mount, data, hooks){
   var FURN = data.furn || { tree:null, course:null, yarn:false,
     tunnel:false, ball:false, rope:false, bone:false,
     fountain:false, launcher:false, basket:false };
+  /* 主人小屋佈置：位移/轉向套在拜訪場景的預設位置上，家具跟互動點
+     一起搬；沒佈置過＝空佈置，全部維持拜訪原本擺法。擺放夾回房內，
+     主人在自己小屋靠牆放的家具在拜訪場景也不會出界 */
+  var vLayout = layoutSanitize(data.layout);
+  function vPose(id){
+    return vLayout[id] || { dx:0, dz:0, drot:0 };
+  }
+  function vClamp(id, x, z, drot, hw, hd){
+    var def = furniDef(id);
+    var w = hw != null ? hw : (def ? def.hw : 0.5);
+    var d = hd != null ? hd : (def ? def.hd : 0.5);
+    var c = Math.abs(Math.cos(drot)), sn = Math.abs(Math.sin(drot));
+    var ex = w * c + d * sn, ez = w * sn + d * c;
+    return {
+      x: Math.max(-4.3 + ex, Math.min(4.3 - ex, x)),
+      z: Math.max(-3.7 + ez, Math.min(3.7 - ez, z)),
+    };
+  }
+  /* 拜訪預設中心 (cx,cz) 套佈置後的中心＋轉向 */
+  function vCenter(id, cx, cz, hw, hd){
+    var pose = vPose(id);
+    var c = vClamp(id, cx + pose.dx, cz + pose.dz, pose.drot, hw, hd);
+    return { x:c.x, z:c.z, rot:pose.drot };
+  }
+  /* 附屬點：預設點繞拜訪預設中心轉 drot，再跟著中心位移
+     （位移量以夾回房內後的中心為準，站位跟家具不脫節） */
+  function vXform(id, cx, cz, pt, hw, hd){
+    var pose = vPose(id);
+    var c = vCenter(id, cx, cz, hw, hd);
+    var lx = pt.x - cx, lz = pt.z - cz;
+    var co = Math.cos(pose.drot), si = Math.sin(pose.drot);
+    return { x:c.x + lx * co + lz * si, z:c.z - lx * si + lz * co };
+  }
+  function vWalk(pt){
+    return { x:Math.max(-3.85, Math.min(3.85, pt.x)),
+             z:Math.max(-3.15, Math.min(3.3, pt.z)) };
+  }
   var myCfg = visitPetCfg(data.myLook);
   var hostCfg = visitPetCfg(data.hostLook);
   var myAcc = String(data.myLook.petacc || "").replace(/^petacc_/, "");
@@ -23895,9 +24759,14 @@ function buildVisitScene(mount, data, hooks){
   texBox(room, 0.24, 3.9, 7.6, wallTex, -4.4, 1.95, 0).castShadow = false;
   box(room, 8.8, 0.28, 0.3, HOUSE.trim, 0, 0.14, -3.66);
   box(room, 0.3, 0.28, 7.6, HOUSE.trim, -4.26, 0.14, 0);
-  box(room, 4.6, 0.05, 3.4, TH.rugBorder, 0.1, 0.025, 0.7);
-  box(room, 4.3, 0.06, 3.1, TH.rugA, 0.1, 0.03, 0.7);
-  box(room, 3.6, 0.07, 2.5, TH.rugB, 0.1, 0.035, 0.7);
+  var rugGroup = new THREE.Group();
+  var rugC = vCenter("rug", 0.1, 0.7, 2.3, 1.7);
+  rugGroup.position.set(rugC.x, 0, rugC.z);
+  rugGroup.rotation.y = rugC.rot;
+  room.add(rugGroup);
+  box(rugGroup, 4.6, 0.05, 3.4, TH.rugBorder, 0, 0.025, 0);
+  box(rugGroup, 4.3, 0.06, 3.1, TH.rugA, 0, 0.03, 0);
+  box(rugGroup, 3.6, 0.07, 2.5, TH.rugB, 0, 0.035, 0);
   box(room, 1.9, 1.7, 0.1, "#8a5f36", -1.9, 2.25, -3.66);
   box(room, 1.66, 1.46, 0.11, "#a8dcf2", -1.9, 2.25, -3.65);
   box(room, 0.08, 1.46, 0.12, "#8a5f36", -1.9, 2.25, -3.64);
@@ -23905,7 +24774,9 @@ function buildVisitScene(mount, data, hooks){
   box(room, 0.34, 1.9, 0.14, TH.curtain, -2.98, 2.2, -3.6);
   box(room, 0.34, 1.9, 0.14, TH.curtain, -0.82, 2.2, -3.6);
   var sofa = new THREE.Group();
-  sofa.position.set(2.35, 0, -3.05);
+  var sofaC = vCenter("personbed", 2.35, -3.05);
+  sofa.position.set(sofaC.x, 0, sofaC.z);
+  sofa.rotation.y = sofaC.rot;
   room.add(sofa);
   box(sofa, 2.3, 0.55, 0.95, TH.sofa, 0, 0.42, 0);
   box(sofa, 2.3, 0.85, 0.3, TH.sofaDark, 0, 0.95, -0.36);
@@ -23913,28 +24784,44 @@ function buildVisitScene(mount, data, hooks){
   box(sofa, 0.34, 0.5, 0.95, TH.sofaDark, 1.12, 0.75, 0);
   box(sofa, 0.55, 0.5, 0.18, "#f2c94c", -0.55, 0.82, -0.18);
   box(sofa, 0.55, 0.5, 0.18, "#f4a7b9", 0.55, 0.82, -0.18);
-  box(room, 1.0, 0.22, 0.85, "#c95d5d", -3.6, 0.11, 2.6);
-  box(room, 0.84, 0.26, 0.7, "#f3e0c8", -3.6, 0.13, 2.6);
+  var petBedGroup = new THREE.Group();
+  var petBedC = vCenter("petbed", -3.6, 2.6);
+  petBedGroup.position.set(petBedC.x, 0, petBedC.z);
+  petBedGroup.rotation.y = petBedC.rot;
+  room.add(petBedGroup);
+  box(petBedGroup, 1.0, 0.22, 0.85, "#c95d5d", 0, 0.11, 0);
+  box(petBedGroup, 0.84, 0.26, 0.7, "#f3e0c8", 0, 0.13, 0);
 
   /* 主人家寵物家具：飼料盆＋飲水盆在後牆窗下，吃飯時寵物真的
      去這裡吃喝（右牆在預設鏡頭下會被畫面邊緣擋住）；主人有
      貓跳台時盆子往右挪，讓跳台沿後牆左邊擺得下 */
   var bowlCx = FURN.tree ? -1.87 : -2.42;
-  box(room, 1.55, 0.04, 1.0, "#5da8a0", bowlCx, 0.02, -3.28).castShadow = false;
-  box(room, 1.4, 0.05, 0.86, "#a8dcd2", bowlCx, 0.03, -3.28).castShadow = false;
-  var foodBowl = { x:bowlCx - 0.33, z:-3.32 },
-      waterBowl = { x:bowlCx + 0.33, z:-3.32 };
-  box(room, 0.5, 0.2, 0.5, "#c95d5d", foodBowl.x, 0.1, foodBowl.z);
-  box(room, 0.42, 0.08, 0.42, "#a97a4b", foodBowl.x, 0.22, foodBowl.z);
-  box(room, 0.13, 0.1, 0.13, "#8a5f36", foodBowl.x - 0.09, 0.28, foodBowl.z + 0.05);
-  box(room, 0.12, 0.09, 0.12, "#6e4a2c", foodBowl.x + 0.1, 0.27, foodBowl.z - 0.06);
-  box(room, 0.11, 0.08, 0.11, "#a97a4b", foodBowl.x + 0.02, 0.29, foodBowl.z + 0.1);
-  box(room, 0.5, 0.2, 0.5, "#4a90c9", waterBowl.x, 0.1, waterBowl.z);
-  box(room, 0.42, 0.06, 0.42, "#a8dcf2", waterBowl.x, 0.21, waterBowl.z);
-  box(room, 0.2, 0.03, 0.12, "#e8f6fc", waterBowl.x - 0.06, 0.25, waterBowl.z - 0.05).castShadow = false;
-  box(room, 0.3, 0.1, 0.08, "#fdf6ea", bowlCx, 0.06, -2.92);
-  box(room, 0.12, 0.16, 0.08, "#fdf6ea", bowlCx - 0.16, 0.06, -2.92);
-  box(room, 0.12, 0.16, 0.08, "#fdf6ea", bowlCx + 0.16, 0.06, -2.92);
+  var bowlsGroup = new THREE.Group();
+  var bowlsC = vCenter("bowls", bowlCx, -3.28);
+  bowlsGroup.position.set(bowlsC.x, 0, bowlsC.z);
+  bowlsGroup.rotation.y = bowlsC.rot;
+  room.add(bowlsGroup);
+  box(bowlsGroup, 1.55, 0.04, 1.0, "#5da8a0", 0, 0.02, 0).castShadow = false;
+  box(bowlsGroup, 1.4, 0.05, 0.86, "#a8dcd2", 0, 0.03, 0).castShadow = false;
+  var foodBowl = vXform("bowls", bowlCx, -3.28,
+        { x:bowlCx - 0.33, z:-3.32 }),
+      waterBowl = vXform("bowls", bowlCx, -3.28,
+        { x:bowlCx + 0.33, z:-3.32 });
+  var foodFeed = vWalk(vXform("bowls", bowlCx, -3.28,
+        { x:bowlCx - 0.33, z:-2.66 })),
+      waterFeed = vWalk(vXform("bowls", bowlCx, -3.28,
+        { x:bowlCx + 0.33, z:-2.66 }));
+  box(bowlsGroup, 0.5, 0.2, 0.5, "#c95d5d", -0.33, 0.1, -0.04);
+  box(bowlsGroup, 0.42, 0.08, 0.42, "#a97a4b", -0.33, 0.22, -0.04);
+  box(bowlsGroup, 0.13, 0.1, 0.13, "#8a5f36", -0.42, 0.28, 0.01);
+  box(bowlsGroup, 0.12, 0.09, 0.12, "#6e4a2c", -0.23, 0.27, -0.1);
+  box(bowlsGroup, 0.11, 0.08, 0.11, "#a97a4b", -0.31, 0.29, 0.06);
+  box(bowlsGroup, 0.5, 0.2, 0.5, "#4a90c9", 0.33, 0.1, -0.04);
+  box(bowlsGroup, 0.42, 0.06, 0.42, "#a8dcf2", 0.33, 0.21, -0.04);
+  box(bowlsGroup, 0.2, 0.03, 0.12, "#e8f6fc", 0.27, 0.25, -0.09).castShadow = false;
+  box(bowlsGroup, 0.3, 0.1, 0.08, "#fdf6ea", 0, 0.06, 0.36);
+  box(bowlsGroup, 0.12, 0.16, 0.08, "#fdf6ea", -0.16, 0.06, 0.36);
+  box(bowlsGroup, 0.12, 0.16, 0.08, "#fdf6ea", 0.16, 0.06, 0.36);
 
   /* 主人買過的家具全部用自己小屋同一套模型建（px3BuildFurniture），
      買什麼顯示什麼，沒買的不建；位置沿用自己小屋的擺法再微調
@@ -23945,9 +24832,9 @@ function buildVisitScene(mount, data, hooks){
 
   /* 自動發球機（右前角朝房間中央，砲管/漏斗/警示燈會動，
      旁邊放備用球籃，跟自己小屋一樣） */
-  var launcherBase = { x:3.45, z:2.95 };
-  var launcherYaw = Math.atan2(0.15 - launcherBase.x,
-                               1.0 - launcherBase.z);
+  var launcherC = vCenter("launcher", 3.45, 2.95);
+  var launcherBase = { x:launcherC.x, z:launcherC.z };
+  var launcherYaw = Math.atan2(0.15 - 3.45, 1.0 - 2.95) + launcherC.rot;
   var launcher = null, launcherBarrel = null, launcherLightMat = null;
   var funnel = null;
   if (FURN.launcher) {
@@ -23961,8 +24848,11 @@ function buildVisitScene(mount, data, hooks){
     launcherLightMat = lBuilt.lightMat;
     funnel = lBuilt.funnel;
     if (lBuilt.basket) {
-      lBuilt.basket.position.set(4.0, 0, 2.0);
+      var spareC = vCenter("basket", 4.0, 2.0);
+      lBuilt.basket.position.set(spareC.x, 0, spareC.z);
+      lBuilt.basket.rotation.y = spareC.rot;
       room.add(lBuilt.basket);
+      furnKeep.push(lBuilt.basket);
     }
   }
   function launcherLocal(lx, ly, lz){
@@ -23977,8 +24867,10 @@ function buildVisitScene(mount, data, hooks){
 
   /* 狗玩具籃（右牆）：主人有球/甩繩/大骨頭才出現 */
   var basket = new THREE.Group();
-  basket.position.set(3.82, 0, -1.95);
-  if (FURN.basket) room.add(basket);
+  var basketC = vCenter("corner", 3.82, -1.95);
+  basket.position.set(basketC.x, 0, basketC.z);
+  basket.rotation.y = basketC.rot;
+  if (FURN.basket) { room.add(basket); furnKeep.push(basket); }
   box(basket, 0.68, 0.42, 0.68, "#a97a4b", 0, 0.21, 0);
   box(basket, 0.74, 0.1, 0.74, "#8a5f36", 0, 0.45, 0);
   box(basket, 0.58, 0.3, 0.58, "#c9a87c", 0, 0.24, 0);
@@ -23986,48 +24878,74 @@ function buildVisitScene(mount, data, hooks){
   box(basket, 0.24, 0.24, 0.24, "#e2728a", 0.16, 0.53, -0.1);
   box(basket, 0.36, 0.1, 0.1, "#fdf6ea", 0.05, 0.62, 0.16).rotation.z = 0.5;
   /* 彈力球平常放在玩具籃前面（搶球/發球機玩法時才被拿去玩） */
-  var ballRest = { x:3.3, z:-1.45 };
+  var ballRest = vXform("corner", 3.82, -1.95, { x:3.3, z:-1.45 });
 
   /* 貓跳台（後牆左邊）：主人買的等級原模型，拜訪房間比自己
      小屋窄一點，整體縮小擺；吊球會晃，平台位置換算成世界
      座標給跳台玩法爬。抓柱就是跳台的劍麻柱，不另外建。 */
   var treePos = { x:-3.5, z:-2.58 }, treeScale = 0.7;
+  var treeDefV = { x:-3.5, z:-2.58 };
   var treePerches = [], hangBallsV = [];
   var scratchPost = { x:-3.5, z:-2.58 };
   if (FURN.tree) {
     var bigTree = FURN.tree === "furn_cat_tree_l" ||
                   FURN.tree === "furn_cat_tree_lux";
     treeScale = bigTree ? 0.62 : 0.78;
-    treePos.x = bigTree ? -3.42 : -3.55;
+    var treeDef = { x:bigTree ? -3.42 : -3.55, z:-2.58 };
+    treeDefV = treeDef;
+    var treeC = vCenter("tree", treeDef.x, treeDef.z);
+    treePos = { x:treeC.x, z:treeC.z };
     var tBuilt = px3BuildFurniture(FURN.tree, box);
     tBuilt.group.position.set(treePos.x, 0, treePos.z);
+    tBuilt.group.rotation.y = treeC.rot;
     tBuilt.group.scale.setScalar(treeScale);
     room.add(tBuilt.group);
     furnKeep.push(tBuilt.group);
     hangBallsV = tBuilt.hangBalls || [];
     treePerches = (tBuilt.perches || []).map(function(p){
-      return { x:treePos.x + p.x * treeScale, y:p.y * treeScale,
-               z:treePos.z + p.z * treeScale, top:!!p.top };
+      var w = vXform("tree", treeDef.x, treeDef.z,
+        { x:treeDef.x + p.x * treeScale,
+          z:treeDef.z + p.z * treeScale });
+      return { x:w.x, y:p.y * treeScale, z:w.z, top:!!p.top };
     });
     if (tBuilt.scratchStand)
-      scratchPost = { x:treePos.x + tBuilt.scratchStand.x * treeScale,
-                      z:treePos.z };
+      scratchPost = vXform("tree", treeDef.x, treeDef.z,
+        { x:treeDef.x + tBuilt.scratchStand.x * treeScale,
+          z:treeDef.z });
   }
 
   /* 狗狗障礙賽道（沿左牆）：主人買的等級原模型縮小一點擺，
      路徑步驟換算成世界座標給賽道玩法跑，翹翹板會翻面 */
   var coursePos = { x:-3.55, z:0.05 }, courseScale = 0.85;
   var courseStepsV = [], seesawPlankV = null, seesawCenterZV = 0;
+  /* 賽道編輯中心（縮小後兩道中間）：包 pivot 套主人佈置，
+     路徑步驟跟著搬，翹翹板照賽道本地 z 翻 */
+  var COURSE_CV = { x:-3.55 + 0.575 * courseScale,
+                    z:0.05 - 0.61 * courseScale };
+  function courseLocalZV(x, z){
+    var pose = vPose("course");
+    var c = vCenter("course", COURSE_CV.x, COURSE_CV.z);
+    var dx = x - c.x, dz = z - c.z;
+    return COURSE_CV.z + dx * Math.sin(pose.drot) +
+           dz * Math.cos(pose.drot);
+  }
   if (FURN.course) {
     var cBuilt = px3BuildFurniture(FURN.course, box);
-    cBuilt.group.position.set(coursePos.x, 0, coursePos.z);
+    var courseC = vCenter("course", COURSE_CV.x, COURSE_CV.z);
+    var coursePivot = new THREE.Group();
+    coursePivot.position.set(courseC.x, 0, courseC.z);
+    coursePivot.rotation.y = courseC.rot;
+    cBuilt.group.position.set(coursePos.x - COURSE_CV.x, 0,
+                              coursePos.z - COURSE_CV.z);
     cBuilt.group.scale.setScalar(courseScale);
-    room.add(cBuilt.group);
-    furnKeep.push(cBuilt.group);
+    coursePivot.add(cBuilt.group);
+    room.add(coursePivot);
+    furnKeep.push(coursePivot);
     courseStepsV = (cBuilt.steps || []).map(function(st){
-      return { x:coursePos.x + st.x * courseScale,
-               z:coursePos.z + st.z * courseScale,
-               y:(st.y || 0) * courseScale,
+      var w = vXform("course", COURSE_CV.x, COURSE_CV.z,
+        { x:coursePos.x + st.x * courseScale,
+          z:coursePos.z + st.z * courseScale });
+      return { x:w.x, z:w.z, y:(st.y || 0) * courseScale,
                kind:st.kind, speed:st.speed || 1.8 };
     });
     seesawPlankV = cBuilt.seesawPlank || null;
@@ -24037,50 +24955,83 @@ function buildVisitScene(mount, data, hooks){
 
   /* 毛線球/貓隧道/大骨頭/飲水機：買了就擺出來，追逐小把戲
      會跑去玩（撥毛線球、鑽隧道、啃骨頭、喝飲水機的水） */
-  var yarnToyV = null, yarnHome = { x:1.2, z:3.05 };
+  var yarnC = vCenter("yarn", 1.2, 3.05);
+  var yarnToyV = null, yarnHome = { x:yarnC.x, z:yarnC.z };
+  var yarnSpot = vWalk(vXform("yarn", 1.2, 3.05, { x:1.2, z:2.55 }));
   if (FURN.yarn) {
     yarnToyV = px3BuildFurniture("furn_cat_yarn", box).group;
     yarnToyV.position.set(yarnHome.x, 0, yarnHome.z);
+    yarnToyV.rotation.y = yarnC.rot;
     room.add(yarnToyV);
     furnKeep.push(yarnToyV);
   }
-  var tunnelToyV = null, tunnelHome = { x:-0.55, z:3.15 };
+  var tunnelC = vCenter("tunnel", -0.55, 3.15);
+  var tunnelToyV = null, tunnelHome = { x:tunnelC.x, z:tunnelC.z };
+  var tunnelInSpot = vWalk(vXform("tunnel", -0.55, 3.15,
+    { x:-1.55, z:3.15 }));
+  var tunnelOutSpot = vWalk(vXform("tunnel", -0.55, 3.15,
+    { x:0.45, z:3.15 }));
   if (FURN.tunnel) {
     tunnelToyV = px3BuildFurniture("furn_cat_tunnel", box).group;
     tunnelToyV.position.set(tunnelHome.x, 0, tunnelHome.z);
+    tunnelToyV.rotation.y = tunnelC.rot;
     room.add(tunnelToyV);
+    furnKeep.push(tunnelToyV);
   }
-  var boneToyV = null, boneHome = { x:2.35, z:3.2 };
+  var boneC = vCenter("bone", 2.35, 3.2);
+  var boneToyV = null, boneHome = { x:boneC.x, z:boneC.z };
+  var boneSpot = vWalk(vXform("bone", 2.35, 3.2, { x:2.35, z:2.72 }));
   if (FURN.bone) {
     boneToyV = px3BuildFurniture("furn_dog_bone", box).group;
     boneToyV.position.set(boneHome.x, 0, boneHome.z);
-    boneToyV.rotation.y = -0.5;
+    boneToyV.rotation.y = -0.5 + boneC.rot;
     room.add(boneToyV);
     furnKeep.push(boneToyV);
   }
-  var fountainStreamV = null, fountainHome = { x:3.85, z:0.35 };
+  var fountainC = vCenter("fountain", 3.85, 0.35);
+  var fountainStreamV = null,
+      fountainHome = { x:fountainC.x, z:fountainC.z };
+  var fountainSpot = vWalk(vXform("fountain", 3.85, 0.35,
+    { x:3.3, z:0.35 }));
   if (FURN.fountain) {
     var fBuilt = px3BuildFurniture("furn_water_fountain", box);
     fBuilt.group.position.set(fountainHome.x, 0, fountainHome.z);
+    fBuilt.group.rotation.y = fountainC.rot;
     room.add(fBuilt.group);
     furnKeep.push(fBuilt.group);
     fountainStreamV = fBuilt.stream;
   }
 
+  /* 抓柱站位：抓柱前方 0.62/0.72，跟著跳台轉向 */
+  var treeRotV = vPose("tree").drot;
+  var scratchSpotV = vWalk({
+    x:scratchPost.x + 0.62 * Math.sin(treeRotV),
+    z:scratchPost.z + 0.62 * Math.cos(treeRotV) });
+  var treeStandSpotV = vWalk({
+    x:scratchPost.x + 0.72 * Math.sin(treeRotV),
+    z:scratchPost.z + 0.72 * Math.cos(treeRotV) });
+
   var decorObstacles = pxBuildHouseInteriorDecor(HOUSE,
     { box:box, pixelTex:pixelTex }, room,
     { tableScaleX:1.42, tableScaleZ:1.3 });
+  var sofaObsA = vXform("personbed", 2.35, -3.05, { x:1.7, z:-3.05 });
+  var sofaObsB = vXform("personbed", 2.35, -3.05, { x:3.0, z:-3.05 });
   var obstacles = decorObstacles.concat([
-    { x:1.7, z:-3.05, r:0.62 }, { x:3.0, z:-3.05, r:0.62 },
-    { x:-3.6, z:2.6, r:0.5 },
+    { x:sofaObsA.x, z:sofaObsA.z, r:0.62 },
+    { x:sofaObsB.x, z:sofaObsB.z, r:0.62 },
+    { x:petBedC.x, z:petBedC.z, r:0.5 },
     { x:foodBowl.x, z:foodBowl.z, r:0.27 },
     { x:waterBowl.x, z:waterBowl.z, r:0.27 }
   ]);
   if (FURN.launcher)
     obstacles.push({ x:launcherBase.x, z:launcherBase.z, r:0.45 });
-  if (FURN.basket) obstacles.push({ x:3.82, z:-1.95, r:0.36 });
-  if (FURN.tree)
-    obstacles.push({ x:-3.75, z:-2.75, r:0.42 });
+  if (FURN.basket)
+    obstacles.push({ x:basketC.x, z:basketC.z, r:0.36 });
+  if (FURN.tree) {
+    var treeObs = vXform("tree", treeDefV.x, treeDefV.z,
+      { x:-3.75, z:-2.75 });
+    obstacles.push({ x:treeObs.x, z:treeObs.z, r:0.42 });
+  }
   if (FURN.tunnel)
     obstacles.push({ x:tunnelHome.x, z:tunnelHome.z, r:0.5 });
   if (FURN.fountain)
@@ -24097,8 +25048,13 @@ function buildVisitScene(mount, data, hooks){
   /* 室內轉視角剖面（同單人小屋）：左牆/後牆/橫梁/指定家具分組
      各自合併後，其餘靜態房間再合併；會動的主人家具跟剖面組
      一起排除在房間合併外 */
+  /* 套主人佈置的家具組內合併（整組照樣在佈置位置），不進剖面組 */
+  [rugGroup, sofa, petBedGroup, bowlsGroup].forEach(function(g){
+    pxMergeDirect(g, []);
+    furnKeep.push(g);
+  });
   var cutaway = pxRoomCutaway(room,
-    [sofa].concat(room.userData.pxCutFurniture || []), []);
+    (room.userData.pxCutFurniture || []), []);
   pxMergeStatic(room, furnKeep.concat(cutaway.groups));
 
   /* 兩組人物（正式版模型，穿各自造型）＋兩隻寵物 */
@@ -24247,9 +25203,11 @@ function buildVisitScene(mount, data, hooks){
     box(ropeGroup, 0.2, 0.18, 0.18, "#a83a3a", 0, 0, 0),
     box(ropeGroup, 0.2, 0.18, 0.18, "#a83a3a", 0, 0, 0)
   ];
+  var ropeRestA = vXform("rope", -2.05, 2.62, { x:-2.45, z:2.62 });
+  var ropeRestB = vXform("rope", -2.05, 2.62, { x:-1.65, z:2.62 });
   var ropeRest = {
-    a:new THREE.Vector3(-2.45, 0.09, 2.62),
-    b:new THREE.Vector3(-1.65, 0.09, 2.62)
+    a:new THREE.Vector3(ropeRestA.x, 0.09, ropeRestA.z),
+    b:new THREE.Vector3(ropeRestB.x, 0.09, ropeRestB.z)
   };
   var ropeEnds = { a:ropeRest.a.clone(), b:ropeRest.b.clone() };
   function updateRope(sag){
@@ -24750,7 +25708,7 @@ function buildVisitScene(mount, data, hooks){
   var dinePoseV = { sit:0 }, dinePoseH = { sit:0 };
   var foodFirst = true, lastSwapStep = 0;
   var feedSpots = {
-    food:{ x:foodBowl.x, z:-2.66 }, water:{ x:waterBowl.x, z:-2.66 }
+    food:foodFeed, water:waterFeed
   };
   function resetDining(){
     dineStage = "gather"; dineT = 0; eatT = 0;
@@ -25207,7 +26165,7 @@ function buildVisitScene(mount, data, hooks){
           var tr = chaseTrick;
           tr.t += dt;
           if (tr.kind === "scratch") {
-            var spotS = { x:scratchPost.x, z:scratchPost.z + 0.62 };
+            var spotS = scratchSpotV;
             if (tr.stage === "go") {
               var doneS = walkTo(A.petA, spotS.x, spotS.z,
                                  3 * myCfg.speedMul, dt);
@@ -25238,20 +26196,17 @@ function buildVisitScene(mount, data, hooks){
           } else if (tr.kind === "yarn" || tr.kind === "tunnel" ||
                      tr.kind === "bone" || tr.kind === "fountain") {
             /* 去玩主人買的家具：撥毛線球/鑽隧道/啃大骨頭/喝飲水機 */
-            var furnSpot = tr.kind === "yarn"
-              ? { x:yarnHome.x, z:yarnHome.z - 0.5 }
-              : tr.kind === "tunnel"
-              ? { x:tunnelHome.x - 1.0, z:tunnelHome.z }
-              : tr.kind === "bone"
-              ? { x:boneHome.x, z:boneHome.z - 0.48 }
-              : { x:fountainHome.x - 0.55, z:fountainHome.z };
+            var furnSpot = tr.kind === "yarn" ? yarnSpot
+              : tr.kind === "tunnel" ? tunnelInSpot
+              : tr.kind === "bone" ? boneSpot
+              : fountainSpot;
             if (tr.stage === "go") {
               var doneF = walkTo(A.petA, furnSpot.x, furnSpot.z,
                                  3 * myCfg.speedMul, dt);
               if (doneF || tr.t > 3.5) { tr.stage = "act"; tr.t = 0; }
             } else if (tr.kind === "tunnel") {
-              var doneT = walkTo(A.petA, tunnelHome.x + 1.0,
-                                 tunnelHome.z, 2.2 * myCfg.speedMul, dt);
+              var doneT = walkTo(A.petA, tunnelOutSpot.x,
+                                 tunnelOutSpot.z, 2.2 * myCfg.speedMul, dt);
               leader.pose.crouch = 0.45;
               leader.pose.headDown = 0.2;
               if (doneT || tr.t > 2.6) chaseTrick = null;
@@ -25842,7 +26797,8 @@ function buildVisitScene(mount, data, hooks){
             if (seesawPlankV) {
               var onSeesaw = cStep.kind === "seesaw";
               var plankGoal = onSeesaw
-                ? clamp((runnerPet.actor.pos.z - seesawCenterZV) * 0.6,
+                ? clamp((courseLocalZV(runnerPet.actor.pos.x,
+                    runnerPet.actor.pos.z) - seesawCenterZV) * 0.6,
                         -0.3, 0.3)
                 : -0.3;
               seesawPlankV.rotation.x = lerp(seesawPlankV.rotation.x,
@@ -25876,7 +26832,7 @@ function buildVisitScene(mount, data, hooks){
           } else watcherPet.pose.bow = 0.7;
         }
         treeT += dt;
-        var treeStandSpot = { x:scratchPost.x, z:scratchPost.z + 0.72 };
+        var treeStandSpot = treeStandSpotV;
         if (treeStage === "go") {
           var doneGo = walkTo(climberPet.actor, treeStandSpot.x,
             treeStandSpot.z, 2.6 * climberPet.cfg.speedMul, dt);
@@ -26094,6 +27050,8 @@ function openVisit(){
     houseId:playerData.houseId || visitHouseIdOf(row),
     furn:playerData.furn || visitFurnUnion(
       [playerData.todayRow, playerData.weekRow]),
+    layout:playerData.layout || visitLayoutOf(
+      [playerData.todayRow, playerData.weekRow]),
     myLook:pxEffectiveLook(),
     hostLook:playerData.look
   };
@@ -26146,7 +27104,7 @@ function openVisit(){
           var d = visitState.data;
           visitState.data = null;
           playerData = { nick:d.nick, isMe:false, look:d.hostLook,
-                         houseId:d.houseId, furn:d.furn,
+                         houseId:d.houseId, furn:d.furn, layout:d.layout,
                          todayRow:null, weekRow:null };
           openVisit();
         }, 350);
