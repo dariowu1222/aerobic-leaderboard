@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.20-18 -->
+<!-- app-version: 2026.12.20-19 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2755,7 +2755,7 @@ body.test-version #house-controls #house-joy .joy-knob{
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.20-18</p>
+    <p class="app-ver">版本 2026.12.20-19</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -21152,8 +21152,18 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
      丟球機、合照…）鎖住視角和方向鍵／搖桿，做完才放開；
      自己跑來撒嬌也一樣，要中途停下改按任何按鈕 */
   let fpWatchT = 0, fpManualT = 0;
+  /* 丟球一整段（測試版 2026.12.20-19）：狗伏地邀請→主人擺手丟球→
+     狗追球叼回→坐好把球交到主人手上才結束，中間都算「動作中」。
+     第一人稱時鏡頭一直在主人眼睛，只轉頭追球和狗，手跟著鏡頭 */
+  let fetchSeq = false, fpPetDist = 2, fpBack = 0;
+  const handTmp = new THREE.Vector3(), mouthTmp = new THREE.Vector3();
+  const fetchSm = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+  const handPos = (out) => {
+    armR.updateWorldMatrix(true, false);
+    return armR.localToWorld(out.set(0.02, -0.58, 0));
+  };
   const actionBusy = () => TEST_VERSION_ON &&
-    (busy || C.mode === "cute" || P.mode === "pet" ||
+    (busy || fetchSeq || C.mode === "cute" || P.mode === "pet" ||
      P.mode === "toPet" || P.mode === "cuddle");
   let lockWas = TEST_VERSION_ON ? null : false; /* 新場景先同步一次，舊場景留下的「動作中」才清得掉 */
   const fpOff = new THREE.Vector3(0, 0.06, 0);
@@ -21331,6 +21341,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     C.mode = "bow";
     C.bowT = rand(1.6, 2.4);
     C.bowThenChase = thenChase;
+    if (TEST_VERSION_ON && thenChase && ballToy) fetchSeq = true;
     C.wagBoost = 1;
     showBubble(`${PET.sound}！一起玩球球！`, 2600);
     setStatus(`${PET.name}前腳伏地、屁股翹高，邀請你一起玩！`);
@@ -21344,15 +21355,35 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         target = cand; break;
       }
     }
+    if (TEST_VERSION_ON && ctl.view === "fp") {
+      /* 第一人稱：往目前看的方向丟，鏡頭只要轉頭追球 */
+      let bestS = -9;
+      for (let i = 0; i < 28; i++) {
+        const cand = freePoint();
+        const dx = cand.x - person.position.x, dz = cand.z - person.position.z;
+        const dl = Math.hypot(dx, dz);
+        if (dl < 1.9) continue;
+        const sc = (Math.sin(ctl.fpYaw) * dx + Math.cos(ctl.fpYaw) * dz) / dl +
+          Math.min(dl, 4) * 0.08;
+        if (sc > bestS) { bestS = sc; target = cand; }
+      }
+    }
     C.mode = "chase";
     C.ballInHopper = false;
     C.chasePhase = "throw";
     C.chaseT = 0;
+    if (TEST_VERSION_ON) {
+      fetchSeq = true;
+      C.chasePhase = "windup";
+      P.mode = "throw"; P.throwT = 0;
+      P.throwAt = { x: target.x, z: target.z };
+    }
     C.ballFrom.set(person.position.x, 1.15, person.position.z);
     C.ballTo.set(target.x, 0, target.z);
     C.wagBoost = 1;
     showBubble(`${PET.sound}！追球球！`, 2400);
-    setStatus(FURN.ball
+    if (TEST_VERSION_ON) setStatus(`${PERSON.name}舉起球往後一擺，${PET.name}盯著球屁股翹高高……`);
+    else setStatus(FURN.ball
       ? `彩虹彈力球丟出去了，彈得好高，${PET.name}盯著球準備衝！`
       : `球丟出去了，${PET.name}盯著球準備衝！`);
   };
@@ -22691,7 +22722,23 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       }
     } else if (C.mode === "chase" && ballToy) {
       C.wagBoost = 1;
-      if (C.chasePhase === "throw") {
+      if (C.chasePhase === "windup") {
+        /* 球在主人右手上，跟著擺手；擺到最後一刻才放手 */
+        C.chaseT += dt / 0.62;
+        handPos(handTmp);
+        ballToy.position.set(handTmp.x, handTmp.y - 0.08, handTmp.z);
+        C.yaw = lerpAngle(C.yaw,
+          Math.atan2(ballToy.position.x - pet.position.x,
+                     ballToy.position.z - pet.position.z), clamp(dt * 8, 0, 1));
+        if (C.chaseT >= 1) {
+          C.ballFrom.copy(ballToy.position);
+          C.chaseT = 0;
+          C.chasePhase = "throw";
+          setStatus(FURN.ball
+            ? `彩虹彈力球丟出去了，彈得好高，${PET.name}盯著球準備衝！`
+            : `球丟出去了，${PET.name}盯著球準備衝！`);
+        }
+      } else if (C.chasePhase === "throw") {
         C.chaseT += dt / 0.7;
         const k = clamp(C.chaseT, 0, 1);
         ballToy.position.x = lerp(C.ballFrom.x, C.ballTo.x, k);
@@ -22717,12 +22764,49 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
           showBubble(`${PET.sound}！叼到了！`, 2000);
           setStatus(`${PET.name}叼著球跑回來了。`);
         }
+      } else if (C.chasePhase === "give") {
+        /* 狗坐在主人面前把球交出去：主人蹲下伸手，球從嘴巴移到手上 */
+        C.chaseT += dt;
+        C.yaw = lerpAngle(C.yaw,
+          Math.atan2(person.position.x - pet.position.x,
+                     person.position.z - pet.position.z), clamp(dt * 6, 0, 1));
+        mouthTmp.set(pet.position.x + Math.sin(C.yaw) * 0.58, 0.3,
+                     pet.position.z + Math.cos(C.yaw) * 0.58);
+        handPos(handTmp);
+        handTmp.y -= 0.08;
+        ballToy.position.lerpVectors(mouthTmp, handTmp,
+          fetchSm((C.chaseT - 0.85) / 0.45));
+        if (C.chaseT > 1.3 && !C.gaveHeart) {
+          C.gaveHeart = true;
+          spawnHearts(petHead.getWorldPosition(new THREE.Vector3()), 4);
+          showBubble(`${PET.sound}～再丟一次！`, 2600);
+          setStatus(`${PET.name}把球交到你手上，尾巴搖個不停。`);
+        }
+        if (C.chaseT > 2.7) {
+          /* 收尾：球放在主人腳邊，狗坐好等下一球 */
+          ballToy.position.set(
+            person.position.x + Math.sin(P.yaw) * 0.42 + Math.cos(P.yaw) * 0.18, 0,
+            person.position.z + Math.cos(P.yaw) * 0.42 - Math.sin(P.yaw) * 0.18);
+          ballToy.rotation.set(0, 0, 0);
+          C.mode = "sit";
+          C.timer = rand(3, 5);
+          if (P.mode === "catch") { P.mode = "idle"; P.timer = rand(5, 9); }
+          fetchSeq = false;
+          /* 第一人稱：交完球退一小步坐下，不會整隻貼在鏡頭前 */
+          if (ctl.view === "fp") {
+            const back = cuteSpot(1.9, false);
+            petWalkTo(back.x, back.z);
+            fpWatchT = Math.max(fpWatchT, 2.5);
+          }
+          setStatus(`${PET.name}乖乖坐著等下一球，再按「玩耍」就再丟一次。`);
+        }
       } else {
         const dx = pet.position.x - person.position.x;
         const dz = pet.position.z - person.position.z;
         const dl = Math.hypot(dx, dz) || 1;
-        const drop = { x: person.position.x + (dx / dl) * 0.95,
-                       z: person.position.z + (dz / dl) * 0.95 };
+        const dropD = TEST_VERSION_ON ? 1.05 : 0.95;
+        const drop = { x: person.position.x + (dx / dl) * dropD,
+                       z: person.position.z + (dz / dl) * dropD };
         const r = moveToward(pet, drop, 1.7, dt, C.yaw);
         C.yaw = r.yaw;
         petMoving = r.moving;
@@ -22730,7 +22814,14 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
           pet.position.x + Math.sin(C.yaw) * 0.58,
           0.28 + Math.abs(Math.sin(C.gait)) * 0.05,
           pet.position.z + Math.cos(C.yaw) * 0.58);
-        if (r.arrived) {
+        if (r.arrived && TEST_VERSION_ON) {
+          C.chasePhase = "give";
+          C.chaseT = 0;
+          C.gaveHeart = false;
+          P.mode = "catch"; P.catchT = 0;
+          showBubble(`${PET.sound}！給你！`, 2000);
+          setStatus(`${PET.name}叼著球坐到你面前，要把球交給你。`);
+        } else if (r.arrived) {
           ballToy.position.set(
             pet.position.x + Math.sin(C.yaw) * 0.62, 0,
             pet.position.z + Math.cos(C.yaw) * 0.62);
@@ -23171,7 +23262,8 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     C.stretchAmt = lerp(C.stretchAmt, stretchT, blend);
     C.rollAmt = lerp(C.rollAmt, rollT, clamp(dt * 4, 0, 1));
     const bowT = C.mode === "bow" || cuteBeat === "bow" ||
-      (C.mode === "chase" && C.chasePhase === "throw") ||
+      (C.mode === "chase" && (C.chasePhase === "throw" ||
+        C.chasePhase === "windup")) ||
       (C.mode === "launcher" &&
         (C.launcherPhase === "aim" || C.launcherPhase === "launch"))
       ? 1 : 0;
@@ -23427,6 +23519,16 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       : ctl.fp && (busy || photoPose || P.mode === "sleep" || P.mode === "pet");
     const jl = Math.hypot(ctl.jx, ctl.jy);
     if (TEST_VERSION_ON) {
+      /* 丟球中途按了別的鈕：整段結束，主人放下手 */
+      if (fetchSeq && C.mode !== "chase" && C.mode !== "bow") {
+        fetchSeq = false;
+        if (P.mode === "throw" || P.mode === "catch") {
+          P.mode = "idle"; P.timer = rand(4, 8);
+        }
+      }
+      if (P.mode === "throw" && C.mode !== "chase") {
+        P.mode = "idle"; P.timer = rand(4, 8);
+      }
       /* 動作中：搖桿變淡＋顯示「動作中」，做完自動放開 */
       const lockedNow = actionBusy();
       if (lockedNow !== lockWas) {
@@ -23528,6 +23630,23 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         showBubble(`${PET.sound}～（意猶未盡）`, 3000);
         setStatus(`摸完了，${PET.name}還坐在原地回味。`);
       }
+    } else if (P.mode === "throw") {
+      /* 丟球：第一人稱時身體跟著視線轉（手才會留在畫面下方），
+         其他視角面向球、丟完面向狗 */
+      P.throwT += dt;
+      let want;
+      if (ctl.view === "fp") want = ctl.fpYaw;
+      else if (P.throwT < 1 && P.throwAt)
+        want = Math.atan2(P.throwAt.x - person.position.x,
+                          P.throwAt.z - person.position.z);
+      else want = Math.atan2(pet.position.x - person.position.x,
+                             pet.position.z - person.position.z);
+      P.yaw = lerpAngle(P.yaw, want, clamp(dt * 8, 0, 1));
+    } else if (P.mode === "catch") {
+      P.catchT += dt;
+      P.yaw = lerpAngle(P.yaw,
+        Math.atan2(pet.position.x - person.position.x,
+                   pet.position.z - person.position.z), clamp(dt * 6, 0, 1));
     } else if (P.mode === "cuddle") {
       /* 撒嬌時主人蹲著、面向寵物、張開手 */
       P.cuddleT += dt;
@@ -23567,7 +23686,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         const p = freePoint();
         personWalkTo(p.x, p.z);
       }
-    } else if (!busy && !editOn && !posStore.focus && P.mode === "idle" &&
+    } else if (!busy && !fetchSeq && !editOn && !posStore.focus && P.mode === "idle" &&
                (TEST_VERSION_ON || !ctl.fp) && nowT - ctl.lastT > 12) {
       P.timer -= dt;
       if (P.timer <= 0) {
@@ -23593,7 +23712,9 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     }
     if (photoPose && P.mode === "idle")
       P.yaw = lerpAngle(P.yaw, cam.yaw, clamp(dt * 8, 0, 1));
-    const crouchTarget = P.mode === "pet" || P.mode === "cuddle" ? 1 : 0;
+    const crouchTarget = P.mode === "pet" || P.mode === "cuddle" ? 1
+      : P.mode === "catch" ? fetchSm(P.catchT / 0.5) * 0.75 *
+        (1 - fetchSm((P.catchT - 2.3) / 0.4)) : 0;
     P.crouch = lerp(P.crouch, crouchTarget, clamp(dt * 4.5, 0, 1));
 
     // 人物姿勢
@@ -23651,6 +23772,26 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         armL.rotation.x = -open; armL.rotation.z = -0.75;
         armR.rotation.x = -open; armR.rotation.z = 0.75;
       }
+    }
+    if (P.mode === "throw" || P.mode === "catch") {
+      /* 丟球：右手往後上方擺、往前甩出去，之後兩手放在身前（第一人稱
+         看得到畫面下方兩側的手）；接球：蹲下兩手往前伸，右手接球 */
+      const ready = -0.62;
+      let rx = ready, lx = ready + 0.04, rz = 0.14;
+      if (P.mode === "throw") {
+        const tt = P.throwT;
+        if (tt < 0.62) { const k = fetchSm(tt / 0.62);
+          rx = lerp(ready, -3.45, k); rz = lerp(0.14, 0.9, k); }
+        else if (tt < 0.8) { rx = lerp(-3.45, -1.25, fetchSm((tt - 0.62) / 0.18));
+          rz = lerp(0.9, 0.14, fetchSm((tt - 0.62) / 0.18)); }
+        else rx = lerp(-1.25, ready, fetchSm((tt - 0.8) / 0.5));
+      } else {
+        const ct = P.catchT;
+        const k = fetchSm(ct / 0.6) * (1 - fetchSm((ct - 2.3) / 0.4));
+        rx = lerp(ready, -1.1, k); lx = lerp(ready + 0.04, -0.82, k);
+      }
+      armR.rotation.x = rx; armR.rotation.z = rz;
+      armL.rotation.x = lx; armL.rotation.z = -0.14;
     }
     pHead.rotation.y =
       P.mode === "pet"
@@ -23775,6 +23916,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       if (P.mode === "pet" || P.mode === "toPet" || P.mode === "cuddle" ||
           C.mode === "cute")
         fpWatchT = Math.max(fpWatchT, 3);
+      else if (fetchSeq) fpWatchT = Math.max(fpWatchT, 1.6);
       else if (fpWatchT > 0 &&
                (busy || (C.mode !== "idle" && C.mode !== "sit")))
         fpWatchT = Math.max(fpWatchT, 0.9);
@@ -23812,7 +23954,38 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       pHead.getWorldPosition(fpEye);
       const fx0 = Math.sin(ctl.fpYaw), fz0 = Math.cos(ctl.fpYaw);
       fpOffGoal.set(fx0 * 0.16, 0.06, fz0 * 0.16);
-      if (fpWatching) {
+      const fetchEye = fetchSeq && !(C.mode === "chase" && C.chasePhase === "give");
+      if (fpWatching && fetchEye) {
+        /* 丟球：鏡頭留在主人眼睛（手在畫面下方兩側），只轉頭。
+           球飛出去時追球，其他時候看狗 */
+        petHead.getWorldPosition(fpAim);
+        fpAim.set(
+          lerp(pet.position.x, fpAim.x, 0.6),
+          lerp(pet.position.y + petFrame * 0.32, fpAim.y, 0.55),
+          lerp(pet.position.z, fpAim.z, 0.6));
+        fpPetDist = Math.max(0.3, fpAim.distanceTo(fpEye));
+        /* 狗離太近時，鏡頭沿著視線往主人正後方退一點（不繞著狗跑），
+           兩隻手還是在畫面前方兩側；退不夠的部分用畫面變廣補 */
+        {
+          const fwx = Math.sin(ctl.fpYaw), fwz = Math.cos(ctl.fpYaw);
+          const tanV = Math.tan(37 * Math.PI / 180);
+          const narrow = Math.min(1, camera.aspect);
+          const needD = Math.max(petFrame * 2.9 / 2 / tanV,
+                                 petLen * 2.6 / 2 / (tanV * narrow));
+          let back = clamp(needD - fpPetDist, 0, 1.3);
+          const bx0 = -4.15 + 0.25, bx1 = 4.15 + ROOM_EX - 0.25;
+          const bz0 = -3.55 + 0.25, bz1 = 3.55 + ROOM_EZ - 0.25;
+          if (fwx > 1e-4) back = Math.min(back, (fpEye.x - bx0) / fwx);
+          if (fwx < -1e-4) back = Math.min(back, (fpEye.x - bx1) / fwx);
+          if (fwz > 1e-4) back = Math.min(back, (fpEye.z - bz0) / fwz);
+          if (fwz < -1e-4) back = Math.min(back, (fpEye.z - bz1) / fwz);
+          back = Math.max(0, back);
+          fpBack = back;
+          fpOffGoal.set(fwx * (0.16 - back), 0.06 + back * 0.3, fwz * (0.16 - back));
+        }
+        if (C.mode === "chase" && C.chasePhase === "throw" && ballToy)
+          fpAim.lerp(ballToy.position, 0.75);
+      } else if (fpWatching) {
         /* 盯著寵物「臉＋身體」中間。寵物太近（摸摸、撒嬌、餵食）
            就從主人正後方（兩隻手中間）退開、抬高一點，寵物在畫面
            正中，退到整隻都在畫面裡；只有正後方會出牆時才往左右偏。
@@ -23892,20 +24065,25 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         const az = fpAim.z - camera.position.z;
         const ah = Math.hypot(ax, az);
         /* 動作中視角鎖住，自動轉頭盯著寵物（拖畫面不會轉） */
+        const turnK = fetchEye ? 5.5 : 4;
         if (fpManualT <= 0 && ah > 0.05) {
           ctl.fpYaw = lerpAngle(ctl.fpYaw, Math.atan2(ax, az),
-                                clamp(dt * 4, 0, 1));
+                                clamp(dt * turnK, 0, 1));
+          /* 丟球時視線稍微往下壓一點，手在畫面下方看得到 */
           ctl.fpPitch = lerp(ctl.fpPitch,
-            clamp(Math.atan2(ay, ah), -1.05, 0.6), clamp(dt * 4, 0, 1));
+            clamp(Math.atan2(ay, ah) - (fetchEye ? 0.12 : 0), -1.05, 0.6),
+            clamp(dt * turnK, 0, 1));
         }
         /* 畫面大小：寵物大約佔畫面三分之一高，看得到整隻和兩隻手 */
-        const dist = Math.hypot(ah, ay);
+        /* 丟球時鏡頭不動，用畫面大小讓狗一直差不多佔三分之一：
+           狗跑遠就拉近，跑回來就拉遠 */
+        const dist = fetchEye ? fpPetDist + fpBack : Math.hypot(ah, ay);
         fpFovWant = clamp(
           2 * Math.max(
             Math.atan(petFrame * 2.9 / 2 / Math.max(0.3, dist)),
             Math.atan(petLen * 2.6 / 2 /
                       Math.max(0.3, dist * Math.min(1, camera.aspect))),
-          ) * 180 / Math.PI, 30, 74);
+          ) * 180 / Math.PI, fetchEye ? 26 : 30, 74);
       }
       const cpch = Math.cos(ctl.fpPitch);
       fpLook.set(
