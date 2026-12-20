@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.20-14 -->
+<!-- app-version: 2026.12.20-15 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -401,6 +401,23 @@ body.test-version #house-joy{display:block}
 body.test-version #house-act-view{display:flex!important}
 #house-act-cute{display:none!important}
 body.test-version #house-act-cute{display:flex!important}
+/* 早中晚時鐘（測試版）：上方中間，點一下切自動／早／中／晚 */
+.day-clock{display:none;position:absolute;left:50%;transform:translateX(-50%);z-index:6;
+  align-items:center;gap:5px;white-space:nowrap;border-radius:999px;pointer-events:auto;
+  background:rgba(255,255,255,.86);color:#4a3a2a;font-size:13px;font-weight:900;
+  padding:8px 13px;min-height:40px;border:1px solid rgba(255,255,255,.7);
+  box-shadow:0 4px 14px rgba(60,40,20,.25);backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);touch-action:manipulation}
+.day-clock small{font-size:11px;font-weight:700;color:#8a6a4f}
+.day-clock:active{transform:translateX(-50%) scale(.95)}
+body.test-version .day-clock{display:flex}
+body.house-preview .day-clock{display:none!important}
+#house-day-clock{top:calc(72px + env(safe-area-inset-top,0px))}
+#lobby-day-clock{top:88px}
+body.scene-full #lobby-day-clock{top:calc(10px + env(safe-area-inset-top,0px))}
+/* 左邊寵物動作列（測試版）：停在搖桿上方、放不下可捲，不被底部截掉 */
+body.test-version .house-rail.left{top:124px;transform:none;max-height:none;
+  bottom:calc(150px + env(safe-area-inset-bottom,0px));justify-content:flex-start}
 .house-rail.left{left:10px}.house-rail.right{right:10px}
 .house-rail button{pointer-events:auto;width:60px;min-height:66px;border-radius:20px;
   background:rgba(255,248,238,.82);backdrop-filter:blur(10px) saturate(1.3);
@@ -2263,6 +2280,8 @@ body.visit-on .tabbar{visibility:hidden}
           <div class="joy-knob"></div></div>
         <button class="lobby-view-btn" id="lobby-view" type="button" aria-pressed="false"
           aria-label="切換肩後視角">肩後視角</button>
+        <button class="day-clock" id="lobby-day-clock" type="button"
+          aria-label="時間，點一下切換自動、早上、中午、晚上"></button>
         <button class="sound-toggle off" id="lobby-sound" type="button"
           aria-pressed="false" aria-label="房屋聲音開關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19Z" fill="currentColor" stroke="none"/><path class="snd-on" d="M14.5 9.5a3.6 3.6 0 0 1 0 5"/><path class="snd-on" d="M17 7a7 7 0 0 1 0 10"/><path class="snd-off" d="m15 9.5 5 5M20 9.5l-5 5"/></svg><span>聲音</span></button>
         <div class="scene-steps" aria-label="今日步數">
@@ -2613,13 +2632,13 @@ body.visit-on .tabbar{visibility:hidden}
         <button type="button" data-version-mode="orig">原本版</button>
         <button type="button" data-version-mode="test">測試版</button>
       </div>
-      <p class="sub">預設是原本版。測試版多了院子散步＋肩後視角＋院子造景、小屋自由移動和俯瞰／肩後／第一人稱三種視角、房間和屋外能走的範圍依房屋等級變大、🥰撒嬌（閒著沒操作寵物會自己跑來撒嬌）和第一人稱互動鏡頭；切換後畫面會重新載入一次，資料不影響。</p>
+      <p class="sub">預設是原本版。測試版多了院子散步＋肩後視角＋院子造景、小屋自由移動和俯瞰／肩後／第一人稱三種視角、房間和屋外能走的範圍依房屋等級變大、🥰撒嬌（閒著沒操作寵物會自己跑來撒嬌）、第一人稱互動鏡頭和早中晚時間變化（上方時鐘可切自動／早／中／晚，晚上窗戶暖黃、聲音跟著時段換）；切換後畫面會重新載入一次，資料不影響。</p>
       <p class="sub" id="me-sc-status" style="margin-top:14px">捷徑自動上傳還沒設定好，去「捷徑」分頁照教學裝一次就好。</p>
       <div class="sc-small-row" style="justify-content:flex-start;margin-top:6px">
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.20-14</p>
+    <p class="app-ver">版本 2026.12.20-15</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -2642,6 +2661,8 @@ body.visit-on .tabbar{visibility:hidden}
   </div>
   <div id="house-bubble" aria-live="polite"></div>
   <div id="house-controls" class="on">
+    <button class="day-clock" id="house-day-clock" type="button"
+      aria-label="時間，點一下切換自動、早上、中午、晚上"></button>
     <div class="house-rail left">
       <button id="house-act-petwalk" type="button" aria-label="寵物散步">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><circle cx="5.2" cy="10.5" r="2"/><circle cx="9" cy="7.2" r="2.1"/><circle cx="15" cy="7.2" r="2.1"/><circle cx="18.8" cy="10.5" r="2"/></svg>
@@ -7680,6 +7701,104 @@ var TEST_VERSION_ON = (function(){
   try { return localStorage.getItem(LS_VERSION_MODE) === "test"; }
   catch(e){ return false; } })();
 if (document.body) document.body.classList.toggle("test-version", TEST_VERSION_ON);
+/* 早中晚時間變化（測試版，搬自模型屋 2026-12-20）：真實時間一小時
+   一輪，每小時 0–20 分早上、20–40 分中午、40–60 分晚上（晚上前段
+   夕陽、後段星空夜晚接回清晨），用手機時鐘算，重新整理、換房子、
+   進出屋都接得上。上方時鐘點一下切「自動／早／中／晚」先看效果，
+   選擇存本機。原本版完全不跑這套。 */
+var LS_TIME_LOCK = "aerobic_time_lock_v1";
+var DAY_MS = 60 * 60 * 1000;
+var DAY_LOCK_U = { morning: 0.11, noon: 0.5, evening: 0.88 };
+var DAY_PHASE_NAME = { morning: "早上", noon: "中午", evening: "晚上" };
+var DAY_PHASE_ICON = { morning: "🌅", noon: "☀️", evening: "🌙" };
+var dayTimeLock = (function(){
+  try { var v = localStorage.getItem(LS_TIME_LOCK);
+    return DAY_LOCK_U[v] != null ? v : "auto"; }
+  catch(e){ return "auto"; } })();
+var DAY_KEYS = [
+  { u:0,    sky:"#e8a8a2", sunCol:"#ffb08a", sunI:0.85, hemiSky:"#ffd3c6", hemiGround:"#7a6a7a", hemiI:0.72, elev:5,  az:-1,    lamps:0.6,  stars:0.25, bugs:0.2, mist:1,    beam:0.35, indoor:0.35 },
+  { u:0.08, sky:"#f6d2b6", sunCol:"#ffd5a0", sunI:1.6,  hemiSky:"#fff0dc", hemiGround:"#b39a80", hemiI:0.95, elev:16, az:-0.85, lamps:0,    stars:0,    bugs:0,   mist:1,    beam:1,    indoor:0 },
+  { u:0.22, sky:"#c4e4f4", sunCol:"#ffecd0", sunI:1.95, hemiSky:"#fff4e6", hemiGround:"#c4a684", hemiI:1.02, elev:38, az:-0.55, lamps:0,    stars:0,    bugs:0,   mist:0.35, beam:0.7,  indoor:0 },
+  { u:0.5,  sky:"HOUSE",   sunCol:"#fff8ec", sunI:2.3,  hemiSky:"#fff8ec", hemiGround:"#c9a87c", hemiI:1.1,  elev:72, az:0,     lamps:0,    stars:0,    bugs:0,   mist:0,    beam:0.3,  indoor:0 },
+  { u:0.62, sky:"HOUSE",   sunCol:"#ffefd6", sunI:2.1,  hemiSky:"#fff4e0", hemiGround:"#c9a87c", hemiI:1.05, elev:48, az:0.45,  lamps:0,    stars:0,    bugs:0,   mist:0,    beam:0.25, indoor:0 },
+  { u:0.71, sky:"#f39a68", sunCol:"#ff8a52", sunI:1.35, hemiSky:"#ffc09a", hemiGround:"#6e4a5a", hemiI:0.82, elev:9,  az:0.9,   lamps:0.45, stars:0,    bugs:0.1, mist:0.2,  beam:0,    indoor:0.15 },
+  { u:0.77, sky:"#6f5486", sunCol:"#c88aa6", sunI:0.6,  hemiSky:"#b49ad0", hemiGround:"#4a3c5a", hemiI:0.62, elev:3,  az:1,     lamps:1,    stars:0.5,  bugs:0.6, mist:0,    beam:0,    indoor:0.55 },
+  { u:0.84, sky:"#232c4e", sunCol:"#a8bcf0", sunI:0.55, hemiSky:"#9fb0e0", hemiGround:"#3a3550", hemiI:0.5,  elev:48, az:-0.3,  lamps:1,    stars:1,    bugs:1,   mist:0,    beam:0,    indoor:1 },
+  { u:0.95, sky:"#232c4e", sunCol:"#a8bcf0", sunI:0.55, hemiSky:"#9fb0e0", hemiGround:"#3a3550", hemiI:0.5,  elev:48, az:-0.3,  lamps:1,    stars:1,    bugs:1,   mist:0.3,  beam:0,    indoor:1 }
+];
+function dayU(){
+  return dayTimeLock === "auto" ? (Date.now() % DAY_MS) / DAY_MS
+    : DAY_LOCK_U[dayTimeLock];
+}
+function dayPhaseOf(u){ return u < 1/3 ? "morning" : u < 2/3 ? "noon" : "evening"; }
+function pxDayAudioPart(u){
+  return u < 1/3 ? "morning" : u < 2/3 ? "noon" : u < 0.77 ? "dusk" : "night";
+}
+var _dayOut = null, _dayTmpA = null, _dayTmpB = null;
+function pxDaySample(houseSky){
+  if (!_dayOut) {
+    _dayOut = { sky:new THREE.Color(), sunCol:new THREE.Color(),
+      hemiSky:new THREE.Color(), hemiGround:new THREE.Color() };
+    _dayTmpA = new THREE.Color(); _dayTmpB = new THREE.Color();
+  }
+  var u = dayU(), i = 0;
+  while (i < DAY_KEYS.length - 1 && DAY_KEYS[i + 1].u <= u) i++;
+  var a = DAY_KEYS[i];
+  var b = DAY_KEYS[i + 1] ||
+    Object.assign({}, DAY_KEYS[0], { u: 1 });
+  var f = Math.max(0, Math.min(1, (u - a.u) / Math.max(1e-6, b.u - a.u)));
+  var k = f * f * (3 - 2 * f);
+  function L(x, y){ return x + (y - x) * k; }
+  function mix(out, ca, cb){
+    _dayTmpA.set(ca === "HOUSE" ? houseSky : ca);
+    _dayTmpB.set(cb === "HOUSE" ? houseSky : cb);
+    out.copy(_dayTmpA).lerp(_dayTmpB, k);
+  }
+  mix(_dayOut.sky, a.sky, b.sky);
+  mix(_dayOut.sunCol, a.sunCol, b.sunCol);
+  mix(_dayOut.hemiSky, a.hemiSky, b.hemiSky);
+  mix(_dayOut.hemiGround, a.hemiGround, b.hemiGround);
+  _dayOut.u = u; _dayOut.phase = dayPhaseOf(u);
+  _dayOut.sunI = L(a.sunI, b.sunI); _dayOut.hemiI = L(a.hemiI, b.hemiI);
+  _dayOut.elev = L(a.elev, b.elev); _dayOut.az = L(a.az, b.az);
+  _dayOut.lamps = L(a.lamps, b.lamps); _dayOut.stars = L(a.stars, b.stars);
+  _dayOut.bugs = L(a.bugs, b.bugs); _dayOut.mist = L(a.mist, b.mist);
+  _dayOut.beam = L(a.beam, b.beam); _dayOut.indoor = L(a.indoor, b.indoor);
+  return _dayOut;
+}
+function pxDayClockSync(){
+  if (!TEST_VERSION_ON) return;
+  var u = dayU(), ph = dayPhaseOf(u);
+  var mins = Math.max(1, Math.ceil(((Math.floor(u * 3) + 1) / 3 - u) * 60));
+  ["lobby-day-clock", "house-day-clock"].forEach(function(id){
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = "<span aria-hidden=\"true\">" + DAY_PHASE_ICON[ph] +
+      "</span>" + DAY_PHASE_NAME[ph] + "<small>" +
+      (dayTimeLock === "auto" ? "再 " + mins + " 分" : "固定") + "</small>";
+    el.setAttribute("aria-label", "時間：" + DAY_PHASE_NAME[ph] + "，" +
+      (dayTimeLock === "auto" ? "自動，" + mins + " 分鐘後換下一段" : "固定") +
+      "。點一下切換自動、早上、中午、晚上");
+  });
+  if (typeof houseAudio !== "undefined" && houseAudio &&
+      houseAudio.setDayPart)
+    houseAudio.setDayPart(pxDayAudioPart(u));
+}
+if (TEST_VERSION_ON) {
+  ["lobby-day-clock", "house-day-clock"].forEach(function(id){
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("click", function(){
+      var order = ["auto", "morning", "noon", "evening"];
+      dayTimeLock = order[(order.indexOf(dayTimeLock) + 1) % order.length];
+      try { localStorage.setItem(LS_TIME_LOCK, dayTimeLock); } catch(e){}
+      pxDayClockSync();
+      if (typeof lobby !== "undefined" && lobby._kick) lobby._kick();
+    });
+  });
+  pxDayClockSync();
+  setInterval(pxDayClockSync, 4000);
+}
 /* 寵物畫風：「我的→設定」可切新版（骨架模型＋新動作＋圓潤 2D 小圖）／
    舊版（方塊模型＋舊動作＋像素 2D 小圖），選擇存本機；網址 ?petv1
    仍可強制舊版。切換時存好就整頁重載，讓大廳／小屋／商店／頒獎台／
@@ -11062,14 +11181,34 @@ function pxBuildHouseExterior(house, h, night) {
   const doorW = id === "castle" ? 1.5 : id === "modern" ? 1.2 : 1.1;
   const doorH = id === "castle" ? 2.6 : id === "modern" ? 2.4 : 2.15;
   const glowMat = (color) => new THREE.MeshBasicMaterial({ color: new THREE.Color(color) });
+  /* 晚上窗戶變暖黃（測試版，搬自模型屋 2026-12-20）：每扇窗外面套
+     一層稍大的暖黃半透明殼，全部共用同一個材質，合併後整棟房子
+     的窗只多一次繪製；依時間調透明度（白天 0 不畫、晚上亮起來）。
+     夜晚主題窗本來就是暖黃，不加殼；原本版也不加。 */
+  const windowGlowMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color("#ffbf4a"), transparent: true, opacity: 0,
+    depthWrite: false });
+  const winOverlay = (parent, w, hh, d, x, y, z) => {
+    if (!TEST_VERSION_ON || night) return;
+    const o = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), windowGlowMat);
+    o.scale.set(w * 1.04 + 0.02, hh * 1.04 + 0.02, d + 0.03);
+    o.position.set(x, y, z);
+    o.castShadow = false;
+    o.receiveShadow = false;
+    o.renderOrder = 2;
+    parent.add(o);
+  };
   const glowBox = (parent, w, hh, d, color, x, y, z) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), glowMat(color));
     m.scale.set(w, hh, d);
     m.position.set(x, y, z);
     parent.add(m);
+    if (color === winGlow) winOverlay(parent, w, hh, d, x, y, z);
     return m;
   };
   const winGlow = night ? "#ffd98a" : "#ffe9b8";
+  let sunDisc = null;
+  const dayLife = [];
   const grassTex = pixelTex(TEST_VERSION_ON ? 256 : 128, (c, s) => {
     if (TEST_VERSION_ON) { c.save(); c.scale(s / 128, s / 128); s = 128; }
     const tones = night ? ["#3e6b4a", "#35603f", "#477552", "#3a6544"] : id === "cabin" ? ["#4e7d4a", "#45703f", "#578a50", "#3f6b3c"] : id === "stone" ? ["#8a9a7d", "#7d8f72", "#96a588", "#84967a"] : id === "castle" ? ["#5da85f", "#54a058", "#68b468", "#4e9a54"] : id === "modern" ? ["#7fc47e", "#74b874", "#8acc8a", "#6fb06f"] : ["#86b96e", "#7cab62", "#92c47a", "#79a75e"];
@@ -11562,6 +11701,7 @@ function pxBuildHouseExterior(house, h, night) {
       box(wl, 0.24, 0.04, 0.44, i === 1 ? "#6a9ac4" : "#e8e2d4", -0.02, 0.06, 0.3).castShadow = false;
       box(wr, 0.24, 0.04, 0.44, i === 1 ? "#6a9ac4" : "#e8e2d4", -0.02, 0.06, -0.3).castShadow = false;
       birds.push({ grp, wl, wr, off: i * 9.1, y: 6.4 + i * 0.55, z: -6 + i * 4.5, sp: 0.55 + i * 0.09 });
+      dayLife.push(grp);
     }
     const flies = [];
     const flyCols = ["#e2728a", "#9b7ec9", "#f2c94c", "#6ab6d9"];
@@ -11577,6 +11717,7 @@ function pxBuildHouseExterior(house, h, night) {
       box(wl, 0.18, 0.03, 0.14, flyCols[i] ?? "#e2728a", -0.11, 0.02, 0).castShadow = false;
       box(wr, 0.18, 0.03, 0.14, flyCols[i] ?? "#e2728a", 0.11, 0.02, 0).castShadow = false;
       flies.push({ grp, wl, wr, bx, bz, ph: i * 1.7 });
+      dayLife.push(grp);
     });
     tickers.push((t) => {
       for (const b of birds) {
@@ -11640,6 +11781,14 @@ function pxBuildHouseExterior(house, h, night) {
       const sy = 5 + i * 89 % 40 / 10;
       glowBox(g, 0.13, 0.13, 0.13, "#ffffff", Math.cos(a) * 21, sy, Math.sin(a) * 21);
     }
+  } else if (TEST_VERSION_ON) {
+    /* 太陽圓盤獨立一組（不合併），依時間東升西落、晚上藏起來 */
+    const sg = pxDyn(new THREE.Group);
+    sg.position.set(5.7, 6.7, -6.5);
+    g.add(sg);
+    glowBox(sg, 0.95, 0.95, 0.2, "#ffd94d", 0, 0, 0);
+    glowBox(sg, 0.7, 0.7, 0.22, "#ffe98a", 0, 0, 0.05);
+    sunDisc = sg;
   } else {
     glowBox(g, 0.95, 0.95, 0.2, "#ffd94d", 5.7, 6.7, -6.5);
     glowBox(g, 0.7, 0.7, 0.22, "#ffe98a", 5.7, 6.7, -6.45);
@@ -12306,6 +12455,7 @@ function pxBuildHouseExterior(house, h, night) {
     glass.scale.set(2.5, 2.9, 0.16);
     glass.position.set(1.95, 1.85, FACADE_Z + 0.22);
     g.add(glass);
+    winOverlay(g, 2.5, 2.9, 0.16, 1.95, 1.85, FACADE_Z + 0.22);
     for (let i = 0;i < 4; i++)
       box(g, 0.09, 2.9, 0.1, "#3a3a42", 0.85 + i * 0.74, 1.85, FACADE_Z + 0.32);
     box(g, 2.6, 0.1, 0.12, "#3a3a42", 1.95, 3.32, FACADE_Z + 0.32);
@@ -12322,6 +12472,7 @@ function pxBuildHouseExterior(house, h, night) {
     box(g, 1.2, 0.42, 0.55, "#5da85f", -0.6, 4.16, FACADE_Z - 2.2);
     texBox(g, 2.7, 1.5, 2.6, tex, -1.85, 4.55, FACADE_Z - 1.7);
     glowBox(g, 2, 0.85, 0.1, night ? "#ffd98a" : "#a8d4f0", -1.85, 4.6, FACADE_Z - 0.36);
+    winOverlay(g, 2, 0.85, 0.1, -1.85, 4.6, FACADE_Z - 0.36);
     box(g, 3, 0.24, 2.9, "#3a3a42", -1.85, 5.42, FACADE_Z - 1.7);
     texBox(g, 2.3, 2.15, 2.7, tex, 4.55, 1.08, FACADE_Z - 0.9);
     box(g, 2.55, 0.24, 2.95, "#3a3a42", 4.55, 2.28, FACADE_Z - 0.9);
@@ -13150,7 +13301,10 @@ function pxBuildHouseExterior(house, h, night) {
     doorX,
     facadeZ: FACADE_Z,
     passable: passable.concat([{ x0: doorX - 2.9, x1: doorX + 2.9, z0: 4.4, z1: 5.95 }]),
-    tick: (t) => tickers.forEach((fn) => fn(t))
+    tick: (t) => tickers.forEach((fn) => fn(t)),
+    sunDisc: sunDisc,
+    dayLife: dayLife,
+    windowGlow: TEST_VERSION_ON && !night ? windowGlowMat : null
   };
 }
 
@@ -19718,13 +19872,12 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     camera.lookAt(camTarget);
   };
 
-  scene.add(
-    new THREE.HemisphereLight(
-      TH.night ? 0xbcc8ee : 0xfff4e0,
-      TH.night ? 0x4a4460 : 0xc9a87c,
-      TH.night ? 0.75 : 1.05,
-    ),
+  const hemi = new THREE.HemisphereLight(
+    TH.night ? 0xbcc8ee : 0xfff4e0,
+    TH.night ? 0x4a4460 : 0xc9a87c,
+    TH.night ? 0.75 : 1.05,
   );
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight(
     TH.night ? 0xaFC4ee : 0xffe8c4,
     TH.night ? 1.1 : 2.1,
@@ -19973,9 +20126,32 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   box(room, 0.3, 3.9, 0.3, HOUSE.trim, 4.32, 1.95, -3.72);
   box(room, 8.8, 0.26, 0.3, HOUSE.trim, 0, 3.8, -3.76);
 
-  // 窗戶（白天像素天空／夜晚星空）
-  const skyTex = pixelTex(128, (g, s) => {
-    if (TH.night) {
+  // 窗戶（白天像素天空／夜晚星空；測試版早中晚各一張：朝霞／藍天／夕陽／星空）
+  const drawWinSky = (kind) => pixelTex(128, (g, s) => {
+    if (kind === "morning" || kind === "sunset") {
+      const grad = kind === "morning"
+        ? ["#9cc9ea", "#f2c4c0", "#f8d6b0", "#fde7c4"]
+        : ["#5a4a86", "#b9608a", "#f08a5a", "#f8b860"];
+      grad.forEach((c, i) => {
+        g.fillStyle = c;
+        g.fillRect(0, (s / 4) * i, s, s / 4);
+      });
+      const sx = kind === "morning" ? 18 : 86;
+      g.fillStyle = kind === "morning" ? "#ffe08a" : "#ffb25a";
+      g.fillRect(sx, 82, 26, 26);
+      g.fillStyle = kind === "morning" ? "#fff2c4" : "#ffd08a";
+      g.fillRect(sx + 5, 87, 16, 16);
+      g.fillStyle = kind === "morning" ? "#ffffff" : "#f6b0a0";
+      g.fillRect(56, 30, 36, 8);
+      g.fillRect(64, 22, 20, 8);
+      g.fillRect(8, 52, 30, 8);
+      g.fillStyle = kind === "morning" ? "#7fb069" : "#4a5a3a";
+      g.fillRect(0, 106, s, 22);
+      g.fillStyle = kind === "morning" ? "#679c52" : "#3a4a30";
+      for (let x = 0; x < s; x += 8) g.fillRect(x, 100 + (x % 16), 8, 8);
+      return;
+    }
+    if (kind === "night") {
       const grad = ["#232c4e", "#2e3a63", "#3a4a78", "#46588c"];
       grad.forEach((c, i) => {
         g.fillStyle = c;
@@ -20014,6 +20190,13 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       for (let x = 0; x < s; x += 8) g.fillRect(x, 106 + (x % 16), 8, 8);
     }
   });
+  const winSkies = { noon: drawWinSky(TH.night ? "night" : "noon") };
+  if (TEST_VERSION_ON && !TH.night) {
+    winSkies.morning = drawWinSky("morning");
+    winSkies.sunset = drawWinSky("sunset");
+    winSkies.night = drawWinSky("night");
+  }
+  const skyTex = winSkies.noon;
   const winG = new THREE.Group();
   winG.position.set(-1.9, 2.2, -3.65);
   room.add(winG);
@@ -20022,6 +20205,28 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     new THREE.MeshBasicMaterial({ map: skyTex }),
   );
   winG.add(sky);
+  /* 早上、中午窗戶照進來的光束＋地上光斑（測試版） */
+  let beam = null, floorSpot = null, beamMat = null, spotMat = null;
+  if (TEST_VERSION_ON && !TH.night) {
+    beamMat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color("#ffe2a8"), transparent: true, opacity: 0,
+      depthWrite: false, blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide });
+    beam = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1), beamMat);
+    const y0 = 2.2, z0 = -3.55, z1 = -0.9;
+    beam.scale.set(1, Math.hypot(y0, z1 - z0), 1);
+    beam.position.set(-1.9, y0 / 2, (z0 + z1) / 2);
+    beam.rotation.x = -Math.atan2(z1 - z0, y0);
+    beam.renderOrder = 3;
+    scene.add(beam);
+    spotMat = beamMat.clone();
+    floorSpot = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.3), spotMat);
+    floorSpot.rotation.x = -Math.PI / 2;
+    floorSpot.position.set(-1.9, 0.03, -0.9);
+    floorSpot.renderOrder = 3;
+    scene.add(floorSpot);
+    beam.visible = floorSpot.visible = false;
+  }
   box(winG, 1.9, 0.12, 0.1, "#8a5f36", 0, 0.81, 0.03);
   box(winG, 1.9, 0.12, 0.14, "#8a5f36", 0, -0.81, 0.05);
   box(winG, 0.12, 1.74, 0.1, "#8a5f36", -0.91, 0, 0.03);
@@ -20820,7 +21025,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   const actionBusy = () => TEST_VERSION_ON &&
     (busy || C.mode === "cute" || P.mode === "pet" ||
      P.mode === "toPet" || P.mode === "cuddle");
-  let lockWas = false;
+  let lockWas = TEST_VERSION_ON ? null : false; /* 新場景先同步一次，舊場景留下的「動作中」才清得掉 */
   const fpOff = new THREE.Vector3(0, 0.06, 0);
   const fpOffGoal = new THREE.Vector3();
   const fpAim = new THREE.Vector3();
@@ -20830,6 +21035,8 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
      但不打斷撒嬌）；第一次等 16–22 秒，之後隔 30–45 秒再來；
      cuteAuto＝這次撒嬌是自己跑來的，玩家按別的鈕才停（推搖桿不打斷） */
   let idleT = 0;
+  let stretchPulse = 0; /* 早上伸懶腰（測試版時段切換） */
+  let dayPhaseWas = null;
   let autoCuteGap = rand(16, 22);
   let cuteAuto = false;
   let nowT = 0;
@@ -22063,6 +22270,90 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   const fpEye = new THREE.Vector3();
   const fpLook = new THREE.Vector3();
 
+  /* 早中晚時間變化（測試版）：每幀依時間點插值天空背景、太陽光
+     顏色強度方向、環境光、屋內暖燈、窗外天空與光束；時段切換時
+     寵物配合（早上伸懶腰打哈欠、中午精神好搖尾巴、晚上打哈欠
+     自己走去睡窩）。不重建場景，只改燈光與顏色。 */
+  const roomBg = new THREE.Color(TH.bg);
+  const nightBg = new THREE.Color("#262c45");
+  let lampLight = null;
+  if (TEST_VERSION_ON && !TH.night) {
+    lampLight = new THREE.PointLight(0xffd9a0, 0, 11, 1.6);
+    lampLight.position.set(ROOM_EX / 2, 2.7, ROOM_EZ / 2);
+    scene.add(lampLight);
+  }
+  let winSkyNow = null;
+  const onDayPhase = (ph) => {
+    if (ph === "morning") {
+      if (!busy && !editOn && C.baseY <= 0.1 &&
+          (C.mode === "idle" || C.mode === "sit")) {
+        C.mode = "idle";
+        C.wagBoost = 1;
+        stretchPulse = 2.4;
+        showBubble(`${PET.sound}～～（伸懶腰、打哈欠）`, 3000);
+      }
+    } else if (ph === "noon") {
+      if (!busy && !editOn) C.wagBoost = 1;
+    } else {
+      const bed = usePoints.find((pp) => pp.kind === "bed");
+      if (bed && !busy && !editOn && !posStore.focus && C.baseY <= 0.1 &&
+          (C.mode === "idle" || C.mode === "sit" || C.mode === "walk")) {
+        showBubble(`${PET.sound}……（打哈欠，想睡了）`, 3000);
+        goUse(bed);
+      }
+    }
+  };
+  const applyDay = (dt, t) => {
+    stretchPulse = Math.max(0, stretchPulse - dt);
+    if (!TEST_VERSION_ON || TH.night) return;
+    const d = pxDaySample(HOUSE.sky);
+    const bg = scene.background;
+    bg.copy(roomBg).lerp(nightBg, d.indoor);
+    scene.fog.color.copy(bg);
+    scene.fog.near = 26;
+    scene.fog.far = 58;
+    sun.color.copy(d.sunCol);
+    sun.intensity = d.sunI * 0.9 * (1 - d.indoor * 0.45);
+    const elev = d.elev * Math.PI / 180;
+    sun.position.set(
+      ROOM_EX / 2 - d.az * 6 * Math.cos(elev) + 1.5,
+      Math.max(0.12, Math.sin(elev)) * 9,
+      ROOM_EZ / 2 + 5 * Math.cos(elev) + 1);
+    hemi.color.copy(d.hemiSky);
+    hemi.groundColor.copy(d.hemiGround);
+    hemi.intensity = d.hemiI * (1 - d.indoor * 0.3);
+    fill.intensity = 0.45 * (1 - d.indoor * 0.5);
+    if (lampLight) {
+      lampLight.intensity = d.lamps * 8;
+      lampLight.visible = d.lamps > 0.02;
+    }
+    const want = d.u >= 0.97 || d.u < 0.28 ? winSkies.morning
+      : d.u < 0.67 ? winSkies.noon
+      : d.u < 0.765 ? winSkies.sunset
+      : winSkies.night;
+    if (want && want !== winSkyNow) {
+      winSkyNow = want;
+      sky.material.map = want;
+      sky.material.needsUpdate = true;
+    }
+    if (beam) {
+      beamMat.color.set("#ffd09a").lerp(new THREE.Color("#fff4dc"),
+        clamp((d.u - 0.08) / 0.3, 0, 1));
+      spotMat.color.copy(beamMat.color);
+      beamMat.opacity = d.beam * 0.16 * (0.9 + Math.sin(t * 1.7) * 0.1);
+      spotMat.opacity = d.beam * 0.2;
+      beam.visible = floorSpot.visible = d.beam > 0.02;
+    }
+    if (typeof houseAudio !== "undefined" && houseAudio &&
+        houseAudio.setDayPart)
+      houseAudio.setDayPart(pxDayAudioPart(d.u));
+    if (d.phase !== dayPhaseWas) {
+      const first = dayPhaseWas === null;
+      dayPhaseWas = d.phase;
+      if (!first) onDayPhase(d.phase);
+    }
+  };
+
   // ── 動畫 ──
   const clock = new THREE.Clock();
   let raf = 0;
@@ -22128,6 +22419,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       slowAcc = 0; slowN = 0;
     }
     const t = clock.elapsedTime;
+    applyDay(dt, t); /* 早中晚（測試版） */
 
     // ── 寵物行為 ──
     let petMoving = 0;
@@ -22639,7 +22931,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     let headPitchT = 0;
     let pawT = 0;
     let happyT = 0;
-    let stretchT = 0;
+    let stretchT = stretchPulse > 0 ? 1 : 0; /* 早上伸懶腰 */
     let rollT = 0;
     if (C.mode === "sit" || C.mode === "pet") sitT = 1;
     if (C.mode === "pet") {
@@ -23097,6 +23389,11 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         P.timer = rand(5, 9);
         C.mode = "sit";
         C.timer = rand(3, 5);
+        /* 第一人稱：摸完退一小步坐下，不會整隻貼在鏡頭前（測試版） */
+        if (TEST_VERSION_ON && ctl.view === "fp") {
+          const back = cuteSpot(1.2, false);
+          petWalkTo(back.x, back.z);
+        }
         busy = false;
         showBubble(`${PET.sound}～（意猶未盡）`, 3000);
         setStatus(`摸完了，${PET.name}還坐在原地回味。`);
@@ -23398,8 +23695,8 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         const narrow = Math.min(1, camera.aspect);
         const tan30 = Math.tan(Math.PI / 6);
         const need = Math.max(
-          (petFrame * 1.7) / 2 / tan30,
-          (petLen * 1.3) / 2 / (tan30 * narrow));
+          (petFrame * 2.9) / 2 / tan30,
+          (petLen * 2.6) / 2 / (tan30 * narrow));
         let bx = fpEye.x - fpAim.x, bz = fpEye.z - fpAim.z;
         const hd = Math.hypot(bx, bz);
         if (hd < 0.05) { bx = -fx0; bz = -fz0; }
@@ -23443,10 +23740,11 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
               best = { d: d, x: fpAim.x + dx * d, z: fpAim.z + dz * d };
             if (d >= need - 0.01) break;
           }
-          /* 水平退不夠的部分用抬高補（從斜上方往下看） */
+          /* 水平退不夠的部分用抬高補，但不要抬太高變俯看：
+             最多比眼睛高 0.7，退不夠就靠畫面變廣補 */
           const hNeed = Math.sqrt(Math.max(0, need * need - best.d * best.d));
-          const oy = clamp(fpAim.y + Math.max(need * 0.5, hNeed),
-                           fpEye.y - 0.2, 3.2);
+          const oy = clamp(fpAim.y + Math.max(need * 0.4, Math.min(hNeed, 0.9)),
+                           fpEye.y - 0.2, Math.min(3.2, fpEye.y + 0.7));
           fpOffGoal.set(
             lerp(fpOffGoal.x, best.x - fpEye.x, w),
             lerp(fpOffGoal.y, oy - fpEye.y, w),
@@ -23470,14 +23768,14 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
           ctl.fpPitch = lerp(ctl.fpPitch,
             clamp(Math.atan2(ay, ah), -1.05, 0.6), clamp(dt * 4, 0, 1));
         }
-        /* 畫面大小：寵物大約佔畫面一半高 */
+        /* 畫面大小：寵物大約佔畫面三分之一高，看得到整隻和兩隻手 */
         const dist = Math.hypot(ah, ay);
         fpFovWant = clamp(
           2 * Math.max(
-            Math.atan(petFrame * 1.7 / 2 / Math.max(0.3, dist)),
-            Math.atan(petLen * 1.3 / 2 /
+            Math.atan(petFrame * 2.9 / 2 / Math.max(0.3, dist)),
+            Math.atan(petLen * 2.6 / 2 /
                       Math.max(0.3, dist * Math.min(1, camera.aspect))),
-          ) * 180 / Math.PI, 30, 62);
+          ) * 180 / Math.PI, 30, 74);
       }
       const cpch = Math.cos(ctl.fpPitch);
       fpLook.set(
@@ -23658,6 +23956,10 @@ class HouseAudio {
   enabled = false;
   houseId = "cabin";
   inside = false;
+  /* 早中晚（測試版）：時段只改隨機小事件（鳥叫、蟬、蟲鳴、貓頭鷹），
+     不重建聲音場景，換時段不會斷音；聲音開關照舊管全部 */
+  dayPart = "noon";
+  setDayPart(p) { this.dayPart = p; }
   setEnabled(on, houseId, inside) {
     this.houseId = houseId;
     this.inside = inside;
@@ -23944,6 +24246,24 @@ class HouseAudio {
   }
   randomEvent(houseId, inside, dest) {
     const r = Math.random();
+    if (TEST_VERSION_ON) {
+      const dp = this.dayPart;
+      const r2 = Math.random();
+      if (dp === "morning" && r2 < (inside ? 0.05 : 0.13))
+        this.bird(dest, inside ? 0.7 : 1.1);
+      else if (dp === "noon" && r2 < 0.006 && houseId !== "modern")
+        this.cicada(dest);
+      else if ((dp === "dusk" || dp === "night") &&
+               r2 < (dp === "night" ? 0.3 : 0.14))
+        this.cricket(dest, inside ? 0.6 : 1);
+      else if (dp === "night" && !inside && r2 > 0.996)
+        this.owl(dest);
+      if (dp === "night" || dp === "dusk") {
+        if (houseId === "cabin" && inside && r < 0.55) this.crackle(dest);
+        else if (houseId === "stone" && inside && r < 0.05) this.drip(dest);
+        return;
+      }
+    }
     if (houseId === "basic" && !inside && r < 0.1)
       this.bird(dest, 1);
     else if (houseId === "cabin" && !inside && r < 0.07)
@@ -24080,6 +24400,65 @@ class HouseAudio {
     osc.onended = () => { try { g.disconnect(); } catch {} };
     osc.start(t);
     osc.stop(t + 0.2);
+  }
+  /* 蟋蟀：4–5kHz 短促的唧唧唧（一串 3–5 下） */
+  cricket(dest, vol) {
+    const ctx = this.ctx;
+    if (!ctx)
+      return;
+    const out = this.panner(dest);
+    const f = pxAudioRand(4200, 5000);
+    const n = 3 + Math.floor(Math.random() * 3);
+    let t = ctx.currentTime + pxAudioRand(0, 0.15);
+    for (let i = 0;i < n; i++) {
+      const osc = ctx.createOscillator();
+      osc.type = "sine";
+      osc.frequency.value = f;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.007 * vol, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+      osc.connect(g);
+      g.connect(out);
+      osc.start(t);
+      osc.stop(t + 0.06);
+      t += 0.065;
+    }
+  }
+  /* 蟬：高頻沙沙聲快速顫動，慢慢變大再收掉（約 3 秒） */
+  cicada(dest) {
+    const ctx = this.ctx;
+    if (!ctx || !this.noiseBuf)
+      return;
+    const t = ctx.currentTime + 0.05;
+    const dur = pxAudioRand(2.4, 3.4);
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuf;
+    src.loop = true;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = pxAudioRand(4800, 6000);
+    bp.Q.value = 3;
+    const am = ctx.createGain();
+    am.gain.value = 0.5;
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = pxAudioRand(38, 52);
+    const lfoG = ctx.createGain();
+    lfoG.gain.value = 0.5;
+    lfo.connect(lfoG);
+    lfoG.connect(am.gain);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.02, t + dur * 0.4);
+    g.gain.linearRampToValueAtTime(0, t + dur);
+    src.connect(bp);
+    bp.connect(am);
+    am.connect(g);
+    g.connect(this.panner(dest));
+    src.start(t);
+    lfo.start(t);
+    src.stop(t + dur + 0.05);
+    lfo.stop(t + dur + 0.05);
   }
   owl(dest) {
     const ctx = this.ctx;
@@ -24310,6 +24689,8 @@ function houseSoundSync(){
   });
   if (!houseSoundStarted) return; /* 還沒按過聲音開關，先不建 AudioContext */
   if (!houseAudio) houseAudio = new HouseAudio();
+  if (TEST_VERSION_ON && houseAudio.setDayPart)
+    houseAudio.setDayPart(pxDayAudioPart(dayU()));
   if (houseSoundOn && sc) houseAudio.setEnabled(true, sc.id, sc.inside);
   else houseAudio.setEnabled(false, sc ? sc.id : houseEffectiveId(),
                              sc ? sc.inside : false);
@@ -28496,7 +28877,8 @@ function lobbyInit(){
   lobby._isOts = function(){ return ots; };
   lobby._pos = function(){ return { x: person.x, z: person.z, px: pet.x, pz: pet.z }; };
 
-  scene.add(new THREE.HemisphereLight(0xfff6e0, 0x9fc98a, 1.15));
+  var hemi = new THREE.HemisphereLight(0xfff6e0, 0x9fc98a, 1.15);
+  scene.add(hemi);
   var sun = new THREE.DirectionalLight(0xffe8c4, 2.2);
   sun.position.set(5, 9, 6);
   sun.castShadow = true;
@@ -28548,6 +28930,121 @@ function lobbyInit(){
     m.castShadow = true; m.receiveShadow = true;
     parent.add(m);
     return m;
+  }
+
+  /* 早中晚時間變化（測試版，搬自模型屋 2026-12-20）：天空/霧色、
+     太陽光、晨霧、星星月亮、螢火蟲、太陽圓盤東升西落、晚上窗戶
+     暖黃、白天小鳥蝴蝶晚上回家。不重建場景，只改燈光顏色與顯隱；
+     星星螢火蟲各一個 Points 一次繪製。 */
+  var dayStars = null, dayStarMat = null, dayMoon = null, dayMoonMats = [];
+  var dayBugs = null, dayBugMat = null, dayBugGeo = null, dayBugBase = null;
+  if (TEST_VERSION_ON) {
+    dayStarMat = new THREE.PointsMaterial({ color:0xffffff, size:0.22,
+      transparent:true, opacity:0, depthWrite:false, fog:false });
+    dayStars = new THREE.Points(new THREE.BufferGeometry(), dayStarMat);
+    var starPos = [];
+    for (var si = 0; si < 140; si++) {
+      var sa = si * 2.39996;
+      var sy2 = 6 + ((si * 53) % 100) / 100 * 14;
+      var sr = 30 + ((si * 31) % 7);
+      starPos.push(Math.cos(sa) * sr, sy2, Math.sin(sa) * sr);
+    }
+    dayStars.geometry.setAttribute("position",
+      new THREE.Float32BufferAttribute(starPos, 3));
+    dayStars.visible = false;
+    scene.add(dayStars);
+    dayMoon = new THREE.Group();
+    [[1.3, "#f7ead2", 0, 0, 0], [0.95, "#fffaf0", 0, 0, 0.05],
+     [0.3, "#e6d8bc", -0.2, 0.15, 0.12]].forEach(function(q){
+      var mm = new THREE.MeshBasicMaterial({
+        color:new THREE.Color(q[1]), fog:false, transparent:true });
+      dayMoonMats.push(mm);
+      var m = new THREE.Mesh(boxGeo, mm);
+      m.scale.set(q[0], q[0], 0.2);
+      m.position.set(q[2], q[3], q[4]);
+      dayMoon.add(m);
+    });
+    dayMoon.position.set(-8, 9.5, -12);
+    dayMoon.visible = false;
+    scene.add(dayMoon);
+    var bugN = 40;
+    dayBugBase = new Float32Array(bugN * 3);
+    for (var bi = 0; bi < bugN; bi++) {
+      dayBugBase[bi * 3] = -8 + ((bi * 173) % 160) / 10;
+      dayBugBase[bi * 3 + 1] = 0.5 + (bi % 5) * 0.25;
+      dayBugBase[bi * 3 + 2] = -4 + ((bi * 97) % 140) / 10;
+    }
+    dayBugGeo = new THREE.BufferGeometry();
+    dayBugGeo.setAttribute("position",
+      new THREE.Float32BufferAttribute(new Float32Array(bugN * 3), 3));
+    dayBugMat = new THREE.PointsMaterial({ color:0xffe98a, size:0.16,
+      transparent:true, opacity:0, depthWrite:false,
+      blending:THREE.AdditiveBlending });
+    dayBugs = new THREE.Points(dayBugGeo, dayBugMat);
+    dayBugs.visible = false;
+    scene.add(dayBugs);
+  }
+  function applyDayLobby(dt, t){
+    if (!TEST_VERSION_ON) return;
+    var d = pxDaySample(houseCfg(extId || houseEffectiveId()).sky);
+    scene.background.copy(d.sky);
+    scene.fog.color.copy(d.sky);
+    scene.fog.near = 36 - d.mist * 24;
+    scene.fog.far = 95 - d.mist * 40;
+    sun.color.copy(d.sunCol);
+    sun.intensity = d.sunI;
+    var elev = d.elev * Math.PI / 180;
+    sun.target.position.set(focus.x, 0, focus.z);
+    sun.position.set(
+      focus.x - d.az * 6 * Math.cos(elev) + 1.5,
+      Math.max(0.12, Math.sin(elev)) * 9,
+      focus.z + 5 * Math.cos(elev) + 1);
+    hemi.color.copy(d.hemiSky);
+    hemi.groundColor.copy(d.hemiGround);
+    hemi.intensity = d.hemiI;
+    fill.intensity = 0.5 * (1 - d.stars * 0.5);
+    if (dayStars) {
+      dayStarMat.opacity = d.stars;
+      dayStars.visible = d.stars > 0.02;
+      dayMoon.visible = d.stars > 0.3;
+      dayMoonMats.forEach(function(mm){
+        mm.opacity = clampNum((d.stars - 0.3) / 0.5, 0, 1);
+      });
+      dayBugMat.opacity = d.bugs;
+      dayBugs.visible = d.bugs > 0.02;
+      if (dayBugs.visible) {
+        var arr = dayBugGeo.getAttribute("position");
+        for (var i = 0; i < 40; i++) {
+          var ph = i * 1.31;
+          arr.setXYZ(i,
+            dayBugBase[i * 3] + Math.sin(t * 0.6 + ph) * 0.5,
+            dayBugBase[i * 3 + 1] + Math.sin(t * 1.4 + ph * 2) * 0.22,
+            dayBugBase[i * 3 + 2] + Math.cos(t * 0.5 + ph) * 0.45);
+        }
+        arr.needsUpdate = true;
+        dayBugMat.size = 0.13 + Math.sin(t * 2.6) * 0.03;
+      }
+    }
+    if (extHouse) {
+      var sd = extHouse.sunDisc;
+      if (sd) {
+        var pp = clampNum(d.u / 0.76, 0, 1);
+        sd.visible = d.u < 0.77 && d.u > 0.005;
+        sd.position.set(-10 + pp * 20,
+          1.5 + Math.sin(pp * Math.PI) * 7.5, -9);
+        sd.scale.setScalar(1 + (1 - Math.sin(pp * Math.PI)) * 0.5);
+      }
+      var wgm = extHouse.windowGlow;
+      if (wgm) {
+        wgm.opacity = d.lamps * 0.82;
+        wgm.visible = d.lamps > 0.02;
+      }
+      var dayLifeOn = d.stars < 0.25 && d.bugs < 0.4;
+      (extHouse.dayLife || []).forEach(function(o){ o.visible = dayLifeOn; });
+    }
+    if (typeof houseAudio !== "undefined" && houseAudio &&
+        houseAudio.setDayPart)
+      houseAudio.setDayPart(pxDayAudioPart(d.u));
   }
 
   /* ── 房屋外觀：五種都用模擬測試小屋的環景小島模型（初始小屋
@@ -29263,8 +29760,7 @@ function lobbyInit(){
       var fk = ots ? Math.min(1, dt * 9) : Math.min(1, dt * 2.4);
       focus.x += (fxGoal - focus.x) * fk;
       focus.z += (fzGoal - focus.z) * fk;
-      sun.target.position.set(focus.x, 0, focus.z);
-      sun.position.set(focus.x + 5, 9, focus.z + 6);
+      applyDayLobby(dt, t); /* 早中晚：天空/太陽/星星/窗戶暖黃 */
     }
     poseWalk(lobby.reduced ? 0 : t);
     doorOpen += (doorTarget - doorOpen) * Math.min(1, dt * 5.2);
