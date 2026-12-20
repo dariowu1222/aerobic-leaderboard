@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.20-16 -->
+<!-- app-version: 2026.12.20-17 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2241,6 +2241,83 @@ body.visit-on .tabbar{visibility:hidden}
 .pf-visit + .pf-back{margin-top:10px}
 @media (prefers-reduced-motion:reduce){
   .visit-enter,.visit-plays button,.pf-visit{transition:none}}
+
+/* ===== 測試版新操作畫面（照 2026-12-20 截圖）：頂部奶油色帶＋
+   聲音/返回/我的小屋/收起膠囊、時段膠囊、左右大圓角圖示按鈕列、
+   底部中央大搖桿。只在測試版套用，原本版維持原樣。 ===== */
+body.test-version .house-top{
+  background:linear-gradient(180deg,#fff6e3 0%,#ffedcf 100%);
+  gap:6px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 12px;
+  box-shadow:0 8px 24px rgba(90,60,20,.18)}
+body.test-version .house-top .sound-toggle,
+body.test-version .house-back,
+body.test-version .house-title,
+body.test-version #house-toggle{
+  min-height:52px;border-radius:999px;white-space:nowrap;
+  font-size:clamp(14px,4.2vw,17px);font-weight:900;
+  padding:11px clamp(10px,3.4vw,18px);
+  box-shadow:0 6px 16px rgba(90,60,20,.20)}
+body.test-version .house-top .sound-toggle{
+  background:#fffaf0;color:#7a5a38;border:1.5px solid rgba(255,255,255,.9)}
+body.test-version .house-top .sound-toggle.off{background:#fffaf0;color:#7a5a38}
+body.test-version .house-top .sound-toggle svg{width:23px;height:23px}
+body.test-version .house-back,
+body.test-version #house-toggle{background:#4a3a2c;color:#fff7e8}
+body.test-version .house-title{
+  background:#fffaf0;color:#4a3220;border:1.5px solid rgba(255,255,255,.9);
+  justify-content:center}
+body.test-version #house-day-clock{
+  top:calc(86px + env(safe-area-inset-top,0px));
+  font-size:15px;padding:10px 18px;min-height:46px;
+  background:rgba(255,250,240,.96);color:#4a3220;
+  border:1.5px solid rgba(255,255,255,.9);
+  box-shadow:0 6px 18px rgba(90,60,20,.24)}
+body.test-version #house-day-clock small{font-size:12.5px;color:#9a7a55}
+body.test-version #house-bubble{
+  top:calc(142px + env(safe-area-inset-top,0px))}
+body.test-version .house-rail{
+  top:calc(142px + env(safe-area-inset-top,0px));
+  bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:none;max-height:none;gap:10px;padding:2px 2px 6px;
+  justify-content:flex-start}
+body.test-version .house-rail.left{left:10px}
+body.test-version .house-rail.right{right:10px}
+body.test-version .house-rail button{
+  width:68px;min-height:74px;border-radius:22px;padding:9px 2px;gap:4px;
+  background:linear-gradient(165deg,rgba(255,250,240,.97),rgba(247,234,210,.96));
+  border:1.5px solid rgba(255,255,255,.92);color:#4a3220;
+  font-size:14.5px;font-weight:900;
+  box-shadow:0 8px 20px rgba(90,60,20,.26)}
+body.test-version .house-rail button svg{width:29px;height:29px}
+body.test-version .house-rail button.primary{
+  background:linear-gradient(165deg,rgba(214,105,135,.97),rgba(194,84,110,.97));
+  color:#fff}
+body.test-version .house-rail button.gold{
+  width:72px;min-height:82px;font-size:15.5px;
+  background:linear-gradient(165deg,#ffd34d,#ffb84d);color:#4a2c00}
+body.test-version .house-rail button.gold svg{width:32px;height:32px}
+body.test-version #house-act-view[aria-pressed="true"]{
+  background:linear-gradient(165deg,#5a4632,#4a3220);color:#fff7e8}
+body.test-version #house-joy{
+  width:132px;height:132px;
+  bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:rgba(255,248,238,.45);
+  border:2.5px solid rgba(255,255,255,.85);
+  box-shadow:0 8px 24px rgba(90,60,20,.26)}
+body.test-version #house-joy .joy-knob{
+  width:58px;height:58px;margin:-29px 0 0 -29px;
+  background:rgba(255,250,240,.97)}
+@media (max-height:700px){
+  body.test-version .house-rail{
+    top:calc(130px + env(safe-area-inset-top,0px));gap:8px}
+  body.test-version .house-rail button{
+    width:60px;min-height:64px;font-size:13px;border-radius:19px}
+  body.test-version .house-rail button svg{width:25px;height:25px}
+  body.test-version .house-rail button.gold{
+    width:64px;min-height:72px;font-size:14px}
+  body.test-version #house-joy{width:116px;height:116px}
+  body.test-version #house-joy .joy-knob{
+    width:50px;height:50px;margin:-25px 0 0 -25px}}
 </style>
 </head>
 <body class="lobby-on not-joined">
@@ -2638,7 +2715,7 @@ body.visit-on .tabbar{visibility:hidden}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.20-16</p>
+    <p class="app-ver">版本 2026.12.20-17</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
