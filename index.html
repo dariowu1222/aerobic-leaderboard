@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.20-13 -->
+<!-- app-version: 2026.12.20-14 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -387,6 +387,13 @@ a.qa{text-decoration:none}
   margin:-25px 0 0 -25px;border-radius:50%;background:rgba(255,248,238,.95);
   box-shadow:0 4px 10px rgba(60,40,20,.3);pointer-events:none;transition:transform .08s}
 #house-joy.on .joy-knob{transition:none}
+#house-joy{transition:opacity .18s}
+#house-joy.locked{opacity:.4}
+#house-joy .joy-lock{display:none;position:absolute;left:50%;top:50%;z-index:1;
+  transform:translate(-50%,-50%);white-space:nowrap;border-radius:999px;
+  background:#4a3a2a;color:#fff;padding:2px 8px;font-size:11px;font-weight:700;
+  pointer-events:none}
+#house-joy.locked .joy-lock{display:block}
 #house-act-view[aria-pressed="true"]{background:rgba(74,50,32,.9);color:#fff}
 #house-joy{display:none}
 body.test-version #house-joy{display:block}
@@ -2612,7 +2619,7 @@ body.visit-on .tabbar{visibility:hidden}
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.20-13</p>
+    <p class="app-ver">版本 2026.12.20-14</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -2673,6 +2680,7 @@ body.visit-on .tabbar{visibility:hidden}
         <span>撒嬌</span></button>
     </div>
     <div id="house-joy" role="application" aria-label="移動搖桿，按住往想去的方向拖">
+      <span class="joy-lock" aria-hidden="true">動作中</span>
       <div class="joy-knob"></div></div>
     <div class="house-rail right">
       <button class="gold" id="house-act-wardrobe" type="button" aria-label="打開衣櫃換造型">
@@ -20804,9 +20812,15 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     fp: false, fpYaw: P.yaw, fpPitch: -0.08, hold: false };
   ctl.fp = ctl.view !== "tp"; /* 沉浸視角（肩後／第一人稱）：拖拉＝轉視線 */
   /* 第一人稱互動鏡頭（測試版）：fpWatchT＝還要盯著寵物幾秒（按互動鈕
-     時打開，寵物還在做動作就一直延長）；fpManualT＝互動中手指拖了
-     畫面，先暫停自動轉頭幾秒；fpOff＝鏡頭離眼睛的偏移（互動時退開） */
+     時打開，寵物還在做動作就一直延長）；fpOff＝鏡頭離眼睛的偏移
+     （互動時退開）。動作進行中（摸摸、撒嬌、餵食、逗玩、賽道、
+     丟球機、合照…）鎖住視角和方向鍵／搖桿，做完才放開；
+     自己跑來撒嬌也一樣，要中途停下改按任何按鈕 */
   let fpWatchT = 0, fpManualT = 0;
+  const actionBusy = () => TEST_VERSION_ON &&
+    (busy || C.mode === "cute" || P.mode === "pet" ||
+     P.mode === "toPet" || P.mode === "cuddle");
+  let lockWas = false;
   const fpOff = new THREE.Vector3(0, 0.06, 0);
   const fpOffGoal = new THREE.Vector3();
   const fpAim = new THREE.Vector3();
@@ -20814,7 +20828,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   /* 寵物閒著自己來撒嬌（測試版，搬自模型屋 2026-12-20 續）：
      idleT＝多久沒操作（按鈕／搖桿／點畫面都歸零，拖畫面轉頭也歸零
      但不打斷撒嬌）；第一次等 16–22 秒，之後隔 30–45 秒再來；
-     cuteAuto＝這次撒嬌是自己跑來的，玩家一按別的鈕或推搖桿就停 */
+     cuteAuto＝這次撒嬌是自己跑來的，玩家按別的鈕才停（推搖桿不打斷） */
   let idleT = 0;
   let autoCuteGap = rand(16, 22);
   let cuteAuto = false;
@@ -21779,7 +21793,8 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     }
     if (dx || dy) camAnim = null;
     if (pointers.size === 1 && ctl.fp && !ctl.hold) {
-      if (fpWatchT > 0) fpManualT = 2.5;
+      /* 第一人稱／肩後：拖畫面轉頭；動作進行中視角鎖住不給轉 */
+      if (actionBusy()) return;
       ctl.fpYaw -= dx * 0.0065;
       ctl.fpPitch = clamp(ctl.fpPitch - dy * 0.005, -1.05, 0.95);
     } else if (pointers.size === 1) {
@@ -21809,9 +21824,9 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) < 8;
     pointers.delete(e.pointerId);
     if (!wasTap) return;
-    /* 自己跑來撒嬌到一半點了畫面（點地板走過去／點寵物人物）：
-       先停撒嬌，再照點的做；單純拖畫面轉頭不會打斷 */
-    if (cuteAuto) stopCute();
+    /* 動作進行中點地板不排隊（做完不會自己走掉），也不打斷
+       自己跑來的撒嬌；要中途停下改按任何按鈕 */
+    if (actionBusy()) return;
     const rect = el.getBoundingClientRect();
     const ndc = new THREE.Vector2(
       ((e.clientX - rect.left) / rect.width) * 2 - 1,
@@ -22990,13 +23005,21 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       : ctl.fp && (busy || photoPose || P.mode === "sleep" || P.mode === "pet");
     const jl = Math.hypot(ctl.jx, ctl.jy);
     if (TEST_VERSION_ON) {
-      /* 閒置計時：推搖桿／按方向鍵算有在操作，自己跑來的撒嬌
-         也會被搖桿打斷（手動按🥰的不會）；其他操作在按鈕和
+      /* 動作中：搖桿變淡＋顯示「動作中」，做完自動放開 */
+      const lockedNow = actionBusy();
+      if (lockedNow !== lockWas) {
+        lockWas = lockedNow;
+        const joyEl = document.getElementById("house-joy");
+        if (joyEl) {
+          joyEl.classList.toggle("locked", lockedNow);
+          joyEl.setAttribute("aria-disabled", lockedNow ? "true" : "false");
+        }
+      }
+      /* 閒置計時：推搖桿／按方向鍵算有在操作，但動作中推搖桿
+         不會打斷（自己跑來的撒嬌也一樣）；其他操作在按鈕和
          點畫面那邊把 idleT 歸零 */
-      if (jl > 0.18) {
-        idleT = 0;
-        if (cuteAuto) stopCute();
-      } else idleT += dt;
+      if (jl > 0.18) idleT = 0;
+      else idleT += dt;
       if (idleT > autoCuteGap && !busy && !editOn && !posStore.focus &&
           !photoPose && !swapAnim && C.baseY <= 0.1 &&
           (C.mode === "idle" || C.mode === "sit") &&
@@ -23013,7 +23036,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         }
       }
     }
-    if (TEST_VERSION_ON && jl > 0.18 && !busy && !editOn && !posStore.focus && P.mode !== "sleep" && P.mode !== "pet") {
+    if (TEST_VERSION_ON && jl > 0.18 && !actionBusy() && !editOn && !posStore.focus && P.mode !== "sleep" && P.mode !== "pet") {
       const fpOnNow = ctl.fp && !ctl.hold;
       const fx = fpOnNow ? Math.sin(ctl.fpYaw) : -Math.sin(cam.yaw);
       const fz = fpOnNow ? Math.cos(ctl.fpYaw) : -Math.cos(cam.yaw);
@@ -23171,6 +23194,13 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         P.crouch,
       );
       armR.rotation.z = lerp(0.1, -0.12, P.crouch);
+      if (TEST_VERSION_ON && P.mode === "pet") {
+        /* 摸摸時兩隻手都伸出去（左手順背、右手摸頭），第一人稱
+           看起來寵物就在兩隻手中間（測試版） */
+        armL.rotation.x = lerp(armL.rotation.x,
+          -0.82 + Math.sin(t * 2.4 + 1) * 0.1, P.crouch);
+        armL.rotation.z = lerp(armL.rotation.z, 0.12, P.crouch);
+      }
     } else {
       armR.rotation.x = (psw * 0.8 - waving * 0.25) * (1 - P.lieAmt);
       armR.rotation.z = 0.1 + waving * (2.55 + Math.sin(t * 9) * 0.38) +
@@ -23356,9 +23386,10 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       const fx0 = Math.sin(ctl.fpYaw), fz0 = Math.cos(ctl.fpYaw);
       fpOffGoal.set(fx0 * 0.16, 0.06, fz0 * 0.16);
       if (fpWatching) {
-        /* 盯著寵物「臉＋身體」中間。寵物太近（摸摸、撒嬌）就從主人
-           肩膀斜後方退開、抬高一點，退到整隻都在畫面裡，主人的手
-           從旁邊伸進畫面；寵物跑遠就把畫面放大，一樣看得清楚 */
+        /* 盯著寵物「臉＋身體」中間。寵物太近（摸摸、撒嬌、餵食）
+           就從主人正後方（兩隻手中間）退開、抬高一點，寵物在畫面
+           正中，退到整隻都在畫面裡；只有正後方會出牆時才往左右偏。
+           寵物跑遠就把畫面放大，一樣看得清楚 */
         petHead.getWorldPosition(fpAim);
         fpAim.set(
           lerp(pet.position.x, fpAim.x, 0.6),
@@ -23376,7 +23407,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         bx /= bl; bz /= bl;
         const w = clamp((need - hd) / 0.35, 0, 1);
         if (w > 0) {
-          /* 先試右肩斜後方，不行再換方向，選第一個不出牆的位置 */
+          /* 先試正後方（鏡頭在兩隻手中間），出牆才往兩側偏 */
           let rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
           const dotRB = rx * bx + rz * bz;
           rx -= dotRB * bx; rz -= dotRB * bz;
@@ -23404,7 +23435,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
             return Math.min(tBox, d);
           };
           let best = { d: -1, x: fpAim.x + bx * need, z: fpAim.z + bz * need };
-          for (const a of [0.7, -0.7, 0.35, -0.35, 1.05, -1.05, 0, 1.45, -1.45]) {
+          for (const a of [0, 0.25, -0.25, 0.5, -0.5, 0.85, -0.85, 1.2, -1.2]) {
             const dx = bx * Math.cos(a) + rx * Math.sin(a);
             const dz = bz * Math.cos(a) + rz * Math.sin(a);
             const d = Math.min(need, room(dx, dz));
@@ -23432,7 +23463,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         const ay = fpAim.y - camera.position.y;
         const az = fpAim.z - camera.position.z;
         const ah = Math.hypot(ax, az);
-        /* 互動中拖畫面：自動轉頭暫停 2.5 秒讓你自己看 */
+        /* 動作中視角鎖住，自動轉頭盯著寵物（拖畫面不會轉） */
         if (fpManualT <= 0 && ah > 0.05) {
           ctl.fpYaw = lerpAngle(ctl.fpYaw, Math.atan2(ax, az),
                                 clamp(dt * 4, 0, 1));
@@ -23488,6 +23519,9 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
 
   const dispose = (release) => {
     disposed = true;
+    const joyEl = document.getElementById("house-joy");
+    if (joyEl) { joyEl.classList.remove("locked");
+      joyEl.setAttribute("aria-disabled", "false"); }
     if (petRig) { try { petRig.dispose(); } catch (e) {} } /* 蒙皮網格的骨架貼圖一起釋放 */
     cancelAnimationFrame(raf);
     document.removeEventListener("visibilitychange", onVis);
