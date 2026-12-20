@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.20-12 -->
+<!-- app-version: 2026.12.20-13 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2606,13 +2606,13 @@ body.visit-on .tabbar{visibility:hidden}
         <button type="button" data-version-mode="orig">原本版</button>
         <button type="button" data-version-mode="test">測試版</button>
       </div>
-      <p class="sub">預設是原本版。測試版多了院子散步＋肩後視角＋院子造景、小屋自由移動和俯瞰／肩後／第一人稱三種視角、房間依房屋等級變大、🥰撒嬌和第一人稱互動鏡頭；切換後畫面會重新載入一次，資料不影響。</p>
+      <p class="sub">預設是原本版。測試版多了院子散步＋肩後視角＋院子造景、小屋自由移動和俯瞰／肩後／第一人稱三種視角、房間和屋外能走的範圍依房屋等級變大、🥰撒嬌（閒著沒操作寵物會自己跑來撒嬌）和第一人稱互動鏡頭；切換後畫面會重新載入一次，資料不影響。</p>
       <p class="sub" id="me-sc-status" style="margin-top:14px">捷徑自動上傳還沒設定好，去「捷徑」分頁照教學裝一次就好。</p>
       <div class="sc-small-row" style="justify-content:flex-start;margin-top:6px">
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.20-12</p>
+    <p class="app-ver">版本 2026.12.20-13</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -20811,6 +20811,13 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   const fpOffGoal = new THREE.Vector3();
   const fpAim = new THREE.Vector3();
   let cuteNext = Math.floor(Math.random() * 3);
+  /* 寵物閒著自己來撒嬌（測試版，搬自模型屋 2026-12-20 續）：
+     idleT＝多久沒操作（按鈕／搖桿／點畫面都歸零，拖畫面轉頭也歸零
+     但不打斷撒嬌）；第一次等 16–22 秒，之後隔 30–45 秒再來；
+     cuteAuto＝這次撒嬌是自己跑來的，玩家一按別的鈕或推搖桿就停 */
+  let idleT = 0;
+  let autoCuteGap = rand(16, 22);
+  let cuteAuto = false;
   let nowT = 0;
   /* 衣櫃切換動畫：out=舊款滑出轉身，in=新款滑入小跳轉身（重建後接續） */
   let swapAnim = posStore.swapIn
@@ -21206,6 +21213,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       });
       if (P.mode === "cuddle") { P.mode = "idle"; P.timer = rand(5, 9); }
       busy = false;
+      cuteAuto = false;
       showBubble(`${PET.sound}～（最喜歡你了）`, 3000);
       setStatus(`${PET.name}撒嬌完，乖乖坐在你面前搖尾巴。再按🥰會換另一組動作。`);
       spawnHearts(petHead.getWorldPosition(new THREE.Vector3()), 4);
@@ -21222,7 +21230,18 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     if (beat === "paw" || beat === "roll" || beat === "spin" || beat === "pat")
       spawnHearts(petHead.getWorldPosition(new THREE.Vector3()), 3);
   };
-  const startCute = () => {
+  const stopCute = () => {
+    if (C.mode !== "cute") { cuteAuto = false; return; }
+    C.mode = "sit";
+    C.timer = rand(2, 4);
+    C.afterWalk = null;
+    if (P.mode === "cuddle") { P.mode = "idle"; P.timer = rand(4, 8); }
+    busy = false;
+    if (cuteAuto)
+      setStatus(`${PET.name}停下撒嬌，乖乖坐好，換你動了。`);
+    cuteAuto = false;
+  };
+  const startCute = (auto) => {
     if (!TEST_VERSION_ON || busy || C.mode === "jump") return;
     if (P.mode === "sleep") {
       wakePerson();
@@ -21231,10 +21250,11 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     }
     if (C.baseY > 0.1) {
       C.use = null;
-      descendTree(() => startCute());
+      descendTree(() => startCute(auto));
       return;
     }
     busy = true;
+    cuteAuto = !!auto;
     C.use = null;
     C.afterWalk = null;
     P.afterWalk = null;
@@ -21249,7 +21269,9 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     C.mode = "cute";
     C.wagBoost = 1;
     showBubble(`${PET.sound}！${PET.sound}！（衝過來）`, 2200);
-    setStatus(`${PERSON.name}蹲下來張開手，${PET.name}開心地衝過來撒嬌！`);
+    setStatus(auto
+      ? `${PET.name}看你閒著，自己跑過來撒嬌了！${PERSON.name}蹲下來張開手。`
+      : `${PERSON.name}蹲下來張開手，${PET.name}開心地衝過來撒嬌！`);
   };
 
   const api = {
@@ -21371,7 +21393,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       setStatus(`${PERSON.name}在小屋裡走走逛逛。`);
     },
     petPet: startPet,
-    petCute: startCute,
+    petCute: () => startCute(false),
     together: () => {
       if (busy || C.mode === "jump") return;
       const begin = () => {
@@ -21419,6 +21441,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     /* 衣櫃對焦：人物/寵物走到試衣站位站好面向鏡頭，鏡頭平滑切特寫。
        取景把主體放在畫面上半部，底部抽屜不擋臉和身體。 */
     focus: (who, framing) => {
+      idleT = 0; cuteAuto = false;
       if (ctl.fp) { ctl.fp = false; posStore.fp = false;
         if (typeof houseViewSync === "function") houseViewSync(); }
       posStore.focus = who;
@@ -21518,6 +21541,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     getView: () => ctl.view,
     furniChoices: () => Array.from(furniReg.keys()),
     setEditMode: (on) => {
+      idleT = 0; cuteAuto = false;
       if (on && ctl.fp) { ctl.fp = false; ctl.view = "tp";
         posStore.fp = false; posStore.view = "tp";
         if (typeof houseViewSync === "function") houseViewSync(); }
@@ -21653,8 +21677,23 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
      "together"].forEach((k) => {
       const f = api[k];
       if (!f) return;
-      api[k] = () => { fpWatchT = Math.max(fpWatchT, 4); fpManualT = 0; f(); };
+      api[k] = () => {
+        idleT = 0;
+        /* 自己跑來撒嬌到一半，玩家按了別的鈕：先停撒嬌再做新的動作 */
+        if (cuteAuto) stopCute();
+        fpWatchT = Math.max(fpWatchT, 4); fpManualT = 0; f();
+      };
     });
+    ["personWave", "personWalk", "personSleep", "resetView", "unfocus"]
+      .forEach((k) => {
+        const f = api[k];
+        if (!f) return;
+        api[k] = () => {
+          idleT = 0;
+          if (cuteAuto) stopCute();
+          f();
+        };
+      });
   }
 
   // ── 相機操作＋點選 ──
@@ -21689,6 +21728,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     return o ? o.userData.furniId : null;
   };
   const onDown = (e) => {
+    idleT = 0;
     el.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1) {
@@ -21769,6 +21809,9 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) < 8;
     pointers.delete(e.pointerId);
     if (!wasTap) return;
+    /* 自己跑來撒嬌到一半點了畫面（點地板走過去／點寵物人物）：
+       先停撒嬌，再照點的做；單純拖畫面轉頭不會打斷 */
+    if (cuteAuto) stopCute();
     const rect = el.getBoundingClientRect();
     const ndc = new THREE.Vector2(
       ((e.clientX - rect.left) / rect.width) * 2 - 1,
@@ -22946,6 +22989,30 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     ctl.hold = TEST_VERSION_ON ? false /* 摸摸、合照、躺床也維持目前視角 */
       : ctl.fp && (busy || photoPose || P.mode === "sleep" || P.mode === "pet");
     const jl = Math.hypot(ctl.jx, ctl.jy);
+    if (TEST_VERSION_ON) {
+      /* 閒置計時：推搖桿／按方向鍵算有在操作，自己跑來的撒嬌
+         也會被搖桿打斷（手動按🥰的不會）；其他操作在按鈕和
+         點畫面那邊把 idleT 歸零 */
+      if (jl > 0.18) {
+        idleT = 0;
+        if (cuteAuto) stopCute();
+      } else idleT += dt;
+      if (idleT > autoCuteGap && !busy && !editOn && !posStore.focus &&
+          !photoPose && !swapAnim && C.baseY <= 0.1 &&
+          (C.mode === "idle" || C.mode === "sit") &&
+          (P.mode === "idle" || P.mode === "wave") &&
+          Math.hypot(pet.position.x - person.position.x,
+                     pet.position.z - person.position.z) < 7) {
+        idleT = 0;
+        autoCuteGap = rand(30, 45);
+        startCute(true);
+        /* 第一人稱時鏡頭轉過去看牠撒嬌 */
+        if (ctl.view === "fp") {
+          fpWatchT = Math.max(fpWatchT, 4);
+          fpManualT = 0;
+        }
+      }
+    }
     if (TEST_VERSION_ON && jl > 0.18 && !busy && !editOn && !posStore.focus && P.mode !== "sleep" && P.mode !== "pet") {
       const fpOnNow = ctl.fp && !ctl.hold;
       const fx = fpOnNow ? Math.sin(ctl.fpYaw) : -Math.sin(cam.yaw);
@@ -28292,6 +28359,48 @@ function lobbyInit(){
   var cam = { yaw:0.36, pitch:0.3, dist:13 };
   var focus = { x:0, z:-0.7 }; /* 測試版院子散步時鏡頭焦點跟著人物 */
   var ots = false; /* 肩後視角（像 GTA，測試版）：鏡頭貼在人物右肩後方 */
+  /* 屋外能走的範圍依房屋等級變大（測試版，搬自模型屋 2026-12-20 續）：
+     以院子中間 (0,-0.25) 為中心，初始小屋只到柵欄院子外一點點，
+     每升一級往外多一圈，現代豪宅整座小島都能走。hx／hz＝往左右／
+     前後能走多遠；原本版院子不散步，不受影響。 */
+  var OUT_BY_HOUSE = {
+    basic:  { hx:9,    hz:7,    size:"18×14" },
+    cabin:  { hx:11.5, hz:9.5,  size:"23×19" },
+    stone:  { hx:14,   hz:12,   size:"28×24" },
+    castle: { hx:16.6, hz:15,   size:"33×30" },
+    modern: { hx:18.5, hz:18.5, size:"整座小島" }
+  };
+  function outBounds(){
+    var lv = OUT_BY_HOUSE[extId] || OUT_BY_HOUSE.basic;
+    return { x0:-lv.hx, x1:lv.hx,
+             z0:Math.max(-18.5, -0.25 - lv.hz),
+             z1:Math.min(18.5, -0.25 + lv.hz), lv:lv };
+  }
+  /* 範圍邊界光帶：操控人物走近邊界時地上浮出一圈淡淡的光，
+     現代豪宅整座小島都能走就不顯示 */
+  var outEdge = null, outEdgeMat = null;
+  function buildOutEdge(){
+    if (!TEST_VERSION_ON) return;
+    if (outEdge) { scene.remove(outEdge); outEdge = null; }
+    var b = outBounds();
+    if (b.lv.hx >= 18.5) return;
+    if (!outEdgeMat)
+      outEdgeMat = new THREE.MeshBasicMaterial({
+        color:new THREE.Color("#fff1b8"), transparent:true,
+        opacity:0, depthWrite:false });
+    outEdge = new THREE.Group();
+    var w = b.x1 - b.x0, d = b.z1 - b.z0, cz = (b.z0 + b.z1) / 2;
+    [[w, 0.16, 0, b.z0], [w, 0.16, 0, b.z1],
+     [0.16, d, b.x0, cz], [0.16, d, b.x1, cz]].forEach(function(q){
+      var m = new THREE.Mesh(boxGeo, outEdgeMat);
+      m.scale.set(q[0], 0.03, q[1]);
+      m.position.set(q[2], 0.05, q[3]);
+      m.renderOrder = 2;
+      outEdge.add(m);
+    });
+    outEdge.visible = false;
+    scene.add(outEdge);
+  }
   var otsLift = 0;
   var yawGoal = null, pitchGoal = null, distGoal = null;
   function clampNum(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
@@ -28444,6 +28553,19 @@ function lobbyInit(){
       extHouse.group.add(buildExtras()); /* 柵欄外造景（測試版） */
       buildBlockGrid();
       clearPassable(); /* 柵欄可穿過（測試版散步） */
+      buildOutEdge(); /* 屋外範圍邊界光帶（依房屋等級） */
+      /* 換到小一級的房子時，站在範圍外的人物寵物夾回範圍裡 */
+      var ob = outBounds();
+      [person, pet].forEach(function(a){
+        a.x = clampNum(a.x, ob.x0, ob.x1);
+        a.z = clampNum(a.z, ob.z0, ob.z1);
+        a.tx = a.x; a.tz = a.z;
+        place(a);
+      });
+      if (roam.tap) {
+        roam.tap.x = clampNum(roam.tap.x, ob.x0, ob.x1);
+        roam.tap.z = clampNum(roam.tap.z, ob.z0, ob.z1);
+      }
     }
     cam.dist = clampNum(cam.dist, 4.2, maxDist());
     doorOpen = 0; doorTarget = 0; applyDoor();
@@ -28774,7 +28896,13 @@ function lobbyInit(){
     else if (!blockedAt(nx, a.z)) a.x = nx;
     else if (!blockedAt(a.x, nz)) a.z = nz;
     else { a.moving = false; return false; }
-    a.x = clampNum(a.x, -18.5, 18.5); a.z = clampNum(a.z, -18.5, 18.5);
+    if (TEST_VERSION_ON) {
+      var ob2 = outBounds();
+      a.x = clampNum(a.x, ob2.x0, ob2.x1);
+      a.z = clampNum(a.z, ob2.z0, ob2.z1);
+    } else {
+      a.x = clampNum(a.x, -18.5, 18.5); a.z = clampNum(a.z, -18.5, 18.5);
+    }
     a.yaw = lerpAngle(a.yaw, Math.atan2(mx, mz), Math.min(1, dt * 9));
     a.phase += dt * speed * 6.4;
     a.moving = true;
@@ -28839,7 +28967,9 @@ function lobbyInit(){
     var hit = new THREE.Vector3();
     if (rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit) &&
         Math.abs(hit.x) < 18.5 && Math.abs(hit.z) < 18.5) {
-      roam.tap = { x:hit.x, z:hit.z };
+      var ob3 = outBounds(); /* 點到範圍外就走到邊界為止 */
+      roam.tap = { x:clampNum(hit.x, ob3.x0, ob3.x1),
+                   z:clampNum(hit.z, ob3.z0, ob3.z1) };
       roam.lastT = performance.now() / 1000;
       if (lobby._kick) lobby._kick();
     }
@@ -29083,6 +29213,17 @@ function lobbyInit(){
     }
     else if (!lobby.reduced) { wander(person, dt, false); wander(pet, dt, true); }
     else { person.moving = false; pet.moving = false; }
+    if (TEST_VERSION_ON && outEdge && outEdgeMat) {
+      /* 離屋外範圍邊界越近光帶越亮；沒在操控時看不到 */
+      var ob4 = outBounds();
+      var ed = Math.min(person.x - ob4.x0, ob4.x1 - person.x,
+                        person.z - ob4.z0, ob4.z1 - person.z);
+      var wantEdge = (driving || roam.tap || ots)
+        ? clampNum(1 - (ed - 0.3) / 2.6, 0, 1) * 0.8 : 0;
+      outEdgeMat.opacity += (wantEdge - outEdgeMat.opacity) *
+        Math.min(1, dt * 5);
+      outEdge.visible = outEdgeMat.opacity > 0.02;
+    }
     if (TEST_VERSION_ON) {
       var fxGoal = roaming ? person.x : 0, fzGoal = roaming ? person.z : -0.7;
       var fk = ots ? Math.min(1, dt * 9) : Math.min(1, dt * 2.4);
