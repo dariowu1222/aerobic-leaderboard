@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.19-11 -->
+<!-- app-version: 2026.12.20-12 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -392,6 +392,8 @@ a.qa{text-decoration:none}
 body.test-version #house-joy{display:block}
 #house-act-view{display:none!important}
 body.test-version #house-act-view{display:flex!important}
+#house-act-cute{display:none!important}
+body.test-version #house-act-cute{display:flex!important}
 .house-rail.left{left:10px}.house-rail.right{right:10px}
 .house-rail button{pointer-events:auto;width:60px;min-height:66px;border-radius:20px;
   background:rgba(255,248,238,.82);backdrop-filter:blur(10px) saturate(1.3);
@@ -2604,13 +2606,13 @@ body.visit-on .tabbar{visibility:hidden}
         <button type="button" data-version-mode="orig">原本版</button>
         <button type="button" data-version-mode="test">測試版</button>
       </div>
-      <p class="sub">預設是原本版。測試版多了院子散步＋肩後視角＋院子造景、小屋自由移動和俯瞰／肩後／第一人稱三種視角；切換後畫面會重新載入一次，資料不影響。</p>
+      <p class="sub">預設是原本版。測試版多了院子散步＋肩後視角＋院子造景、小屋自由移動和俯瞰／肩後／第一人稱三種視角、房間依房屋等級變大、🥰撒嬌和第一人稱互動鏡頭；切換後畫面會重新載入一次，資料不影響。</p>
       <p class="sub" id="me-sc-status" style="margin-top:14px">捷徑自動上傳還沒設定好，去「捷徑」分頁照教學裝一次就好。</p>
       <div class="sc-small-row" style="justify-content:flex-start;margin-top:6px">
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.19-11</p>
+    <p class="app-ver">版本 2026.12.20-12</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -2666,6 +2668,9 @@ body.visit-on .tabbar{visibility:hidden}
       <button class="primary" id="house-act-crouch" type="button" aria-label="蹲下摸摸寵物">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5S4 15.3 4 9.6C4 6.5 6.3 4.5 8.8 4.5c1.4 0 2.6.7 3.2 1.7.6-1 1.8-1.7 3.2-1.7C17.7 4.5 20 6.5 20 9.6c0 5.7-8 10.9-8 10.9Z"/></svg>
         <span>摸摸</span></button>
+      <button id="house-act-cute" type="button" aria-label="寵物衝過來撒嬌">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="10.5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10.5" r="1" fill="currentColor" stroke="none"/><path d="M8.5 14.5c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2"/><path d="M12 3.5c.8-1.2 2.4-1.4 3.2-.4.7.9.2 2-.8 2.6" opacity=".7"/></svg>
+        <span>撒嬌</span></button>
     </div>
     <div id="house-joy" role="application" aria-label="移動搖桿，按住往想去的方向拖">
       <div class="joy-knob"></div></div>
@@ -19640,6 +19645,20 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   const PERSON = cfg.person;
   /* 房屋內裝配色覆蓋基礎主題（初始小屋 interior 為空＝完全原本樣子） */
   const HOUSE = cfg.house || PX_HOUSES[0];
+  /* 房間依房屋等級慢慢變大（測試版，搬自模型屋 2026-12-20）：
+     初始小屋 8.8×7.6 → 溫馨高級木屋 9.4×8.2 → 石頭屋 10.0×8.7 →
+     城堡 11.2×8.7（右邊長出書房）→ 現代豪宅 11.2×9.8（再長出客廳）。
+     ex／ez＝原本家具區往右／往前多出來的長度；原本版 ex=ez=0 不變。 */
+  const ROOM_BY_HOUSE = {
+    basic:  { lv: 1, ex: 0,   ez: 0,   size: "8.8×7.6" },
+    cabin:  { lv: 2, ex: 0.6, ez: 0.6, size: "9.4×8.2" },
+    stone:  { lv: 3, ex: 1.2, ez: 1.1, size: "10.0×8.7" },
+    castle: { lv: 4, ex: 2.4, ez: 1.1, size: "11.2×8.7" },
+    modern: { lv: 5, ex: 2.4, ez: 2.2, size: "11.2×9.8" },
+  };
+  const ROOM_LV = ROOM_BY_HOUSE[HOUSE.id] || ROOM_BY_HOUSE.basic;
+  const ROOM_EX = TEST_VERSION_ON ? ROOM_LV.ex : 0;
+  const ROOM_EZ = TEST_VERSION_ON ? ROOM_LV.ez : 0;
   const TH = Object.assign({}, PX3_THEME, HOUSE.interior);
   const HAIR_STYLE = cfg.hair;
   const HAIR_COLOR = cfg.hairColor;
@@ -19674,8 +19693,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     : { yaw: 0.52, pitch: 0.4, dist: 8.4 };
   const camTarget = savedCam
     ? new THREE.Vector3(savedCam.tx, savedCam.ty, savedCam.tz)
-    : TEST_VERSION_ON ? new THREE.Vector3(1.2, 0.75, 0.9)
-    : new THREE.Vector3(0, 0.75, -0.2);
+    : new THREE.Vector3(ROOM_EX / 2, 0.75, ROOM_EZ / 2 - 0.2);
   let camAnim = null;
   const tweenCam = (to, dur) => {
     camAnim = { t: 0, dur: dur || 0.95,
@@ -19708,7 +19726,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   sun.shadow.mapSize.set(1024, 1024);
   if (TEST_VERSION_ON) {
     sun.position.set(5.7, 7, 5.1);
-    sun.target.position.set(1.2, 0, 1.1);
+    sun.target.position.set(ROOM_EX / 2, 0, ROOM_EZ / 2);
     scene.add(sun.target);
   }
   sun.shadow.camera.left = TEST_VERSION_ON ? -9.2 : -7.5;
@@ -20530,8 +20548,8 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   const SPOTS = { person: { x: -0.8, z: 0.25 }, pet: { x: 0.75, z: -0.35 } };
   const freePoint = () => {
     for (let i = 0; i < 40; i++) {
-      const x = TEST_VERSION_ON ? rand(-3.7, 6.1) : rand(-3.7, 3.7);
-      const z = TEST_VERSION_ON ? rand(-2.9, 5.3) : rand(-2.9, 3.1);
+      const x = rand(-3.7, 3.7 + ROOM_EX);
+      const z = rand(-2.9, 3.1 + ROOM_EZ);
       if (obstacles.every((o) => Math.hypot(x - o.x, z - o.z) > o.r + 0.25))
         return { x, z };
     }
@@ -20571,6 +20589,54 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   scene.add(pet);
   person.position.set(posStore.person.x, 0, posStore.person.z);
   scene.add(person);
+  if (TEST_VERSION_ON) {
+    pet.position.x = clamp(pet.position.x, -3.85, 3.85 + ROOM_EX);
+    pet.position.z = clamp(pet.position.z, -3.15, 3.25 + ROOM_EZ);
+    person.position.x = clamp(person.position.x, -3.85, 3.85 + ROOM_EX);
+    person.position.z = clamp(person.position.z, -3.15, 3.25 + ROOM_EZ);
+  }
+  /* 第一人稱互動鏡頭時的人物：手臂照常、身體半透明、頭藏起來
+     （鏡頭就在頭的位置）。人物方塊材質跟家具共用快取，先複製一份
+     給身體用，改透明度才不會連沙發地毯一起變透明。 */
+  const ghostParts = [];
+  if (TEST_VERSION_ON) {
+    const armSet = new Set(), headSet = new Set();
+    armL.traverse((o) => armSet.add(o));
+    armR.traverse((o) => armSet.add(o));
+    pHead.traverse((o) => headSet.add(o));
+    const ghostCache = new Map();
+    person.traverse((o) => {
+      if (!o.isMesh) return;
+      const kind = armSet.has(o) ? "arm" : headSet.has(o) ? "head" : "body";
+      let ghost = null;
+      if (kind === "body" && !Array.isArray(o.material)) {
+        ghost = ghostCache.get(o.material) || null;
+        if (!ghost) {
+          ghost = o.material.clone();
+          ghost.transparent = true;
+          ghost.opacity = 0.1;
+          ghost.depthWrite = false;
+          ghostCache.set(o.material, ghost);
+        }
+      }
+      ghostParts.push({ mesh: o, kind: kind, solid: o.material, ghost: ghost });
+    });
+  }
+  let ghostOn = false;
+  const setGhost = (on) => {
+    if (on === ghostOn) return;
+    ghostOn = on;
+    for (const g of ghostParts) {
+      if (g.kind === "head") g.mesh.visible = !on;
+      else if (g.kind === "body" && g.ghost)
+        g.mesh.material = on ? g.ghost : g.solid;
+    }
+  };
+  /* 寵物大小（站姿外框）：互動鏡頭算要退多遠、放大多少 */
+  const petFrame = clamp(
+    Math.max(PET.legLen + PET.bodyH + PET.headS,
+             PET.bodyL + PET.headS * 0.8) * PET.scale, 0.35, 1.3);
+  const petLen = clamp((PET.bodyL + PET.headS * 0.8) * PET.scale, 0.3, 1.2);
 
   pet.traverse((o) => (o.userData.who = "pet"));
   person.traverse((o) => (o.userData.who = "person"));
@@ -20711,6 +20777,9 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     // 自動丟球機：等球→瞄準→拋射→追球→叼回→放漏斗，循環三球
     launcherPhase: "goWait", launcherT: 0, launcherRound: 0,
     ballInHopper: !!(isDog && FURN.launcher), recoil: 0,
+    // 撒嬌指定動畫（測試版）
+    cuteBeats: [], cuteIdx: 0, cuteT: 0, cuteFace: 0,
+    tilt: 0, stand: 0, hopAmt: 0, sway: 0,
   };
   const P = {
     mode: "idle" ,
@@ -20725,6 +20794,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     blink: 0,
     afterWalk: null,
     lieAmt: 0, sleepT: 0, sleepFrom: { x: 0, z: 0, yaw: 0 },
+    cuddleT: 0,
   };
   let busy = false;
   let photoPose = false; /* 合照擺姿勢中：兩邊都正對鏡頭 */
@@ -20733,6 +20803,14 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     view: TEST_VERSION_ON ? (posStore.view || (posStore.fp ? "fp" : "tp")) : "tp",
     fp: false, fpYaw: P.yaw, fpPitch: -0.08, hold: false };
   ctl.fp = ctl.view !== "tp"; /* 沉浸視角（肩後／第一人稱）：拖拉＝轉視線 */
+  /* 第一人稱互動鏡頭（測試版）：fpWatchT＝還要盯著寵物幾秒（按互動鈕
+     時打開，寵物還在做動作就一直延長）；fpManualT＝互動中手指拖了
+     畫面，先暫停自動轉頭幾秒；fpOff＝鏡頭離眼睛的偏移（互動時退開） */
+  let fpWatchT = 0, fpManualT = 0;
+  const fpOff = new THREE.Vector3(0, 0.06, 0);
+  const fpOffGoal = new THREE.Vector3();
+  const fpAim = new THREE.Vector3();
+  let cuteNext = Math.floor(Math.random() * 3);
   let nowT = 0;
   /* 衣櫃切換動畫：out=舊款滑出轉身，in=新款滑入小跳轉身（重建後接續） */
   let swapAnim = posStore.swapIn
@@ -21025,8 +21103,8 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       person.position.x - pet.position.x,
       person.position.z - pet.position.z,
     );
-    const px = clamp(pet.position.x + Math.sin(side) * 0.95, -3.7, 3.7);
-    const pz = clamp(pet.position.z + Math.cos(side) * 0.95, -2.9, 3.1);
+    const px = clamp(pet.position.x + Math.sin(side) * 0.95, -3.7, 3.7 + ROOM_EX);
+    const pz = clamp(pet.position.z + Math.cos(side) * 0.95, -2.9, 3.1 + ROOM_EZ);
     C.mode = "sit";
     P.mode = "toPet";
     P.target = { x: px, z: pz };
@@ -21053,6 +21131,127 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     };
   };
 
+  /* ── 撒嬌指定動畫（測試版，搬自模型屋 2026-12-20）──
+     主人原地蹲下張開手，寵物衝過來停在主人面前，面向主人一拍一拍
+     做可愛動作，最後摸頭冒愛心；三組輪流，每按一次換一組。 */
+  const CUTE_ROUTINES = [
+    ["tilt", "paw", "nuzzle", "pat"],
+    ["spin", "roll", "pat"],
+    ["stand", "bow", "hop", "pat"],
+  ];
+  const CUTE_DUR = { come: 4.5, tilt: 2.6, paw: 2.6, nuzzle: 2.8,
+    spin: 1.9, roll: 3.2, stand: 3.0, bow: 1.9, hop: 2.0, pat: 3.0 };
+  const cuteText = {
+    tilt: { bubble: `${PET.sound}？（歪頭看你）`,
+      status: `${PET.name}坐好歪頭看著你，左邊歪一下、右邊歪一下。` },
+    paw: { bubble: `${PET.sound}～（伸手手討摸）`,
+      status: `${PET.name}舉起前腳揮揮，討摸摸。` },
+    nuzzle: { bubble: `${PET.sound}～～（蹭蹭你）`,
+      status: `${PET.name}把頭鑽過來蹭蹭，整隻扭來扭去。` },
+    spin: { bubble: `${PET.sound}！（開心轉圈圈）`,
+      status: `${PET.name}開心到原地轉一圈。` },
+    roll: { bubble: `${PET.sound}～（翻肚肚）`,
+      status: `${PET.name}側身倒下扭扭，露出肚肚給你看。` },
+    stand: { bubble: `${PET.sound}！（站起來拜拜）`,
+      status: `${PET.name}後腳站起來，前腳拜拜拜。` },
+    bow: { bubble: `${PET.sound}！（一起玩嘛）`,
+      status: `${PET.name}前腳伏地、屁股翹高，邀你一起玩。` },
+    hop: { bubble: `${PET.sound}！${PET.sound}！（原地跳跳）`,
+      status: `${PET.name}在你面前蹦蹦跳跳。` },
+    pat: { bubble: `${PET.sound}～（被摸頭好幸福）`,
+      status: `${PERSON.name}摸摸${PET.name}的頭，牠瞇起眼睛好滿足。` },
+  };
+  const cuteSpot = (gap, sideView) => {
+    let ang = Math.atan2(pet.position.x - person.position.x,
+                         pet.position.z - person.position.z);
+    if (Math.hypot(pet.position.x - person.position.x,
+                   pet.position.z - person.position.z) < 0.3)
+      ang = P.yaw;
+    /* 俯瞰：寵物停在主人畫面的旁邊，兩個側面對著鏡頭看得到動作；
+       第一人稱／肩後就從寵物原本那邊衝過來 */
+    if (sideView) {
+      const right = cam.yaw + Math.PI / 2, left = cam.yaw - Math.PI / 2;
+      const dl = Math.abs(Math.atan2(Math.sin(ang - left), Math.cos(ang - left)));
+      const dr = Math.abs(Math.atan2(Math.sin(ang - right), Math.cos(ang - right)));
+      ang = (dl < dr ? left : right) + (dl < dr ? 0.35 : -0.35);
+    }
+    const free = (x, z) => obstacles.every(
+      (o) => Math.hypot(x - o.x, z - o.z) > o.r + 0.2);
+    for (const da of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, Math.PI]) {
+      const x = clamp(person.position.x + Math.sin(ang + da) * gap,
+                      -3.75, 3.75 + ROOM_EX);
+      const z = clamp(person.position.z + Math.cos(ang + da) * gap,
+                      -3.05, 3.15 + ROOM_EZ);
+      if (free(x, z) &&
+          Math.hypot(x - person.position.x, z - person.position.z) > gap * 0.7)
+        return { x: x, z: z };
+    }
+    return {
+      x: clamp(person.position.x + Math.sin(ang) * gap, -3.75, 3.75 + ROOM_EX),
+      z: clamp(person.position.z + Math.cos(ang) * gap, -3.05, 3.15 + ROOM_EZ),
+    };
+  };
+  const nextCuteBeat = () => {
+    C.cuteIdx++;
+    C.cuteT = 0;
+    C.cuteFace = C.yaw;
+    const beat = C.cuteBeats[C.cuteIdx];
+    if (!beat) {
+      /* 撒嬌完往後退一小步再坐下，不貼在主人臉前 */
+      const back = cuteSpot(1.2, false);
+      C.wagBoost = 1;
+      petWalkTo(back.x, back.z, () => {
+        C.mode = "sit";
+        C.timer = rand(3, 6);
+      });
+      if (P.mode === "cuddle") { P.mode = "idle"; P.timer = rand(5, 9); }
+      busy = false;
+      showBubble(`${PET.sound}～（最喜歡你了）`, 3000);
+      setStatus(`${PET.name}撒嬌完，乖乖坐在你面前搖尾巴。再按🥰會換另一組動作。`);
+      spawnHearts(petHead.getWorldPosition(new THREE.Vector3()), 4);
+      return;
+    }
+    if (beat === "nuzzle") {
+      C.target = Math.hypot(pet.position.x - person.position.x,
+                            pet.position.z - person.position.z) < 0.7
+        ? { x: pet.position.x, z: pet.position.z } : cuteSpot(0.62, false);
+    }
+    showBubble(cuteText[beat].bubble,
+               Math.max(2000, CUTE_DUR[beat] * 1000));
+    setStatus(cuteText[beat].status);
+    if (beat === "paw" || beat === "roll" || beat === "spin" || beat === "pat")
+      spawnHearts(petHead.getWorldPosition(new THREE.Vector3()), 3);
+  };
+  const startCute = () => {
+    if (!TEST_VERSION_ON || busy || C.mode === "jump") return;
+    if (P.mode === "sleep") {
+      wakePerson();
+      setStatus(`${PERSON.name}還在睡，等他睡醒再看${PET.name}撒嬌。`);
+      return;
+    }
+    if (C.baseY > 0.1) {
+      C.use = null;
+      descendTree(() => startCute());
+      return;
+    }
+    busy = true;
+    C.use = null;
+    C.afterWalk = null;
+    P.afterWalk = null;
+    P.mode = "cuddle";
+    P.cuddleT = 0;
+    const routine = CUTE_ROUTINES[cuteNext % CUTE_ROUTINES.length];
+    cuteNext++;
+    C.cuteBeats = ["come"].concat(routine);
+    C.cuteIdx = 0;
+    C.cuteT = 0;
+    C.target = cuteSpot(0.95, ctl.view === "tp");
+    C.mode = "cute";
+    C.wagBoost = 1;
+    showBubble(`${PET.sound}！${PET.sound}！（衝過來）`, 2200);
+    setStatus(`${PERSON.name}蹲下來張開手，${PET.name}開心地衝過來撒嬌！`);
+  };
+
   const api = {
     petWalk: () => {
       if (busy || C.mode === "jump") return;
@@ -21073,9 +21272,9 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       C.use = null;
       const a = rand(0, Math.PI * 2);
       const to = new THREE.Vector3(
-        clamp(pet.position.x + Math.sin(a) * rand(0.7, 1.1), -3.7, 3.7),
+        clamp(pet.position.x + Math.sin(a) * rand(0.7, 1.1), -3.7, 3.7 + ROOM_EX),
         0,
-        clamp(pet.position.z + Math.cos(a) * rand(0.7, 1.1), -2.9, 3.1),
+        clamp(pet.position.z + Math.cos(a) * rand(0.7, 1.1), -2.9, 3.1 + ROOM_EZ),
       );
       startJump(to, () => {
         C.mode = "idle";
@@ -21172,6 +21371,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       setStatus(`${PERSON.name}在小屋裡走走逛逛。`);
     },
     petPet: startPet,
+    petCute: startCute,
     together: () => {
       if (busy || C.mode === "jump") return;
       const begin = () => {
@@ -21278,14 +21478,14 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       C.timer = rand(2.5, 5);
       P.timer = rand(4, 8);
       tweenCam({ yaw: 0.52, pitch: 0.4, dist: fitDist(),
-                 tx: TEST_VERSION_ON ? 1.2 : 0, ty: 0.75,
-                 tz: TEST_VERSION_ON ? 0.9 : -0.2 }, 0.95);
+                 tx: ROOM_EX / 2, ty: 0.75,
+                 tz: ROOM_EZ / 2 - 0.2 }, 0.95);
     },
     resetView: () => {
       posStore.focus = null;
       tweenCam({ yaw: 0.52, pitch: 0.4, dist: fitDist(),
-                 tx: TEST_VERSION_ON ? 1.2 : 0, ty: 0.75,
-                 tz: TEST_VERSION_ON ? 0.9 : -0.2 }, 0.8);
+                 tx: ROOM_EX / 2, ty: 0.75,
+                 tz: ROOM_EZ / 2 - 0.2 }, 0.8);
     },
     /* 小屋佈置：進編輯人物寵物安份站好、玩具回自訂的家位置，
        鏡頭抬高俯看地板拖家具比較準；完成後由外面重建場景，
@@ -21302,7 +21502,8 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       posStore.fp = ctl.view === "fp";
       /* 進第一人稱先面向房間中央，不會一開始就貼著牆 */
       if (ctl.view === "fp") {
-        ctl.fpYaw = Math.atan2(1.2 - person.position.x, 1.1 - person.position.z);
+        ctl.fpYaw = Math.atan2(ROOM_EX / 2 - person.position.x,
+                               ROOM_EZ / 2 - person.position.z);
         ctl.fpPitch = -0.12;
       } else if (ctl.view === "ots") {
         ctl.fpYaw = P.yaw;
@@ -21444,6 +21645,18 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     },
   };
 
+  /* 第一人稱時按任何寵物互動鈕：開「互動鏡頭」，視線自動跟著寵物、
+     退到看得到臉和全身（動作做完多看 3 秒再收回） */
+  if (TEST_VERSION_ON) {
+    ["petWalk", "petJump", "petSit", "petWag", "petPlay", "petAgility",
+     "petLauncher", "petDrink", "petEat", "petSleep", "petPet", "petCute",
+     "together"].forEach((k) => {
+      const f = api[k];
+      if (!f) return;
+      api[k] = () => { fpWatchT = Math.max(fpWatchT, 4); fpManualT = 0; f(); };
+    });
+  }
+
   // ── 相機操作＋點選 ──
   const el = renderer.domElement;
   const pointers = new Map();
@@ -21526,6 +21739,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     }
     if (dx || dy) camAnim = null;
     if (pointers.size === 1 && ctl.fp && !ctl.hold) {
+      if (fpWatchT > 0) fpManualT = 2.5;
       ctl.fpYaw -= dx * 0.0065;
       ctl.fpPitch = clamp(ctl.fpPitch - dy * 0.005, -1.05, 0.95);
     } else if (pointers.size === 1) {
@@ -21590,7 +21804,8 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       /* 點地板：人物走過去（測試版自由移動） */
       const fh = new THREE.Vector3();
       if (raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), fh)) {
-        personWalkTo(clamp(fh.x, -3.85, 6.25), clamp(fh.z, -3.15, 5.45));
+        personWalkTo(clamp(fh.x, -3.85, 3.85 + ROOM_EX),
+                     clamp(fh.z, -3.15, 3.25 + ROOM_EZ));
         ctl.lastT = nowT;
         ctl.manual = false;
         setStatus(`${PERSON.name}走過去了。`);
@@ -21614,9 +21829,10 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     const h = mount.clientHeight || 1;
     const a = w / h;
     // 全螢幕直式（按鈕收起時）拉遠一點，房間兩側不要被裁太多
-    if (TEST_VERSION_ON)
-      return a < 0.55 ? 15.4 : a < 0.8 ? 14.0 : a < 1.2 ? 12.3 : 10.9;
-    return a < 0.55 ? 12.8 : a < 0.8 ? 11.6 : a < 1.2 ? 10.2 : 9.0;
+    const origFit = a < 0.55 ? 12.8 : a < 0.8 ? 11.6 : a < 1.2 ? 10.2 : 9.0;
+    if (!TEST_VERSION_ON) return origFit;
+    const bigFit = a < 0.55 ? 15.4 : a < 0.8 ? 14.0 : a < 1.2 ? 12.3 : 10.9;
+    return origFit + (bigFit - origFit) * ((ROOM_EX + ROOM_EZ) / 4.6);
   };
   let lastFit = fitDist();
   if (!savedCam) cam.dist = lastFit;
@@ -21651,21 +21867,40 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
      方塊依材質合成、整組照樣能拖/轉；會動的小物（水面/飼料/
      水柱/警示燈）保留不合併 */
   if (TEST_VERSION_ON) {
-  /* 房間放大 8.8×7.6 → 11.2×9.8：後牆、左牆位置不動（家具都靠這兩面牆，
-     站位/動作全部照舊），地板、牆、踢腳板、橫梁往右、往前延伸 */
+  /* 房間依等級放大（8.8×7.6 起，現代豪宅 11.2×9.8）：後牆、左牆位置
+     不動（家具都靠這兩面牆，站位/動作全部照舊），地板、牆、踢腳板、
+     橫梁往右、往前延伸 */
   room.children.forEach((m) => {
     if (!m.isMesh) return;
     if (Math.abs(m.scale.x - 8.8) < 0.01 && Math.abs(m.position.x) < 0.01) {
-      m.scale.x = 11.2; m.position.x = 1.2;
+      m.scale.x = 8.8 + ROOM_EX; m.position.x = ROOM_EX / 2;
     }
     if (Math.abs(m.scale.z - 7.6) < 0.01 && Math.abs(m.position.z) < 0.01) {
-      m.scale.z = 9.8; m.position.z = 1.1;
+      m.scale.z = 7.6 + ROOM_EZ; m.position.z = ROOM_EZ / 2;
     }
   });
-  floorTex.repeat.set(3.6 * 11.2 / 8.8, 3.6 * 9.8 / 7.6);
-  wallTex.repeat.x *= 1.28;
+  floorTex.repeat.set(3.6 * (8.8 + ROOM_EX) / 8.8,
+                      3.6 * (7.6 + ROOM_EZ) / 7.6);
+  wallTex.repeat.x *= 1 + 0.28 * (ROOM_EX / 2.4);
   {
-    /* 右前方客廳（新擴出來的空間）：沙發靠右側面向房間、茶几、地毯、立燈、盆栽 */
+    /* 石頭屋起（往前長大 1.1 以上）：左牆第二幅畫、左前角大盆栽 */
+    if (ROOM_EZ >= 1) {
+      const az = 3.8 + ROOM_EZ / 2;
+      box(room, 0.08, 1.05, 1.35, "#7a5638", -4.24, 2.3, az);
+      box(room, 0.06, 0.88, 1.18, "#bfe3f2", -4.2, 2.3, az);
+      box(room, 0.065, 0.3, 1.18, "#7fc96b", -4.195, 2.02, az);
+      box(room, 0.07, 0.24, 0.24, "#ffd34d", -4.19, 2.56, az - 0.32);
+      const g2x = -3.9, g2z = 3.8 + ROOM_EZ - 0.55;
+      box(room, 0.52, 0.5, 0.52, "#c96f4a", g2x, 0.25, g2z);
+      box(room, 0.6, 0.08, 0.6, "#a85a3a", g2x, 0.52, g2z);
+      box(room, 0.12, 0.6, 0.12, "#7a5c3e", g2x, 0.8, g2z);
+      box(room, 0.9, 0.55, 0.9, "#4e8a54", g2x, 1.2, g2z);
+      box(room, 0.66, 0.45, 0.66, "#5da85f", g2x + 0.08, 1.6, g2z - 0.05);
+      box(room, 0.4, 0.35, 0.4, "#74c176", g2x - 0.06, 1.92, g2z + 0.05);
+      obstacles.push({ x: g2x, z: g2z, r: 0.5 });
+    }
+    /* 現代豪宅：右前方客廳（沙發靠右側面向房間、茶几、地毯） */
+    if (ROOM_EX >= 2.4 && ROOM_EZ >= 2.2) {
     box(room, 2.5, 0.04, 2.7, "#d8b48a", 5.05, 0.02, 4.25);
     box(room, 2.2, 0.045, 2.4, "#efd9b4", 5.05, 0.025, 4.25);
     box(room, 0.95, 0.42, 2.1, "#7f9fc9", 6.15, 0.31, 4.25);
@@ -21679,6 +21914,9 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       box(room, 0.08, 0.44, 0.08, "#7a5638", lx, 0.22, lz);
     box(room, 0.16, 0.14, 0.16, "#f7f3e8", 4.95, 0.59, 4.0);
     box(room, 0.32, 0.06, 0.24, "#5d8ac9", 4.7, 0.55, 4.5);
+    }
+    /* 城堡起（往右長大 2.4）：右側立燈、盆栽，右後角書房 */
+    if (ROOM_EX >= 2.4) {
     box(room, 0.42, 0.06, 0.42, "#5a4232", 6.35, 0.03, 2.75);
     box(room, 0.08, 1.6, 0.08, "#5a4232", 6.35, 0.82, 2.75);
     box(room, 0.52, 0.42, 0.52, "#fbe3a6", 6.35, 1.78, 2.75);
@@ -21705,10 +21943,12 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     box(room, 1.12, 0.77, 0.06, "#bfe3f2", 4.6, 2.35, -3.6);
     box(room, 1.12, 0.3, 0.065, "#7fc96b", 4.6, 2.1, -3.595);
     box(room, 0.22, 0.22, 0.07, "#ffd34d", 4.95, 2.55, -3.59);
-    obstacles.push({ x: 6.15, z: 4.25, r: 1.15 }, { x: 4.8, z: 4.25, r: 0.78 },
-      { x: 6.35, z: 2.75, r: 0.38 }, { x: 6.35, z: 1.95, r: 0.42 },
+    obstacles.push({ x: 6.35, z: 2.75, r: 0.38 }, { x: 6.35, z: 1.95, r: 0.42 },
       { x: 5.9, z: -3.45, r: 0.85 }, { x: 4.85, z: -2.45, r: 0.75 },
       { x: 6.4, z: -1.55, r: 0.42 });
+    }
+    if (ROOM_EX >= 2.4 && ROOM_EZ >= 2.2)
+      obstacles.push({ x: 6.15, z: 4.25, r: 1.15 }, { x: 4.8, z: 4.25, r: 0.78 });
   }
   }
   const furniObjs = Array.from(furniReg.values()).map((e) => e.obj);
@@ -21729,14 +21969,17 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   const fpShell = new THREE.Group();
   fpShell.visible = false;
   scene.add(fpShell);
-  [texBox(fpShell, 0.24, 3.9, 10.04, wallTex, 6.8, 1.95, 1.1),
-   texBox(fpShell, 11.2, 3.9, 0.24, wallTex, 1.2, 1.95, 6.0),
-   texBox(fpShell, 11.44, 0.2, 10.04, wallTex, 1.2, 3.95, 1.1)].forEach((m) => {
+  [texBox(fpShell, 0.24, 3.9, 7.84 + ROOM_EZ, wallTex,
+          4.4 + ROOM_EX, 1.95, ROOM_EZ / 2),
+   texBox(fpShell, 8.8 + ROOM_EX, 3.9, 0.24, wallTex,
+          ROOM_EX / 2, 1.95, 3.8 + ROOM_EZ),
+   texBox(fpShell, 9.04 + ROOM_EX, 0.2, 7.84 + ROOM_EZ, wallTex,
+          ROOM_EX / 2, 3.95, ROOM_EZ / 2)].forEach((m) => {
     m.castShadow = false;
     m.receiveShadow = false;
   });
   if (TEST_VERSION_ON) {
-    const dx = 1.2, wz = 5.87;
+    const dx = ROOM_EX / 2, wz = 3.8 + ROOM_EZ - 0.13;
     const fb = (w, hh, d, col, x, y, z) => { const m = box(fpShell, w, hh, d, col, x, y, z); m.castShadow = false; return m; };
     fb(0.2, 2.55, 0.18, HOUSE.trim || "#8a5f36", dx - 0.74, 1.27, wz - 0.02);
     fb(0.2, 2.55, 0.18, HOUSE.trim || "#8a5f36", dx + 0.74, 1.27, wz - 0.02);
@@ -21801,9 +22044,9 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     const vl = Math.hypot(vx, vz) || 1;
     const step = Math.min(speed * dt, dist);
     obj.position.x = clamp(obj.position.x + (vx / vl) * step, -3.85,
-                           TEST_VERSION_ON ? 6.25 : 3.85);
+                           3.85 + ROOM_EX);
     obj.position.z = clamp(obj.position.z + (vz / vl) * step, -3.15,
-                           TEST_VERSION_ON ? 5.45 : 3.3);
+                           TEST_VERSION_ON ? 3.25 + ROOM_EZ : 3.3);
     return { yaw, arrived: false, moving: 1 };
   };
 
@@ -21848,6 +22091,45 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
           C.mode = Math.random() < 0.45 ? "sit" : "idle";
           C.timer = rand(2.5, 5.5);
         }
+      }
+    } else if (C.mode === "cute") {
+      /* 撒嬌：先衝到主人面前，再一拍一拍做動作（面向主人） */
+      const beat = C.cuteBeats[C.cuteIdx] || "pat";
+      C.cuteT += dt;
+      const faceYaw = Math.atan2(person.position.x - pet.position.x,
+                                 person.position.z - pet.position.z);
+      if (beat === "come") {
+        const r = moveToward(pet, C.target,
+          PET.id === "hamster" ? 1.1 : 1.75, dt, C.yaw);
+        C.yaw = r.yaw;
+        petMoving = r.moving;
+        const near0 = Math.hypot(pet.position.x - C.target.x,
+                                 pet.position.z - C.target.z) < 0.35;
+        if (r.arrived || near0 || C.cuteT > CUTE_DUR.come) {
+          C.yaw = faceYaw;
+          nextCuteBeat();
+        }
+      } else {
+        if (beat === "spin") {
+          const k = clamp(C.cuteT / (CUTE_DUR.spin * 0.8), 0, 1);
+          C.yaw = C.cuteFace + (1 - Math.cos(k * Math.PI)) * Math.PI;
+          petMoving = k < 1 ? 0.55 : 0;
+        } else {
+          C.yaw = lerpAngle(C.yaw, faceYaw, clamp(dt * 6, 0, 1));
+        }
+        if (beat === "nuzzle") {
+          const r = moveToward(pet, C.target, 0.45, dt, C.yaw, false);
+          petMoving = r.moving * 0.6;
+          C.yaw = lerpAngle(r.yaw, faceYaw, clamp(dt * 8, 0, 1));
+        }
+        if (beat === "pat") {
+          heartT -= dt;
+          if (heartT <= 0) {
+            heartT = 0.85;
+            spawnHearts(petHead.getWorldPosition(new THREE.Vector3()), 2);
+          }
+        }
+        if (C.cuteT >= CUTE_DUR[beat]) nextCuteBeat();
       }
     } else if (C.mode === "tunnel") {
       const r = moveToward(pet, C.target, 0.85, dt, C.yaw, false);
@@ -22314,6 +22596,35 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         headPitchT = -0.15;
       }
     }
+    /* 撒嬌動作的姿勢 */
+    let tiltT = 0, standT = 0, hopT = 0, swayT = 0;
+    const cuteBeat = C.mode === "cute"
+      ? (C.cuteBeats[C.cuteIdx] || "pat") : null;
+    if (cuteBeat) {
+      happyT = 1;
+      C.wagBoost = 1;
+      if (cuteBeat === "tilt") {
+        sitT = 1; headPitchT = -0.14;
+        tiltT = Math.floor(C.cuteT / 1.2) % 2 === 0 ? 1 : -1;
+      } else if (cuteBeat === "paw") {
+        sitT = 1; pawT = 1 + Math.sin(t * 7) * 0.32;
+        headPitchT = -0.16; tiltT = 0.45;
+      } else if (cuteBeat === "nuzzle") {
+        sitT = 0.35; headPitchT = -0.04; swayT = 1;
+      } else if (cuteBeat === "roll") {
+        lieT = 1; rollT = 1; pawT = 0.5 + Math.sin(t * 6) * 0.3;
+      } else if (cuteBeat === "stand") {
+        standT = 1;
+      } else if (cuteBeat === "hop") {
+        hopT = 1;
+      } else if (cuteBeat === "pat") {
+        sitT = 1; headPitchT = 0.22; tiltT = Math.sin(t * 2.4) * 0.35;
+      }
+    }
+    C.tilt = lerp(C.tilt, tiltT * 0.42, clamp(dt * 6, 0, 1));
+    C.stand = lerp(C.stand, standT, clamp(dt * 5, 0, 1));
+    C.hopAmt = lerp(C.hopAmt, hopT, clamp(dt * 6, 0, 1));
+    C.sway = lerp(C.sway, swayT, clamp(dt * 4, 0, 1));
     if (C.mode === "use" && C.use) {
       switch (C.use.kind) {
         case "drink":
@@ -22379,7 +22690,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     C.pawAmt = lerp(C.pawAmt, pawT, clamp(dt * 10, 0, 1));
     C.stretchAmt = lerp(C.stretchAmt, stretchT, blend);
     C.rollAmt = lerp(C.rollAmt, rollT, clamp(dt * 4, 0, 1));
-    const bowT = C.mode === "bow" ||
+    const bowT = C.mode === "bow" || cuteBeat === "bow" ||
       (C.mode === "chase" && C.chasePhase === "throw") ||
       (C.mode === "launcher" &&
         (C.launcherPhase === "aim" || C.launcherPhase === "launch"))
@@ -22427,6 +22738,28 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       petIn.wagBoost = C.wagBoost;
       /* 互動中、合照、衣櫃試穿時不自己加待機小動作，乖乖站好 */
       petIn.busy = busy || photoPose || !!posStore.focus;
+      if (C.mode === "cute") {
+        /* 新版骨架沒有撒嬌專屬動作，用現有模式組合：歪頭坐好、
+           舉腳踩奶、蹭蹭、翻肚、站起來抓柱伸展、伏地、跳、摸頭 */
+        petIn.happy = 1;
+        petIn.bow = C.bowAmt;
+        if (cuteBeat === "come" || cuteBeat === "spin") petIn.mode = "walk";
+        else if (cuteBeat === "tilt" || cuteBeat === "hop") petIn.mode = "sit";
+        else if (cuteBeat === "paw") {
+          petIn.mode = "pet"; petIn.petStyle = "knead";
+        } else if (cuteBeat === "nuzzle") {
+          petIn.mode = "pet"; petIn.petStyle = "bunt";
+        } else if (cuteBeat === "roll") {
+          petIn.mode = "pet"; petIn.petStyle = "belly";
+        } else if (cuteBeat === "stand") {
+          petIn.mode = "use"; petIn.useKind = "treeScratch";
+        } else if (cuteBeat === "bow") petIn.mode = "sit";
+        else if (cuteBeat === "pat") {
+          petIn.mode = "pet"; petIn.petStyle = "purr";
+        }
+        if (cuteBeat === "hop")
+          petIn.jumpK = (t * 1.5) % 1;
+      }
       petIn.lookPerson = photoPose ? null : pHead.getWorldPosition(petLookPerson);
       petIn.lookCam = camera.position;
       petIn.lookToy = yarnToy && C.mode === "use" && C.use && C.use.kind === "play"
@@ -22449,6 +22782,9 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
           ? ballToy.position : null;
       }
       petAnim.update(petIn, dt, t);
+      if (C.mode === "cute" && cuteBeat === "hop")
+        pet.position.y = C.baseY +
+          C.hopAmt * Math.abs(Math.sin(t * 7.5)) * 0.24;
       if (dogV2) {
         /* 叼著的玩具跟著嘴巴走（新版的頭比舊版高，原本寫死的高度對不上） */
         if (carrying) toyToMouth(ballToy, 0, 1);
@@ -22469,6 +22805,14 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       -sw - jumpPose * 0.7 + C.sitAmt * 0.4 + C.lieAmt * 1.25 - C.pawAmt * 1.15 +
       C.bowAmt * 1.3;
     legBL.rotation.x = -sw + jumpPose * 0.5 - C.sitAmt * 1.15 + C.lieAmt * 1.1;
+    if (C.stand > 0.002 || C.hopAmt > 0.002) {
+      const hopUp = C.hopAmt * Math.abs(Math.sin(t * 7.5));
+      legBR.rotation.x += C.stand * 1.05 + hopUp * 0.5;
+      legBL.rotation.x += C.stand * 1.05 + hopUp * 0.5;
+      legFL.rotation.x += -C.stand * (0.55 + Math.sin(t * 9) * 0.45) - hopUp * 0.6;
+      legFR.rotation.x +=
+        -C.stand * (0.55 + Math.sin(t * 9 + Math.PI) * 0.45) - hopUp * 0.6;
+    }
     const sitDrop = 0.1 * clamp(PET.legLen / 0.32, 0.5, 1.1);
     petBody.position.y =
       Math.abs(Math.sin(C.gait)) * 0.035 * hop * petMoving -
@@ -22476,13 +22820,23 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       C.lieAmt * (PET.legLen * 0.72) -
       tunnelSquash * 0.12 +
       C.stretchAmt * 0.17 - C.bowAmt * 0.05 + C.rollAmt * 0.16 +
-      Math.sin(t * 2.2) * 0.006;
+      Math.sin(t * 2.2) * 0.006 +
+      C.hopAmt * Math.abs(Math.sin(t * 7.5)) * 0.24;
     petBody.scale.y = 1 - tunnelSquash * 0.22;
     petBody.rotation.x =
       -C.sitAmt * 0.38 + jumpPose * -0.18 - C.pawAmt * 0.08 -
       C.stretchAmt * 0.52 + C.bowAmt * 0.4;
+    {
+      /* 後腳站起來：身體繞後腳髖關節往上翹，屁股不沉進地板 */
+      const a = -C.stand * 1.05;
+      const hy = PET.legLen + 0.04, hz = -PET.bodyL / 2 + 0.12;
+      petBody.rotation.x += a;
+      petBody.position.y += hy - (hy * Math.cos(a) - hz * Math.sin(a));
+      petBody.position.z = hz - (hy * Math.sin(a) + hz * Math.cos(a));
+    }
     petBody.rotation.z = Math.sin(C.gait) * 0.045 * petMoving +
-      C.rollAmt * 0.95 + Math.sin(t * 17) * 0.055 * C.shakeAmt;
+      C.rollAmt * 0.95 + Math.sin(t * 17) * 0.055 * C.shakeAmt +
+      Math.sin(t * 4.5) * 0.14 * C.sway;
     pet.rotation.y = C.yaw +
       (isDog && PET.tail === "nub"
         ? Math.sin(t * 13) * 0.09 * Math.max(C.wagBoost, C.bowAmt) : 0);
@@ -22490,6 +22844,10 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     const headLook =
       C.mode === "pet"
         ? Math.sin(t * 3.2) * 0.16
+        : C.sway > 0.05
+          ? Math.sin(t * 4.5) * 0.38 * C.sway
+          : C.mode === "cute"
+            ? Math.sin(t * 1.3) * 0.08
         : C.mode === "sit" || (C.mode === "use" && C.use?.kind === "tree")
           ? Math.sin(t * 0.7) * (photoPose ? 0.06 : 0.3)
           : Math.sin(t * 0.9) * 0.1;
@@ -22500,12 +22858,14 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       C.headPitch - C.bowAmt * 0.55 +
       (C.mode === "pet" && C.petStyle !== "belly"
         ? 0.22 + Math.sin(t * 3.2) * 0.1 : 0) +
+      C.stand * 0.8 +
       Math.sin(C.gait * 2) * 0.03 * petMoving;
     petHead.rotation.z =
       (C.mode === "sit" ? Math.sin(t * 0.5) * 0.09 : 0) -
       C.rollAmt * 0.6 + Math.cos(t * 17) * 0.2 * C.shakeAmt +
       (C.mode === "use" && C.use && C.use.kind === "eat"
-        ? Math.sin(C.useT * 13) * 0.055 : 0); /* 咀嚼時頭左右小晃 */
+        ? Math.sin(C.useT * 13) * 0.055 : 0) + /* 咀嚼時頭左右小晃 */
+      C.tilt; /* 撒嬌歪頭 */
     // 耳朵抖（兔子耳朵跟著跳動晃）
     C.earT -= dt;
     if (C.earT <= 0) {
@@ -22651,6 +23011,13 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         showBubble(`${PET.sound}～（意猶未盡）`, 3000);
         setStatus(`摸完了，${PET.name}還坐在原地回味。`);
       }
+    } else if (P.mode === "cuddle") {
+      /* 撒嬌時主人蹲著、面向寵物、張開手 */
+      P.cuddleT += dt;
+      const want = Math.atan2(pet.position.x - person.position.x,
+                              pet.position.z - person.position.z);
+      P.yaw = lerpAngle(P.yaw, want, clamp(dt * 6, 0, 1));
+      if (C.mode !== "cute") { P.mode = "idle"; P.timer = rand(4, 8); }
     } else if (P.mode === "sleep") {
       /* 躺床：1.1 秒躺上去、睡約 6 秒、1.1 秒起身回床邊 */
       P.sleepT += dt;
@@ -22709,7 +23076,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     }
     if (photoPose && P.mode === "idle")
       P.yaw = lerpAngle(P.yaw, cam.yaw, clamp(dt * 8, 0, 1));
-    const crouchTarget = P.mode === "pet" ? 1 : 0;
+    const crouchTarget = P.mode === "pet" || P.mode === "cuddle" ? 1 : 0;
     P.crouch = lerp(P.crouch, crouchTarget, clamp(dt * 4.5, 0, 1));
 
     // 人物姿勢
@@ -22741,6 +23108,25 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       armR.rotation.x = (psw * 0.8 - waving * 0.25) * (1 - P.lieAmt);
       armR.rotation.z = 0.1 + waving * (2.55 + Math.sin(t * 9) * 0.38) +
         P.lieAmt * 0.12;
+    }
+    if (P.mode === "cuddle") {
+      /* 兩手往前張開迎接；站起來拜拜時兩手去接前腳；最後一拍摸頭 */
+      const beat = C.mode === "cute"
+        ? (C.cuteBeats[C.cuteIdx] || "pat") : "pat";
+      if (beat === "pat") {
+        armL.rotation.x = -0.45; armL.rotation.z = -0.2;
+        armR.rotation.x = -1.05 + Math.sin(t * 3.4) * 0.16;
+        armR.rotation.z = -0.1;
+      } else if (beat === "stand") {
+        armL.rotation.x = -1.15 + Math.sin(t * 9) * 0.08;
+        armL.rotation.z = -0.12;
+        armR.rotation.x = -1.15 + Math.sin(t * 9 + Math.PI) * 0.08;
+        armR.rotation.z = 0.12;
+      } else {
+        const open = 0.6 + Math.sin(t * 2.2) * 0.05;
+        armL.rotation.x = -open; armL.rotation.z = -0.75;
+        armR.rotation.x = -open; armR.rotation.z = 0.75;
+      }
     }
     pHead.rotation.y =
       P.mode === "pet"
@@ -22858,12 +23244,20 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     applyCam();
     const fpOn = TEST_VERSION_ON && ctl.view === "fp" && !ctl.hold;
     const otsOn = TEST_VERSION_ON && ctl.view === "ots" && !ctl.hold;
-    /* 摸摸寵物時視線自動轉向寵物、往下看 */
-    if (TEST_VERSION_ON && ctl.fp && P.mode === "pet") {
-      const wy = Math.atan2(pet.position.x - person.position.x, pet.position.z - person.position.z);
-      ctl.fpYaw = lerpAngle(ctl.fpYaw, wy, clamp(dt * 3, 0, 1));
-      if (fpOn) ctl.fpPitch = lerp(ctl.fpPitch, -0.75, clamp(dt * 2.5, 0, 1));
-    }
+    /* 第一人稱互動鏡頭：摸摸、撒嬌時一定開；按寵物互動鈕開了之後，
+       寵物還在做動作（玩玩具、跑賽道、追球…）就一直延長，
+       動作做完多看 3 秒再收回原本的第一人稱 */
+    if (TEST_VERSION_ON && ctl.view === "fp") {
+      if (P.mode === "pet" || P.mode === "toPet" || P.mode === "cuddle" ||
+          C.mode === "cute")
+        fpWatchT = Math.max(fpWatchT, 3);
+      else if (fpWatchT > 0 &&
+               (busy || (C.mode !== "idle" && C.mode !== "sit")))
+        fpWatchT = Math.max(fpWatchT, 0.9);
+    } else fpWatchT = 0;
+    fpWatchT = Math.max(0, fpWatchT - dt);
+    fpManualT = Math.max(0, fpManualT - dt);
+    const fpWatching = fpOn && fpWatchT > 0;
     if (otsOn) {
       /* 肩後視角（像 GTA）：鏡頭在人物右肩後方，跟著走，撞牆會拉近 */
       pHead.getWorldPosition(fpEye);
@@ -22877,23 +23271,117 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         cx = fpEye.x - fx * d * Math.cos(pitch) + rx * 0.32;
         cz = fpEye.z - fz * d * Math.cos(pitch) + rz * 0.32;
         cy = pivY + 0.25 - Math.sin(pitch) * d;
-        if (cx > -4.15 && cx < 6.55 && cz > -3.55 && cz < 5.75 && cy > 0.35 && cy < 3.6) break;
+        if (cx > -4.15 && cx < 4.15 + ROOM_EX && cz > -3.55 &&
+            cz < 3.55 + ROOM_EZ && cy > 0.35 && cy < 3.6) break;
         d *= 0.72;
       }
-      camera.position.set(clamp(cx, -4.15, 6.55), clamp(cy, 0.35, 3.6), clamp(cz, -3.55, 5.75));
+      camera.position.set(clamp(cx, -4.15, 4.15 + ROOM_EX),
+                          clamp(cy, 0.35, 3.6),
+                          clamp(cz, -3.55, 3.55 + ROOM_EZ));
       fpLook.set(fpEye.x + fx * 4 + rx * 0.32, pivY - 0.35 + Math.sin(pitch) * 4, fpEye.z + fz * 4 + rz * 0.4);
       camera.lookAt(fpLook);
     }
+    let fpFovWant = 68;
     if (fpOn) {
-      /* 第一人稱：鏡頭放在人物眼睛高度（蹲下、躺床也跟著頭走），看的方向＝拖拉的視線 */
+      /* 第一人稱：鏡頭放在人物眼睛高度（蹲下、躺床也跟著頭走），
+         看的方向＝拖拉的視線；互動鏡頭時退到看得到寵物全身 */
       pHead.getWorldPosition(fpEye);
+      const fx0 = Math.sin(ctl.fpYaw), fz0 = Math.cos(ctl.fpYaw);
+      fpOffGoal.set(fx0 * 0.16, 0.06, fz0 * 0.16);
+      if (fpWatching) {
+        /* 盯著寵物「臉＋身體」中間。寵物太近（摸摸、撒嬌）就從主人
+           肩膀斜後方退開、抬高一點，退到整隻都在畫面裡，主人的手
+           從旁邊伸進畫面；寵物跑遠就把畫面放大，一樣看得清楚 */
+        petHead.getWorldPosition(fpAim);
+        fpAim.set(
+          lerp(pet.position.x, fpAim.x, 0.6),
+          lerp(pet.position.y + petFrame * 0.32, fpAim.y, 0.55),
+          lerp(pet.position.z, fpAim.z, 0.6));
+        const narrow = Math.min(1, camera.aspect);
+        const tan30 = Math.tan(Math.PI / 6);
+        const need = Math.max(
+          (petFrame * 1.7) / 2 / tan30,
+          (petLen * 1.3) / 2 / (tan30 * narrow));
+        let bx = fpEye.x - fpAim.x, bz = fpEye.z - fpAim.z;
+        const hd = Math.hypot(bx, bz);
+        if (hd < 0.05) { bx = -fx0; bz = -fz0; }
+        const bl = Math.hypot(bx, bz) || 1;
+        bx /= bl; bz /= bl;
+        const w = clamp((need - hd) / 0.35, 0, 1);
+        if (w > 0) {
+          /* 先試右肩斜後方，不行再換方向，選第一個不出牆的位置 */
+          let rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
+          const dotRB = rx * bx + rz * bz;
+          rx -= dotRB * bx; rz -= dotRB * bz;
+          const rl = Math.hypot(rx, rz);
+          if (rl < 0.2) { rx = bz; rz = -bx; }
+          else { rx /= rl; rz /= rl; }
+          const camBox = { x0: -4.15, x1: 4.15 + ROOM_EX,
+                           z0: -3.55, z1: 3.55 + ROOM_EZ };
+          const room = (dx, dz) => {
+            const m = 0.2;
+            const tx = dx > 1e-4 ? (camBox.x1 - m - fpAim.x) / dx
+              : dx < -1e-4 ? (camBox.x0 + m - fpAim.x) / dx : 99;
+            const tz = dz > 1e-4 ? (camBox.z1 - m - fpAim.z) / dz
+              : dz < -1e-4 ? (camBox.z0 + m - fpAim.z) / dz : 99;
+            const tBox = Math.max(0, Math.min(tx, tz));
+            /* 家具也算牆：鏡頭不躲到家具後面 */
+            let d = 0.5;
+            while (d < Math.min(tBox, need)) {
+              const px = fpAim.x + dx * (d + 0.1);
+              const pz = fpAim.z + dz * (d + 0.1);
+              if (obstacles.some((o) => o.r > 0.4 &&
+                  Math.hypot(px - o.x, pz - o.z) < o.r * 0.8)) break;
+              d += 0.1;
+            }
+            return Math.min(tBox, d);
+          };
+          let best = { d: -1, x: fpAim.x + bx * need, z: fpAim.z + bz * need };
+          for (const a of [0.7, -0.7, 0.35, -0.35, 1.05, -1.05, 0, 1.45, -1.45]) {
+            const dx = bx * Math.cos(a) + rx * Math.sin(a);
+            const dz = bz * Math.cos(a) + rz * Math.sin(a);
+            const d = Math.min(need, room(dx, dz));
+            if (d > best.d + 0.12)
+              best = { d: d, x: fpAim.x + dx * d, z: fpAim.z + dz * d };
+            if (d >= need - 0.01) break;
+          }
+          /* 水平退不夠的部分用抬高補（從斜上方往下看） */
+          const hNeed = Math.sqrt(Math.max(0, need * need - best.d * best.d));
+          const oy = clamp(fpAim.y + Math.max(need * 0.5, hNeed),
+                           fpEye.y - 0.2, 3.2);
+          fpOffGoal.set(
+            lerp(fpOffGoal.x, best.x - fpEye.x, w),
+            lerp(fpOffGoal.y, oy - fpEye.y, w),
+            lerp(fpOffGoal.z, best.z - fpEye.z, w));
+        }
+      }
+      fpOff.lerp(fpOffGoal, clamp(dt * 3.2, 0, 1));
+      camera.position.copy(fpEye).add(fpOff);
+      camera.position.x = clamp(camera.position.x, -4.2, 4.2 + ROOM_EX);
+      camera.position.z = clamp(camera.position.z, -3.6, 3.6 + ROOM_EZ);
+      camera.position.y = clamp(camera.position.y, 0.3, 3.6);
+      if (fpWatching) {
+        const ax = fpAim.x - camera.position.x;
+        const ay = fpAim.y - camera.position.y;
+        const az = fpAim.z - camera.position.z;
+        const ah = Math.hypot(ax, az);
+        /* 互動中拖畫面：自動轉頭暫停 2.5 秒讓你自己看 */
+        if (fpManualT <= 0 && ah > 0.05) {
+          ctl.fpYaw = lerpAngle(ctl.fpYaw, Math.atan2(ax, az),
+                                clamp(dt * 4, 0, 1));
+          ctl.fpPitch = lerp(ctl.fpPitch,
+            clamp(Math.atan2(ay, ah), -1.05, 0.6), clamp(dt * 4, 0, 1));
+        }
+        /* 畫面大小：寵物大約佔畫面一半高 */
+        const dist = Math.hypot(ah, ay);
+        fpFovWant = clamp(
+          2 * Math.max(
+            Math.atan(petFrame * 1.7 / 2 / Math.max(0.3, dist)),
+            Math.atan(petLen * 1.3 / 2 /
+                      Math.max(0.3, dist * Math.min(1, camera.aspect))),
+          ) * 180 / Math.PI, 30, 62);
+      }
       const cpch = Math.cos(ctl.fpPitch);
-      /* 蹲下摸寵物時鏡頭往後拉一點，不會貼到寵物身上 */
-      const back = P.mode === "pet" ? -0.42 : 0.16;
-      camera.position.set(
-        fpEye.x + Math.sin(ctl.fpYaw) * back,
-        fpEye.y + (P.mode === "pet" ? 0.22 : 0.06),
-        fpEye.z + Math.cos(ctl.fpYaw) * back);
       fpLook.set(
         camera.position.x + Math.sin(ctl.fpYaw) * cpch,
         camera.position.y + Math.sin(ctl.fpPitch),
@@ -22902,13 +23390,19 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       if (!ctl.manual && P.mode === "idle")
         P.yaw = lerpAngle(P.yaw, ctl.fpYaw, clamp(dt * 8, 0, 1));
     }
-    const fovGoal = fpOn ? 68 : otsOn ? 58 : 42;
-    if (TEST_VERSION_ON && camera.fov !== fovGoal) {
-      camera.fov = fovGoal;
-      camera.near = fpOn ? 0.05 : 0.1;
-      camera.updateProjectionMatrix();
+    const fovGoal = fpOn ? fpFovWant : otsOn ? 58 : 42;
+    if (TEST_VERSION_ON) {
+      const nf = lerp(camera.fov, fovGoal, clamp(dt * 4, 0, 1));
+      if (Math.abs(nf - camera.fov) > 0.01 || camera.near !== (fpOn ? 0.05 : 0.1)) {
+        camera.fov = Math.abs(fovGoal - nf) < 0.05 ? fovGoal : nf;
+        camera.near = fpOn ? 0.05 : 0.1;
+        camera.updateProjectionMatrix();
+      }
     }
-    person.visible = !fpOn;
+    /* 第一人稱平常看不到自己；互動鏡頭時露出手臂、身體半透明不擋寵物 */
+    const showGhost = fpOn && (fpWatching || fpOff.lengthSq() > 0.09);
+    setGhost(showGhost);
+    person.visible = !fpOn || showGhost;
     fpShell.visible = TEST_VERSION_ON && ctl.fp;
     /* 沉浸視角在屋裡：牆都不淡出；肩後視角時擋住人物的家具照舊變透明 */
     if (fpOn) cutaway.update(camera, dt, Math.PI / 4, null, null);
@@ -23933,6 +24427,7 @@ $("house-act-jump").addEventListener("click", function(){ var a=houseApi(); if(a
 $("house-act-sit").addEventListener("click", function(){ var a=houseApi(); if(a) a.petSit(); });
 $("house-act-wave").addEventListener("click", function(){ var a=houseApi(); if(a) a.personWave(); });
 $("house-act-crouch").addEventListener("click", function(){ var a=houseApi(); if(a) a.petPet(); });
+$("house-act-cute").addEventListener("click", function(){ var a=houseApi(); if(a && a.petCute) a.petCute(); });
 $("house-act-together").addEventListener("click", function(){ var a=houseApi(); if(a) a.together(); });
 $("house-act-cam").addEventListener("click", function(){ var a=houseApi(); if(a) a.resetView(); });
 $("house-act-drink").addEventListener("click", function(){ var a=houseApi(); if(a) a.petDrink(); });
