@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.20-17 -->
+<!-- app-version: 2026.12.20-18 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2318,6 +2318,46 @@ body.test-version #house-joy .joy-knob{
   body.test-version #house-joy{width:116px;height:116px}
   body.test-version #house-joy .joy-knob{
     width:50px;height:50px;margin:-25px 0 0 -25px}}
+/* 人物／寵物互動介面（測試版，2026-12-20 搬自模型屋）：小圓角方鈕、
+   左邊寵物動作列、右邊人物互動列（摸摸、撒嬌放最上面），搖桿移到左下；
+   兩列都從上方列下面開始，左列停在搖桿上方，放不下才捲動，不會被截掉 */
+body.test-version #house-controls .house-rail{
+  top:calc(70px + env(safe-area-inset-top,0px));
+  transform:none;max-height:none;gap:6px;padding:2px;
+  justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain}
+body.test-version #house-controls .house-rail.left{left:8px;
+  bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.test-version #house-controls .house-rail.right{right:8px;
+  bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.test-version #house-controls .house-rail button{
+  flex:none;width:46px;height:46px;min-height:46px;border-radius:16px;
+  padding:3px 1px 2px;gap:2px;font-size:10px;font-weight:800;line-height:1;
+  background:rgba(255,255,255,.84);color:#5a4632;
+  border:1px solid rgba(255,255,255,.75);
+  box-shadow:0 3px 9px rgba(60,40,20,.24)}
+body.test-version #house-controls .house-rail button svg{width:19px;height:19px}
+body.test-version #house-controls .house-rail button.primary{
+  background:rgba(184,92,116,.96);color:#fff;border-color:rgba(255,255,255,.5)}
+body.test-version #house-controls .house-rail button.gold{
+  width:46px;min-height:46px;font-size:10px;
+  background:linear-gradient(165deg,#ffd34d,#ffb84d);color:#4a2c00}
+body.test-version #house-controls .house-rail button.gold svg{width:19px;height:19px}
+body.test-version #house-controls #house-act-view[aria-pressed="true"]{
+  background:rgba(74,58,42,.95);color:#fff}
+body.test-version #house-controls #house-joy{
+  left:12px;transform:none;width:116px;height:116px;
+  bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.test-version #house-controls #house-joy .joy-knob{
+  width:48px;height:48px;margin:-24px 0 0 -24px}
+@media (min-height:760px){
+  body.test-version #house-controls .house-rail{gap:8px}
+  body.test-version #house-controls .house-rail button,
+  body.test-version #house-controls .house-rail button.gold{
+    width:50px;height:50px;min-height:50px;font-size:10.5px}
+  body.test-version #house-controls .house-rail button svg{width:21px;height:21px}
+  body.test-version #house-controls .house-rail.left{
+    bottom:calc(158px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.test-version #house-controls #house-joy{width:124px;height:124px}}
 </style>
 </head>
 <body class="lobby-on not-joined">
@@ -2715,7 +2755,7 @@ body.test-version #house-joy .joy-knob{
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.20-17</p>
+    <p class="app-ver">版本 2026.12.20-18</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -7778,6 +7818,19 @@ var TEST_VERSION_ON = (function(){
   try { return localStorage.getItem(LS_VERSION_MODE) === "test"; }
   catch(e){ return false; } })();
 if (document.body) document.body.classList.toggle("test-version", TEST_VERSION_ON);
+/* 人物／寵物互動介面（測試版，搬自模型屋）：摸摸、撒嬌移到右邊人物互動列
+   最上面，右列照「摸摸→撒嬌→揮手→合照→躺床→第一人稱→視角→佈置→衣櫃→
+   商店」排；按鈕本身不變，只換位置，原本版不動 */
+if (TEST_VERSION_ON) (function(){
+  var rail = document.querySelector("#house-controls .house-rail.right");
+  if (!rail) return;
+  ["house-act-crouch", "house-act-cute", "house-act-wave", "house-act-together",
+   "house-act-sleep", "house-act-view", "house-act-cam", "house-act-edit",
+   "house-act-wardrobe", "house-act-shop"].forEach(function(id){
+    var b = document.getElementById(id);
+    if (b) rail.appendChild(b);
+  });
+})();
 /* 早中晚時間變化（測試版，搬自模型屋 2026-12-20）：真實時間一小時
    一輪，每小時 0–20 分早上、20–40 分中午、40–60 分晚上（晚上前段
    夕陽、後段星空夜晚接回清晨），用手機時鐘算，重新整理、換房子、
