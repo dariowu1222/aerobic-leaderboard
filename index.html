@@ -6,7 +6,78 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.21-22 -->
+<!-- app-version: 2026.12.21-23 -->
+<script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
+   抓同網址（加時間戳、no-store）開頭比對 app-version 版號，線上有新版
+   就帶版號參數重載一次繞過快取；同一版 5 分鐘內只試一次，防重載迴圈。
+   只抓開頭 4KB（Range）不整包下載；抓不到或版號相同就什麼都不做。 */
+(function(){
+  var cur = null, nodes = document.head ? document.head.childNodes : [];
+  for (var i = 0; i < nodes.length; i++) {
+    if (nodes[i].nodeType === 8) {
+      var m = /app-version:\s*([0-9][0-9A-Za-z.\-]*)/.exec(nodes[i].nodeValue || "");
+      if (m) { cur = m[1]; break; }
+    }
+  }
+  if (!cur || !window.fetch) return;
+  var KEY = "aerobic_auto_update_tried";
+  var checking = false, lastCheck = 0;
+  function parts(v){ return v.split(/[^0-9]+/).filter(Boolean).map(Number); }
+  function isNewer(a, b){
+    var pa = parts(a), pb = parts(b), n = Math.max(pa.length, pb.length);
+    for (var i = 0; i < n; i++) {
+      var d = (pa[i] || 0) - (pb[i] || 0);
+      if (d) return d > 0;
+    }
+    return false;
+  }
+  function withParam(name, value){
+    var q = location.search.replace(/^\?/, "").split("&").filter(function(p){
+      return p && p.split("=")[0] !== name;
+    });
+    if (value !== null) q.push(name + "=" + encodeURIComponent(value));
+    return location.pathname + (q.length ? "?" + q.join("&") : "") + location.hash;
+  }
+  function check(){
+    var now = Date.now();
+    if (checking || now - lastCheck < 60000) return;
+    lastCheck = now; checking = true;
+    fetch(location.pathname + "?_vc=" + now, {
+      cache: "no-store",
+      headers: { "Range": "bytes=0-4095" }
+    }).then(function(r){
+      if (!r.ok && r.status !== 206) throw new Error(r.status);
+      return r.text();
+    }).then(function(text){
+      checking = false;
+      var m = /app-version:\s*([0-9][0-9A-Za-z.\-]*)/.exec(text);
+      if (!m) return;
+      var remote = m[1];
+      if (remote === cur) {
+        try { sessionStorage.removeItem(KEY); } catch(e){}
+        try {
+          if (/[?&]_u=/.test(location.search)) {
+            history.replaceState(null, "", withParam("_u", null));
+          }
+        } catch(e){}
+        return;
+      }
+      if (!isNewer(remote, cur)) return;
+      var tried = "";
+      try { tried = sessionStorage.getItem(KEY) || ""; } catch(e){}
+      var t = tried.split("|");
+      if (t[0] === remote && now - (+t[1] || 0) < 300000) return;
+      try { sessionStorage.setItem(KEY, remote + "|" + now); } catch(e){}
+      location.replace(withParam("_u", remote));
+    }).catch(function(){ checking = false; });
+  }
+  check();
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "visible") check();
+  });
+  window.addEventListener("pageshow", function(e){ if (e.persisted) check(); });
+})();
+</script>
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2755,7 +2826,7 @@ body.test-version #house-controls #house-joy .joy-knob{
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.21-22</p>
+    <p class="app-ver">版本 2026.12.21-23</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
