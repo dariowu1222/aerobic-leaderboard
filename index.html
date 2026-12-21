@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.20-21 -->
+<!-- app-version: 2026.12.21-22 -->
 <link rel="icon" href="data:,">
 <title>有氧排行榜</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2755,7 +2755,7 @@ body.test-version #house-controls #house-joy .joy-knob{
         <button class="sc-small-link" id="me-sc-setup" type="button">捷徑設定／重新安裝</button>
       </div>
     </div>
-    <p class="app-ver">版本 2026.12.20-21</p>
+    <p class="app-ver">版本 2026.12.21-22</p>
     <div class="card hidden" id="me-leave-card">
       <h3><span class="sec-ic " aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg></span>重新加入</h3>
       <p class="sub info-src">token 失效或想換暱稱時，清掉這台手機的加入資料，重新用邀請碼加入。排行榜上舊紀錄不會消失。</p>
@@ -8442,10 +8442,23 @@ function plateHtml(title){
    裝扮來源：後端 row.pixel（equipped_pixel 格式，kind→item_key，
    可能是後端 key）；沒資料用基本款；自己用本機造型（pxEffectiveLook，
    含當週第一名冠軍裝覆蓋）。當週第一名的別人也套冠軍金裝＋披風，
-   跟皇冠框／冠軍稱號同一套顯示邏輯。 */
+   跟皇冠框／冠軍稱號同一套顯示邏輯：只在本週榜顯示，今日榜不顯示。 */
 function podLookOf(r, isMe, champ){
   if (isMe) {
-    try { return pxEffectiveLook(); } catch (e) { /* 本機造型還沒好就往下用基本款 */ }
+    try {
+      var mine = pxEffectiveLook();
+      if (!champ) {
+        /* 今日榜不顯示冠軍裝：自己是當週第一名也換回記住的造型，
+           跟別人同一套（冠軍金裝／披風只在本週榜出現） */
+        mine.outfit = (typeof pxLook !== "undefined" &&
+          pxLook.outfit && pxLook.outfit !== "outfit_champion")
+          ? pxLook.outfit : PX_DEFAULT_LOOK.outfit;
+        mine.petacc = (typeof pxLook !== "undefined" &&
+          pxLook.petacc && pxLook.petacc !== "petacc_champcape")
+          ? pxLook.petacc : PX_DEFAULT_LOOK.petacc;
+      }
+      return mine;
+    } catch (e) { /* 本機造型還沒好就往下用基本款 */ }
   }
   var look = {};
   Object.keys(PX_DEFAULT_LOOK).forEach(function(g){ look[g] = PX_DEFAULT_LOOK[g]; });
@@ -8624,7 +8637,8 @@ function sortBySteps(rows){
 }
 /* 當週第一名專屬（皇冠框＋冠軍稱號＋冠軍金裝＋寵物冠軍披風）：
    純前端顯示覆蓋，依本週排行榜第一名暱稱判斷，不用買、不用領、
-   不寫後端。pxLook 保留玩家原本造型，不在第一名時自動換回。 */
+   不寫後端。pxLook 保留玩家原本造型，不在第一名時自動換回。
+   排行榜上只在本週榜顯示，今日榜不顯示（見 loadBoard 的 champOf）。 */
 var weekLeaderNick = null, weekLeaderKnown = false, weekLeaderAt = 0;
 var weekLeaderFetching = false;
 function isWeekLeader(){
@@ -8649,8 +8663,8 @@ function refreshWeekLeader(){
   api("/leaderboard?range=week").then(function(data){
     var rows = sortBySteps(data.rows);
     setWeekLeader(rows.length ? rows[0].nickname : null);
-    if ($("view-board").classList.contains("on") && lbRange !== "week")
-      loadBoard();   /* 今日榜也要把皇冠戴到當週第一名身上 */
+    /* 冠軍稱號／皇冠框只在本週榜顯示，今日榜不戴，
+       所以今日榜不用為了當週第一名重載 */
   }).catch(function(){ /* 讀不到先維持現況，不擋其他功能 */ })
     .then(function(){ weekLeaderFetching = false; });
 }
@@ -8684,16 +8698,28 @@ function loadBoard(force){
     }
     lbLastRows = rows; lbLastRange = range;
     var me = getPlayer();
+    /* 冠軍稱號／皇冠框（連同頒獎台皇冠＋冠軍金裝／披風）只在本週榜
+       顯示；今日榜一律不顯示，改秀玩家自己選的稱號／框，免得今日
+       名次低的人掛著冠軍看起來像排錯。原本版／測試版共用這段
+       排行榜程式，兩版一起生效。 */
     function champOf(r){
-      return !!(weekLeaderKnown && weekLeaderNick &&
+      return range === "week" && !!(weekLeaderKnown && weekLeaderNick &&
                 r.nickname === weekLeaderNick);
+    }
+    function titleOf(r, champ){
+      if (champ) return "title_champion";
+      return r.title === "title_champion" ? null : r.title;
+    }
+    function frameOf(r, champ){
+      if (champ) return "frame_crown";
+      return r.frame === "frame_crown" ? null : r.frame;
     }
     function metaOf(r){
       return "走 " + walkKmText(effSteps(r)) + " km · 活躍 " +
         r.active_days + " 天";
     }
     /* 前三名站上頒獎台（2、1、3 排列），第四名起維持名次列。
-       皇冠框＋冠軍稱號只給當週第一名，邏輯不變。 */
+       皇冠框＋冠軍稱號只給當週第一名，且只在本週榜顯示。 */
     var topN = Math.min(3, rows.length);
     var order = topN === 3 ? [1, 0, 2] : topN === 2 ? [1, 0] : [0];
     var podLooks = {};
@@ -8701,7 +8727,7 @@ function loadBoard(force){
       order.map(function(i){
         var r = rows[i], champ = champOf(r);
         var isMe = me && r.nickname === me.nickname;
-        var plate = plateHtml(champ ? "title_champion" : r.title);
+        var plate = plateHtml(titleOf(r, champ));
         podLooks[i] = podLookOf(r, isMe, champ);
         return '<div class="pod pod' + (i + 1) + (isMe ? " me" : "") +
           '" data-lb-idx="' + i + '" role="button" tabindex="0" aria-haspopup="dialog"' +
@@ -8722,9 +8748,9 @@ function loadBoard(force){
       return '<div class="row' + (isMe ? " me" : "") +
         '" data-lb-idx="' + i + '" role="button" tabindex="0" aria-haspopup="dialog"' +
         ' aria-label="查看' + esc(r.nickname) + '的人物資訊">' +
-        avatarHtml(r.nickname, champ ? "frame_crown" : r.frame, i) +
+        avatarHtml(r.nickname, frameOf(r, champ), i) +
         '<div class="who"><div class="name">' + esc(r.nickname) +
-          plateHtml(champ ? "title_champion" : r.title) +
+          plateHtml(titleOf(r, champ)) +
           (isMe ? '<span class="me-tag">我</span>' : "") + "</div>" +
         '<div class="meta">' + metaOf(r) + "</div></div>" +
         '<div class="pts"><div class="n">' + effSteps(r).toLocaleString() +
