@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.21-25 -->
+<!-- app-version: 2026.12.22-26 -->
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
    抓同網址（加時間戳、no-store）開頭比對 app-version 版號，線上有新版
    就帶版號參數重載一次繞過快取；同一版 5 分鐘內只試一次，防重載迴圈。
@@ -2900,7 +2900,7 @@ body.ui2 #wardrobe .ward-gender{flex:none;height:44px;box-sizing:border-box;marg
 body.ui2 #wardrobe .ward-seg{display:grid;width:160px}
 body.ui2 #wardrobe .ward-gender.on{display:grid;width:140px}
 body.ui2 #wardrobe .ward-seg button,
-body.ui2 #wardrobe .ward-gender button{min-width:0;padding:0;border:0;border-radius:18px;background:transparent;color:var(--u-ink2);
+body.ui2 #wardrobe .ward-gender button{min-width:0;min-height:0;height:auto;padding:0;border:0;border-radius:18px;background:transparent;color:var(--u-ink2);
   font-size:13px;font-weight:900;box-shadow:none}
 body.ui2 #wardrobe .ward-seg button.on{background:var(--u-dark);color:#fff}
 body.ui2 #wardrobe .ward-gender button.on{background:var(--u-amber);color:var(--u-amber-ink)}
@@ -2917,7 +2917,8 @@ body.ui2 #wardrobe #ward-parts{flex:none;height:48px;box-sizing:border-box;displ
 body.ui2 #wardrobe #ward-parts[hidden]{display:none}
 body.ui2 #wardrobe #ward-parts button{min-width:0;padding:0;border:0;background:transparent;color:var(--u-ink2);font-size:15px;font-weight:700}
 body.ui2 #wardrobe #ward-parts button[aria-selected="true"]{color:var(--u-ink);font-weight:900;box-shadow:inset 0 -4px 0 #f5a623}
-body.ui2 #wardrobe #ward-info{flex:none;display:flex;align-items:center;gap:8px;min-height:24px}
+/* 目前這一件的名稱和狀態：小卡上已經有了，這一行只留給報讀軟體 */
+body.ui2 #wardrobe #ward-info{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body.ui2 #wardrobe #ward-info h3{min-width:0;margin:0;font-size:15px;font-weight:900;color:var(--u-ink);white-space:nowrap;overflow:hidden;
   text-overflow:ellipsis}
 body.ui2 #wardrobe #ward-info-chip{flex:none;height:22px;padding:0 8px;border-radius:11px;background:var(--u-mint);color:var(--u-mint-ink);
@@ -2925,16 +2926,18 @@ body.ui2 #wardrobe #ward-info-chip{flex:none;height:22px;padding:0 8px;border-ra
 body.ui2 #wardrobe #ward-info-chip.paid{background:var(--u-amber-tint);color:var(--u-amber-tint-ink)}
 body.ui2 #wardrobe #ward-info-chip:empty{display:none}
 body.ui2 #wardrobe #ward-info-count{flex:none;margin-left:auto;font-size:13px;font-weight:700;color:var(--u-ink2)}
-body.ui2 #wardrobe #ward-thumbs{flex:none;display:flex;gap:8px;margin:0 -16px;padding:3px 16px;overflow-x:auto;overflow-y:hidden;
+body.ui2 #wardrobe #ward-thumbs{flex:none;display:flex;gap:8px;margin:0 -16px;padding:4px 16px;overflow-x:auto;overflow-y:hidden;
   scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 body.ui2 #wardrobe #ward-thumbs::-webkit-scrollbar{display:none}
-body.ui2 #wardrobe .ward-thumb{position:relative;flex:none;width:72px;height:72px;padding:0;border:0;border-radius:16px;overflow:hidden;
-  background:var(--u-sand)}
-body.ui2 #wardrobe .ward-thumb canvas{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+/* 款式小卡：真的模型（商店那一套 3D 預覽）＋名稱＋價錢或狀態；橘框是穿著中，紅框是試穿中 */
+body.ui2 #wardrobe .ward-thumb{position:relative;flex:none;width:108px;padding:6px 6px 8px;border:0;border-radius:18px;background:#fff;
+  box-shadow:0 0 0 2px var(--u-line);display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:left;color:var(--u-ink)}
+body.ui2 #wardrobe .ward-thumb canvas{display:block;width:96px;height:72px;border-radius:12px;object-fit:cover;pointer-events:none;background:#dff5e9}
+body.ui2 #wardrobe .ward-thumb .nm{margin-top:4px;font-size:13px;font-weight:900;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ui2 #wardrobe .ward-thumb .pr{font-size:12px;font-weight:900;line-height:1.35;color:var(--u-mint-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ui2 #wardrobe .ward-thumb .pr.paid{color:var(--u-amber-tint-ink)}
 body.ui2 #wardrobe .ward-thumb[aria-pressed="true"]{box-shadow:0 0 0 3px #f5a623}
 body.ui2 #wardrobe .ward-thumb.try{box-shadow:0 0 0 3px var(--u-rose)}
-body.ui2 #wardrobe .ward-thumb .lock{position:absolute;right:4px;bottom:4px;height:18px;padding:0 6px;border-radius:9px;background:var(--u-cream);
-  color:var(--u-amber-tint-ink);font-size:11px;font-weight:900;line-height:18px}
 body.ui2 #wardrobe #ward-colors{margin:0;padding:0}
 body.ui2 #wardrobe #ward-colors.on{flex:none;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;justify-items:center}
 body.ui2 #wardrobe .ward-swatch{width:34px;height:34px;margin:5px 0;border:0;box-shadow:inset 0 0 0 1px rgba(61,42,24,.18)}
@@ -2975,7 +2978,8 @@ body.ui2 #ward-arrows .ward-row.try .ward-arrow{width:48px;height:48px;aspect-ra
 body.ui2 #ward-arrows .ward-arrow svg{width:22px;height:22px}
 @media (max-height:700px){
   body.ui2 #wardrobe{gap:8px;padding-bottom:calc(12px + var(--u-safe-b))}
-  body.ui2 #wardrobe .ward-thumb{width:60px;height:60px;border-radius:14px}
+  body.ui2 #wardrobe .ward-thumb{width:96px}
+  body.ui2 #wardrobe .ward-thumb canvas{width:84px;height:63px}
   body.ui2 #wardrobe #ward-parts{height:46px}
   body.ui2 #wardrobe #ward-fit-btn,body.ui2 #wardrobe .ward-worn{height:48px}}
 
@@ -3525,7 +3529,7 @@ body.ui2 .info-btn::after{content:"";position:absolute;inset:-5px}
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.21-25</p>
+      <p class="app-ver">版本 2026.12.22-26</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -3685,7 +3689,7 @@ body.ui2 .info-btn::after{content:"";position:absolute;inset:-5px}
 
   <!-- 衣櫃：底部只留人物/寵物切換與試穿購買小列 -->
   <div id="wardrobe" role="dialog" aria-label="衣櫃">
-    <!-- 介面改版（2026.12.21-2）：部位改成有字的分頁，款式用縮圖橫排直接點，
+    <!-- 介面改版（2026.12.21-2）：部位改成有字的分頁，款式橫排直接點（2026.12.22-1 起是真的模型小卡，有名稱和價錢），
          人物兩側只留目前部位的一組箭頭；金幣移到上方列，關閉用左上角的返回 -->
     <div id="ward-name" aria-live="polite"></div>
     <button class="ward-grip-btn" id="ward-grip" type="button" aria-expanded="true"
@@ -3711,7 +3715,7 @@ body.ui2 .info-btn::after{content:"";position:absolute;inset:-5px}
       <button class="ward-close" id="ward-close" type="button" aria-label="關閉衣櫃" hidden>✕</button>
     </div>
     <div id="ward-parts" role="tablist" aria-label="部位"></div>
-    <div id="ward-info">
+    <div id="ward-info" aria-live="polite">
       <h3 id="ward-info-name"></h3>
       <span id="ward-info-chip"></span>
       <span id="ward-info-count"></span>
@@ -18885,6 +18889,334 @@ function px3Cfg(look){
 }
 /* 人物＋寵物建模：小屋與商店卡預覽共用同一份（原 PixelSample 模型），
    cfg 由 px3Cfg(look) 產生，box 為方塊工具。 */
+/* ---------- 新版寵物配件（2026.12.22-1）----------
+   跟新版寵物模型（PetV2）一起用；舊版寵物、或這裡建不起來時，退回 px3BuildModels 裡原本的配件。
+   做法：從寵物的蒙皮網格取出每個方塊，量出各部位的範圍，轉成 0.03 一格的佔位格；
+   配件用小方塊沿著身體表面長出來（圍巾繞脖子、毛衣包身體、披風披在背上），所以 13 種寵物都合身。
+   每個配件合併成一到三個頂點色網格，掛在脖子／胸／臀／頭的骨頭上，跟著動作走。
+   同一種寵物＋同一款配件的網格算一次就存起來（px3PetAccCache），之後重建模型直接拿來用。 */
+var px3PetAccCache = {}, px3PetAccMat = null;
+function px3PetAccV2(c){
+  const T = THREE, rig = c.rig, pet = c.pet, acc = c.acc;
+  if (!acc || acc === "none") return true;
+  pet.updateMatrixWorld(true);
+  const mat = px3PetAccMat || (px3PetAccMat = new T.MeshLambertMaterial({ vertexColors: true }));
+  const hang = (geo, boneKey) => {
+    const mesh = new T.Mesh(geo, mat);
+    pet.add(mesh); pet.updateMatrixWorld(true); (rig[boneKey] || rig.chest).attach(mesh);   /* 以寵物座標建好，再掛到骨頭上（位置不變） */
+    return mesh;
+  };
+  const cacheKey = c.id ? c.id + "|" + acc : "", made = [];
+  if (cacheKey && px3PetAccCache[cacheKey]) { px3PetAccCache[cacheKey].forEach((m) => hang(m.geo, m.bone)); return true; }
+  let sk = null; pet.traverse((o) => { if (o.isSkinnedMesh) sk = o; });
+  if (!sk) return false;
+  const bones = sk.skeleton.bones, inv = sk.skeleton.boneInverses;
+  const petInv = new T.Matrix4().copy(pet.matrixWorld).invert();
+  const under = (b, root) => { for (let q = b; q; q = q.parent) if (q === root) return true; return false; };
+  const TORSO = 1, NECK = 2, HEAD = 4, EAR = 8, LEGF = 16, LEGB = 32, TAIL = 64, LEGLO = 128, ANY = 255;
+  const cls = bones.map((b) => under(b, rig.earL) || under(b, rig.earR) ? EAR : under(b, rig.petHead) ? HEAD : b === rig.neck ? NECK
+    : b === rig.legFL || b === rig.legFR ? LEGF : b === rig.legBL || b === rig.legBR ? LEGB
+    : [rig.legFL, rig.legFR, rig.legBL, rig.legBR].some((r) => under(b, r)) ? LEGLO
+    : (rig.tailSegs || []).some((r) => under(b, r)) || (rig.tailNub && under(b, rig.tailNub)) ? TAIL : TORSO);
+  /* ── 取出每個方塊（目前姿勢、寵物座標），量各部位範圍 ── */
+  const pos = sk.geometry.attributes.position, si = sk.geometry.attributes.skinIndex;
+  const boxes = [], v = new T.Vector3(), m4 = new T.Matrix4(), part = {};
+  for (let b = 0; b < pos.count / 24; b++) {
+    const bi = si.getX(b * 24), k = cls[bi];
+    m4.multiplyMatrices(petInv, bones[bi].matrixWorld).multiply(inv[bi]).multiply(sk.bindMatrix);
+    const P = [];
+    for (let i = b * 24; i < b * 24 + 24; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(m4); P.push([v.x, v.y, v.z]); }
+    const avg = (a, n) => { const o = [0, 0, 0]; for (let i = a; i < a + n; i++) for (let j = 0; j < 3; j++) o[j] += P[i][j] / n; return o; };
+    const ctr = avg(0, 24), ax = [avg(0, 4), avg(8, 4), avg(16, 4)].map((f) => [f[0] - ctr[0], f[1] - ctr[1], f[2] - ctr[2]]);
+    const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+    for (const p of P) for (let j = 0; j < 3; j++) { mn[j] = Math.min(mn[j], p[j]); mx[j] = Math.max(mx[j], p[j]); }
+    boxes.push({ k: k, c: ctr, ax: ax, mn: mn, mx: mx, eye: under(bones[bi], rig.petEyeL) || under(bones[bi], rig.petEyeR) });
+    const pp = part[k] || (part[k] = { mn: [1e9, 1e9, 1e9], mx: [-1e9, -1e9, -1e9] });
+    for (let j = 0; j < 3; j++) { pp.mn[j] = Math.min(pp.mn[j], mn[j]); pp.mx[j] = Math.max(pp.mx[j], mx[j]); }
+  }
+  const torso = part[TORSO], head = part[HEAD], ear = part[EAR] || head, neck = part[NECK] || torso;
+  /* ── 佔位格（g 是一格的邊長） ── */
+  const g = 0.03, PAD = 8;
+  const all = { mn: [1e9, 1e9, 1e9], mx: [-1e9, -1e9, -1e9] };
+  for (const bx of boxes) for (let j = 0; j < 3; j++) { all.mn[j] = Math.min(all.mn[j], bx.mn[j]); all.mx[j] = Math.max(all.mx[j], bx.mx[j]); }
+  const o0 = all.mn.map((x) => x - PAD * g);
+  o0[0] = -Math.ceil(-o0[0] / g) * g; /* x 對稱：格線落在 0 上 */
+  const N = [0, 1, 2].map((j) => Math.ceil((all.mx[j] - o0[j]) / g) + PAD);
+  const idx = (x, y, z) => (z * N[1] + y) * N[0] + x;
+  const inb = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < N[0] && y < N[1] && z < N[2];
+  const occ = new Uint8Array(N[0] * N[1] * N[2]);
+  const cx = (i) => o0[0] + (i + 0.5) * g, cy = (i) => o0[1] + (i + 0.5) * g, cz = (i) => o0[2] + (i + 0.5) * g;
+  const gi = (j, w) => Math.floor((w - o0[j]) / g);
+  for (const bx of boxes) {
+    const L = bx.ax.map((a) => Math.hypot(a[0], a[1], a[2])), U = bx.ax.map((a, i) => a.map((q) => q / (L[i] || 1)));
+    const lo = [0, 1, 2].map((j) => Math.max(0, gi(j, bx.mn[j]))), hi = [0, 1, 2].map((j) => Math.min(N[j] - 1, gi(j, bx.mx[j])));
+    for (let z = lo[2]; z <= hi[2]; z++) for (let y = lo[1]; y <= hi[1]; y++) for (let x = lo[0]; x <= hi[0]; x++) {
+      const d = [cx(x) - bx.c[0], cy(y) - bx.c[1], cz(z) - bx.c[2]];
+      let inside = true;
+      for (let a = 0; a < 3 && inside; a++) if (Math.abs(d[0] * U[a][0] + d[1] * U[a][1] + d[2] * U[a][2]) > L[a] + g * 0.2) inside = false;
+      if (inside) occ[idx(x, y, z)] |= bx.k;
+    }
+  }
+  const N26 = [], N6 = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let d = -1; d <= 1; d++) if (a || b || d) N26.push([a, b, d]);
+  /* 沿著身體表面長出 R 層：support 是要包住的部位，region 決定範圍 */
+  const shell = (support, R, region) => {
+    const dist = new Uint8Array(occ.length), out = [];
+    let frontier = [];
+    for (let z = 0; z < N[2]; z++) for (let y = 0; y < N[1]; y++) for (let x = 0; x < N[0]; x++) if (occ[idx(x, y, z)] & support) frontier.push([x, y, z]);
+    for (let r = 1; r <= R; r++) {
+      const next = [];
+      for (const [x, y, z] of frontier) for (const [a, b, d] of (r === 1 ? N26 : N6)) {
+        const X = x + a, Y = y + b, Z = z + d;
+        if (!inb(X, Y, Z)) continue;
+        const i = idx(X, Y, Z);
+        if (occ[i] || dist[i]) continue;
+        dist[i] = r; next.push([X, Y, Z]);
+        if (!region || region(cx(X), cy(Y), cz(Z), X, Y, Z)) out.push([X, Y, Z, r]);
+      }
+      frontier = next;
+    }
+    return out;
+  };
+  /* ── 小方塊 → 一個合併的網格（看不到的面不建） ── */
+  const FACES = [[[1, 0, 0], [[1, 0, 1], [1, 0, 0], [1, 1, 0], [1, 1, 1]]], [[-1, 0, 0], [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]]],
+    [[0, 1, 0], [[0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]]], [[0, -1, 0], [[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]]],
+    [[0, 0, 1], [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]]], [[0, 0, -1], [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]]]];
+  const colCache = {};
+  const emit = (cells, bone) => {
+    if (!cells.length) return null;
+    const set = new Map();
+    for (const q of cells) set.set(idx(q[0], q[1], q[2]), q);
+    const P = [], Nn = [], C = [], I = [];
+    for (const q of set.values()) {
+      const col = colCache[q[3]] || (colCache[q[3]] = new T.Color(q[3]));
+      for (const [n, vs] of FACES) {
+        const X = q[0] + n[0], Y = q[1] + n[1], Z = q[2] + n[2];
+        if (inb(X, Y, Z) && set.has(idx(X, Y, Z))) continue;
+        const base = P.length / 3;
+        for (const w of vs) { P.push(o0[0] + (q[0] + w[0]) * g, o0[1] + (q[1] + w[1]) * g, o0[2] + (q[2] + w[2]) * g); Nn.push(n[0], n[1], n[2]); C.push(col.r, col.g, col.b); }
+        I.push(base, base + 1, base + 2, base, base + 2, base + 3);
+      }
+    }
+    const geo = new T.BufferGeometry();
+    geo.setAttribute("position", new T.Float32BufferAttribute(P, 3));
+    geo.setAttribute("normal", new T.Float32BufferAttribute(Nn, 3));
+    geo.setAttribute("color", new T.Float32BufferAttribute(C, 3));
+    geo.setIndex(I);
+    made.push({ geo: geo, bone: bone });
+    return hang(geo, bone);
+  };
+  const done = () => { if (cacheKey) px3PetAccCache[cacheKey] = made; return true; };
+  /* 某一格 (x,y) 往前看到的身體表面 z 格（沒有身體回 -1） */
+  const frontZ = (X, Y, bits) => { for (let z = N[2] - 1; z >= 0; z--) if (occ[idx(X, Y, z)] & (bits || ANY)) return z; return -1; };
+  const topY = (X, Z, bits) => { for (let y = N[1] - 1; y >= 0; y--) if (occ[idx(X, y, Z)] & (bits || ANY)) return y; return -1; };
+  /* ── 脖子那一圈：從下巴底下斜到後頸（頭和身體之間） ── */
+  const neckBand = (h, R) => {
+    const yF = head.mn[1] - h * 0.5 + g * 0.5;
+    let zF = -1e9;
+    for (const bx of boxes) if ((bx.k & (TORSO | NECK)) && bx.mx[1] > yF - h && bx.mn[1] < yF + h) zF = Math.max(zF, bx.mx[2]);
+    zF += g;
+    const zB = head.mn[2] - g * 1.5;
+    let yT = -1e9;
+    for (const bx of boxes) if ((bx.k & TORSO) && bx.mx[2] > zB - g * 3 && bx.mn[2] < zB + g * 2) yT = Math.max(yT, bx.mx[1]);
+    const yB = Math.max(yT, head.mn[1]) + h * 0.5;
+    const len = Math.hypot(zF - zB, yF - yB);
+    const cells = shell(TORSO | NECK, R, (x, y, z) => z > zB - g * 2.5 && z < zF + g * 3 &&
+      Math.abs((z - zB) * (yF - yB) - (y - yB) * (zF - zB)) / len <= h * 0.5);
+    return { cells: cells, yF: yF, zF: zF, yB: yB, zB: zB };
+  };
+  const out = [];
+  const ok = (q) => q[3] && inb(q[0], q[1], q[2]) && !occ[idx(q[0], q[1], q[2])];
+  const put = (cells, bone) => emit(cells.filter(ok), bone);
+  const hash = (x, y, z) => { let h = (x * 73856093) ^ (y * 19349663) ^ (z * 83492791); h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const X0 = gi(0, 0.0001);                       /* x=0 右邊那一格；左右對稱的東西用 X0-1-k ↔ X0+k */
+  const eyeOf = (o) => { const q = new T.Vector3(); o.getWorldPosition(q); q.applyMatrix4(petInv); return q; };
+  /* 貼在胸前的平面小圖案（rows 由上到下，字元對顏色） */
+  const stamp = (rows, pal, xc, yTop, bits) => {
+    const cells = []; let z = -1;
+    rows.forEach((row, r) => { for (let i = 0; i < row.length; i++) if (pal[row[i]]) {
+      const X = xc - Math.floor(row.length / 2) + i, Y = yTop - r; z = Math.max(z, frontZ(X, Y, bits)); cells.push([X, Y, 0, pal[row[i]]]); } });
+    cells.forEach((q) => { q[2] = z + 1; }); return cells;
+  };
+  if (acc === "scarf") {
+    const RED = "#c8494b", RED2 = "#ad3d42", CREAM = "#f3e7d3";
+    const nb = neckBand(g * 4, 2);
+    let yLo = 1e9; for (const q of nb.cells) yLo = Math.min(yLo, q[1]);
+    const low = new Map(); for (const q of nb.cells) { const k = q[0] + "," + q[2]; if (!low.has(k) || low.get(k) > q[1]) low.set(k, q[1]); }
+    for (const q of nb.cells) out.push([q[0], q[1], q[2], low.get(q[0] + "," + q[2]) === q[1] && !occ[idx(q[0], q[1] - 1, q[2])] ? RED2 : RED]);
+    /* 打結＋垂下來的兩截，在胸前偏一邊，貼著胸口垂下 */
+    const kx = gi(0, Math.min(neck.mx[0], torso.mx[0]) * 0.5), ky = gi(1, nb.yF);
+    const tail = (x0, w, len, lean) => {
+      for (let i = 0; i < len; i++) for (let a = 0; a < w; a++) {
+        const X = x0 + a + Math.round(i * lean), Y = ky - 1 - i;
+        let z = -1; for (let yy = Y - 1; yy <= Y + 2; yy++) z = Math.max(z, frontZ(X, yy, TORSO | NECK | LEGF));
+        if (z < 0) continue;
+        const stripe = i === len - 3 || i === len - 5;
+        out.push([X, Y, z + 1, i >= len - 1 ? ((X & 1) ? CREAM : null) : stripe ? CREAM : RED]);
+        if (i < len - 1) out.push([X, Y, z + 2, stripe ? CREAM : (a === 0 || a === w - 1) ? RED2 : RED]);
+      }
+    };
+    tail(kx - 2, 3, 8, 0.1); tail(kx + 1, 3, 6, 0.34);
+    for (let a = -2; a <= 2; a++) for (let b = -1; b <= 1; b++) {
+      if (Math.abs(a) === 2 && b !== 0) continue;
+      const z = Math.max(frontZ(kx + a, ky + b, TORSO | NECK), frontZ(kx + a, ky, TORSO | NECK));
+      for (let d = 1; d <= 3; d++) out.push([kx + a, ky + b, z + d, (d === 3 && a === 0) ? RED2 : RED]);
+    }
+    put(out, "neck");
+    return done();
+  }
+  if (acc === "moon") {
+    const NAVY = "#2c3868", GOLD = "#ffd34d", PALE = "#fff3d6";
+    const nb = neckBand(g * 2.4, 1);
+    let top = new Map(); for (const q of nb.cells) { const k = q[0] + "," + q[2]; if (!top.has(k) || top.get(k) < q[1]) top.set(k, q[1]); }
+    for (const q of nb.cells) out.push([q[0], q[1], q[2], top.get(q[0] + "," + q[2]) === q[1] ? GOLD : NAVY]);
+    const yT = gi(1, nb.yF) - 2;
+    stamp([".g.", ".g.", ".GGG.", "GGG..", "GG...", "GG..p", "GGG..", ".GGG."].map((r) => r.length === 3 ? "." + r + "." : r),
+      { G: GOLD, g: "#e0b93f", p: PALE }, X0, yT, TORSO | NECK | LEGF).forEach((q) => out.push(q));
+    put(out, "neck");
+    return done();
+  }
+  if (acc === "cape" || acc === "starcape" || acc === "champcape") {
+    const gold = acc === "champcape", star = acc === "starcape";
+    const CAPE = gold ? "#f2c94c" : star ? "#2c3868" : "#c93a4a", CAPE2 = gold ? "#dfb53b" : star ? "#232d56" : "#b03041";
+    const TRIM = gold ? "#fff3d6" : "#ffd34d";
+    const nb = neckBand(g * 2.6, 1);
+    for (const q of nb.cells) out.push([q[0], q[1], q[2], TRIM]);
+    /* 披風：披在背上和兩側上半，肩膀一路披到領口，胸前敞開；屁股後面是一片垂下來的布，往下微微外擴 */
+    const H = torso.mx[1] - torso.mn[1], ySide = torso.mn[1] + H * 0.45;
+    const len = Math.hypot(nb.zF - nb.zB, nb.yF - nb.yB);
+    const below = (y, z) => ((z - nb.zB) * (nb.yF - nb.yB) - (y - nb.yB) * (nb.zF - nb.zB)) / len > g * 1.2; /* 在領圈那一圈的下面 */
+    const zHead = head.mn[2] - g * 0.5, zBack = gi(2, torso.mn[2]);
+    const sheet = shell(TORSO, 1, (x, y, z, X, Y, Z) => {
+      if (y < ySide) return false;
+      if (Z < zBack) return false;                                   /* 屁股後面另外做 */
+      if (z <= zHead) return true;
+      if (!below(y, z)) return false;
+      const fz = frontZ(X, Y, TORSO | NECK | HEAD);                   /* 胸前敞開：身體正前方那一面不蓋 */
+      return fz < 0 || Z <= fz;
+    });
+    const low = new Map(); for (const q of sheet) { const k = q[0] + "," + q[2]; if (!low.has(k) || low.get(k) > q[1]) low.set(k, q[1]); }
+    const front = [], rear = [], zMid = (torso.mn[2] + torso.mx[2]) / 2;
+    const tint = (X, Y, Z, hem) => {
+      let col = hem ? TRIM : (X & 3) === 0 ? CAPE2 : CAPE;
+      if (star && !hem && hash(X, Y, Z) < 0.075) col = hash(Z, X, Y) < 0.3 ? "#fff3d6" : "#ffd34d";
+      return col;
+    };
+    for (const q of sheet) (cz(q[2]) >= zMid ? front : rear).push([q[0], q[1], q[2], tint(q[0], q[1], q[2], low.get(q[0] + "," + q[2]) === q[1] && !occ[idx(q[0], q[1] - 1, q[2])])]);
+    let xL = 1e9, xR = -1e9, yTop = -1;
+    for (const q of sheet) if (q[2] <= zBack + 1) { xL = Math.min(xL, q[0]); xR = Math.max(xR, q[0]); yTop = Math.max(yTop, q[1]); }
+    if (yTop >= 0) {
+      const yEnd = gi(1, Math.max(g * 3, torso.mn[1] * 0.75));   /* 垂到肚子下緣再低一點，不拖地 */
+      for (let Y = yTop; Y >= yEnd; Y--) {
+        const flare = Math.floor((yTop - Y) / 5), Z = zBack - 1 - flare;
+        for (let X = xL - Math.min(1, flare); X <= xR + Math.min(1, flare); X++)
+          rear.push([X, Y, Z, tint(X, Y, Z, Y === yEnd || ((X === xL - Math.min(1, flare) || X === xR + Math.min(1, flare)) && Y < yTop - 1))]);
+      }
+    }
+    /* 領口：金扣／月牙扣／冠軍獎牌 */
+    const yT = gi(1, nb.yF);
+    const badge = gold ? stamp(["r.b", "r.b", "GGG", "GOG", "GGG"], { r: "#c93a4a", b: "#5d8ac9", G: "#ffd94d", O: "#f2a93e" }, X0, yT, TORSO | NECK | LEGF)
+      : star ? stamp([".GG", "GG.", "G..", "GG.", ".GG"], { G: "#ffd34d" }, X0, yT + 1, TORSO | NECK | LEGF)
+      : stamp(["GG", "GG"], { G: "#ffd34d" }, X0, yT, TORSO | NECK | LEGF);
+    badge.forEach((q) => { out.push(q); out.push([q[0], q[1], q[2] + (gold ? 0 : 1), q[3]]); });
+    put(out, "neck"); put(front, "chest"); put(rear, "hip");
+    return done();
+  }
+  if (acc === "sweater") {
+    const TEAL = "#5da8a0", DARK = "#4c9189", CREAM = "#f6e3d3", PINK = "#e2728a";
+    const L = torso.mx[2] - torso.mn[2], zRear = torso.mn[2] + L * 0.2, zFront = head.mn[2] + g * 2;
+    const yNeck = head.mn[1];
+    const body = shell(TORSO | NECK, 1, (x, y, z) => z >= zRear && (z <= zFront || y < yNeck - g));
+    const zr = gi(2, zRear), front = [], rear = [], zMid = (torso.mn[2] + torso.mx[2]) / 2;
+    const s1 = gi(2, torso.mn[2] + L * 0.62), s2 = gi(2, torso.mn[2] + L * 0.42);
+    for (const q of body) {
+      const d = q[2] - zr;
+      const col = d <= 1 ? DARK : (q[2] === s1 || q[2] === s1 + 1) ? CREAM : (q[2] === s2 || q[2] === s2 + 1) ? PINK : TEAL;
+      (cz(q[2]) >= zMid ? front : rear).push([q[0], q[1], q[2], col]);
+    }
+    /* 前腳袖子＋袖口 */
+    if (part[LEGF]) {
+      const lf = part[LEGF], yCuff = lf.mx[1] - (lf.mx[1] - lf.mn[1]) * 0.55, yc = gi(1, yCuff);
+      for (const q of shell(LEGF, 1, (x, y) => y >= yCuff)) front.push([q[0], q[1], q[2], q[1] <= yc + 1 ? DARK : TEAL]);
+    }
+    /* 高領 */
+    for (const q of neckBand(g * 3, 2).cells) out.push([q[0], q[1], q[2], (q[0] + q[2]) & 1 ? DARK : "#437f78"]);
+    put(out, "neck"); put(front, "chest"); put(rear, "hip");
+    return done();
+  }
+  if (acc === "bow") {
+    const PINK = "#e2728a", PINK2 = "#cf5f79", KNOT = "#f2c94c";
+    const onTop = ear.mn[1] > head.mx[1] - g * 4;
+    const xc = gi(0, onTop && part[EAR] ? Math.min(ear.mx[0], head.mx[0] - g) : head.mx[0] * 0.5);   /* 綁在耳朵外側，耳朵還看得到 */
+    const zc = gi(2, onTop ? ear.mx[2] + g * 1.2 : (head.mn[2] + head.mx[2]) / 2);
+    let base = -1; for (let a = -3; a <= 3; a++) for (let d = 0; d <= 1; d++) base = Math.max(base, topY(xc + a, zc + d, HEAD));
+    const yc = base + 2;
+    ["PP...PP", "PPp.pPP", "PPpKpPP", "PPp.pPP", "PP...PP", ".p...p.", "p.....p"].forEach((row, r) => { for (let i = 0; i < 7; i++) {
+      const ch = row[i]; if (ch === ".") continue;
+      const col = ch === "K" ? KNOT : ch === "p" ? PINK2 : PINK;
+      for (let d = 0; d <= (ch === "K" ? 2 : 1); d++) out.push([xc - 3 + i, yc + 2 - r, zc + d, col]);
+    } });
+    put(out, "petHead");
+    return done();
+  }
+  if (acc === "crown") {
+    const GOLD = "#f2c94c", GOLD2 = "#ffd94d", RED = "#c93a4a", GEM = "#e2728a", BLUE = "#5d8ac9";
+    let inner = 1e9; for (const bx of boxes) if (bx.k === EAR) inner = Math.min(inner, Math.max(0, Math.min(Math.abs(bx.mn[0]), Math.abs(bx.mx[0]))));
+    const onTop = ear.mn[1] > head.mx[1] - g * 4, gapCells = Math.floor(inner * 2 / g);
+    const between = onTop && gapCells >= 6;
+    const W = between ? Math.min(6, (gapCells - 1) & ~1) : 6, hw = W / 2;
+    const zc = between ? gi(2, (ear.mn[2] + ear.mx[2]) / 2) : onTop ? gi(2, ear.mx[2] + g * (hw + 0.6)) : gi(2, (head.mn[2] + head.mx[2]) / 2 - g);
+    let base = -1; for (let a = -hw; a < hw; a++) for (let d = -hw; d < hw; d++) base = Math.max(base, topY(X0 + a, zc + d, HEAD));
+    for (let a = -hw; a < hw; a++) for (let d = -hw; d < hw; d++) {
+      const edge = a === -hw || a === hw - 1 || d === -hw || d === hw - 1, X = X0 + a, Z = zc + d;
+      const ty = topY(X, Z, HEAD | EAR);
+      if (edge && ty >= 0 && base - ty <= 3) for (let y = ty + 1; y <= base; y++) out.push([X, y, Z, GOLD]);   /* 頭頂不平的地方往下補滿，貼住頭 */
+      if (edge) {
+        const corner = (a === -hw || a === hw - 1) && (d === -hw || d === hw - 1), mid = a === -1 || a === 0 || d === -1 || d === 0;
+        out.push([X, base + 1, Z, GOLD]); out.push([X, base + 2, Z, (d === hw - 1 && (a === -1 || a === 0)) ? GEM : (mid && (a === -hw || a === hw - 1)) ? BLUE : GOLD]);
+        if (corner || mid) out.push([X, base + 3, Z, GOLD2]);
+        if (corner) out.push([X, base + 4, Z, GOLD2]);
+      } else out.push([X, base + 2, Z, RED]);
+    }
+    put(out, "petHead");
+    return done();
+  }
+  if (acc === "sunglasses") {
+    const BLK = "#22222a", SHINE = "#8ec9ee", LENS = "#30303c";
+    const eL = eyeOf(rig.petEyeL), eR = eyeOf(rig.petEyeR), ex = Math.max(Math.abs(eL.x), Math.abs(eR.x)), ey = gi(1, (eL.y + eR.y) / 2);
+    const k = Math.max(2, Math.round(ex / g));            /* 眼睛中心在 X0-k … X0+k-1 */
+    let eW = 0, eH = 0;
+    for (const bx of boxes) if (bx.eye) { eW = Math.max(eW, bx.mx[0] - bx.mn[0]); eH = Math.max(eH, bx.mx[1] - bx.mn[1]); }
+    const hw = Math.min(k - 1 > 2 ? k - 1 : 2, Math.max(2, Math.ceil(eW / g / 2) + 1));   /* 鏡片半寬（格）：蓋住整顆眼睛再多一格 */
+    const up = Math.max(1, Math.ceil(eH / g / 2)), dn = -Math.max(2, Math.ceil(eH / g / 2) + 1);
+    let zf = -1; for (let a = -k - hw; a < k + hw; a++) for (let b = dn; b <= up; b++) zf = Math.max(zf, frontZ(X0 + a, ey + b, HEAD));
+    const Z = zf + 1;
+    for (const sx of [-1, 1]) for (let a = -hw; a < hw; a++) for (let b = dn; b <= up; b++) {
+      const X = sx > 0 ? X0 + k + a : X0 - 1 - k - a;
+      if (b === dn && (a === -hw || a === hw - 1)) continue;   /* 下緣兩角削掉 */
+      const rim = b === up || b === dn || a === -hw || a === hw - 1;
+      out.push([X, ey + b, Z, rim ? BLK : (b === up - 1 && a === hw - 2) ? SHINE : LENS]);
+    }
+    for (let a = -(k - hw); a < k - hw; a++) out.push([X0 + a, ey + up, Z, BLK]);
+    /* 鏡腳：沿著頭兩側往後到耳朵 */
+    const zEnd = gi(2, (ear.mn[2] + ear.mx[2]) / 2);
+    for (const sx of [-1, 1]) {
+      let px = null;
+      for (let z = Z; z >= zEnd; z--) {
+        let X = -1;
+        if (sx > 0) { for (let x = N[0] - 1; x >= X0; x--) if (occ[idx(x, ey + up, z)] & HEAD) { X = x + 1; break; } }
+        else { for (let x = 0; x < X0; x++) if (occ[idx(x, ey + up, z)] & HEAD) { X = x - 1; break; } }
+        if (X < 0) X = px === null ? (sx > 0 ? X0 + k + hw : X0 - 1 - k - hw) : px;
+        if (px !== null) for (let x = Math.min(px, X); x <= Math.max(px, X); x++) out.push([x, ey + up, z, BLK]);
+        out.push([X, ey + up, z, BLK]); px = X;
+      }
+    }
+    put(out, "petHead");
+    return done();
+  }
+  return false;
+}
+
 function px3BuildModels(cfg, box){
   const PET = cfg.pet;
   const PERSON = cfg.person;
@@ -19210,7 +19542,13 @@ function px3BuildModels(cfg, box){
   const accRear = petRig ? petRig.accHip : petBody;
 
   // 寵物配件
-  if (petAcc === "bow") {
+  let accV2Done = false;
+  if (petRig) {
+    /* 新版寵物：配件照牠的身形長出來（px3PetAccV2）；建不起來就退回下面原本的配件 */
+    try { accV2Done = px3PetAccV2({ acc: petAcc, rig: petRig, pet: pet, id: PET.id }) === true; } catch (e) { accV2Done = false; }
+  }
+  if (accV2Done) { /* 已經戴上新版配件 */ }
+  else if (petAcc === "bow") {
     const bow = new THREE.Group();
     bow.position.set(HS * 0.34, 0.08 + HS * 0.5, 0.06);
     petHead.add(bow);
@@ -31718,10 +32056,32 @@ function uMonthSummary(pr){
   });
 })();
 
-/* ---------- 衣櫃：部位分頁、款式縮圖 ----------
-   部位（頭髮／臉／配件／衣服／套裝）用分頁選；該部位所有款式排成一列縮圖，點了就穿上
+/* ---------- 衣櫃：部位分頁、款式小卡 ----------
+   部位（頭髮／臉／配件／衣服／套裝）用分頁選；該部位所有款式排成一列小卡（真的模型＋名稱＋價錢或狀態），點了就穿上
    （還沒買的是試穿，跟原本按箭頭一樣走 wardApply）；左右箭頭只留目前部位那一組。 */
 var uWardSig = "";
+/* 小卡上的圖用商店那一套 3D 預覽畫（真的模型，固定在正面偏側的角度，不轉動）。
+   一個畫面更新畫兩張，換分頁時不會卡；WebGL 不能用的裝置退回原本的 2D 圖。 */
+var uWardDrawGen = 0;
+function uWardDraw3D(cv, g, key){
+  try {
+    if (!pxPrevInit() || pxPrev.failed) return false;
+    var t = (typeof performance !== "undefined" ? performance.now() : Date.now());
+    pxPrevDraw({ canvas: cv, ctx: cv.getContext("2d"), group: g, key: key, start: t }, t);
+    return !pxPrev.failed;
+  } catch(e) { return false; }
+}
+function uWardDrawQueue(btns, g){
+  var gen = uWardDrawGen = (uWardDrawGen || 0) + 1, i = 0;
+  (function step(){
+    if (gen !== uWardDrawGen) return;                 /* 已經換分頁或重排了，舊的不用畫完 */
+    for (var n = 0; n < 2 && i < btns.length; n++, i++) {
+      var cv = btns[i].firstElementChild, key = btns[i].getAttribute("data-ward-thumb");
+      if (!uWardDraw3D(cv, g, key)) { try { pxPreviewDraw(cv, g, key); } catch(e) {} }
+    }
+    if (i < btns.length) requestAnimationFrame(step);
+  })();
+}
 function uWardChip(sd, group, item){
   if (!item) return { text: "", paid: false };
   if (item.tier === "weekly") return { text: "週第一限定", paid: true };
@@ -31754,21 +32114,21 @@ function uWardRender(sd){
   var worn = $("ward-worn");
   worn.hidden = $("ward-trybar").classList.contains("on") || !curItem;
   /* 縮圖只在款式清單或擁有狀態變了才重畫（每張是一個 2D 預覽 canvas） */
-  var sig = cat + "|" + g + "|" + pxLook.person + "|" + items.map(function(it){
+  var lk = pxEffectiveLook(), lkSig = Object.keys(lk).filter(function(k){ return k !== g && (cat === "pet") === (k === "pet"); })
+    .map(function(k){ return lk[k]; }).join(":");   /* 圖是「目前造型換上這一件」的樣子，其他部位換了就要重畫 */
+  var sig = cat + "|" + g + "|" + lkSig + "|" + items.map(function(it){
     return it.key + (pxItemOwned(sd, g, it) || it.tier === "basic" ? "" : "$");
   }).join(",");
   if (sig !== uWardSig) {
     uWardSig = sig;
     thumbs.innerHTML = items.map(function(it){
-      var free = it.tier === "basic" || pxItemOwned(sd, g, it);
+      var free = it.tier === "basic" || pxItemOwned(sd, g, it), chip = uWardChip(sd, g, it);
       return '<button type="button" class="ward-thumb" data-ward-thumb="' + it.key + '" aria-pressed="false" aria-label="' +
-        esc(it.name) + (free ? "" : it.tier === "shop" ? "，" + pxItemPrice(sd, g, it).toLocaleString() + " 金幣，點了試穿" : "，點了試看") + '">' +
-        '<canvas width="144" height="108" aria-hidden="true"></canvas>' +
-        (free ? "" : '<span class="lock" aria-hidden="true">' + (it.tier === "shop" ? "金" : "限") + "</span>") + "</button>";
+        esc(it.name) + "，" + esc(chip.text) + (free ? "" : it.tier === "shop" ? "，點了試穿" : "，點了試看") + '">' +
+        '<canvas width="288" height="216" aria-hidden="true"></canvas>' +
+        '<b class="nm" aria-hidden="true">' + esc(it.name) + '</b><span class="pr' + (chip.paid ? " paid" : "") + '" aria-hidden="true">' + esc(chip.text) + "</span></button>";
     }).join("");
-    Array.prototype.forEach.call(thumbs.children, function(b){
-      try { pxPreviewDraw(b.firstElementChild, g, b.getAttribute("data-ward-thumb")); } catch(e) {}
-    });
+    uWardDrawQueue(Array.prototype.slice.call(thumbs.children), g);
     thumbs.scrollLeft = 0;
   }
   var onBtn = null;
@@ -32166,15 +32526,10 @@ document.addEventListener("keydown", function(ev){
   }, { passive: true });
 })();
 function newsMaybe(){
-  if (newsSeen()) return;
-  if (!getPlayer()) { newsMarkSeen(); return; } /* 還沒加入：直接是新版，不用看更新消息 */
-  if (document.hidden) return; /* 在背景：回到前景再跳 */
-  var sm = $("step-remind-modal");
-  if (stepRemindBusy() || (sm && sm.classList.contains("on"))) {
-    setTimeout(newsMaybe, 4000); /* 別的視窗開著或人在小屋裡：等一下再試 */
-    return;
-  }
-  newsOpen(true);
+  /* 本次更新（2026.12.22-26）不跳更新消息：直接記下已看過，
+     上一版的更新頁只留在「我的→設定」手動看。下次改版要再跳，
+     把這段換回原本的判斷（newsSeen／getPlayer／stepRemindBusy）。 */
+  if (!newsSeen()) newsMarkSeen();
 }
 setTimeout(newsMaybe, 900);
 document.addEventListener("visibilitychange", function(){
