@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>有氧排行榜 邀請你加入</title>
+<meta name="robots" content="noindex">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#fdf3e4;color:#4a3420;font:17px/1.65 -apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+  main{max-width:480px;margin:0 auto;padding:28px 18px 48px}
+  h1{font-size:25px;margin:0 0 6px}
+  p{margin:8px 0}
+  .lead{color:#7a5a3a}
+  .card{background:#fffaf2;border:1px solid #ead8bd;border-radius:18px;padding:16px 18px;margin:16px 0}
+  .card h2{font-size:18px;margin:0 0 6px}
+  .code{font-size:28px;font-weight:700;letter-spacing:2px;text-align:center;background:#fff;border:2px dashed #e2c79c;border-radius:14px;padding:10px;margin:10px 0;word-break:break-all}
+  .btn{display:block;width:100%;border:0;border-radius:999px;padding:14px 16px;margin:10px 0 4px;font:inherit;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+  .mint{background:linear-gradient(#3fdca5,#1fbf88);color:#0b3d2c;box-shadow:0 4px 0 #17a374}
+  .cream{background:#fff3df;color:#6a4520;border:2px solid #ecd3a8}
+  .note{font-size:14px;color:#8a6a4a}
+  .ok{color:#1f8a62;font-size:14px;min-height:1.4em}
+  input{width:100%;font:inherit;padding:12px 14px;border:2px solid #ecd3a8;border-radius:14px;background:#fff}
+  textarea{width:100%;font:14px/1.5 ui-monospace,Consolas,monospace;padding:10px;border:2px solid #ecd3a8;border-radius:14px;background:#fff;resize:none}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+
+<!-- 給家人：連結帶著邀請碼 -->
+<section id="invite" hidden>
+  <h1>有氧排行榜 邀請你加入</h1>
+  <p class="lead">家人一起走路比步數的小遊戲。</p>
+  <div class="card">
+    <h2>你的邀請碼</h2>
+    <div class="code" id="code"></div>
+    <button class="btn cream" id="copy" type="button">複製邀請碼</button>
+    <div class="ok" id="copy-ok" role="status"></div>
+  </div>
+
+  <div id="phone">
+    <div class="card" id="missing" hidden>
+      <p><b>看起來還沒裝 App。</b>請先照下面的步驟下載，裝好後回到這一頁，再按一次「打開 App 加入」。</p>
+    </div>
+    <div class="card">
+      <h2>已經裝好 App</h2>
+      <p>按下去會打開 App，邀請碼自動填好，取個暱稱就能加入。</p>
+      <button class="btn mint" id="open" type="button">打開 App 加入</button>
+    </div>
+    <div class="card">
+      <h2>還沒裝 App</h2>
+      <p id="dl-text"></p>
+      <a class="btn cream" id="dl" href="#" hidden>下載 App</a>
+      <p class="note" id="dl-note"></p>
+    </div>
+  </div>
+
+  <div class="card" id="desktop" hidden>
+    <h2>在電腦上玩</h2>
+    <p>App 要用手機開這個連結。在電腦上可以先玩網頁版，加入時輸入上面的邀請碼。</p>
+    <a class="btn mint" href="./">打開網頁版</a>
+  </div>
+</section>
+
+<!-- 給 Dario：產生邀請連結 -->
+<section id="maker" hidden>
+  <h1>產生邀請連結</h1>
+  <p class="lead">輸入邀請碼，產生要傳給家人的連結。邀請碼放在連結的 # 後面，不會傳到伺服器。</p>
+  <div class="card">
+    <input id="mk-code" placeholder="輸入邀請碼" autocomplete="off" autocapitalize="characters">
+    <button class="btn mint" id="mk-go" type="button">產生連結</button>
+    <div id="mk-out" hidden>
+      <textarea id="mk-link" rows="3" readonly></textarea>
+      <button class="btn cream" id="mk-copy" type="button">複製連結</button>
+      <div class="ok" id="mk-ok" role="status"></div>
+      <p class="note">直接貼到 LINE 傳給家人就好。在 LINE 裡點開時，會改用手機的瀏覽器開啟，才能打開 App。</p>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  "use strict";
+  /* 下載連結：準備好之後填進來 */
+  var IOS_DOWNLOAD = "";     /* TestFlight 的邀請連結（Apple 開發者帳號開通後才有） */
+  var ANDROID_DOWNLOAD = ""; /* Play Console「內部測試」的加入連結 */
+  var PKG = "com.cq4.aerobicleaderboard";
+
+  var ua = navigator.userAgent;
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var $ = function (id) { return document.getElementById(id); };
+  var hash = new URLSearchParams(location.hash.slice(1));
+  var code = (hash.get("code") || "").trim().slice(0, 40);
+
+  /* LINE 內建瀏覽器打不開 App：改用手機預設的瀏覽器開啟（LINE 支援這個參數） */
+  if (/\bLine\//i.test(ua) && !/[?&]openExternalBrowser=1/.test(location.search)) {
+    location.replace(location.pathname + "?openExternalBrowser=1" + location.hash);
+    return;
+  }
+
+  function copy(text, msgEl, done) {
+    var ok = function () { msgEl.textContent = done; };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(ok, function () { fallback(); });
+    } else fallback();
+    function fallback() {
+      var t = document.createElement("textarea");
+      t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); ok(); } catch (e) { msgEl.textContent = "請長按上面的文字自己複製。"; }
+      t.remove();
+    }
+  }
+
+  if (!code) {
+    $("maker").hidden = false;
+    $("mk-go").addEventListener("click", function () {
+      var c = $("mk-code").value.trim();
+      if (!c) { $("mk-code").focus(); return; }
+      $("mk-link").value = location.origin + location.pathname + "?openExternalBrowser=1#code=" + encodeURIComponent(c);
+      $("mk-out").hidden = false; $("mk-ok").textContent = "";
+    });
+    $("mk-copy").addEventListener("click", function () { copy($("mk-link").value, $("mk-ok"), "已複製，可以貼給家人了。"); });
+    return;
+  }
+
+  $("invite").hidden = false;
+  $("code").textContent = code;
+  $("copy").addEventListener("click", function () { copy(code, $("copy-ok"), "已複製邀請碼。"); });
+
+  if (!isIOS && !isAndroid) { $("phone").hidden = true; $("desktop").hidden = false; return; }
+
+  var appURL = "aerobicleaderboard://join?code=" + encodeURIComponent(code);
+  function showMissing() { $("missing").hidden = false; $("missing").scrollIntoView({ behavior: "smooth", block: "center" }); }
+  if (hash.get("missing") === "1") showMissing();
+
+  $("open").addEventListener("click", function () {
+    if (isAndroid) {
+      /* 沒裝 App 時，Chrome 會回到這一頁並顯示「還沒裝」 */
+      var back = location.origin + location.pathname + location.search + "#code=" + encodeURIComponent(code) + "&missing=1";
+      location.href = "intent://join?code=" + encodeURIComponent(code) + "#Intent;scheme=aerobicleaderboard;package=" + PKG +
+        ";S.browser_fallback_url=" + encodeURIComponent(back) + ";end";
+    } else {
+      var left = false;
+      var onHide = function () { if (document.hidden) left = true; };
+      document.addEventListener("visibilitychange", onHide);
+      location.href = appURL;
+      setTimeout(function () { document.removeEventListener("visibilitychange", onHide); if (!left) showMissing(); }, 1800);
+    }
+  });
+
+  var dl = isIOS ? IOS_DOWNLOAD : ANDROID_DOWNLOAD;
+  if (dl) {
+    $("dl").href = dl; $("dl").hidden = false;
+    $("dl").addEventListener("click", function () { copy(code, $("copy-ok"), "已複製邀請碼，裝好後回來按「打開 App 加入」。"); });
+    $("dl-text").textContent = isIOS
+      ? "iPhone 會先打開 TestFlight（Apple 的測試版 App），照畫面安裝「有氧排行榜」。"
+      : "會打開 Google Play 的測試頁，按「成為測試人員」，再下載「有氧排行榜」。";
+    $("dl-note").textContent = isIOS
+      ? "還沒裝過 TestFlight 的話，畫面會先帶你去 App Store 安裝它。"
+      : "要先請 Dario 把你的 Google 帳號加進測試名單，這個連結才打得開。";
+  } else {
+    $("dl-text").textContent = "下載連結還沒準備好，請先問 Dario。";
+  }
+})();
+</script>
+</main>
+</body>
+</html>
