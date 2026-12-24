@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.23-3 -->
+<!-- app-version: 2026.12.24-2 -->
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
    抓同網址（加時間戳、no-store）開頭比對 app-version 版號，線上有新版
    就帶版號參數重載一次繞過快取；同一版 5 分鐘內只試一次，防重載迴圈。
@@ -3170,7 +3170,7 @@ body.login-on .scene-enter{visibility:hidden!important}
 .lg-dog{display:none;flex:none;height:auto;width:min(112%,calc(100dvh - 400px));aspect-ratio:1;margin:0 auto;align-self:center;
   -webkit-mask:radial-gradient(circle,#000 62%,transparent 70%);mask:radial-gradient(circle,#000 62%,transparent 70%)}
 #login-page[data-look="2"] .lg-dog{display:block}
-#login-page[data-look="2"]:is([data-step="found"],[data-step="name"]) .lg-dog{width:min(70%,30dvh);margin-top:6px}
+#login-page[data-look="2"]:is([data-step="found"],[data-step="name"],[data-step="stuck"]) .lg-dog{width:min(70%,30dvh);margin-top:6px}
 .lg-gap{flex:1 1 20px}
 .lg-hd{text-align:center}
 .lg-hd h2{margin:0;font-size:29px;font-weight:900;line-height:1.35}
@@ -3245,11 +3245,62 @@ body.login-on .scene-enter{visibility:hidden!important}
   .lg-in{padding-top:calc(12px + env(safe-area-inset-top,0px))}
   .lg-logo{font-size:42px}.lg-tag{margin-top:26px}.lg-hd h2{font-size:23px}
   .lg-plate{margin-top:26px;padding:18px 18px 16px}
-  #login-page[data-look="2"]:is([data-step="found"],[data-step="name"]) .lg-dog{display:none}
+  #login-page[data-look="2"]:is([data-step="found"],[data-step="name"],[data-step="stuck"]) .lg-dog{display:none}
   .lg-stat{margin-top:14px;padding:9px 0}
   .lg-tap{padding:18px 24px 4px;gap:8px}.lg-tap i{width:54px;height:54px}
   .lg-sheet{padding-top:20px}.lg-sheet>p:not([class]){margin-bottom:12px}}
 @media (max-height:500px){#login-page .lg-dog{display:none!important}}
+/* 帳號失效：提醒彈窗沿用步數提醒的卡片；接回代碼 */
+#login-dead-modal{position:fixed;inset:0;z-index:111;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,14,19,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#login-dead-modal.on{display:flex}
+.lg-dead-later{background:#fff8ec;color:#6b4423;border:2px solid #ecd9b8}
+.lg-dead-go{background:linear-gradient(165deg,#3fe0a8,#17b982);color:#04382a;box-shadow:inset 0 -4px 0 rgba(10,120,85,.5)}
+.lg-code{margin:0 0 14px;padding:12px;border-radius:20px;background:#fffaf0;color:#6b4f33;text-align:center;font-size:14px}
+.lg-code b{display:block;font-size:27px;font-weight:900;line-height:1.3;letter-spacing:.08em;color:#3d2a18;user-select:text;-webkit-user-select:text}
+/* ===== 安裝 App 公告 ===== */
+#ann-modal{position:fixed;inset:0;z-index:112;display:none;align-items:center;justify-content:center;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px));
+  background:rgba(45,30,18,.64);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#ann-modal.on{display:flex}
+#ann-modal [hidden]{display:none!important}
+.an-card{width:min(100%,380px);max-height:100%;overflow-y:auto;box-sizing:border-box;border-radius:28px;background:#fffaf0;
+  color:#3d2a18;padding:14px 18px 18px;text-align:left;box-shadow:0 18px 40px rgba(30,18,8,.35);animation:payIn .28s cubic-bezier(.3,1.4,.5,1)}
+.an-card:focus{outline:none}
+.an-head{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.an-chip{height:28px;padding:0 12px;border-radius:14px;background:#fff1cf;color:#8a5a10;font-size:13px;font-weight:900;display:flex;align-items:center}
+#ann-later{min-height:44px;padding:0 6px;background:none;border:0;border-radius:12px;font-size:14px;font-weight:900;color:#6b4f33;text-decoration:underline;text-underline-offset:3px}
+.an-hero{position:relative;margin-top:6px;height:138px;border-radius:18px;background:#e9d7cb center/cover no-repeat;box-shadow:0 0 0 1px #efe2cc}
+.an-hero img,.an-cal{position:absolute;left:14px;bottom:-18px;width:68px;height:68px;box-sizing:border-box;border-radius:16px;border:3px solid #fffaf0;box-shadow:0 5px 12px rgba(60,35,10,.28)}
+.an-cal{height:72px;background:#fff;overflow:hidden;text-align:center}
+.an-cal i{display:block;font-style:normal;font-size:12.5px;font-weight:800;line-height:21px;background:#c9402f;color:#fff}
+.an-cal b{display:block;font-size:28px;font-weight:900;line-height:43px;color:#3d2a18}
+.an-card h3{margin:28px 0 0;font-size:22px;font-weight:900;line-height:1.35;color:#3d2a18}
+.an-sub{margin:3px 0 0;font-size:15px;font-weight:700;line-height:1.55;color:#6b4f33}
+.an-steps,.an-rows{list-style:none;margin:14px 0 0;padding:0}
+.an-steps li{position:relative;display:flex;gap:12px;padding-bottom:14px}
+.an-steps li:last-child{padding-bottom:0}
+.an-steps li:not(:last-child)::before{content:"";position:absolute;left:15px;top:32px;bottom:0;width:3px;border-radius:2px;background:#eedfc3}
+.an-n{flex:none;width:33px;height:33px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:900;background:#f3e6cd;color:#7a5a38}
+.an-n svg{width:20px;height:20px}
+.an-steps .now .an-n{background:#ffc233;color:#4a2c00;box-shadow:0 3px 0 #d99a00}
+.an-steps .done .an-n{background:#12805c;color:#fff}
+.an-steps .done:not(:last-child)::before{background:#9fdcc4}
+.an-steps b{display:block;font-size:16.5px;font-weight:900;line-height:33px;color:#3d2a18}
+.an-steps .done b{color:#0f7a56}
+.an-steps small{display:block;margin-top:-2px;font-size:14px;font-weight:600;line-height:1.5;color:#6b4f33}
+.an-rows{border-top:1px solid #eedfc3}
+.an-rows li{padding:13px 0;border-bottom:1px solid #eedfc3;display:flex;gap:14px}
+.an-rows em{flex:none;width:44px;font-style:normal;font-size:15px;font-weight:900;line-height:26px;color:#0f7a56}
+.an-rows b{display:block;font-size:17px;font-weight:900;line-height:26px;color:#3d2a18}
+.an-rows small{display:block;font-size:14.5px;font-weight:600;line-height:1.55;color:#6b4f33}
+.an-go{margin-top:18px;height:56px;width:100%;box-sizing:border-box;border:0;border-radius:28px;background:#ffc233;color:#4a2c00;font-size:18px;font-weight:900;
+  box-shadow:0 4px 0 #d99a00;display:flex;align-items:center;justify-content:center;text-decoration:none;touch-action:manipulation}
+.an-go:active{transform:translateY(2px)}
+.an-link{display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:none;color:#0f7a56;font-size:15.5px;font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.an-warn{margin:4px 0 0;font-size:13.5px;font-weight:600;line-height:1.55;color:#7a5a38;text-align:center}
+#ann-modal button:focus-visible,#ann-modal a:focus-visible{outline:3px solid #12805c;outline-offset:2px}
+@media (max-height:720px){.an-hero{height:96px}}
+@media (prefers-reduced-motion:reduce){.an-card{animation:none}}
 </style>
 </head>
 <body class="lobby-on not-joined test-version ui2">
@@ -3651,6 +3702,9 @@ body.login-on .scene-enter{visibility:hidden!important}
         <button class="u-li" id="u-me-mail" type="button">
           <span class="u-row-ic amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg></span><span class="u-li-t">信箱</span><span class="u-li-v" id="u-me-mail-v"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.4"><path d="m9 5 7 7-7 7"/></svg>
         </button>
+        <button class="u-li hidden" id="me-ann-open" type="button">
+          <span class="u-row-ic mint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span class="u-li-t">安裝手機 App</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
         <button class="u-li" id="me-news-open" type="button">
           <span class="u-row-ic mint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg></span><span class="u-li-t">更新消息</span><span class="u-li-v" id="u-me-ver"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" stroke-width="2.4"><path d="m9 5 7 7-7 7"/></svg>
         </button>
@@ -3711,7 +3765,7 @@ body.login-on .scene-enter{visibility:hidden!important}
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.23-3</p>
+      <p class="app-ver">版本 2026.12.24-2</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -4123,8 +4177,8 @@ body.login-on .scene-enter{visibility:hidden!important}
       <h1 class="lg-logo" id="login-title" aria-label="步步小窩"><span aria-hidden="true">步</span><span aria-hidden="true">步</span><span aria-hidden="true">小</span><span aria-hidden="true">窩</span></h1>
       <p class="lg-tag" id="login-tag"></p>
     </div>
-    <div class="lg-hd" data-on="found name" hidden><h2 id="login-h"></h2><p id="login-p"></p></div>
-    <div class="lg-plate" data-on="found" hidden>這是<strong id="login-who"></strong>的小窩</div>
+    <div class="lg-hd" data-on="found name stuck" hidden><h2 id="login-h"></h2><p id="login-p"></p></div>
+    <div class="lg-plate" data-on="found stuck" hidden>這是<strong id="login-who"></strong>的小窩</div>
     <form class="lg-plate" data-on="name" id="login-form" hidden>
       <label for="login-nick">門牌名字</label>
       <input id="login-nick" maxlength="20" placeholder="例如：阿哲" autocomplete="off" enterkeyhint="done">
@@ -4135,10 +4189,11 @@ body.login-on .scene-enter{visibility:hidden!important}
     <img class="lg-dog" id="login-dog" alt="" width="800" height="800">
     <div class="lg-gap"></div>
     <div class="lg-stat" data-on="found" hidden><div><b id="login-s1">…</b>金幣</div><div><b id="login-s2">…</b>件造型家具</div><div><b id="login-s3">…</b>天有走路</div></div>
+    <div class="lg-code" data-on="stuck" hidden>接回代碼<b id="login-code8"></b></div>
     <p class="lg-msg" id="login-msg" role="alert" hidden></p>
     <p class="lg-busy" data-on="busy" hidden role="status" id="login-busy">正在開門…</p>
     <button class="lg-tap" type="button" id="login-tap" data-on="home start"><i aria-hidden="true"><svg viewBox="0 0 64 64"><ellipse cx="32" cy="43" rx="14" ry="12"/><ellipse cx="11" cy="29" rx="6" ry="8"/><ellipse cx="24" cy="15" rx="6.5" ry="9"/><ellipse cx="40" cy="15" rx="6.5" ry="9"/><ellipse cx="53" cy="29" rx="6" ry="8"/></svg></i><b>點一下畫面開始</b><small id="login-back-name"></small></button>
-    <div data-on="found" hidden>
+    <div data-on="found stuck" hidden>
       <button class="lg-btn lg-go" type="button" id="login-yes"></button>
       <button class="lg-alt" type="button" id="login-no"></button>
       <button class="lg-alt" type="button" id="login-later2" hidden>先不用，直接進小窩</button>
@@ -4152,7 +4207,7 @@ body.login-on .scene-enter{visibility:hidden!important}
   <div class="lg-dim" id="login-dim" data-on="start" hidden></div>
   <section class="lg-sheet" id="login-sheet" data-on="start" tabindex="-1" aria-labelledby="login-sheet-h" hidden>
       <h2 id="login-sheet-h">登入，回到你的小窩</h2>
-      <p>金幣、造型和步數都會跟著帳號走</p>
+      <p id="login-sheet-p"></p>
       <p class="lg-msg" id="login-msg2" role="alert" hidden></p>
       <p class="lg-hint" id="login-inapp" hidden>這裡是 App 內建的瀏覽器，可能沒辦法登入。請改用 Safari 或 Chrome 打開。</p>
       <button class="lg-btn lg-apple" type="button" id="login-apple" hidden><svg width="19" height="23" viewBox="0 0 814 1000" aria-hidden="true"><path fill="currentColor" d="M788 341c-6 4-108 62-108 190 0 148 130 200 134 202-1 3-21 72-69 142-42 61-87 123-155 123s-85-40-163-40c-76 0-103 41-165 41s-105-57-155-127C49 790 1 664 1 544c0-193 125-295 249-295 66 0 121 43 162 43 39 0 101-46 176-46 28 0 131 3 200 95zM554 159c31-37 53-88 53-139 0-7-1-14-2-20-51 2-111 34-147 76-29 32-55 83-55 135 0 8 1 16 2 18 3 1 9 1 14 1 45 0 102-30 135-71z"/></svg>使用 Apple 登入</button>
@@ -4162,7 +4217,34 @@ body.login-on .scene-enter{visibility:hidden!important}
       <p class="lg-foot">登入即表示同意<a href="https://dariowu1222.github.io/aerobic-leaderboard/privacy.html" target="_blank" rel="noopener">隱私權政策</a></p>
   </section>
 </div>
+<!-- 帳號失效提醒：玩到一半才發現 token 壞掉時跳出來 -->
+<!-- 安裝 App 公告（只有網頁版）：第一頁步驟、第二頁「不會用也沒關係」 -->
+<div id="ann-modal" role="dialog" aria-modal="true" aria-labelledby="ann-h">
+  <div class="an-card" id="ann-card" tabindex="-1">
+    <div class="an-head"><span class="an-chip">新消息</span><button id="ann-later" type="button">晚點再說</button></div>
+    <div class="an-hero" id="ann-hero"><img id="ann-icon" alt="" width="68" height="68"><span class="an-cal" id="ann-cal" aria-hidden="true"><i>12月</i><b>26</b></span></div>
+    <h3 id="ann-h"></h3>
+    <p class="an-sub" id="ann-sub"></p>
+    <ol class="an-steps" id="ann-steps"></ol>
+    <ul class="an-rows" id="ann-rows"></ul>
+    <button class="an-go" id="ann-go" type="button"></button>
+    <a class="an-go" id="ann-install" target="_blank" rel="noopener">安裝 iPhone App</a>
+    <button class="an-link" id="ann-turn" type="button"></button>
+    <p class="an-warn" id="ann-warn">如果要你取名字、填邀請碼，先不要填<br>截圖傳給 Dario 就好</p>
+  </div>
+</div>
 
+<div id="login-dead-modal" role="dialog" aria-modal="true" aria-labelledby="login-dead-h">
+  <div class="step-remind-card">
+    <div class="step-remind-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3"/></svg></div>
+    <h3 id="login-dead-h">請重新登入</h3>
+    <p>登入失效了，<b>步數暫時傳不上去</b>。<br>重新登入，接回你的小窩。</p>
+    <div class="step-remind-btns">
+      <button class="lg-dead-later" id="login-dead-later" type="button">等一下</button>
+      <button class="lg-dead-go" id="login-dead-go" type="button">重新登入</button>
+    </div>
+  </div>
+</div>
 <!-- 未加入登入門：全灰遮罩＋加入卡蓋在最上層，加入成功才進首頁 -->
 <div id="join-overlay" role="dialog" aria-modal="true" aria-labelledby="join-title">
   <div class="card" id="join-card">
@@ -9087,7 +9169,7 @@ function getWeight(){
 var ERR_ZH = {
   invalid_invite: "邀請碼不正確（或已用完／過期），跟 Dario 確認一下再試。",
   missing_invite_or_nickname: "暱稱和邀請碼都要填喔。",
-  invalid_token: "你的 token 已失效，請到「我的」清除本機資料，重新用邀請碼加入。",
+  invalid_token: "登入失效了，請到「我的」重新登入。",
   missing_token: "還沒加入，先回大廳加入排行榜。",
   bad_date: "日期格式不正確。",
   future_date: "不能上傳未來的日期喔。",
@@ -9184,6 +9266,7 @@ function api(path, opts){
       if (!res.ok) {
         var e = new Error(ERR_ZH[data.error] || ("連線失敗（" + res.status + "），檢查網路後再試。"));
         e.code = data.error || "";
+        if (e.code === "invalid_token" && opts.token && path !== "/login" && typeof loginTokenBad === "function") loginTokenBad(opts.token);
         throw e;
       }
       if (cacheKey) apiCache[cacheKey] = { at: Date.now(), data: data };
@@ -9783,7 +9866,18 @@ function effWalkKm(steps){
   var st = Number(steps) || 0;
   return st > 0 ? st * 0.00075 : 0;
 }
-function walkKmText(steps){
+/* App 版才採用：手機量到的實際距離（沒有就回 0）。只用在「單日」的資料，
+   本週加總會有幾天沒距離，一律維持推算 */
+function effKmReal(km){
+  if (!document.documentElement.classList.contains("native-app")) return 0;
+  var v = Number(km);
+  return isFinite(v) && v > 0 ? v : 0;
+}
+/* 公里任務：實際和推算取較高的，改用實際距離後不會變難領 */
+function taskKm(steps, km){ return Math.max(effWalkKm(steps), effKmReal(km)); }
+function walkKmText(steps, km){
+  var real = effKmReal(km);
+  if (real) return (Math.round(real * 10) / 10).toFixed(1);
   var est = effWalkKm(steps);
   return "約" + (Math.round(est * 10) / 10).toFixed(1);
 }
@@ -9873,7 +9967,7 @@ function loadBoard(force){
       return r.frame === "frame_crown" ? null : r.frame;
     }
     function metaOf(r){
-      return "走 " + walkKmText(effSteps(r)) + " km · 活躍 " +
+      return "走 " + walkKmText(effSteps(r), range === "today" ? r.walk_km : 0) + " km · 活躍 " +
         r.active_days + " 天";
     }
     /* 前三名站上頒獎台（2、1、3 排列），第四名起維持名次列。
@@ -9896,7 +9990,7 @@ function loadBoard(force){
           (plate ? '<div class="pplate">' + plate + "</div>" : "") +
           '<div class="ppts">' + effSteps(r).toLocaleString() +
             '<span class="u">步</span></div>' +
-          '<div class="pmeta">走 ' + walkKmText(effSteps(r)) + " km</div>" +
+          '<div class="pmeta">走 ' + walkKmText(effSteps(r), range === "today" ? r.walk_km : 0) + " km</div>" +
           '<div class="ped"><span class="no">' + (i + 1) + '</span>' +
           '<span class="no-lab">第 ' + (i + 1) + ' 名</span></div></div>';
       }).join("") + "</div></div>";
@@ -9951,10 +10045,10 @@ function loadToday(force){
       return;
     }
     var r = rows[idx];
-    todayRow = { steps:Number(r.steps) || 0 };
+    todayRow = { steps:Number(r.steps) || 0, km:Number(r.walk_km) || 0 };
     $("today-steps").textContent = Number(r.steps).toLocaleString();
     $("today-rank").textContent = "今日第 " + (idx + 1) + " 名";
-    $("today-meta").textContent = "走 " + walkKmText(r.steps) +
+    $("today-meta").textContent = "走 " + walkKmText(r.steps, r.walk_km) +
       " km · 定時自動更新";
     lobbySync();
     autoRewards(); /* 今日任務＋月目標：達標自動領取，不用按 */
@@ -9999,7 +10093,48 @@ function taskSave(st){
   });
   try { localStorage.setItem(LS_TASKS, JSON.stringify(st)); } catch(e) {}
 }
-function taskBonus(){ return taskState().bonus + monthBonus() + collBonus() + winterBonus(); }
+/* 步數換來的（每日任務＋月目標）可以由歷史步數重算；其他獎勵（蒐藏、活動）
+   在新裝置上看不到，後端比本機多的部分記成 hidden，取兩者較高，不會重複領。 */
+var LS_HIDDEN = "aerobic_task_hidden_v1";
+function taskHidden(){
+  if (!document.documentElement.classList.contains("native-app")) return 0; /* 只有 App 版採用，網頁版入帳方式不變 */
+  try { return Math.max(0, Number(localStorage.getItem(LS_HIDDEN)) || 0); }
+  catch(e) { return 0; }
+}
+function taskStepBonus(){ return taskState().bonus + monthBonus(); }
+function taskBonus(){
+  return taskStepBonus() + Math.max(collBonus() + winterBonus(), taskHidden());
+}
+/* credited＝後端說已入帳的累計。一定要「先知道 credited、再重抓步數紀錄」才能算差額：
+   這樣本機的步數獎勵只會多、不會少，差額只會低估，不會多發。抓不到就不動，下次再試。 */
+var taskFixAt = -1;
+function taskReconcile(credited){
+  var p = getPlayer();
+  if (!p || !p.token || taskFixAt === credited || !document.documentElement.classList.contains("native-app")) return;
+  taskFixAt = credited;
+  Promise.all([api("/leaderboard?range=history", { token:p.token, force:true }),
+               api("/leaderboard?range=today", { force:true })]).then(function(res){
+    var now = getPlayer(), rows = res[1] && res[1].rows;
+    if (!now || now.token !== p.token || !Array.isArray(rows) ||
+        !res[0] || !Array.isArray(res[0].days)) return;
+    applyBackfill(res[0].days);
+    /* 今天的步數取兩邊較高的：排行榜可能是幾秒前的舊資料，少算會變成重複發 */
+    rows.filter(function(r){ return r.nickname === p.nickname; })
+      .concat(res[0].days.filter(function(d){ return d.record_date === todayTaipei(); }))
+      .forEach(function(r){
+        if (Number(r.steps) >= todayRow.steps)
+          todayRow = { steps:Number(r.steps) || 0, km:Number(r.walk_km) || 0 };
+      });
+    autoClaimTasks(); monthCheck();
+    var gap = credited - taskStepBonus();
+    if (gap > Math.max(taskHidden(), collBonus() + winterBonus())) {
+      try { localStorage.setItem(LS_HIDDEN, String(gap)); } catch(e) {}
+    }
+    if (typeof shopState !== "undefined" && shopState) setCoins(shopState.coins);
+    renderTasks(); renderMonth();
+    syncTaskCoins();
+  }).catch(function(){ taskFixAt = -1; });
+}
 /* 任務金幣入帳：本機記「已入帳累計」，待入帳 = taskBonus - 已入帳。
    開遊戲／領任務後自動 POST shop task_claim 送累計總額，後端只補
    差額（冪等）。後端還沒部署或連不上就安靜失敗：待入帳標示保留、
@@ -10015,6 +10150,7 @@ function syncTaskCoins(){
   var p = getPlayer();
   if (!p || !p.token) return Promise.resolve();
   var total = taskBonus();
+  if (total < taskCredited()) taskReconcile(taskCredited());
   if (total - taskCredited() <= 0) return Promise.resolve();
   if (taskClaimBusy) { taskClaimQueued = true; return Promise.resolve(); }
   if (total === taskClaimTried) return Promise.resolve(); /* 同一總額失敗過，本次開啟不重打 */
@@ -10030,6 +10166,7 @@ function syncTaskCoins(){
         localStorage.setItem(LS_CREDITED,
           String(Math.max(taskCredited(), credited)));
       } catch(e) {}
+      if (credited > total) taskReconcile(credited);
       var coins = Number(data.coins);
       if (isFinite(coins)) {
         if (typeof shopState !== "undefined" && shopState)
@@ -10050,9 +10187,9 @@ function taskClaimedToday(id){
   return !!(day && day[id]);
 }
 function taskProgress(t){
-  /* 公里任務：用步數估算公里判定與顯示進度（不看 walk_km），
+  /* 公里任務：網頁版用步數估算，App 版取實際與估算較高的，
      自動領取照常（autoClaimTasks 共用 taskDone） */
-  return t.metric === "km" ? effWalkKm(todayRow.steps)
+  return t.metric === "km" ? taskKm(todayRow.steps, todayRow.km)
                            : todayRow.steps;
 }
 function taskDone(t){ return taskProgress(t) >= t.target; }
@@ -10087,7 +10224,7 @@ function renderTasks(){
   function progText(t){
     var cur = taskProgress(t);
     return t.metric === "km"
-      ? "約 " + Math.min(cur, t.target).toFixed(1) + " / " + t.target + " 公里 · 還差 " +
+      ? (effKmReal(todayRow.km) >= effWalkKm(todayRow.steps) && todayRow.km ? "" : "約 ") + Math.min(cur, t.target).toFixed(1) + " / " + t.target + " 公里 · 還差 " +
         Math.max(0, t.target - cur).toFixed(1) + " 公里"
       : Math.min(cur, t.target).toLocaleString() + " / " + t.target.toLocaleString() + " 步 · 還差 " +
         Math.max(0, t.target - cur).toLocaleString() + " 步";
@@ -10286,8 +10423,7 @@ function applyBackfill(days){
   /* 每日任務：逐日對任務門檻，沒領過的補領 */
   var st = taskState(), taskSum = 0, taskDays = 0;
   past.forEach(function(d){
-    /* 歷史回補同樣：用那天步數估算公里補判定（不看 walk_km） */
-    var steps = Number(d.steps) || 0, km = effWalkKm(steps), daySum = 0;
+    var steps = Number(d.steps) || 0, km = taskKm(steps, d.walk_km), daySum = 0;
     if (!st.days[d.record_date]) st.days[d.record_date] = {};
     DAILY_TASKS.forEach(function(t){
       var cur = t.metric === "km" ? km : steps;
@@ -27695,7 +27831,7 @@ function renderPlayerModal(){
     if (!rank) return loaded ? (kind === "today" ? "今日尚未上榜" : "本週尚未上榜") : "--";
     var t = "第 " + rank + " 名";
     if (kind === "today" && row)
-      t += "・走 " + walkKmText(effSteps(row) || row.steps) + " km";
+      t += "・走 " + walkKmText(effSteps(row) || row.steps, row.walk_km) + " km";
     if (kind === "week" && row && isFinite(Number(row.active_days)))
       t += "・活躍 " + Number(row.active_days) + " 天";
     return t;
@@ -32253,7 +32389,7 @@ function stepRemindDueAt(){
 function stepRemindBusy(){
   if (typeof loginView !== "undefined" && loginView && loginView.on) return true; /* 首頁開著先不跳 */
   /* 其他彈窗開著、或人在小屋裡，就先不跳，下一輪檢查再說 */
-  var ids = ["pay-modal","mail-modal","profile-modal","player-modal","house-overlay","visit-overlay","news-modal","winter-modal"];
+  var ids = ["login-dead-modal","ann-modal","pay-modal","mail-modal","profile-modal","player-modal","house-overlay","visit-overlay","news-modal","winter-modal"];
   for (var i = 0; i < ids.length; i++) {
     var el = $(ids[i]);
     if (el && el.classList.contains("on")) return true;
@@ -32373,7 +32509,7 @@ function hxPanelSync(){ if (typeof hxPanelSyncImpl === "function") hxPanelSyncIm
   /* Esc 先收面板，再按一次才是離開小屋 */
   document.addEventListener("keydown", function(e){
     if (e.key !== "Escape" || !shown()) return;
-    if (document.querySelector("#news-modal.on,#pay-modal.on,#mail-modal.on,#profile-modal.on,#player-modal.on,#step-remind-modal.on")) return;
+    if (document.querySelector("#ann-modal.on,#news-modal.on,#pay-modal.on,#mail-modal.on,#profile-modal.on,#player-modal.on,#step-remind-modal.on")) return;
     e.stopImmediatePropagation();
     setOpen(false);
     navAct.focus();
@@ -35114,7 +35250,35 @@ function loginLinked(){
 }
 /* 只有網頁版：已經在玩的人可以先不登入，按過後 3 天內點一下就直接進遊戲 */
 function loginSkipOk(){ return !!loginJoined() && !document.documentElement.classList.contains("native-app"); }
-function loginLater(){ return loginSkipOk() && Date.now() - (Number(loginLs(LS_LOGIN_LATER)) || 0) < 3 * 86400000; }
+function loginLater(){ return loginSkipOk() && !loginDead() && Date.now() - (Number(loginLs(LS_LOGIN_LATER)) || 0) < 3 * 86400000; }
+/* 帳號失效（token 被後端拒絕）：隔 3 秒再確認一次才算，免得後端一時出錯就誤報。
+   重新登入後如果帳號已接上，會換成新 token；還沒接上就顯示接回代碼，請 Dario 在後台接。 */
+var loginBad = { token:"", busy:false, seen:false };
+function loginDead(){ var p = loginJoined(); return !!(p && loginBad.token && loginBad.token === p.token); }
+function loginTokenBad(token){
+  var p = loginJoined();
+  if (!p || p.token !== token || loginBad.busy || loginBad.token === token) return;
+  loginBad.busy = true;
+  setTimeout(function(){
+    apiFetch(BASE + "/shop", { headers:{ "apikey":APIKEY, "Authorization":"Bearer " + token } }).then(function(r){
+      return r.status === 401 || r.status === 403 ? r.json() : null;
+    }).then(function(d){
+      loginBad.busy = false;
+      if (!d || d.error !== "invalid_token" || (loginJoined() || {}).token !== token) return;
+      loginBad.token = token;
+      var step = $("login-page").getAttribute("data-step");
+      if (loginView.on && (step === "home" || step === "start")) { var m = $("login-msg").textContent; loginStep(step); loginMsg(m); }
+      loginSync(); loginDeadAsk();
+    }).catch(function(){ loginBad.busy = false; });
+  }, 3000);
+}
+/* 每次打開遊戲只提醒一次；首頁或其他彈窗開著就等一下再跳 */
+function loginDeadAsk(){
+  if (!loginDead() || loginBad.seen || !loginReady()) return;
+  if (stepRemindBusy()) { setTimeout(loginDeadAsk, 3000); return; }
+  loginBad.seen = true;
+  $("login-dead-modal").classList.add("on");
+}
 function loginMsg(t){ ["login-msg", "login-msg2"].forEach(function(id){ var m = $(id); m.textContent = t || ""; m.hidden = !t; }); }
 function loginStep(step){
   var page = $("login-page"), list = loginList(), p = loginJoined(), was = page.getAttribute("data-step");
@@ -35124,15 +35288,19 @@ function loginStep(step){
   page.setAttribute("aria-labelledby", step === "home" || step === "start" || step === "busy" ? "login-title" : "login-h");
   $("login-apple").hidden = list.indexOf("apple") < 0;
   $("login-google").hidden = list.indexOf("google") < 0;
+  var dead = loginDead(), skip = loginSkipOk() || dead;
+  $("login-sheet-h").textContent = dead ? "請重新登入" : "登入，回到你的小窩";
+  $("login-sheet-p").textContent = dead ? "這支手機的登入失效了，步數暫時傳不上去" :
+    p ? "綁定一次，之後裝 App 直接登入就會回到這裡" : "金幣、造型和步數都會跟著帳號走";
   if (loginView.on) loginSky(true, step === "start");
-  $("login-back-name").textContent = p && (loginLinked() || loginLater() || !loginReady()) ? "歡迎回來，" + p.nickname : "";
+  $("login-back-name").textContent = p && !dead && (loginLinked() || loginLater() || !loginReady()) ? "歡迎回來，" + p.nickname : "";
   $("login-tap").tabIndex = step === "home" ? 0 : -1;
   /* LINE、FB 這類內建瀏覽器會被 Google 擋下 */
   $("login-inapp").hidden = document.documentElement.classList.contains("native-app") ||
     !/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger|; wv\)/i.test(navigator.userAgent);
   $("login-other").hidden = !!loginJoined() || typeof window.appLogin !== "function"; /* App 才有搬入帳號 */
-  $("login-later").hidden = !loginSkipOk();
-  $("login-later2").hidden = !loginSkipOk() || !!loginView.data; /* 換人時已經有「先不要換」 */
+  $("login-later").hidden = !skip;
+  $("login-later2").hidden = !skip || !!loginView.data; /* 換人時已經有「先不要換」 */
   loginMsg("");
   page.scrollTop = 0;
   if (step === "start" && was !== "start") { try { $("login-sheet").focus({ preventScroll:true }); } catch(e) {} }
@@ -35182,7 +35350,7 @@ function loginClose(done){
       if (lobby._kick) lobby._kick();
       if (done) done();
       /* 首頁開著時先忍住的彈窗，進遊戲後再補 */
-      setTimeout(function(){ winterMaybe(); stepRemindCheck(); }, 900);
+      setTimeout(function(){ winterMaybe(); annMaybe(); stepRemindCheck(); }, 900);
     }, lobby.reduced ? 0 : 450);
   }, done && !lobby.reduced && loginView.look !== 2 ? 1000 : 0);
 }
@@ -35192,12 +35360,12 @@ function loginSync(){
   var card = $("me-login-card"), linked = loginLinked();
   card.classList.toggle("hidden", !p || !ok);
   if (p && ok) {
-    $("me-login-state").textContent = linked ? "已綁定 " + (LOGIN_NAME[linked.provider] || "") : "還沒綁定，換手機會找不回來";
-    $("me-login-note").textContent = linked
+    $("me-login-state").textContent = loginDead() ? "登入失效了，請重新登入" : linked ? "已綁定 " + (LOGIN_NAME[linked.provider] || "") : "還沒綁定，換手機會找不回來";
+    $("me-login-note").textContent = loginDead() ? "步數暫時傳不上去，重新登入，接回你的小窩。" : linked
       ? "換手機時，用同一個 " + (LOGIN_NAME[linked.provider] || "") + " 帳號登入就會回到這個小窩。"
       : "綁定後，換手機用同一個帳號登入就能回來，金幣、造型、步數都在。";
-    $("me-login").hidden = !!linked;
-    $("me-login").textContent = "綁定 " + loginList().map(function(k){ return LOGIN_NAME[k]; }).join("／");
+    $("me-login").hidden = !!linked && !loginDead();
+    $("me-login").textContent = loginDead() ? "重新登入" : "綁定 " + loginList().map(function(k){ return LOGIN_NAME[k]; }).join("／");
   }
   if (loginView.on || loginView.skip) return;
   if (!ok) return;
@@ -35206,7 +35374,7 @@ function loginSync(){
 /* 首頁點一下 */
 function loginTap(){
   if (!loginView.on || loginView.wait || $("login-page").classList.contains("bye")) return;
-  if (loginLinked() || loginLater() || !loginUsable() || (loginView.info && !loginReady())) { loginClose(); return; }
+  if ((loginLinked() && !loginDead()) || loginLater() || !loginUsable() || (loginView.info && !loginReady())) { loginClose(); return; }
   if (loginView.info) { loginStep("start"); return; }
   /* 還不知道登入開了沒：等後端回答，最多 8 秒 */
   loginView.wait = true;
@@ -35222,7 +35390,7 @@ function loginGo(provider){
   var verifier = loginB64(crypto.getRandomValues(new Uint8Array(48)));
   loginMsg("");
   crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)).then(function(h){
-    loginLs(LS_LOGIN_FLOW, { v:verifier, p:provider, at:Date.now() });
+    loginLs(LS_LOGIN_FLOW, { v:verifier, p:provider, at:Date.now(), bad:loginDead() });
     var url = loginAuthBase() + "/authorize?provider=" + provider +
       "&redirect_to=" + encodeURIComponent(app ? "aerobicleaderboard://login" : location.origin + location.pathname) +
       "&code_challenge=" + loginB64(h) + "&code_challenge_method=s256" +
@@ -35240,6 +35408,7 @@ function loginReturn(back){
   var q; try { q = new URL(back).searchParams; } catch(e) { q = new URLSearchParams(); }
   var flow = loginLs(LS_LOGIN_FLOW), code = q.get("code");
   loginLs(LS_LOGIN_FLOW, null);
+  if (flow && flow.bad && loginJoined()) loginBad.token = loginJoined().token; /* 跳出去登入前就知道失效了 */
   function fail(t){ loginStep("start"); loginMsg(t); }
   if (!flow || Date.now() - flow.at > 15 * 60000) { fail("登入放太久了，再按一次登入。"); return; }
   if (!code) { fail(q.get("error") === "access_denied" ? "登入取消了，想好再按一次。" : "登入沒有成功，再試一次。"); return; }
@@ -35269,19 +35438,39 @@ function loginFound(nick, token, h, sub, yes, no){
     $("login-s3").textContent = (d.days || []).filter(function(x){ return Number(x.steps) > 0; }).length;
   }).catch(function(){});
 }
+/* 登入憑證裡的帳號編號前 8 碼，後台用它找到是哪個登入 */
+function loginCode8(){
+  try { return JSON.parse(atob(loginView.token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub.slice(0, 8).toUpperCase(); }
+  catch(e) { return "－"; }
+}
+function loginStuck(again){
+  var p = loginJoined();
+  loginBad.token = p.token; loginBad.seen = true;
+  loginStep("stuck");
+  $("login-h").textContent = "登入成功，還差一步"; $("login-p").textContent = "把這個畫面截圖傳給 Dario，幫你接回小窩";
+  $("login-who").textContent = p.nickname; $("login-who").classList.toggle("long", p.nickname.length > 7);
+  $("login-code8").textContent = loginCode8();
+  $("login-yes").textContent = "Dario 接好了，再試一次"; $("login-no").hidden = true;
+  if (again) loginMsg("還沒接上，等 Dario 說好了再按一次。");
+}
+/* 同一位玩家：舊紀錄沒有 player_id 時看名字（使用中的名字不會重複） */
+function loginSame(p, d){
+  return !!p && (p.player_id ? p.player_id === d.player_id : p.token === d.upload_token || p.nickname === d.nickname);
+}
 function loginShow(d){
   var p = loginJoined();
   loginView.sure = false;
   if (d.status === "linked") {
     loginView.data = d;
-    if (p && (p.player_id ? p.player_id === d.player_id : p.token === d.upload_token)) { loginDone(d); return; }
+    if (loginSame(p, d)) { loginDone(d); return; }
     loginFound(d.nickname, d.upload_token, "歡迎回家！",
-      p ? "這支手機會從「" + p.nickname + "」換成「" + d.nickname + "」" : "金幣、造型、步數都在",
+      p && p.nickname !== d.nickname ? "這支手機會從「" + p.nickname + "」換成「" + d.nickname + "」" : "金幣、造型、步數都在",
       "進我的小窩", p ? "先不要換" : "換一個帳號登入");
     return;
   }
   loginView.data = null; loginView.invite = d.invite_required !== false;
-  if (p) loginFound(p.nickname, p.token, "找到你的小窩了！", "這支手機上有你玩過的紀錄", "對，這是我的小窩", "不是我，開一間新的");
+  if (p && loginDead()) loginStuck();
+  else if (p) loginFound(p.nickname, p.token, "找到你的小窩了！", "這支手機上有你玩過的紀錄", "對，這是我的小窩", "不是我，開一間新的");
   else loginName();
 }
 function loginName(){
@@ -35293,12 +35482,14 @@ function loginName(){
 /* 進入帳號：換手機時先把後端的造型和房屋抓回來，不讓預設造型蓋掉原本的 */
 function loginDone(d, fresh){
   var p = loginJoined();
-  var same = p && (p.player_id ? p.player_id === d.player_id : p.token === d.upload_token);
+  var same = loginSame(p, d), fixed = same && p.token !== d.upload_token;
   var link = { nickname:d.nickname, provider:loginView.provider };
   if (same) {
     if (p.token !== d.upload_token || !p.player_id) setPlayer({ player_id:d.player_id, nickname:d.nickname, token:d.upload_token });
     loginLs(LS_LOGIN_LINK, link);
     apiCacheClear();
+    /* 換了新 token：整頁重新載入，大廳和商店才會用新的重讀 */
+    if (fixed) { loginStay(); setTimeout(function(){ location.replace(location.origin + location.pathname); }, 200); return Promise.resolve(); }
     loginClose(function(){ toast("綁定好了，換手機也能回來"); });
     return Promise.resolve();
   }
@@ -35307,7 +35498,7 @@ function loginDone(d, fresh){
   return api("/shop", { token:d.upload_token, force:true }).then(function(s){
     var look = fresh ? null : podLookOf({ equipped_pixel:s.equipped_pixel }, false, false);
     var house = fresh ? null : visitHouseIdOf({ equipped_pixel:s.equipped_pixel });
-    var keep = [LS_LOGIN_LOOK, LS_LOGIN_INFO, "aerobic_news_seen_v1"];
+    var keep = [LS_LOGIN_LOOK, LS_LOGIN_INFO, "aerobic_news_seen_v1", "aerobic_app_news_v1"];
     Object.keys(localStorage).forEach(function(k){
       if (k.indexOf("aerobic_") === 0 && keep.indexOf(k) < 0) localStorage.removeItem(k); });
     if (look) loginLs(LS_LOOK, look);
@@ -35327,11 +35518,13 @@ $("login-page").addEventListener("click", function(ev){
   else if (step === "start" && ev.target === $("login-dim")) loginStep("home"); /* 點面板外面收起來 */
 });
 document.addEventListener("keydown", function(ev){
+  if (ev.key === "Escape") $("login-dead-modal").classList.remove("on");
   if (ev.key === "Escape" && loginView.on && $("login-page").getAttribute("data-step") === "start") loginStep("home");
 });
 $("login-other").addEventListener("click", function(){ loginView.skip = true; loginClose(); });
 ["login-later", "login-later2"].forEach(function(id){
-  $(id).addEventListener("click", function(){ loginLs(LS_LOGIN_LATER, Date.now()); loginClose(); });
+  /* 帳號失效時只略過這一次，下次打開還會提醒 */
+  $(id).addEventListener("click", function(){ if (loginDead()) loginBad.seen = true; else loginLs(LS_LOGIN_LATER, Date.now()); loginClose(); });
 });
 $("login-back").addEventListener("click", function(){ loginStep("start"); });
 $("login-yes").addEventListener("click", function(){
@@ -35339,8 +35532,14 @@ $("login-yes").addEventListener("click", function(){
   if (loginView.data) { loginDone(loginView.data); return; }
   if (!p) { loginStep("start"); return; }
   b.disabled = true; loginMsg("");
+  if ($("login-page").getAttribute("data-step") === "stuck") {
+    loginCall({ action:"start" }).then(function(d){ if (d.status === "linked") return loginShow(d); loginStuck(true); })
+      .catch(function(e){ if (e.code === "login_expired") loginStep("start"); loginMsg(e.message); })
+      .then(function(){ b.disabled = false; });
+    return;
+  }
   loginCall({ action:"link", upload_token:p.token }).then(function(d){ return loginDone(d); })
-    .catch(function(e){ loginMsg(e.code === "invalid_token" ? "這支手機上的紀錄已經失效，請找 Dario 接回。" : e.message); })
+    .catch(function(e){ if (e.code === "invalid_token") loginStuck(); else loginMsg(e.message); })
     .then(function(){ b.disabled = false; });
 });
 $("login-no").addEventListener("click", function(){
@@ -35366,6 +35565,8 @@ $("login-form").addEventListener("submit", function(ev){
     .then(function(){ b.disabled = false; b.textContent = "住進小窩"; });
 });
 $("me-login").addEventListener("click", function(){ loginOpen(); loginStep("start"); });
+$("login-dead-later").addEventListener("click", function(){ $("login-dead-modal").classList.remove("on"); });
+$("login-dead-go").addEventListener("click", function(){ $("login-dead-modal").classList.remove("on"); loginOpen(); loginStep("start"); });
 /* App：登入途中被系統關掉，重開後由外殼把回傳網址交回來；處理過的（flow 已清掉）就略過 */
 window.appLoginBack = function(url){
   if (!loginLs(LS_LOGIN_FLOW)) return;
@@ -35400,6 +35601,120 @@ window.appLoginBack = function(url){
       loginSync();
     }).catch(function(){ if (loginView.wait) loginClose(); /* 連不上：維持目前畫面 */ });
 })();
+
+var ANN_HERO = "data:image/webp;base64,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", ANN_ICON = "data:image/webp;base64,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";
+/* ---------- 安裝 App 公告（只有網頁版） ----------
+   進遊戲後跳，一天最多一次；還沒綁定先請他登入，綁定好回來接著顯示安裝。
+   按過安裝就不再跳；「先用網頁版」先安靜到週六過後。App 裡完全不出現。 */
+var LS_ANN = "aerobic_app_news_v1", ANN_IOS = "https://testflight.apple.com/join/cZk8vzEM";
+var ANN_HELP_DAY = "2026-12-26", ANN_END = "2027-01-31"; /* 小胖幫忙的那天；公告自動跳到哪天為止 */
+var annView = { help:false, back:null, timer:0, left:0 };
+function annWeb(){ return !document.documentElement.classList.contains("native-app"); }
+function annAndroid(){ return /Android/i.test(navigator.userAgent); }
+function annPhone(){ return annAndroid() || /iPhone|iPod/.test(navigator.userAgent); }
+function annLinked(){ return loginDead() ? null : loginLinked(); }
+function annSave(o){ loginLs(LS_ANN, Object.assign(loginLs(LS_ANN) || {}, o)); }
+function annList(ul, rows, make){
+  ul.textContent = "";
+  rows.forEach(function(r, i){
+    var li = document.createElement("li"), box = document.createElement("div");
+    var b = document.createElement("b"), s = document.createElement("small");
+    b.textContent = r[1]; s.textContent = r[2];
+    box.appendChild(b); box.appendChild(s);
+    li.appendChild(make(r[0], i, li)); li.appendChild(box); ul.appendChild(li);
+  });
+}
+function annRender(){
+  var help = annView.help, droid = annAndroid(), link = annLinked(), today = todayTaipei();
+  var name = link ? LOGIN_NAME[link.provider] || "" : "", soon = today <= ANN_HELP_DAY;
+  $("ann-icon").hidden = help && soon; $("ann-cal").hidden = !(help && soon);
+  $("ann-later").hidden = help; $("ann-steps").hidden = help; $("ann-rows").hidden = !help;
+  $("ann-warn").hidden = help || droid;
+  $("ann-install").hidden = help || droid || !link; $("ann-go").hidden = !$("ann-install").hidden;
+  $("ann-turn").textContent = help ? "回去看安裝步驟" : "不會用？沒關係，看這裡";
+  if (help) {
+    $("ann-h").textContent = "不會用也沒關係"; $("ann-sub").textContent = "先照平常用網頁版玩就好。";
+    $("ann-go").textContent = "先用網頁版";
+    annList($("ann-rows"), [["現在", "繼續用網頁版", "玩法、金幣和造型都跟原本一樣"],
+      soon ? [today === ANN_HELP_DAY ? "今天" : "週六", "小胖會幫你處理", "不用自己先設定，等小胖來弄就好"]
+        : ["安裝", "需要幫忙就找小胖", "不用自己先設定，請小胖幫你弄就好"]],
+      function(t){ var e = document.createElement("em"); e.textContent = t; return e; });
+    return;
+  }
+  $("ann-h").textContent = droid ? "手機 App 快來了" : "iPhone App 可以裝了";
+  $("ann-sub").textContent = droid ? "Android 版還在準備，可以先登入等它。" : "步數自動上傳，不用再設捷徑。";
+  $("ann-go").textContent = link ? "知道了" : "先登入";
+  var rows = [link ? ["done", "已經登入好了", name ? "你是用 " + name + " 登入的" : "App 會認得你"]
+    : ["now", "先在這裡登入", "讓 App 認得你，金幣和造型都會跟著走"]];
+  if (droid) rows.push([link ? "now" : "", "等 Dario 通知", "Android 版好了會告訴你怎麼裝"]);
+  else rows.push([link ? "now" : "", "安裝 App", "先裝 TestFlight，再裝步步小窩"],
+    ["", "打開 App，用" + (name ? " " + name + " " : "同一個帳號") + "登入", "再按允許讀取步數"]);
+  annList($("ann-steps"), rows, function(st, i, li){
+    var n = document.createElement("span"); n.className = "an-n"; li.className = st;
+    if (st === "done") n.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+    else n.textContent = i + 1;
+    return n;
+  });
+}
+function annOpen(){
+  var m = $("ann-modal");
+  if (!annWeb() || m.classList.contains("on")) return;
+  if (!$("ann-icon").getAttribute("src")) { $("ann-icon").src = ANN_ICON; $("ann-hero").style.backgroundImage = "url(" + ANN_HERO + ")"; }
+  annView.help = false; annRender();
+  annView.back = document.activeElement;
+  m.classList.add("on");
+  annFocus();
+}
+function annFocus(){ $("ann-card").scrollTop = 0; try { $("ann-card").focus({ preventScroll:true }); } catch(e) {} }
+function annClose(){
+  $("ann-modal").classList.remove("on");
+  if (annView.back && annView.back.focus) { try { annView.back.focus({ preventScroll:true }); } catch(e) {} }
+  annView.back = null;
+}
+/* 該不該自動跳：1 可以、0 等一下再看（有別的彈窗或不在大廳）、-1 今天不用 */
+function annDue(){
+  var s = loginLs(LS_ANN) || {}, today = todayTaipei();
+  if (!annWeb() || !annPhone() || !loginUsable() || loginDead() || s.done || today > ANN_END) return -1;
+  if (!(s.want && annLinked()) && (s.day === today || (s.until && today < s.until))) return -1;
+  if (!loginJoined() || !loginReady() || document.hidden || stepRemindBusy() ||
+      !$("view-home").classList.contains("on") || $("step-remind-modal").classList.contains("on")) return 0;
+  return 1;
+}
+function annTry(){
+  clearTimeout(annView.timer);
+  var d = annDue();
+  if (d > 0) { annSave({ day:todayTaipei(), want:false }); annOpen(); }
+  else if (!d && --annView.left > 0) annView.timer = setTimeout(annTry, 4000);
+}
+function annMaybe(){ annView.left = 10; annTry(); } /* 進遊戲 40 秒內沒空檔就算了，不要玩到一半才跳 */
+$("ann-later").addEventListener("click", annClose);
+$("ann-turn").addEventListener("click", function(){ annView.help = !annView.help; annRender(); annFocus(); });
+$("ann-install").href = ANN_IOS;
+$("ann-install").addEventListener("click", function(){ annSave({ done:true }); setTimeout(annClose, 300); });
+$("ann-go").addEventListener("click", function(){
+  if (annView.help) {
+    /* 週六前按的：過了週六再提醒；之後按的：隔一週 */
+    var t = todayTaipei(), d = new Date((t <= ANN_HELP_DAY ? Date.parse(ANN_HELP_DAY) + 864e5 : Date.parse(t) + 7 * 864e5));
+    annSave({ until:d.toISOString().slice(0, 10) }); annClose(); return;
+  }
+  annClose();
+  if (annLinked()) { annSave({ done:true }); return; }
+  annSave({ want:true });
+  loginOpen(); loginStep("start");
+});
+$("me-ann-open").classList.toggle("hidden", !annWeb());
+$("me-ann-open").addEventListener("click", annOpen);
+document.addEventListener("keydown", function(ev){
+  if (!$("ann-modal").classList.contains("on")) return;
+  if (ev.key === "Escape") { ev.preventDefault(); annClose(); return; }
+  if (ev.key !== "Tab") return;
+  var bs = [].filter.call($("ann-modal").querySelectorAll("button,a"), function(b){ return !b.hidden; });
+  var at = bs.indexOf(document.activeElement);
+  ev.preventDefault();
+  bs[ev.shiftKey ? (at <= 0 ? bs.length - 1 : at - 1) : (at + 1) % bs.length].focus();
+});
+document.addEventListener("visibilitychange", function(){ if (!document.hidden) setTimeout(annMaybe, 1200); });
+setTimeout(annMaybe, 2500); /* 登入回來直接進遊戲、沒有經過首頁的那一次 */
 
 /* ---------- init ---------- */
 renderPlayer();
