@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.25-3 -->
+<!-- app-version: 2026.12.25-4 -->
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
    抓同網址（加時間戳、no-store）開頭比對 app-version 版號，線上有新版
    就帶版號參數重載一次繞過快取；同一版 5 分鐘內只試一次，防重載迴圈。
@@ -3945,7 +3945,7 @@ body.fm-on.scene-full #lobby-joy,body.fm-on.scene-full .lobby-view-btn,body.fm-o
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.25-3</p>
+      <p class="app-ver">版本 2026.12.25-4</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -22002,20 +22002,72 @@ function px3BuildFurniture(key, box){
 /* ===== 新布偶貓與貓家具（網頁測試版） =====
    模型不塞在這個檔案裡：放在網頁旁邊的 cat3/，測試版養布偶貓、進小屋時才下載。
    下載失敗或手機建不起來就照舊用原本的模型。原始碼在 步步小窩_建模研究/src/.build/gamecat.ts。 */
-var CAT3_VER = "1", CAT3_KEY = "aerobic_cat3_level_v1", CAT3_NAMES = ["舊模型", "低", "中", "高"];
+var CAT3_VER = "2", CAT3_KEY = "aerobic_cat3_level_v1", CAT3_NAMES = ["舊模型", "低", "中", "高"];
 var cat3L = { data:{}, busy:null, err:"", got:0, all:0, bytes:0, ms:0 };
 function cat3Wants(cfg){ return NEXT_TEST_ON && !!cfg && !!cfg.pet && cfg.pet.id === "ragdoll" && PX_PET_V2_ON && !!PetV2; }
+/* 存在手機裡：同一版只下載一次，換版時把舊的清掉 */
+var cat3Box = null;
+function cat3Store(){
+  if (cat3Box) return cat3Box;
+  var me = "aerobic-cat3-" + CAT3_VER;
+  cat3Box = !window.caches ? Promise.resolve(null) : caches.keys().then(function(ks){
+    ks.forEach(function(k){ if (k.indexOf("aerobic-cat3-") === 0 && k !== me) caches.delete(k); });
+    return caches.open(me);
+  }).catch(function(){ return null; });
+  return cat3Box;
+}
+function cat3Fetch(url){
+  return cat3Store().then(function(box){
+    return (box ? box.match(url).catch(function(){}) : Promise.resolve()).then(function(hit){
+      if (hit) return hit;
+      return fetch(url).then(function(r){
+        if (!r.ok) throw new Error(url + " " + r.status);
+        if (box) box.put(url, r.clone()).catch(function(){});
+        return r;
+      });
+    });
+  });
+}
 function cat3Get(name){
-  var f = name === "color" ? "cat3_color.webp" : name === "height" ? "cat3_height.webp" : name === "code" ? "cat3.js" : name + ".json";
+  var f = name === "color" ? "cat3_color.webp" : name === "height" ? "cat3_height.webp" : name === "code" ? "cat3.js" : name + ".bin";
   if (cat3L.data[name]) return Promise.resolve();
-  return fetch("cat3/" + f + "?v=" + CAT3_VER).then(function(r){
-    if (!r.ok) throw new Error(f + " " + r.status);
-    return /webp$/.test(f) ? r.blob() : r.text();
+  return cat3Fetch("cat3/" + f + "?v=" + CAT3_VER).then(function(r){
+    return /webp$/.test(f) ? r.blob() : name === "code" ? r.text() : r.arrayBuffer();
   }).then(function(b){
-    cat3L.data[name] = typeof b !== "string" ? URL.createObjectURL(b) : name === "code" ? b : JSON.parse(b);
+    cat3L.data[name] = b instanceof Blob ? URL.createObjectURL(b) : b;
     cat3L.got++;
   });
 }
+/* 小屋會用到的檔案：只拿有擺出來的家具 */
+function cat3Need(f){
+  var n = ["bed", "bowls", "yarn"]; f = f || {};
+  if (f.tree) n.push(f.tree === "furn_cat_tree_s" ? "tree_s" : f.tree === "furn_cat_tree_m" ? "tree_m" : "tree_l");
+  if (f.tunnel) n.push("tunnel");
+  if (f.fountain) n.push("fountain");
+  return n;
+}
+/* 背景先載：遊戲開好、閒下來才開始；沒開測試版、不是布偶貓或開了省流量就不載 */
+(function(){
+  var bad = 0;
+  function look(){
+    var c = navigator.connection;
+    if (bad > 1 || (c && c.saveData)) return;
+    var again = function(){ setTimeout(look, 5000); }, cfg = null;
+    try { if (NEXT_TEST_ON && !document.hidden) cfg = px3Cfg(pxLook); } catch(e){}
+    if (!cat3Wants(cfg) || cat3L.busy) return again();
+    var need = cat3Need(cfg.furn);
+    cat3Load(need).then(function(){
+      /* 毛和家具也先做好：每次只做幾毫秒，不影響操作；小屋開著就先讓路 */
+      (function step(){
+        if ($("house-overlay") && document.querySelector(".cat3-box")) return again();
+        var t = performance.now(), ok = false;
+        try { while (!(ok = window.__Cat3Lib.warm(cat3L.data, need)) && performance.now() - t < 6); } catch(e){ ok = true; }
+        if (ok) again(); else setTimeout(step, 30);
+      })();
+    }, function(){ bad++; again(); });
+  }
+  setTimeout(function(){ if (window.requestIdleCallback) requestIdleCallback(look, { timeout:3000 }); else look(); }, 3000);
+})();
 function cat3Load(names){
   var need = ["cat", "color", "height", "code"].concat(names).filter(function(n){ return !cat3L.data[n]; });
   if (!need.length && window.__Cat3Lib) return Promise.resolve();
@@ -22028,6 +22080,7 @@ function cat3Load(names){
       var s = document.createElement("script"); s.textContent = cat3L.data.code; document.head.appendChild(s); s.remove();
       if (!window.__Cat3Lib) throw new Error("程式沒有啟動");
     }
+    window.__cat3un(cat3L.data);
     cat3L.ms = Math.round(performance.now() - t0); cat3L.busy = null;
   }, function(e){ cat3L.busy = null; throw e; });
   return cat3L.busy;
@@ -22051,7 +22104,7 @@ function cat3Panel(scene){
   $("house-overlay").appendChild(box);
   var q = function(s){ return box.querySelector(s); }, chip = q(".cat3-chip"), pane = q(".cat3-pane"), lv = q(".cat3-lv"), run = q(".cat3-run"), out = q(".cat3-out"), copy = q(".cat3-copy");
   var acc = 0, n = 0, fps = 0, B = null;
-  function chipText(){ chip.textContent = cat3L.err ? "新貓下載失敗，點我重試" : !scene.ready() ? "新貓下載中 " + (cat3L.all ? Math.round(cat3L.got / cat3L.all * 100) : 0) + "%"
+  function chipText(){ chip.textContent = cat3L.err ? "新貓下載失敗，點我重試" : !scene.ready() ? (cat3L.busy ? "新貓下載中 " + (cat3L.all ? Math.round(cat3L.got / cat3L.all * 100) : 0) + "%" : "新貓準備中")
     : (fps ? Math.round(fps) + " 張／秒" : "測量中") + "・" + CAT3_NAMES[scene.level()]; }
   function levels(){ lv.innerHTML = ""; [["auto", "自動"], [3, "高"], [2, "中"], [1, "低"], [0, "舊模型"]].forEach(function(o){ var b = document.createElement("button"); b.type = "button"; b.textContent = o[1];
     b.setAttribute("aria-pressed", String(cat3Pick === o[0])); b.disabled = !!B; b.onclick = function(){ cat3SetPick(o[0]); scene.apply(cat3Level()); fps = 0; acc = n = 0; levels(); chipText(); }; lv.appendChild(b); }); }
@@ -23069,7 +23122,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   /* 新版寵物（布偶貓、柴犬）的動作層；petAnim 為 null 時完全走原本的舊模型與舊動畫 */
   const petRig = _m.petRig || null;
   let petAnim = px3PetAnimator(_m);
-  let cat3 = null, cat3P = null, cat3U = null, cat3Ready = false, cat3Attach = null, cat3Ph = "";
+  let cat3 = null, cat3P = null, cat3U = null, cat3Ready = false, cat3Hold = false, cat3Attach = null, cat3Ph = "";
   const dogV2 = !!petAnim && (PET.id === "shiba" || PET.id === "corgi" || PET.id === "blackshiba");
   const petIn = px3PetAnimInput();
   const petLookPerson = new THREE.Vector3(), petMouthPos = new THREE.Vector3();
@@ -24661,10 +24714,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     .filter(Boolean));
   /* ── 新布偶貓與貓家具（網頁測試版）：模型下載好就換上，互動改走新流程 ── */
   if (cat3Wants(cfg) && petAnim) {
-    const need = ["bed", "bowls", "yarn"];
-    if (treeInfo) need.push(FURN.tree === "furn_cat_tree_s" ? "tree_s" : FURN.tree === "furn_cat_tree_m" ? "tree_m" : "tree_l");
-    if (tunnelToy) need.push("tunnel");
-    if (fountainGroup) need.push("fountain");
+    const need = cat3Need({ tree: treeInfo && FURN.tree, tunnel: !!tunnelToy, fountain: !!fountainGroup });
     const load = () => { cat3Load(need).then(() => { cat3Ready = true; }, (e) => { cat3L.err = String((e && e.message) || e); if (cat3P) cat3P.text(); }); };
     cat3Attach = () => {
       cat3Ready = false;
@@ -24701,10 +24751,23 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       }
       const tw = tunnelToy && furniCenter("tunnel", -1.05, 3.05);
       obstacles.forEach((o) => { if (tw && o.x === tw.x && o.z === tw.z) o.r = 1.0; });
-      cat3.setLevel(cat3Level());
-      if (cat3P) cat3P.text();
+      /* 先留著舊的樣子，等顯示卡把新貓準備好再換上，畫面才不會卡住 */
+      cat3Hold = true; cat3.setLevel(0);
+      const show = () => { if (!cat3Hold) return; cat3Hold = false; cat3.setLevel(cat3Level()); if (cat3P) cat3P.text(); };
+      const frame = () => new Promise((r) => requestAnimationFrame(r));
+      (async () => {
+        for (const x of window.__Cat3Lib.textures()) {
+          for (let i = 0; cat3Hold && i < 200 && !(x.image && x.image.complete && x.image.width); i++) await frame();
+          if (!cat3Hold || !x.image) continue;
+          if (x.image.decode) await x.image.decode().catch(() => {});
+          await frame();
+          if (cat3Hold) renderer.initTexture(x);
+        }
+        if (cat3Hold) await renderer.compileAsync(scene, camera);
+      })().then(show, show);
+      setTimeout(show, 8000);
     };
-    cat3P = cat3Panel({ ready: () => !!cat3, level: () => cat3 ? cat3.level() : cat3Level(), apply: (n) => { if (cat3) cat3.setLevel(n); }, retry: () => { cat3L.err = ""; load(); } });
+    cat3P = cat3Panel({ ready: () => !!cat3 && !cat3Hold, level: () => cat3 ? cat3.level() : cat3Level(), apply: (n) => { if (cat3 && !cat3Hold) cat3.setLevel(n); }, retry: () => { cat3L.err = ""; load(); } });
     load();
   }
   const cat3End = () => {
@@ -24989,7 +25052,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     /* 持續低於約 38fps 就降一階解析度（只降不升），舊手機不卡 */
     if (rawDt < 0.25) { slowAcc += rawDt; slowN++; }
     if (slowN >= 90) {
-      if (cat3P && (!cat3 || cat3P.testing() || cat3Pick !== "auto")) {
+      if (cat3P && (!cat3 || cat3Hold || cat3P.testing() || cat3Pick !== "auto")) {
         /* 下載中、測速中或自己選了畫質：不自動降 */
       } else if (cat3 && slowAcc / slowN > 0.026 && cat3Auto > 1) {
         cat3Auto--; cat3.setLevel(cat3Auto); cat3P.text(); /* 先減毛，還是慢才降解析度 */
@@ -26719,6 +26782,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   const dispose = (release) => {
     disposed = true;
     const joyEl = document.getElementById("house-joy");
+    cat3Hold = false;
     if (cat3P) cat3P.dispose();
     if (joyEl) { joyEl.classList.remove("locked");
       joyEl.setAttribute("aria-disabled", "false"); }
