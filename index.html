@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.25-5 -->
+<!-- app-version: 2026.12.25-6 -->
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
    抓同網址（加時間戳、no-store）開頭比對 app-version 版號，線上有新版
    就帶版號參數重載一次繞過快取；同一版 5 分鐘內只試一次，防重載迴圈。
@@ -3945,7 +3945,7 @@ body.fm-on.scene-full #lobby-joy,body.fm-on.scene-full .lobby-view-btn,body.fm-o
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.25-5</p>
+      <p class="app-ver">版本 2026.12.25-6</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -4035,6 +4035,9 @@ body.fm-on.scene-full #lobby-joy,body.fm-on.scene-full .lobby-view-btn,body.fm-o
         <button id="house-act-petsleep" type="button" aria-label="寵物回睡床睡覺">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 15.2A8.6 8.6 0 1 1 8.8 3.6a7 7 0 1 0 11.6 11.6Z"/></svg>
         <span>睡窩</span></button>
+        <button id="house-act-tree" type="button" aria-label="貓咪玩跳台" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16"/><path d="M12 5.5h8" stroke-width="3"/><path d="M4 12.5h8" stroke-width="3"/><path d="M16 6v15M8 13v8"/><path d="M5.6 9.5V6.6l1.5 1.2h1.8l1.5-1.2v2.9Z" fill="currentColor"/></svg>
+        <span>跳台</span></button>
       </div>
       <div class="hx-grid" id="hx-grid-me" role="tabpanel" aria-labelledby="hx-tab-me" hidden>
         <button id="house-act-wave" type="button" aria-label="人物揮手">
@@ -24062,6 +24065,15 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         goUseKind("play");
       }
     },
+    petTree: () => {
+      if (busy || C.mode === "jump" || !treeInfo) return;
+      if (C.baseY > 0.1) { if (!C.treeDescending) { setStatus(`${PET.name}要跳下來了。`); descendTree(); } return; }
+      if (C.mode === "goUse" && C.use && /^tree/.test(C.use.kind)) return; /* 已經走過去了 */
+      /* 跳上去玩、抓柱子輪流；小型沒有柱子就都跳上去 */
+      const post = usePointOf("treeScratch"), scratch = !!(post && !post.cat3Bad && posStore.treeTurn);
+      posStore.treeTurn = !scratch;
+      goUse(scratch ? post : usePointOf("tree"));
+    },
     petAgility: startAgility,
     petLauncher: startLauncher,
     petDrink: () => {
@@ -24394,7 +24406,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
      退到看得到臉和全身（動作做完多看 3 秒再收回） */
   if (TEST_VERSION_ON) {
     ["petWalk", "petJump", "petSit", "petWag", "petPlay", "petAgility",
-     "petLauncher", "petDrink", "petEat", "petSleep", "petPet", "petCute",
+     "petLauncher", "petDrink", "petEat", "petSleep", "petTree", "petPet", "petCute",
      "together"].forEach((k) => {
       const f = api[k];
       if (!f) return;
@@ -28793,6 +28805,7 @@ function syncHouseLook(){
                   house3d.look.pet === "pet_blackshiba";
   $("house-act-course").hidden = !(isDogLook && furnNow.course);
   $("house-act-launcher").hidden = !(isDogLook && furnNow.launcher);
+  $("house-act-tree").hidden = !(NEXT_TEST_ON && house3d.look.pet === "pet_ragdoll" && furnNow.tree);
   /* 介面改版：動作面板的寵物分頁用寵物的名字；賽道／發球出現或消失後面板高度會變 */
   if ($("hx-tab-pet")) $("hx-tab-pet").textContent = petName;
   hxPanelSync();
@@ -28889,6 +28902,7 @@ $("house-act-eat").addEventListener("click", function(){ var a=houseApi(); if(a 
 $("house-act-toy").addEventListener("click", function(){ var a=houseApi(); if(a) a.petPlay(); });
 $("house-act-course").addEventListener("click", function(){ var a=houseApi(); if(a && a.petAgility) a.petAgility(); });
 $("house-act-launcher").addEventListener("click", function(){ var a=houseApi(); if(a && a.petLauncher) a.petLauncher(); });
+$("house-act-tree").addEventListener("click", function(){ var a=houseApi(); if(a && a.petTree) a.petTree(); });
 $("house-act-petsleep").addEventListener("click", function(){ var a=houseApi(); if(a) a.petSleep(); });
 $("house-act-sleep").addEventListener("click", function(){ var a=houseApi(); if(a) a.personSleep(); });
 $("house-act-shop").addEventListener("click", function(){
