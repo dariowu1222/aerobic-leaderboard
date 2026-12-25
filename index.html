@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.25-4 -->
+<!-- app-version: 2026.12.25-5 -->
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
    抓同網址（加時間戳、no-store）開頭比對 app-version 版號，線上有新版
    就帶版號參數重載一次繞過快取；同一版 5 分鐘內只試一次，防重載迴圈。
@@ -3902,7 +3902,7 @@ body.fm-on.scene-full #lobby-joy,body.fm-on.scene-full .lobby-view-btn,body.fm-o
           <span class="u-li-t2"><span><b>測試版</b><button type="button" class="u-link" id="u-ver-more" aria-expanded="false" aria-controls="u-ver-desc">了解差異</button></span><small>先試農場，還有新的布偶貓和貓家具</small></span>
           <button type="button" class="u-switch" id="u-ver-switch" role="switch" aria-checked="false" aria-label="測試版"><span><i></i></span></button>
         </div>
-        <p class="u-li-desc" id="u-ver-desc" hidden>預設是正式版。上一輪測試版的新功能（院子散步、小屋自由走動和三種視角、撒嬌、早中晚時間變化、新的小屋操作畫面…）已經全部放進正式版。測試版換上新的布偶貓和貓家具：寵物選布偶貓、進小屋就看得到，左上角的標籤可以測手機順不順。也可以試「農場」：每個人都有一座小小農場，可以走進農舍、跟商人買小雞和其他動物，走路讓牠們長大、下蛋，再拿去賣。想換大一點的農場，到「商店」的「房屋」裡看「農舍」，可以先進去逛再決定。農場還在試玩，照你現有的金幣計算，不會真的扣掉；資料只存在這支手機，之後正式開放會重新開始。小屋也換了新的背景音樂和音效，要先打開小屋的聲音才聽得到。切換後畫面會重新載入一次。<br>音效來源：小豬叫聲「<a href="https://soundbible.com/1019-Snorting-Pig.html" target="_blank" rel="noopener noreferrer">Snorting Pig</a>」由 Caroline Ford 錄製，授權 <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>，已剪接修音。其他錄音來自 <a href="https://bigsoundbank.com/" target="_blank" rel="noopener noreferrer">BigSoundBank</a>（Joseph Sardin，CC0）。</p>
+        <p class="u-li-desc" id="u-ver-desc" hidden>預設是正式版。上一輪測試版的新功能（院子散步、小屋自由走動和三種視角、撒嬌、早中晚時間變化、新的小屋操作畫面…）已經全部放進正式版。測試版換上新的布偶貓和貓家具：寵物選布偶貓、進小屋就看得到，左上角的標籤可以換跳台大小、測手機順不順。也可以試「農場」：每個人都有一座小小農場，可以走進農舍、跟商人買小雞和其他動物，走路讓牠們長大、下蛋，再拿去賣。想換大一點的農場，到「商店」的「房屋」裡看「農舍」，可以先進去逛再決定。農場還在試玩，照你現有的金幣計算，不會真的扣掉；資料只存在這支手機，之後正式開放會重新開始。小屋也換了新的背景音樂和音效，要先打開小屋的聲音才聽得到。切換後畫面會重新載入一次。<br>音效來源：小豬叫聲「<a href="https://soundbible.com/1019-Snorting-Pig.html" target="_blank" rel="noopener noreferrer">Snorting Pig</a>」由 Caroline Ford 錄製，授權 <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>，已剪接修音。其他錄音來自 <a href="https://bigsoundbank.com/" target="_blank" rel="noopener noreferrer">BigSoundBank</a>（Joseph Sardin，CC0）。</p>
         <div class="seg" id="me-version-mode" role="group" aria-label="版本" hidden>
           <button type="button" data-version-mode="orig">正式版</button>
           <button type="button" data-version-mode="test">測試版</button>
@@ -3945,7 +3945,7 @@ body.fm-on.scene-full #lobby-joy,body.fm-on.scene-full .lobby-view-btn,body.fm-o
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.25-4</p>
+      <p class="app-ver">版本 2026.12.25-5</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -12445,6 +12445,7 @@ function furnHouseState(){
     else if (furnIsCourse(furnPreview)) out.course = furnPreview;
     else if (map[furnPreview]) out[map[furnPreview]] = true;
   }
+  if (!furnIsTree(furnPreview)) out.tree = cat3TreeTry(out.tree); /* 測試版試用跳台 */
   return out;
 }
 /* ---------- 小屋佈置（家具自由擺放，搬自模型屋房子編輯） ----------
@@ -22092,6 +22093,19 @@ var cat3Auto = cat3Phone() ? 2 : 3;
 function cat3Level(){ return cat3Pick === "auto" ? cat3Auto : cat3Pick; }
 function cat3SetPick(v){ cat3Pick = v; try { localStorage.setItem(CAT3_KEY, String(v)); } catch(e){} }
 
+/* 試用跳台：測試版養布偶貓時不用買就能擺。只記在這支手機，不寫進購買與擺放紀錄。
+   還沒選過時：有擺自己的跳台就用自己的，沒有就先放中型。 */
+var CAT3_TREE_KEY = "aerobic_cat3_tree_v1", CAT3_TREES = [["none", "收起來"], ["furn_cat_tree_s", "小"], ["furn_cat_tree_m", "中"], ["furn_cat_tree_l", "大"]];
+function cat3TreeTry(own){
+  if (!NEXT_TEST_ON) return own;
+  try {
+    if (pxEffectiveLook().pet !== "pet_ragdoll") return own;
+    var v = localStorage.getItem(CAT3_TREE_KEY);
+    if (!CAT3_TREES.some(function(o){ return o[0] === v; })) return own || "furn_cat_tree_m";
+    return v === "none" ? null : v;
+  } catch(e){ return own; }
+}
+
 /* 新家具比較大：佈置時的半寬、半深、選取圈（家具登記的方向） */
 var CAT3_SIZE = { petbed:[0.76, 0.76, 0.98], tunnel:[0.96, 0.6, 1.15], yarn:[0.86, 0.6, 1.0], fountain:[0.36, 0.52, 0.68] };
 
@@ -22100,14 +22114,24 @@ function cat3Panel(scene){
   var box = document.createElement("div"); box.className = "cat3-box";
   box.innerHTML = '<button type="button" class="cat3-chip" aria-expanded="false">新貓模型</button><div class="cat3-pane" hidden>' +
     '<b>新貓模型・手機測速</b><div class="cat3-lv" role="group" aria-label="毛的精細度"></div>' +
+    '<b>試用貓跳台（不用買）</b><div class="cat3-lv cat3-tree" role="group" aria-label="試用貓跳台"></div>' +
     '<button type="button" class="cat3-run">開始測速（約 25 秒）</button><pre class="cat3-out" aria-live="polite"></pre><button type="button" class="cat3-copy" hidden>複製結果</button></div>';
   $("house-overlay").appendChild(box);
   var q = function(s){ return box.querySelector(s); }, chip = q(".cat3-chip"), pane = q(".cat3-pane"), lv = q(".cat3-lv"), run = q(".cat3-run"), out = q(".cat3-out"), copy = q(".cat3-copy");
   var acc = 0, n = 0, fps = 0, B = null;
   function chipText(){ chip.textContent = cat3L.err ? "新貓下載失敗，點我重試" : !scene.ready() ? (cat3L.busy ? "新貓下載中 " + (cat3L.all ? Math.round(cat3L.got / cat3L.all * 100) : 0) + "%" : "新貓準備中")
     : (fps ? Math.round(fps) + " 張／秒" : "測量中") + "・" + CAT3_NAMES[scene.level()]; }
-  function levels(){ lv.innerHTML = ""; [["auto", "自動"], [3, "高"], [2, "中"], [1, "低"], [0, "舊模型"]].forEach(function(o){ var b = document.createElement("button"); b.type = "button"; b.textContent = o[1];
+  function levels(){ trees(); lv.innerHTML = ""; [["auto", "自動"], [3, "高"], [2, "中"], [1, "低"], [0, "舊模型"]].forEach(function(o){ var b = document.createElement("button"); b.type = "button"; b.textContent = o[1];
     b.setAttribute("aria-pressed", String(cat3Pick === o[0])); b.disabled = !!B; b.onclick = function(){ cat3SetPick(o[0]); scene.apply(cat3Level()); fps = 0; acc = n = 0; levels(); chipText(); }; lv.appendChild(b); }); }
+  function trees(){
+    var now = furnHouseState().tree || "none", row = q(".cat3-tree"); if (now === "furn_cat_tree_lux") now = "furn_cat_tree_l";
+    row.innerHTML = "";
+    CAT3_TREES.forEach(function(o){ var b = document.createElement("button"); b.type = "button"; b.textContent = o[1];
+      b.setAttribute("aria-pressed", String(now === o[0])); b.disabled = !!B;
+      b.onclick = function(){ if (now === o[0]) return; try { localStorage.setItem(CAT3_TREE_KEY, o[0]); } catch(e){}
+        toast(o[0] === "none" ? "貓跳台收起來了" : "換成" + o[1] + "型貓跳台"); syncHouseLook(); };
+      row.appendChild(b); });
+  }
   chip.onclick = function(){ if (cat3L.err) { scene.retry(); chipText(); return; } pane.hidden = !pane.hidden; chip.setAttribute("aria-expanded", String(!pane.hidden)); };
   run.onclick = function(){ if (B || !scene.ready()) return; B = { i:0, t:-1.2, f:[], r:[] }; scene.apply(0); run.disabled = true; copy.hidden = true; out.textContent = "測試中：舊模型…（請不要切換畫面）"; levels(); };
   copy.onclick = function(){ var t = out.textContent; if (navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ toast("已複製"); }, function(){ toast("沒辦法複製，請直接截圖"); }); else toast("請直接截圖"); };
