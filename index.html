@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.25-6 -->
+<!-- app-version: 2026.12.25-7 -->
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
    抓同網址（加時間戳、no-store）開頭比對 app-version 版號，線上有新版
    就帶版號參數重載一次繞過快取；同一版 5 分鐘內只試一次，防重載迴圈。
@@ -3899,10 +3899,10 @@ body.fm-on.scene-full #lobby-joy,body.fm-on.scene-full .lobby-view-btn,body.fm-o
           </div>
         </div>
         <div class="u-li u-li-set">
-          <span class="u-li-t2"><span><b>測試版</b><button type="button" class="u-link" id="u-ver-more" aria-expanded="false" aria-controls="u-ver-desc">了解差異</button></span><small>先試農場，還有新的布偶貓和貓家具</small></span>
+          <span class="u-li-t2"><span><b>測試版</b><button type="button" class="u-link" id="u-ver-more" aria-expanded="false" aria-controls="u-ver-desc">了解差異</button></span><small>先試農場，還有六隻新貓和貓家具</small></span>
           <button type="button" class="u-switch" id="u-ver-switch" role="switch" aria-checked="false" aria-label="測試版"><span><i></i></span></button>
         </div>
-        <p class="u-li-desc" id="u-ver-desc" hidden>預設是正式版。上一輪測試版的新功能（院子散步、小屋自由走動和三種視角、撒嬌、早中晚時間變化、新的小屋操作畫面…）已經全部放進正式版。測試版換上新的布偶貓和貓家具：寵物選布偶貓、進小屋就看得到，左上角的標籤可以換跳台大小、測手機順不順。也可以試「農場」：每個人都有一座小小農場，可以走進農舍、跟商人買小雞和其他動物，走路讓牠們長大、下蛋，再拿去賣。想換大一點的農場，到「商店」的「房屋」裡看「農舍」，可以先進去逛再決定。農場還在試玩，照你現有的金幣計算，不會真的扣掉；資料只存在這支手機，之後正式開放會重新開始。小屋也換了新的背景音樂和音效，要先打開小屋的聲音才聽得到。切換後畫面會重新載入一次。<br>音效來源：小豬叫聲「<a href="https://soundbible.com/1019-Snorting-Pig.html" target="_blank" rel="noopener noreferrer">Snorting Pig</a>」由 Caroline Ford 錄製，授權 <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>，已剪接修音。其他錄音來自 <a href="https://bigsoundbank.com/" target="_blank" rel="noopener noreferrer">BigSoundBank</a>（Joseph Sardin，CC0）。</p>
+        <p class="u-li-desc" id="u-ver-desc" hidden>預設是正式版。上一輪測試版的新功能（院子散步、小屋自由走動和三種視角、撒嬌、早中晚時間變化、新的小屋操作畫面…）已經全部放進正式版。測試版換上六隻新貓和貓家具：寵物選任何一隻貓、進小屋就看得到，左上角的標籤可以換跳台大小、測手機順不順。也可以試「農場」：每個人都有一座小小農場，可以走進農舍、跟商人買小雞和其他動物，走路讓牠們長大、下蛋，再拿去賣。想換大一點的農場，到「商店」的「房屋」裡看「農舍」，可以先進去逛再決定。農場還在試玩，照你現有的金幣計算，不會真的扣掉；資料只存在這支手機，之後正式開放會重新開始。小屋也換了新的背景音樂和音效，要先打開小屋的聲音才聽得到。切換後畫面會重新載入一次。<br>音效來源：小豬叫聲「<a href="https://soundbible.com/1019-Snorting-Pig.html" target="_blank" rel="noopener noreferrer">Snorting Pig</a>」由 Caroline Ford 錄製，授權 <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>，已剪接修音。其他錄音來自 <a href="https://bigsoundbank.com/" target="_blank" rel="noopener noreferrer">BigSoundBank</a>（Joseph Sardin，CC0）。</p>
         <div class="seg" id="me-version-mode" role="group" aria-label="版本" hidden>
           <button type="button" data-version-mode="orig">正式版</button>
           <button type="button" data-version-mode="test">測試版</button>
@@ -3945,7 +3945,7 @@ body.fm-on.scene-full #lobby-joy,body.fm-on.scene-full .lobby-view-btn,body.fm-o
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.25-6</p>
+      <p class="app-ver">版本 2026.12.25-7</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -9182,7 +9182,7 @@ var LS_VERSION_MODE = "aerobic_version_mode_v2";
    蝴蝶…）已經全部轉成正式版，所以 TEST_VERSION_ON 固定是 true、body 固定帶
    test-version（名字先沿用，原本用它擋著的程式和 CSS 都不用動）。
    「我的→設定」的正式版／測試版切換保留給下一輪：下一批還在試的新功能，
-   請改用 NEXT_TEST_ON（JS）和 body.next-test（CSS）擋著；現在放的是小屋農場、新布偶貓和貓家具。選擇存本機（key 換成 v2，所有人都從正式版開始）；
+   請改用 NEXT_TEST_ON（JS）和 body.next-test（CSS）擋著；現在放的是小屋農場、六隻新貓和貓家具。選擇存本機（key 換成 v2，所有人都從正式版開始）；
    切換時存好就整頁重載，資料（帳號/金幣/佈置/造型）兩版共用不影響。 */
 var NEXT_TEST_ON = (function(){
   /* 這一輪的測試功能只給網頁版，App 先不開放 */
@@ -22003,12 +22003,24 @@ function px3BuildFurniture(key, box){
   }
   return out;
 }
-/* ===== 新布偶貓與貓家具（網頁測試版） =====
-   模型不塞在這個檔案裡：放在網頁旁邊的 cat3/，測試版養布偶貓、進小屋時才下載。
+/* ===== 六隻新貓與貓家具（網頁測試版） =====
+   模型不塞在這個檔案裡：放在網頁旁邊的 cat3/，測試版養貓、進小屋時才下載那一隻。
    下載失敗或手機建不起來就照舊用原本的模型。原始碼在 步步小窩_建模研究/src/.build/gamecat.ts。 */
-var CAT3_VER = "2", CAT3_KEY = "aerobic_cat3_level_v1", CAT3_NAMES = ["舊模型", "低", "中", "高"];
+var CAT3_VER = "3", CAT3_KEY = "aerobic_cat3_level_v1", CAT3_NAMES = ["舊模型", "低", "中", "高"];
 var cat3L = { data:{}, busy:null, err:"", got:0, all:0, bytes:0, ms:0 };
-function cat3Wants(cfg){ return NEXT_TEST_ON && !!cfg && !!cfg.pet && cfg.pet.id === "ragdoll" && PX_PET_V2_ON && !!PetV2; }
+function cat3Wants(cfg){ return NEXT_TEST_ON && !!cfg && !!cfg.pet && CAT3_IDS.test(cfg.pet.id) && PX_PET_V2_ON && !!PetV2; }
+var CAT3_IDS = /^(ragdoll|orange|black|tuxedo|calico|siamese)$/, CAT3_PETS = /^pet_(ragdoll|orange|blackcat|tuxedo|calico|siamese)$/;
+/* 新貓共用同一副骨架尺寸，動作和家具才對得準 */
+function cat3Cfg(cfg){
+  if (!cat3Wants(cfg)) return cfg;
+  return Object.assign({}, cfg, { pet:Object.assign({}, cfg.pet, { scale:1, legLen:0.32, bodyW:0.46, bodyH:0.36, bodyL:0.66, headS:0.46 }) });
+}
+/* 這隻貓要的檔案：橘、黑、賓士、三花共用身體，只差花色 */
+function cat3Files(id){
+  var set = id === "ragdoll" || id === "siamese" ? id : "short", n = ["cat_" + set, "height_" + set, "color_" + id];
+  if (set === "short" && id !== "orange") n.push("look_" + id);
+  return n;
+}
 /* 存在手機裡：同一版只下載一次，換版時把舊的清掉 */
 var cat3Box = null;
 function cat3Store(){
@@ -22033,7 +22045,7 @@ function cat3Fetch(url){
   });
 }
 function cat3Get(name){
-  var f = name === "color" ? "cat3_color.webp" : name === "height" ? "cat3_height.webp" : name === "code" ? "cat3.js" : name + ".bin";
+  var f = /^(color|height)_/.test(name) ? name + ".webp" : name === "code" ? "cat3.js" : name + ".bin";
   if (cat3L.data[name]) return Promise.resolve();
   return cat3Fetch("cat3/" + f + "?v=" + CAT3_VER).then(function(r){
     return /webp$/.test(f) ? r.blob() : name === "code" ? r.text() : r.arrayBuffer();
@@ -22050,7 +22062,7 @@ function cat3Need(f){
   if (f.fountain) n.push("fountain");
   return n;
 }
-/* 背景先載：遊戲開好、閒下來才開始；沒開測試版、不是布偶貓或開了省流量就不載 */
+/* 背景先載：遊戲開好、閒下來才開始；沒開測試版、養的不是貓或開了省流量就不載 */
 (function(){
   var bad = 0;
   function look(){
@@ -22058,24 +22070,24 @@ function cat3Need(f){
     if (bad > 1 || (c && c.saveData)) return;
     var again = function(){ setTimeout(look, 5000); }, cfg = null;
     try { if (NEXT_TEST_ON && !document.hidden) cfg = px3Cfg(pxLook); } catch(e){}
-    if (!cat3Wants(cfg) || cat3L.busy) return again();
-    var need = cat3Need(cfg.furn);
-    cat3Load(need).then(function(){
+    if (!cat3Wants(cfg) || cat3L.busy || document.querySelector(".cat3-box")) return again(); /* 小屋開著時由小屋自己下載，失敗提示才不會被蓋掉 */
+    var need = cat3Need(cfg.furn), id = cfg.pet.id;
+    cat3Load(need, id).then(function(){
       /* 毛和家具也先做好：每次只做幾毫秒，不影響操作；小屋開著就先讓路 */
       (function step(){
         if ($("house-overlay") && document.querySelector(".cat3-box")) return again();
         var t = performance.now(), ok = false;
-        try { while (!(ok = window.__Cat3Lib.warm(cat3L.data, need)) && performance.now() - t < 6); } catch(e){ ok = true; }
+        try { while (!(ok = window.__Cat3Lib.warm(cat3L.data, need, id)) && performance.now() - t < 6); } catch(e){ ok = true; }
         if (ok) again(); else setTimeout(step, 30);
       })();
     }, function(){ bad++; again(); });
   }
   setTimeout(function(){ if (window.requestIdleCallback) requestIdleCallback(look, { timeout:3000 }); else look(); }, 3000);
 })();
-function cat3Load(names){
-  var need = ["cat", "color", "height", "code"].concat(names).filter(function(n){ return !cat3L.data[n]; });
+function cat3Load(names, id){
+  var need = ["code"].concat(cat3Files(id), names).filter(function(n){ return !cat3L.data[n]; });
   if (!need.length && window.__Cat3Lib) return Promise.resolve();
-  if (cat3L.busy) return cat3L.busy.then(function(){ return cat3Load(names); });
+  if (cat3L.busy) return cat3L.busy.then(function(){ return cat3Load(names, id); });
   var t0 = performance.now();
   cat3L.err = ""; cat3L.got = 0; cat3L.all = need.length;
   cat3L.busy = Promise.all(need.map(cat3Get)).then(function(){
@@ -22092,17 +22104,18 @@ function cat3Load(names){
 function cat3Phone(){ return /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 900); }
 /* 目前選的畫質："auto" 或 0～3；自動時手機從「中」開始，跟不上再往下降 */
 var cat3Pick = (function(){ try { var v = localStorage.getItem(CAT3_KEY); return /^[0-3]$/.test(v || "") ? +v : "auto"; } catch(e){ return "auto"; } })();
-var cat3Auto = cat3Phone() ? 2 : 3;
+var CAT3_AUTO_KEY = "aerobic_cat3_auto_v1"; /* 測速的建議結果，下次直接用 */
+var cat3Auto = (function(){ try { var v = localStorage.getItem(CAT3_AUTO_KEY); if (/^[1-3]$/.test(v || "")) return +v; } catch(e){} return cat3Phone() ? 2 : 3; })();
 function cat3Level(){ return cat3Pick === "auto" ? cat3Auto : cat3Pick; }
 function cat3SetPick(v){ cat3Pick = v; try { localStorage.setItem(CAT3_KEY, String(v)); } catch(e){} }
 
-/* 試用跳台：測試版養布偶貓時不用買就能擺。只記在這支手機，不寫進購買與擺放紀錄。
+/* 試用跳台：測試版養貓時不用買就能擺。只記在這支手機，不寫進購買與擺放紀錄。
    還沒選過時：有擺自己的跳台就用自己的，沒有就先放中型。 */
 var CAT3_TREE_KEY = "aerobic_cat3_tree_v1", CAT3_TREES = [["none", "收起來"], ["furn_cat_tree_s", "小"], ["furn_cat_tree_m", "中"], ["furn_cat_tree_l", "大"]];
 function cat3TreeTry(own){
   if (!NEXT_TEST_ON) return own;
   try {
-    if (pxEffectiveLook().pet !== "pet_ragdoll") return own;
+    if (!CAT3_PETS.test(pxEffectiveLook().pet)) return own;
     var v = localStorage.getItem(CAT3_TREE_KEY);
     if (!CAT3_TREES.some(function(o){ return o[0] === v; })) return own || "furn_cat_tree_m";
     return v === "none" ? null : v;
@@ -22143,7 +22156,7 @@ function cat3Panel(scene){
     var c = document.querySelector("#house-stage canvas"), ua = navigator.userAgent, os = (ua.match(/iPhone OS [\d_]+|Android [\d.]+(; [^;)]+)?|Windows NT [\d.]+|Mac OS X [\d_]+/) || ["?"])[0].replace(/_/g, ".");
     out.textContent = B.r.map(function(r){ return CAT3_NAMES[r.l] + "：" + r.fps.toFixed(0) + " 張／秒，最卡 " + r.low.toFixed(0); }).join("\n") +
       "\n建議：" + (best ? CAT3_NAMES[best] : "低（還是偏慢，要再減）") + "\n" + os + "\n畫面 " + (c ? c.width + "×" + c.height : "?") + "，下載 " + (cat3L.ms / 1000).toFixed(1) + " 秒";
-    B = null; cat3Auto = Math.max(1, best); cat3SetPick("auto"); scene.apply(cat3Level()); run.disabled = false; run.textContent = "再測一次"; copy.hidden = false; fps = 0; levels();
+    B = null; cat3Auto = Math.max(1, best); try { localStorage.setItem(CAT3_AUTO_KEY, String(cat3Auto)); } catch(e){} cat3SetPick("auto"); scene.apply(cat3Level()); run.disabled = false; run.textContent = "再測一次"; copy.hidden = false; fps = 0; levels();
   }
   levels(); chipText();
   return { testing: function(){ return !!B; }, open: function(){ return !pane.hidden; }, text: chipText,
@@ -22154,6 +22167,7 @@ function cat3Panel(scene){
     dispose: function(){ box.remove(); } };
 }
 function buildPixelHouseScene(mount, cfg, posStore, hooks){
+  cfg = cat3Cfg(cfg);
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const rand = (lo, hi) => lo + Math.random() * (hi - lo);
@@ -24748,10 +24762,10 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     fountainStream, waterSurface, seesawPlank, launcherBarrel,
     launcherLamp].concat(hangBalls, furniObjs, cutaway.groups)
     .filter(Boolean));
-  /* ── 新布偶貓與貓家具（網頁測試版）：模型下載好就換上，互動改走新流程 ── */
+  /* ── 新貓與貓家具（網頁測試版）：模型下載好就換上，互動改走新流程 ── */
   if (cat3Wants(cfg) && petAnim) {
     const need = cat3Need({ tree: treeInfo && FURN.tree, tunnel: !!tunnelToy, fountain: !!fountainGroup });
-    const load = () => { cat3Load(need).then(() => { cat3Ready = true; }, (e) => { cat3L.err = String((e && e.message) || e); if (cat3P) cat3P.text(); }); };
+    const load = () => { cat3Load(need, PET.id).then(() => { cat3Ready = true; }, (e) => { cat3L.err = String((e && e.message) || e); if (cat3P) cat3P.text(); }); };
     cat3Attach = () => {
       cat3Ready = false;
       try {
@@ -24760,7 +24774,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         if (tunnelToy) pc.tunnel = { obj: tunnelToy, data: "tunnel" };
         if (fountainGroup) pc.fountain = { obj: fountainGroup, data: "fountain", rot: Math.PI / 2 };
         yarnToy.rotation.z = 0;
-        cat3 = window.__Cat3Lib.stage({ rig: petRig, pet: pet, inp: petIn, cam: camera, pieces: pc, data: cat3L.data, rug: rugGroup });
+        cat3 = window.__Cat3Lib.stage({ rig: petRig, pet: pet, inp: petIn, cam: camera, pieces: pc, data: cat3L.data, id: PET.id, rug: rugGroup });
       } catch (e) { cat3 = null; cat3L.err = "這支手機建不起來"; window.__cat3Err = String((e && e.stack) || e); if (cat3P) cat3P.text(); return; }
       petAnim = cat3.anim;
       /* 家具可以自己搬：每件都看哪一側走得到（不出牆、不撞別的家具），挑那一側用 */
@@ -28805,7 +28819,7 @@ function syncHouseLook(){
                   house3d.look.pet === "pet_blackshiba";
   $("house-act-course").hidden = !(isDogLook && furnNow.course);
   $("house-act-launcher").hidden = !(isDogLook && furnNow.launcher);
-  $("house-act-tree").hidden = !(NEXT_TEST_ON && house3d.look.pet === "pet_ragdoll" && furnNow.tree);
+  $("house-act-tree").hidden = !(NEXT_TEST_ON && CAT3_PETS.test(house3d.look.pet) && furnNow.tree);
   /* 介面改版：動作面板的寵物分頁用寵物的名字；賽道／發球出現或消失後面板高度會變 */
   if ($("hx-tab-pet")) $("hx-tab-pet").textContent = petName;
   hxPanelSync();
