@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.26-1 -->
+<!-- app-version: 2026.12.26-2 -->
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
    抓同網址（加時間戳、no-store）開頭比對 app-version 版號，線上有新版
    就帶版號參數重載一次繞過快取；同一版 5 分鐘內只試一次，防重載迴圈。
@@ -3945,7 +3945,7 @@ body.fm-on.scene-full #lobby-joy,body.fm-on.scene-full .lobby-view-btn,body.fm-o
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.26-1</p>
+      <p class="app-ver">版本 2026.12.26-2</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -9477,7 +9477,28 @@ function syncServerNickname(path, token, data){
       loginLs(LS_LOGIN_LINK, link);
     }
   }
+  /* 捷徑仍使用原 token；只更新本機已安裝紀錄的暱稱。 */
+  try {
+    var sc = JSON.parse(localStorage.getItem(LS_SHORTCUT) || "null");
+    if (sc && ((p.player_id && sc.player_id === p.player_id) || sc.nickname === oldNick)) {
+      sc.nickname = p.nickname;
+      localStorage.setItem(LS_SHORTCUT, JSON.stringify(sc));
+    }
+  } catch(e){}
+  if (typeof weekLeaderNick !== "undefined" && weekLeaderNick === oldNick) weekLeaderNick = p.nickname;
   try { renderPlayer(); } catch(e){}
+  /* 登入歡迎頁可能仍開著，不換頁、不清除登入流程。 */
+  try {
+    var welcome = $("login-back-name");
+    if (welcome && welcome.textContent === "歡迎回來，" + oldNick)
+      welcome.textContent = "歡迎回來，" + p.nickname;
+    var who = $("login-who");
+    if (who && who.textContent === oldNick && typeof loginView !== "undefined" &&
+        loginView && loginView.data && loginView.data.player_id === p.player_id) {
+      who.textContent = p.nickname;
+      who.classList.toggle("long", p.nickname.length > 7);
+    }
+  } catch(e){}
   /* 今日榜可能早於暱稱回應；重讀一次，不改動上傳或帳號憑證。 */
   setTimeout(function(){
     var current = getPlayer();
@@ -9499,8 +9520,10 @@ function api(path, opts){
     if (!opts.force) {
       var hit = apiCache[cacheKey];
       var ttl = path.indexOf("/leaderboard") === 0 ? 20000 : 15000;
-      if (hit && Date.now() - hit.at < ttl)
+      if (hit && Date.now() - hit.at < ttl) {
+        syncServerNickname(path, opts.token, hit.data);
         return Promise.resolve(hit.data);
+      }
     }
   }
   if (method !== "GET") {
@@ -10284,7 +10307,7 @@ function loadToday(force){
     lobbySync();
     return;
   }
-  loadCoins();
+  loadCoins(force);
   refreshWeekLeader();
   backfillRewards(); /* 補領沒開遊戲那幾天達標的每日＋月目標 */
   api("/leaderboard?range=today", { force: !!force }).then(function(data){
@@ -10993,14 +11016,16 @@ function setCoins(n){
     }
   }
 }
-function loadCoins(){
+function loadCoins(force){
   var p = getPlayer();
   if (!p || !p.token) return;
   /* 開遊戲先把待入帳送後端，再讀商店，餘額就是入帳後的；
      入帳失敗（後端未部署）照常讀商店，待入帳標示保留。 */
   syncTaskCoins().then(function(){
-    return api("/shop", { token: p.token });
+    return api("/shop", { token: p.token, force: !!force });
   }).then(function(data){
+    var current = getPlayer();
+    if (!current || current.token !== p.token) return;
     setShopState(data); setCoins(data.coins);
   }).catch(function(){ /* 大廳金幣讀不到就維持 --，不擋其他功能 */ });
 }
