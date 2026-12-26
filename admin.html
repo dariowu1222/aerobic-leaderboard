@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#fdf3e4">
+<title>小窩管理後台</title>
+<style>
+:root{--bg:#fdf3e4;--card:#fffaf0;--ink:#3d2a18;--sub:#7a5f45;--line:#ecdcc3;--go:#12805c;--gold:#ffc233;--red:#b83a2e;--soft:#f6ead6}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(100px + env(safe-area-inset-bottom,0px))}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px}header h1{flex:1;margin:0;font-size:24px;font-weight:900}
+h2{margin:0 0 4px;font-size:19px;font-weight:900}h3{margin:22px 0 8px;font-size:17px;font-weight:900}
+p{margin:0}.sub{color:var(--sub);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+.btn{min-height:50px;padding:10px 18px;border:0;border-radius:25px;background:var(--gold);color:#4a2c00;font-weight:900}
+.btn.w{width:100%}.btn.soft{background:var(--soft);color:var(--ink)}.btn.red{background:#fbe3df;color:var(--red)}
+.btn.s{min-height:44px;padding:8px 14px;font-size:15px}
+label.f{display:block;margin:14px 0 5px;font-weight:800;font-size:15px}
+input[type=text],input[type=number],input[type=search],input[type=date],input[type=datetime-local],textarea{width:100%;min-width:0;min-height:50px;padding:10px 14px;border:1.5px solid #dcc8a8;border-radius:14px;background:#fff;font-size:17px;-webkit-appearance:none;appearance:none}
+textarea{min-height:110px;resize:vertical}input[type=file]{width:100%;padding:12px 0}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1;min-width:0}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 12px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:12px 0}
+.li{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 16px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.li:last-child{border-bottom:0}.li .a{flex:1;min-width:0}.li b{display:block;font-size:17px;overflow-wrap:anywhere}.li small{color:var(--sub);font-size:14px}
+.li .n{text-align:right;font-weight:900;white-space:nowrap}.li .n small{display:block;font-weight:500}
+.tag{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:9px;background:#dff0e6;color:#0d5e43;font-size:13px;font-weight:800;vertical-align:1px}.tag.off{background:var(--soft);color:var(--sub)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;max-width:170px;min-height:52px;border:0;border-radius:16px;background:none;font-weight:800;font-size:15.5px;color:var(--sub)}nav button.on{background:#ffeec0;color:#4a2c00}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:11px 0;min-height:44px}.opt input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--go)}
+.pick{max-height:300px;overflow:auto;border:1.5px solid #dcc8a8;border-radius:14px;padding:2px 14px;margin-top:8px;background:#fff}
+dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:24px;padding:20px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(45,30,18,.6)}.acts{display:flex;gap:10px;margin-top:18px}.acts .btn{flex:1}
+.warn{margin-top:10px;padding:10px 14px;border-radius:14px;background:#fff0cf;font-size:15px}.err{margin-top:12px;color:var(--red);font-weight:800}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:calc(100vw - 32px);width:max-content;padding:12px 20px;border-radius:22px;background:#3d2a18;color:#fff;font-weight:800;z-index:9}
+.media video,.media img{display:block;width:100%;max-height:320px;object-fit:contain;border-radius:16px;background:#2b2018;margin-top:10px}
+progress{width:100%;height:12px;margin-top:10px;accent-color:var(--go)}
+.pv{border-radius:24px;background:#fffaf0;border:1px solid var(--line);padding:14px;text-align:center}.pv h4{margin:10px 0 0;font-size:22px;font-weight:900;overflow-wrap:anywhere}.pv p{margin-top:8px;white-space:pre-line;overflow-wrap:anywhere;color:#6b4f33;font-weight:700}
+.center{text-align:center;padding:56px 20px}.center .btn{width:100%;max-width:320px;margin-top:12px}
+</style>
+</head>
+<body>
+<main id="main"></main>
+<nav id="nav" hidden aria-label="後台分頁"></nav>
+<dialog id="dlg" aria-live="polite"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+"use strict";
+// 這個網頁只是畫面。能不能看、能不能改，都由伺服器用登入帳號檢查（後端強化/後台/admin.sql）。
+const BASE = "https://bdhxxoefsscfngvozodl.supabase.co/functions/v1", APIKEY = "sb_publishable_KyAGYLk425xRirqrXdB44Q_rZAsL2xp", VER = "2026.12.26-4";
+const AUTH = BASE.replace(/\/functions\/v1$/, "") + "/auth/v1", FILES = BASE.replace(/\/functions\/v1$/, "") + "/storage/v1/object/public/notices/";
+const FLOW = "aerobic_admin_flow_v1", TOKEN = "aerobic_admin_token";
+const ERR = {
+  not_admin:"這個帳號不能使用後台。", login_expired:"登入過期了，請重新登入。", player_not_found:"找不到這位玩家，重新整理再試。",
+  bad_nickname:"名字要 1 到 20 個字。", nickname_taken:"已經有人用這個名字了。", same_value:"跟現在一樣，沒有要改的。",
+  bad_date:"日期不對。步數只能改最近 62 天；活動的結束時間要晚於開始時間。", bad_steps:"步數要在 0 到 60,000 之間。", nothing_to_reset:"這一天沒有用後台改過。",
+  coins_changed:"金幣剛剛有變動（可能正在買東西），已經更新成最新數字，請再改一次。", bad_amount:"金額不對。寄信箱一次 1 到 5,000；直接改金幣要 0 以上。",
+  bad_title:"標題要 1 到 40 個字，內容最多 600 字。", already_sent:"這一筆已經寄過了，不會重複寄。", not_found:"找不到這則消息，重新整理再試。",
+  cannot_undo:"這一筆不能還原。", changed_later:"之後又改過，請先還原比較新的那一筆。", coins_spent:"金幣已經花掉了，不夠扣回來。",
+  all_claimed:"大家都領走了，收不回來。", bad_file:"只能上傳影片（mp4、mov、webm）或圖片（jpg、png、webp）。", bad_request:"資料格式不對，檢查一下再試。", server_error:"伺服器忙線中，稍後再試。"
+};
+const $ = s => document.querySelector(s), num = n => Number(n || 0).toLocaleString();
+/** 建立元素：文字一律用 textContent，不會把玩家名字當成網頁內容 */
+function h(tag, props, ...kids){
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else if (k in e && k !== "list") e[k] = v; else e.setAttribute(k, v === true ? "" : v);
+  }
+  e.append(...kids.flat().filter(x => x != null && x !== false));
+  return e;
+}
+const btn = (text, fn, cls = "") => h("button", { type:"button", className:"btn " + cls, onclick:fn }, text);
+const field = (label, input) => { input.id ||= "f" + (field.n = (field.n || 0) + 1); return h("div", {}, h("label", { className:"f", htmlFor:input.id }, label), input); };
+const when = v => v ? new Date(v).toLocaleString("zh-TW", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit", hour12:false }) : "沒有";
+const local = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+const dayName = d => { const t = new Date(d + "T00:00"); return (t.getMonth() + 1) + "/" + t.getDate() + "（" + "日一二三四五六"[t.getDay()] + "）"; };
+let toastT; function toast(t){ const e = $("#toast"); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 3500); }
+
+/* ---------- 登入 ---------- */
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(sessionStorage.getItem(k)); v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
+let session = store(TOKEN);
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function login(provider){
+  const v = b64(crypto.getRandomValues(new Uint8Array(48))), c = b64(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)));
+  localStorage.setItem(FLOW, JSON.stringify({ v, at:Date.now() }));
+  location.href = AUTH + "/authorize?provider=" + provider + "&redirect_to=" + encodeURIComponent(location.origin + location.pathname.replace(/[^/]*$/, "")) +
+    "&code_challenge=" + c + "&code_challenge_method=s256" + (provider === "google" ? "&prompt=select_account" : "");
+}
+async function loginBack(){
+  const q = new URLSearchParams(location.search), code = q.get("code"); let flow = null;
+  try { flow = JSON.parse(localStorage.getItem(FLOW)); } catch {}
+  if (!code && !q.get("error")) return "";
+  history.replaceState(null, "", location.pathname); localStorage.removeItem(FLOW);
+  if (!code) return "登入取消了。";
+  if (!flow || Date.now() - flow.at > 9e5) return "登入放太久了，再按一次。";
+  try {
+    const r = await fetch(AUTH + "/token?grant_type=pkce", { method:"POST", headers:{ apikey:APIKEY, "Content-Type":"application/json" }, body:JSON.stringify({ auth_code:code, code_verifier:flow.v }) });
+    const d = await r.json(); if (!d.access_token) return "登入沒有成功，再試一次。";
+    session = { t:d.access_token, until:Date.now() + (d.expires_in || 3600) * 1000 - 60000 }; store(TOKEN, session); return "";
+  } catch { return "連不上伺服器，檢查網路後再試。"; }
+}
+function logout(msg){ session = null; store(TOKEN, null); $("#dlg").close(); showLogin(msg); }
+class Fail extends Error { constructor(code, data){ super(ERR[code] || "沒有成功，稍後再試。"); this.code = code; this.data = data; } }
+async function call(action, args){
+  if (!session || Date.now() > session.until) { logout("登入過期了，請重新登入。"); throw new Fail("login_expired"); }
+  let r, d;
+  try { r = await fetch(BASE + "/admin", { method:"POST", headers:{ apikey:APIKEY, Authorization:"Bearer " + session.t, "Content-Type":"application/json" }, body:JSON.stringify({ action, args:args || {} }) }); d = await r.json(); }
+  catch { throw new Fail("network"); }
+  if (d.error === "login_expired") { logout(ERR.login_expired); throw new Fail("login_expired"); }
+  if (!r.ok || d.error) throw new Fail(d.error, d);
+  return d;
+}
+ERR.network = "連不上伺服器，不確定有沒有成功。先到「紀錄」看一下，再決定要不要重做。";
+
+/* ---------- 對話框 ---------- */
+/** 開對話框；acts 的函式丟錯就把訊息顯示在框裡、不關掉 */
+function dialog(title, body, okText, onOk, cls = ""){
+  const d = $("#dlg"), err = h("p", { className:"err", role:"alert", hidden:true });
+  const ok = okText && btn(okText, async () => {
+    ok.disabled = true; err.hidden = true;
+    try { if (await onOk() !== false) d.close(); } catch (e) { err.textContent = e.message; err.hidden = false; }
+    ok.disabled = false;
+  }, cls);
+  d.replaceChildren(h("h2", {}, title), ...[body].flat(), err, h("div", { className:"acts" }, btn(okText ? "取消" : "關閉", () => d.close(), "soft"), ok || null));
+  if (!d.open) d.showModal(); d.scrollTop = 0;
+  return d;
+}
+const ask = (title, lines, okText, cls) => new Promise(done => { let yes = false; const d = dialog(title, lines.map(t => h("p", { style:"margin-top:8px" }, t)), okText, () => { yes = true; }, cls); d.addEventListener("close", () => done(yes), { once:true }); });
+
+/* ---------- 版面 ---------- */
+const TABS = { players:["玩家", showPlayers], mail:["發金幣", showMail], notices:["活動消息", showNotices], logs:["紀錄", showLogs] };
+let tab = "players", people = [], today = "", me = "";
+function page(...kids){ $("#main").replaceChildren(h("header", {}, h("h1", {}, "小窩管理後台"), btn("登出", () => logout(), "soft s")), ...kids); }
+function showLogin(msg){
+  $("#nav").hidden = true;
+  $("#main").replaceChildren(h("div", { className:"center" }, h("h1", {}, "小窩管理後台"), h("p", { className:"sub" }, "用你登入遊戲的帳號登入，只有管理員進得來。"),
+    msg ? h("p", { className:"err" }, msg) : null, btn("用 Google 登入", () => login("google")), btn("用 Apple 登入", () => login("apple"), "soft"),
+    h("p", { style:"margin-top:26px" }, h("a", { href:"./", style:"color:var(--go);font-weight:800" }, "回遊戲"))));
+}
+async function go(k){
+  tab = k; $("#nav").hidden = false;
+  $("#nav").replaceChildren(...Object.entries(TABS).map(([id, [name]]) => h("button", { type:"button", className:id === k ? "on" : "", "aria-current":id === k ? "page" : null, onclick:() => go(id) }, name)));
+  page(h("p", { className:"sub" }, "讀取中…")); scrollTo(0, 0);
+  try { await TABS[k][1](); } catch (e) { if (session && tab === k) page(h("div", { className:"card" }, h("p", { className:"err" }, e.message), btn("再試一次", () => go(k), "w"))); }
+}
+async function loadPeople(){ const d = await call("players"); people = d.players; today = d.today; }
+
+/* ---------- 玩家 ---------- */
+async function showPlayers(){
+  await loadPeople(); if (tab !== "players") return;
+  const list = h("div", { className:"list" }), find = h("input", { type:"search", placeholder:"找名字", "aria-label":"找名字", oninput:draw });
+  function draw(){
+    const q = find.value.trim().toLowerCase(), rows = people.filter(p => p.nickname.toLowerCase().includes(q));
+    list.replaceChildren(...rows.map(p => h("button", { type:"button", className:"li", onclick:() => showPlayer(p.id) },
+      h("span", { className:"a" }, h("b", {}, p.nickname), h("small", {}, num(p.coins) + " 金幣" + (p.mail ? "・信箱還有 " + num(p.mail) : ""))),
+      h("span", { className:"n" }, num(p.steps) + " 步", h("small", {}, p.fixed ? "後台改過" : p.last_upload_at ? when(p.last_upload_at) + " 上傳" : "還沒上傳過")))));
+    if (!rows.length) list.append(h("p", { className:"li sub" }, "沒有符合的名字"));
+  }
+  page(h("p", { className:"sub", style:"margin-bottom:10px" }, "共 " + people.length + " 人，右邊是今天的步數。點名字可以改。"), find, list); draw();
+}
+async function showPlayer(id){
+  let d; try { d = await call("player", { id }); } catch (e) { return toast(e.message); }
+  const redo = async t => { toast(t); await showPlayer(id); };
+  const days = h("div", { className:"list" }); let shown = 14;
+  function draw(){
+    days.replaceChildren(...d.days.slice(0, shown).map(x => h("button", { type:"button", className:"li", onclick:() => editSteps(id, d, x, redo) },
+      h("span", { className:"a" }, h("b", {}, dayName(x.date), x.date === d.today ? h("span", { className:"tag" }, "今天") : null),
+        h("small", {}, x.mode ? "後台改過" + (x.phone == null ? "" : "，手機傳的是 " + num(x.phone)) : x.source === "manual" ? "以前手動填的，榜上算 " + num(x.points) : x.source ? "手機上傳" : "沒有紀錄")),
+      h("span", { className:"n" }, num(x.steps) + " 步"))));
+    if (shown < d.days.length) days.append(h("button", { type:"button", className:"li", onclick:() => { shown = 62; draw(); } }, h("b", {}, "看更早的（最多 62 天）")));
+  }
+  draw();
+  page(btn("← 回玩家名單", () => go("players"), "soft s"),
+    h("div", { className:"card", style:"margin-top:12px" }, h("div", { className:"row" }, h("div", {}, h("p", { className:"sub" }, "名字"), h("h2", {}, d.nickname)), h("div", { style:"flex:none" }, btn("改名字", () => rename(id, d, redo), "soft s")))),
+    h("div", { className:"card" }, h("div", { className:"row" }, h("div", {}, h("p", { className:"sub" }, "金幣"), h("h2", {}, num(d.coins)))),
+      h("div", { className:"acts" }, btn("寄金幣給他", () => { mailTo = id; go("mail"); }, "s"), btn("直接改數字", () => editCoins(id, d, redo), "soft s"))),
+    h("h3", {}, "步數（點一天來改）"), days,
+    h("h3", {}, "最近的信箱"), h("div", { className:"list" }, d.mails.length ? d.mails.map(m => h("div", { className:"li" }, h("span", { className:"a" }, h("b", {}, m.title), h("small", {}, when(m.at) + (m.claimed ? " 寄出，領了" : " 寄出，還沒領"))), h("span", { className:"n" }, "+" + num(m.amount)))) : h("p", { className:"li sub" }, "還沒有信")));
+  scrollTo(0, 0);
+}
+function rename(id, d, redo){
+  const i = h("input", { type:"text", maxLength:20, value:d.nickname, autocomplete:"off" });
+  dialog("改名字", [field("新的名字（最多 20 個字）", i), h("p", { className:"warn" }, "排行榜馬上會變。對方的手機，下次打開遊戲就會換成新名字。")], "改名字", async () => { await call("rename", { id, nickname:i.value }); redo("名字改好了"); });
+}
+function editCoins(id, d, redo){
+  const i = h("input", { type:"number", inputMode:"numeric", min:0, max:1000000, step:1, value:d.coins });
+  dialog("直接改金幣", [h("p", { className:"sub" }, "現在是 " + num(d.coins) + "。這樣改不會通知對方；想讓他收到驚喜，請用「寄金幣給他」。"), field("改成", i)], "改成這個數字", async () => {
+    if (!/^\d+$/.test(i.value)) throw new Fail("bad_amount");
+    try { await call("coins_adjust", { id, coins:Number(i.value), seen:d.coins }); }
+    catch (e) { if (e.code === "coins_changed") { d.coins = e.data.coins; i.value = d.coins; } throw e; }
+    redo("金幣改好了");
+  });
+}
+function editSteps(id, d, x, redo){
+  const isToday = x.date === d.today, i = h("input", { type:"number", inputMode:"numeric", min:0, max:60000, step:1, value:x.steps });
+  const opt = (v, t, s, on) => h("label", { className:"opt" }, h("input", { type:"radio", name:"mode", value:v, checked:on }), h("span", {}, h("b", {}, t), h("br"), h("span", { className:"sub" }, s)));
+  const min = x.mode ? x.mode === "min" : isToday;
+  const dlg = dialog(d.nickname + "，" + dayName(x.date), [h("p", { className:"sub" }, "現在是 " + num(x.steps) + " 步" + (x.mode && x.phone != null ? "，手機傳的是 " + num(x.phone) + " 步" : "") + "。"), field("改成幾步", i),
+    h("div", { style:"margin-top:8px" }, opt("min", "至少這麼多", "之後手機走得更多，就用手機的數字。", min), opt("fix", "固定這個數字", "手機再上傳也不會變。", !min)),
+    h("p", { className:"warn" }, "改高：少拿的任務金幣，對方打開遊戲時會自動補。改低：已經拿到的金幣不會收回。" + (isToday ? "" : "已經發過的名次獎不會重算。")),
+    x.mode ? h("div", { style:"margin-top:12px" }, btn("改回手機的數字", async e => { e.target.disabled = true; try { await call("steps_reset", { id, date:x.date }); dlg.close(); redo("改回手機的數字了"); } catch (er) { toast(er.message); e.target.disabled = false; } }, "soft w")) : null],
+  "改步數", async () => {
+    if (!/^\d+$/.test(i.value)) throw new Fail("bad_steps");
+    await call("steps_set", { id, date:x.date, steps:Number(i.value), mode:dlg.querySelector("[name=mode]:checked").value }); redo("步數改好了");
+  });
+}
+
+/* ---------- 發金幣 ---------- */
+let mailTo = null;
+async function showMail(){
+  await loadPeople(); if (tab !== "mail") return;
+  let code = crypto.randomUUID(); // 同一張表單只會寄一次，網路不穩重按也不會重複
+  const picked = new Set(mailTo ? [mailTo] : []), amount = h("input", { type:"number", inputMode:"numeric", min:1, max:5000, placeholder:"例如 100" }), title = h("input", { type:"text", maxLength:40, placeholder:"例如 新年快樂！" });
+  const box = h("div", { className:"pick", hidden:!mailTo }, people.map(p => h("label", { className:"opt" }, h("input", { type:"checkbox", checked:picked.has(p.id), onchange:e => e.target.checked ? picked.add(p.id) : picked.delete(p.id) }), p.nickname)));
+  const who = (v, t, on) => h("label", { className:"opt" }, h("input", { type:"radio", name:"who", checked:on, onchange:() => { box.hidden = v === "all"; } , value:v }), h("b", {}, t));
+  mailTo = null;
+  const err = h("p", { className:"err", role:"alert", hidden:true });
+  page(h("div", { className:"card" }, h("h2", {}, "寄金幣到信箱"), h("p", { className:"sub" }, "對方打開遊戲，到信箱按領取就會拿到。"),
+    h("div", { style:"margin-top:8px" }, who("all", "全部的人（" + people.length + " 人）", !picked.size), who("some", "選幾個人", !!picked.size)), box,
+    field("每人幾枚金幣（最多 5,000）", amount), field("信的標題", title), err,
+    h("div", { style:"margin-top:18px" }, btn("寄出", async e => {
+      const all = $("[name=who]:checked").value === "all", ids = [...picked], n = all ? people.length : ids.length, a = Number(amount.value), t = title.value.trim();
+      err.hidden = true; const bad = m => { err.textContent = m; err.hidden = false; };
+      if (!n) return bad("還沒有選人。"); if (!Number.isInteger(a) || a < 1 || a > 5000) return bad("金額要在 1 到 5,000 之間。"); if (!t) return bad("寫一下信的標題，對方會看到。");
+      e.target.disabled = true;
+      try {
+        const same = (await call("logs")).logs.find(l => l.action === "coins_mail" && !l.undone_at && l.summary.endsWith("：" + t));
+        const lines = [(all ? "全部 " + n + " 人" : ids.map(i => people.find(p => p.id === i).nickname).join("、")) + "，每人 " + num(a) + " 金幣，一共 " + num(a * n) + "。", "標題：" + t];
+        if (same) lines.push("注意：" + when(same.at) + " 寄過同樣標題的信（" + same.who + "）。");
+        if (await ask("確定要寄出嗎？", lines, "寄出")) { const d = await call("coins_mail", { all, ids, amount:a, title:t, code }); code = crypto.randomUUID(); amount.value = title.value = ""; toast("寄給 " + d.sent + " 個人了"); }
+      } catch (er) { bad(er.message); }
+      e.target.disabled = false;
+    }, "w"))));
+}
+
+/* ---------- 活動消息 ---------- */
+const state = n => !n.published ? ["草稿", 1] : Date.now() < +new Date(n.starts_at) ? ["還沒開始", 1] : Date.now() > +new Date(n.ends_at) ? ["結束了", 1] : ["進行中", 0];
+async function showNotices(){
+  const d = await call("notices"); if (tab !== "notices") return;
+  page(h("div", { className:"card" }, h("h2", {}, "活動消息"), h("p", { className:"sub", style:"margin-bottom:12px" }, "發布後，大家下次打開遊戲會跳出來一次，App 和網頁都一樣。"), btn("寫新的消息", () => editNotice({}), "w")),
+    h("div", { className:"list" }, d.notices.length ? d.notices.map(n => { const [s, off] = state(n); return h("button", { type:"button", className:"li", onclick:() => editNotice(n) },
+      h("span", { className:"a" }, h("b", {}, n.title, h("span", { className:"tag" + (off ? " off" : "") }, s)), h("small", {}, when(n.starts_at) + " 到 " + when(n.ends_at) + (n.video_path ? "・有影片" : n.poster_path ? "・有圖片" : ""))),
+      h("span", { className:"n" }, n.seen + " 人看過", n.reward ? h("small", {}, "送 " + num(n.reward) + " 金幣") : null)); }) : h("p", { className:"li sub" }, "還沒有消息")));
+}
+/** 影片抓一張當封面；手機放不出來就回 null */
+function cover(file){
+  return new Promise(done => {
+    const v = document.createElement("video"), url = URL.createObjectURL(file); let over = false;
+    const end = b => { if (over) return; over = true; URL.revokeObjectURL(url); done(b); };
+    setTimeout(() => end(null), 12000); v.muted = v.playsInline = true; v.preload = "auto"; v.onerror = () => end(null);
+    v.onloadeddata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 3); };
+    v.onseeked = () => { try { const k = Math.min(1, 960 / Math.max(v.videoWidth, v.videoHeight)), c = h("canvas", { width:v.videoWidth * k, height:v.videoHeight * k }); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); c.toBlob(end, "image/jpeg", .82); } catch { end(null); } };
+    v.src = url; v.load();
+  });
+}
+async function upload(blob, onProgress){
+  const type = blob.type || "", d = await call("upload_url", { type });
+  await new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open("PUT", d.url); x.setRequestHeader("apikey", APIKEY); x.setRequestHeader("Content-Type", type); x.setRequestHeader("cache-control", "max-age=31536000"); x.upload.onprogress = e => e.lengthComputable && onProgress && onProgress(e.loaded / e.total);
+    x.onload = () => x.status < 300 ? ok() : no(new Error("檔案沒有傳上去（" + x.status + "），再試一次。")); x.onerror = () => no(new Error("檔案沒有傳上去，檢查網路後再試一次。")); x.send(blob); });
+  return d.path;
+}
+function editNotice(n){
+  const isNew = !n.id, start = n.starts_at ? new Date(n.starts_at) : new Date(), end = n.ends_at ? new Date(n.ends_at) : new Date(Date.now() + 3 * 864e5);
+  let video = n.video_path || "", poster = n.poster_path || "", busy = false;
+  const title = h("input", { type:"text", maxLength:40, value:n.title || "" }), body = h("textarea", { maxLength:600, value:n.body || "" }), reward = h("input", { type:"number", inputMode:"numeric", min:0, max:5000, value:n.reward || 0 });
+  const from = h("input", { type:"datetime-local", value:local(start) }), to = h("input", { type:"datetime-local", value:local(end) });
+  const file = h("input", { type:"file", accept:"video/mp4,video/quicktime,video/webm,image/jpeg,image/png,image/webp" }), prog = h("progress", { max:1, value:0, hidden:true, "aria-label":"上傳進度" }), note = h("p", { className:"warn", hidden:true }), media = h("div", { className:"media" });
+  const say = t => { note.textContent = t; note.hidden = !t; }, err = h("p", { className:"err", role:"alert", hidden:true });
+  const show = () => { media.replaceChildren(...[video ? h("video", { src:FILES + video, controls:true, playsInline:true, preload:"metadata", poster:poster ? FILES + poster : "" }) : poster ? h("img", { src:FILES + poster, alt:"" }) : null, video || poster ? btn("拿掉影片／圖片", () => { video = poster = ""; file.value = ""; show(); }, "soft s") : null].filter(Boolean)); if (media.lastChild && media.childNodes.length > 1) media.lastChild.style.marginTop = "10px"; };
+  show();
+  file.onchange = async () => {
+    const f = file.files[0]; if (!f) return; say("");
+    if (f.size > 50 * 1048576) { file.value = ""; return say("檔案超過 50 MB，請先剪短或壓縮。"); }
+    busy = true; prog.hidden = false; prog.value = 0;
+    try {
+      if (f.type.startsWith("image/")) { poster = await upload(f, p => prog.value = p); video = ""; }
+      else {
+        const pic = await cover(f), path = await upload(f, p => prog.value = p), pp = pic ? await upload(pic) : ""; video = path; poster = pp;
+        say(!pic ? "這支影片在這台裝置放不出來，家人的手機可能也看不到，建議換成 mp4。" : f.type === "video/quicktime" ? "這是 .mov 影片，部分 Android 手機可能看不到，建議換成 mp4。" : f.size > 15 * 1048576 ? "影片有 " + Math.round(f.size / 1048576) + " MB，用行動網路看會比較久。" : "");
+      }
+      show();
+    } catch (e) { say(e.message); }
+    busy = false; prog.hidden = true;
+  };
+  const read = published => {
+    if (busy) throw new Error("檔案還在上傳，等一下再存。"); if (!title.value.trim()) throw new Fail("bad_title");
+    if (!from.value || !to.value || from.value >= to.value) throw new Error("結束時間要晚於開始時間。");
+    const r = Number(reward.value || 0); if (!Number.isInteger(r) || r < 0 || r > 5000) throw new Error("金幣要在 0 到 5,000 之間。");
+    return { id:n.id || null, title:title.value.trim(), body:body.value.trim(), video_path:video, poster_path:poster, reward:r, starts_at:new Date(from.value).toISOString(), ends_at:new Date(to.value).toISOString(), published };
+  };
+  const save = (published, e) => (async () => {
+    err.hidden = true; e.target.disabled = true;
+    try {
+      const a = read(published);
+      if (published && !await ask(n.published ? "確定要更新嗎？" : "確定要發布嗎？", ["「" + a.title + "」會在 " + when(a.starts_at) + " 到 " + when(a.ends_at) + " 之間跳給大家看，每人一次。", a.reward ? "看完的人每人送 " + num(a.reward) + " 金幣，寄到信箱。" : "這則不送金幣。"], n.published ? "更新" : "發布")) return;
+      await call("notice_save", a); toast(published ? "發布了" : "存成草稿了，大家看不到"); go("notices");
+    } catch (er) { err.textContent = er.message; err.hidden = false; } finally { e.target.disabled = false; }
+  })();
+  page(btn("← 回活動消息", () => go("notices"), "soft s"), h("div", { className:"card", style:"margin-top:12px" }, h("h2", {}, isNew ? "寫新的消息" : "修改消息"),
+    field("標題", title), field("內容（可以不寫）", body), field("影片或圖片（可以不放，最大 50 MB）", file), prog, note, media, field("看完送幾枚金幣（0 就是不送）", reward),
+    h("div", { className:"g2" }, field("開始", from), field("結束", to)), n.reward && n.seen ? h("p", { className:"warn" }, n.seen + " 個人已經看過，改金額只影響還沒看的人。") : null, err,
+    h("div", { style:"margin-top:18px;display:grid;gap:10px" }, btn("先看看樣子", () => { try { preview(read(false)); err.hidden = true; } catch (e) { err.textContent = e.message; err.hidden = false; } }, "soft w"), btn(n.published ? "更新" : "發布", e => save(true, e), "w"),
+      btn(n.published ? "收起來，改回草稿" : "存成草稿", e => save(false, e), "soft w"),
+      isNew ? null : btn("刪除", async () => { if (!await ask("確定要刪除嗎？", ["「" + n.title + "」和它的影片會一起刪掉，不能復原。已經寄出的金幣不受影響。"], "刪除", "red")) return; try { await call("notice_delete", { id:n.id }); toast("刪掉了"); go("notices"); } catch (e) { toast(e.message); } }, "red w"))));
+  scrollTo(0, 0);
+}
+function preview(a){
+  const d = dialog("大家會看到這樣", h("div", { className:"pv media", style:"margin-top:12px" }, a.video_path ? h("video", { src:FILES + a.video_path, controls:true, playsInline:true, poster:a.poster_path ? FILES + a.poster_path : "" }) : a.poster_path ? h("img", { src:FILES + a.poster_path, alt:"" }) : null,
+    h("h4", {}, a.title), a.body ? h("p", {}, a.body) : null, a.reward ? h("p", { style:"color:#8a5a10" }, "看完送你 +" + num(a.reward) + " 金幣") : null, h("div", { className:"btn w", style:"margin-top:14px" }, a.reward ? "收下金幣" : "知道了")));
+  d.addEventListener("close", () => { const v = d.querySelector("video"); if (v) v.pause(); }, { once:true });
+}
+
+/* ---------- 紀錄 ---------- */
+async function showLogs(){
+  const d = await call("logs"); if (tab !== "logs") return;
+  page(h("p", { className:"sub", style:"margin-bottom:10px" }, "最近 100 筆修改。改錯了可以按還原。"), h("div", { className:"list" }, d.logs.length ? d.logs.map(l => h("div", { className:"li" },
+    h("span", { className:"a" }, l.who ? h("b", {}, l.who) : null, h("span", { style:"overflow-wrap:anywhere" }, l.summary), h("br"), h("small", {}, when(l.at) + (l.undone_at ? "・還原了" : ""))),
+    l.can_undo ? btn("還原", async () => { if (!await ask("確定要還原嗎？", [(l.who ? l.who + "，" : "") + l.summary, l.action === "coins_mail" ? "還沒領的信會收回來，已經領走的不會動。" : ""].filter(Boolean), "還原")) return; try { await call("undo", { log_id:l.id }); toast("還原好了"); } catch (e) { toast(e.message); } go("logs"); }, "soft s") : null)) : h("p", { className:"li sub" }, "還沒有紀錄")),
+    h("p", { className:"sub" }, "登入的是「" + me + "」，後台版本 " + VER));
+}
+
+/* ---------- 開始 ---------- */
+(async () => {
+  const msg = await loginBack();
+  if (msg || !session || Date.now() > session.until) return showLogin(msg);
+  try { me = (await call("me")).nickname || ""; go("players"); }
+  catch (e) { if (session) logout(e.message); }
+})();
+</script>
+</body>
+</html>
