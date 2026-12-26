@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.25-7 -->
+<!-- app-version: 2026.12.26-1 -->
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
    抓同網址（加時間戳、no-store）開頭比對 app-version 版號，線上有新版
    就帶版號參數重載一次繞過快取；同一版 5 分鐘內只試一次，防重載迴圈。
@@ -3945,7 +3945,7 @@ body.fm-on.scene-full #lobby-joy,body.fm-on.scene-full .lobby-view-btn,body.fm-o
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.25-7</p>
+      <p class="app-ver">版本 2026.12.26-1</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -9459,12 +9459,40 @@ function apiFetch(url, init, canRetry){
 var apiCache = {}, apiInflight = {};
 /* 換玩家（加入/離開）時清快取，避免短時間內讀到上一位玩家的商店資料 */
 function apiCacheClear(){ apiCache = {}; }
+/* 伺服器暱稱為準：已登入的帳號改名時，只更新本機暱稱，保留 Token、ID 和其他資料。
+   僅採用目前帳號的已驗證 shop/history 回應，避免登入預覽或切換帳號時串錯。 */
+function syncServerNickname(path, token, data){
+  if (!token || (path !== "/shop" && path !== "/leaderboard?range=history")) return;
+  var p = getPlayer();
+  if (!p || p.token !== token || !data || typeof data.nickname !== "string" ||
+      !data.nickname.trim() || data.nickname === p.nickname) return;
+  var oldNick = p.nickname;
+  p.nickname = data.nickname;
+  try { setPlayer(p); } catch(e){ return; }
+  /* 綁定狀態原本用暱稱比對，改名也要跟著更新，不能變成未綁定。 */
+  if (typeof loginLs === "function" && typeof LS_LOGIN_LINK !== "undefined") {
+    var link = loginLs(LS_LOGIN_LINK);
+    if (link && link.nickname === oldNick) {
+      link.nickname = p.nickname;
+      loginLs(LS_LOGIN_LINK, link);
+    }
+  }
+  try { renderPlayer(); } catch(e){}
+  /* 今日榜可能早於暱稱回應；重讀一次，不改動上傳或帳號憑證。 */
+  setTimeout(function(){
+    var current = getPlayer();
+    if (!current || current.token !== token || current.nickname !== p.nickname) return;
+    loadToday(true);
+    var board = $("view-board");
+    if (board && board.classList.contains("on")) loadBoard(true);
+  }, 0);
+}
 function api(path, opts){
   opts = opts || {};
   var method = opts.method || "GET";
   var cacheKey = null;
   if (method === "GET") {
-    cacheKey = path + "|" + (opts.token ? "t" : "-");
+    cacheKey = path + "|" + (opts.token || "-");
     /* force（手動重新整理）不讀快取，但同路徑已有請求在飛就共用那支，
        結果照樣寫回快取，之後的一般讀取不會拿到重新整理前的舊資料 */
     if (apiInflight[cacheKey]) return apiInflight[cacheKey];
@@ -9496,6 +9524,7 @@ function api(path, opts){
         if (e.code === "invalid_token" && opts.token && path !== "/login" && typeof loginTokenBad === "function") loginTokenBad(opts.token);
         throw e;
       }
+      if (method === "GET") syncServerNickname(path, opts.token, data);
       if (cacheKey) apiCache[cacheKey] = { at: Date.now(), data: data };
       return data;
     });
@@ -10259,6 +10288,9 @@ function loadToday(force){
   refreshWeekLeader();
   backfillRewards(); /* 補領沒開遊戲那幾天達標的每日＋月目標 */
   api("/leaderboard?range=today", { force: !!force }).then(function(data){
+    var current = getPlayer();
+    if (!current || current.token !== p.token) return;
+    p = current; /* 暱稱可能在 shop/history 回應時已更新 */
     var rows = sortBySteps(data.rows), idx = -1;
     maybeMarkScFromRows(rows);
     for (var i = 0; i < rows.length; i++) if (rows[i].nickname === p.nickname) { idx = i; break; }
@@ -38875,8 +38907,10 @@ function loginDone(d, fresh){
   var same = loginSame(p, d), fixed = same && p.token !== d.upload_token;
   var link = { nickname:d.nickname, provider:loginView.provider };
   if (same) {
-    if (p.token !== d.upload_token || !p.player_id) setPlayer({ player_id:d.player_id, nickname:d.nickname, token:d.upload_token });
+    if (p.token !== d.upload_token || !p.player_id || p.nickname !== d.nickname)
+      setPlayer(Object.assign({}, p, { player_id:d.player_id, nickname:d.nickname, token:d.upload_token }));
     loginLs(LS_LOGIN_LINK, link);
+    if (!fixed && p.nickname !== d.nickname) { renderPlayer(); loadToday(true); }
     apiCacheClear();
     /* 換了新 token：整頁重新載入，大廳和商店才會用新的重讀 */
     if (fixed) { loginStay(); setTimeout(function(){ location.replace(location.origin + location.pathname); }, 200); return Promise.resolve(); }
