@@ -39,6 +39,8 @@ dialog{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overfl
 dialog::backdrop{background:rgba(45,30,18,.6)}.acts{display:flex;gap:10px;margin-top:18px}.acts .btn{flex:1}
 .warn{margin-top:10px;padding:10px 14px;border-radius:14px;background:#fff0cf;font-size:15px}.err{margin-top:12px;color:var(--red);font-weight:800}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:calc(100vw - 32px);width:max-content;padding:12px 20px;border-radius:22px;background:#3d2a18;color:#fff;font-weight:800;z-index:9}
+.clip{position:relative}.clip button{position:absolute;left:10px;bottom:10px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(30,18,8,.68);color:#fff;font-size:15px;font-weight:900}
+.clip video::-webkit-media-controls,.clip video::-webkit-media-controls-start-playback-button{display:none!important}
 .media video,.media img{display:block;width:100%;max-height:320px;object-fit:contain;border-radius:16px;background:#2b2018;margin-top:10px}
 progress{width:100%;height:12px;margin-top:10px;accent-color:var(--go)}
 .pv{border-radius:24px;background:#fffaf0;border:1px solid var(--line);padding:14px;text-align:center}.pv h4{margin:10px 0 0;font-size:22px;font-weight:900;overflow-wrap:anywhere}.pv p{margin-top:8px;white-space:pre-line;overflow-wrap:anywhere;color:#6b4f33;font-weight:700}
@@ -53,7 +55,7 @@ progress{width:100%;height:12px;margin-top:10px;accent-color:var(--go)}
 <script>
 "use strict";
 // 這個網頁只是畫面。能不能看、能不能改，都由伺服器用登入帳號檢查（後端強化/後台/admin.sql）。
-const BASE = "https://bdhxxoefsscfngvozodl.supabase.co/functions/v1", APIKEY = "sb_publishable_KyAGYLk425xRirqrXdB44Q_rZAsL2xp", VER = "2026.12.26-4";
+const BASE = "https://bdhxxoefsscfngvozodl.supabase.co/functions/v1", APIKEY = "sb_publishable_KyAGYLk425xRirqrXdB44Q_rZAsL2xp", VER = "2026.12.26-5";
 const AUTH = BASE.replace(/\/functions\/v1$/, "") + "/auth/v1", FILES = BASE.replace(/\/functions\/v1$/, "") + "/storage/v1/object/public/notices/";
 const FLOW = "aerobic_admin_flow_v1", TOKEN = "aerobic_admin_token";
 const ERR = {
@@ -249,6 +251,16 @@ async function showNotices(){
       h("span", { className:"a" }, h("b", {}, n.title, h("span", { className:"tag" + (off ? " off" : "") }, s)), h("small", {}, when(n.starts_at) + " 到 " + when(n.ends_at) + (n.video_path ? "・有影片" : n.poster_path ? "・有圖片" : ""))),
       h("span", { className:"n" }, n.seen + " 人看過", n.reward ? h("small", {}, "送 " + num(n.reward) + " 金幣") : null)); }) : h("p", { className:"li sub" }, "還沒有消息")));
 }
+/** 跟遊戲跳窗一樣：自動播放、沒有進度條和播放鍵，左下角切換聲音 */
+function clip(path, pic, loud){
+  const v = h("video", { src:FILES + path, playsInline:true, preload:"auto", poster:pic ? FILES + pic : "" }), b = h("button", { type:"button" });
+  const mark = () => { b.textContent = v.ended ? "再看一次" : v.paused ? "點一下播放" : v.muted ? "開聲音" : "關聲音"; };
+  const play = on => { v.muted = !on; v.play().catch(() => on && v.isConnected ? play(false) : mark()); };
+  for (const k of ["playing", "pause", "ended", "volumechange"]) v.addEventListener(k, mark);
+  v.onclick = b.onclick = () => { if (v.ended) v.currentTime = 0; if (v.paused || v.ended) play(true); else v.muted = !v.muted; };
+  mark(); setTimeout(() => v.isConnected && play(loud), 0);
+  return h("div", { className:"clip" }, v, b);
+}
 /** 影片抓一張當封面；手機放不出來就回 null */
 function cover(file){
   return new Promise(done => {
@@ -273,7 +285,7 @@ function editNotice(n){
   const from = h("input", { type:"datetime-local", value:local(start) }), to = h("input", { type:"datetime-local", value:local(end) });
   const file = h("input", { type:"file", accept:"video/mp4,video/quicktime,video/webm,image/jpeg,image/png,image/webp" }), prog = h("progress", { max:1, value:0, hidden:true, "aria-label":"上傳進度" }), note = h("p", { className:"warn", hidden:true }), media = h("div", { className:"media" });
   const say = t => { note.textContent = t; note.hidden = !t; }, err = h("p", { className:"err", role:"alert", hidden:true });
-  const show = () => { media.replaceChildren(...[video ? h("video", { src:FILES + video, controls:true, playsInline:true, preload:"metadata", poster:poster ? FILES + poster : "" }) : poster ? h("img", { src:FILES + poster, alt:"" }) : null, video || poster ? btn("拿掉影片／圖片", () => { video = poster = ""; file.value = ""; show(); }, "soft s") : null].filter(Boolean)); if (media.lastChild && media.childNodes.length > 1) media.lastChild.style.marginTop = "10px"; };
+  const show = () => { media.replaceChildren(...[video ? clip(video, poster, false) : poster ? h("img", { src:FILES + poster, alt:"" }) : null, video || poster ? btn("拿掉影片／圖片", () => { video = poster = ""; file.value = ""; show(); }, "soft s") : null].filter(Boolean)); if (media.lastChild && media.childNodes.length > 1) media.lastChild.style.marginTop = "10px"; };
   show();
   file.onchange = async () => {
     const f = file.files[0]; if (!f) return; say("");
@@ -306,13 +318,13 @@ function editNotice(n){
   page(btn("← 回活動消息", () => go("notices"), "soft s"), h("div", { className:"card", style:"margin-top:12px" }, h("h2", {}, isNew ? "寫新的消息" : "修改消息"),
     field("標題", title), field("內容（可以不寫）", body), field("影片或圖片（可以不放，最大 50 MB）", file), prog, note, media, field("看完送幾枚金幣（0 就是不送）", reward),
     h("div", { className:"g2" }, field("開始", from), field("結束", to)), n.reward && n.seen ? h("p", { className:"warn" }, n.seen + " 個人已經看過，改金額只影響還沒看的人。") : null, err,
-    h("div", { style:"margin-top:18px;display:grid;gap:10px" }, btn("先看看樣子", () => { try { preview(read(false)); err.hidden = true; } catch (e) { err.textContent = e.message; err.hidden = false; } }, "soft w"), btn(n.published ? "更新" : "發布", e => save(true, e), "w"),
+    h("div", { style:"margin-top:18px;display:grid;gap:10px" }, btn("先看看樣子", () => { try { const m = media.querySelector("video"); if (m) m.pause(); preview(read(false)); err.hidden = true; } catch (e) { err.textContent = e.message; err.hidden = false; } }, "soft w"), btn(n.published ? "更新" : "發布", e => save(true, e), "w"),
       btn(n.published ? "收起來，改回草稿" : "存成草稿", e => save(false, e), "soft w"),
       isNew ? null : btn("刪除", async () => { if (!await ask("確定要刪除嗎？", ["「" + n.title + "」和它的影片會一起刪掉，不能復原。已經寄出的金幣不受影響。"], "刪除", "red")) return; try { await call("notice_delete", { id:n.id }); toast("刪掉了"); go("notices"); } catch (e) { toast(e.message); } }, "red w"))));
   scrollTo(0, 0);
 }
 function preview(a){
-  const d = dialog("大家會看到這樣", h("div", { className:"pv media", style:"margin-top:12px" }, a.video_path ? h("video", { src:FILES + a.video_path, controls:true, playsInline:true, poster:a.poster_path ? FILES + a.poster_path : "" }) : a.poster_path ? h("img", { src:FILES + a.poster_path, alt:"" }) : null,
+  const d = dialog("大家會看到這樣", h("div", { className:"pv media", style:"margin-top:12px" }, a.video_path ? clip(a.video_path, a.poster_path, true) : a.poster_path ? h("img", { src:FILES + a.poster_path, alt:"" }) : null,
     h("h4", {}, a.title), a.body ? h("p", {}, a.body) : null, a.reward ? h("p", { style:"color:#8a5a10" }, "看完送你 +" + num(a.reward) + " 金幣") : null, h("div", { className:"btn w", style:"margin-top:14px" }, a.reward ? "收下金幣" : "知道了")));
   d.addEventListener("close", () => { const v = d.querySelector("video"); if (v) v.pause(); }, { once:true });
 }

@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.26-4 -->
+<!-- app-version: 2026.12.26-5 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -1504,7 +1504,10 @@ body.scene-full #winter-entry{display:none}
 .notice-card{position:relative;width:min(100%,380px);max-height:100%;overflow-y:auto;box-sizing:border-box;border-radius:28px;
   background:#fffaf0;color:#3d2a18;padding:16px;text-align:center;box-shadow:0 18px 40px rgba(30,18,8,.35);animation:payIn .28s cubic-bezier(.3,1.4,.5,1)}
 .notice-card [hidden]{display:none}
-#notice-media{margin-bottom:14px}
+#notice-media{position:relative;margin-bottom:14px}
+#notice-media video::-webkit-media-controls{display:none!important}
+#notice-media video::-webkit-media-controls-start-playback-button{display:none!important}
+#notice-sound{position:absolute;left:10px;bottom:10px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(30,18,8,.68);color:#fff;font-size:15px;font-weight:900;touch-action:manipulation}
 #notice-media video,#notice-media img{display:block;width:100%;max-height:56vh;border-radius:18px;background:#2b2018;object-fit:contain}
 #notice-title{margin:6px 40px 0;font-size:24px;font-weight:900;line-height:1.35;overflow-wrap:anywhere}
 #notice-media:not([hidden]) + #notice-title{margin:0 4px}
@@ -1513,7 +1516,7 @@ body.scene-full #winter-entry{display:none}
 #notice-ok{margin-top:18px;width:100%;height:56px;border:0;border-radius:28px;background:#ffc233;color:#4a2c00;box-shadow:0 4px 0 #d99a00;font-size:18px;font-weight:900;touch-action:manipulation}
 #notice-ok:active{transform:translateY(2px)}
 #notice-x{position:absolute;right:24px;top:24px;z-index:1;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,250,240,.92);color:#3d2a18;font-size:18px;font-weight:900;touch-action:manipulation}
-#notice-ok:focus-visible,#notice-x:focus-visible{outline:3px solid #12805c;outline-offset:2px}
+#notice-ok:focus-visible,#notice-x:focus-visible,#notice-sound:focus-visible{outline:3px solid #12805c;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.notice-card{animation:none}}
 #step-remind-modal{position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;
   padding:20px;background:rgba(4,14,19,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -3948,7 +3951,7 @@ body.fm-on.scene-full #lobby-joy,body.fm-on.scene-full .lobby-view-btn,body.fm-o
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.26-3</p>
+      <p class="app-ver">版本 2026.12.26-5</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -4220,7 +4223,7 @@ body.fm-on.scene-full #lobby-joy,body.fm-on.scene-full .lobby-view-btn,body.fm-o
 <div id="notice-modal" role="dialog" aria-modal="true" aria-labelledby="notice-title">
   <div class="notice-card">
     <button id="notice-x" type="button" aria-label="關閉">✕</button>
-    <div id="notice-media" hidden></div>
+    <div id="notice-media" hidden><button id="notice-sound" type="button" hidden>開聲音</button></div>
     <h3 id="notice-title"></h3>
     <p id="notice-body"></p>
     <div id="notice-reward">看完送你 <span id="notice-reward-n"></span> 金幣</div>
@@ -28794,7 +28797,7 @@ function houseSoundSync(){
   if (!houseAudio) houseAudio = new HouseAudio();
   if (TEST_VERSION_ON && houseAudio.setDayPart)
     houseAudio.setDayPart(pxDayAudioPart(dayU()));
-  if (houseSoundOn && sc) houseAudio.setEnabled(true, sc.id, sc.inside);
+  if (houseSoundOn && sc && !(typeof noticeView !== "undefined" && noticeView && noticeView.loud)) houseAudio.setEnabled(true, sc.id, sc.inside);
   else houseAudio.setEnabled(false, sc ? sc.id : houseEffectiveId(),
                              sc ? sc.inside : false);
 }
@@ -39240,7 +39243,7 @@ setTimeout(annMaybe, 2500); /* 登入回來直接進遊戲、沒有經過首頁�
    讀不到就當作沒有消息，不跳錯誤。回應裡的 admin 只決定要不要顯示後台入口，真正的權限由伺服器檢查。 */
 var LS_NOTICE_SEEN = "aerobic_notice_seen_v1";
 var ADMIN_URL = "https://dariowu1222.github.io/aerobic-leaderboard/admin.html";
-var noticeView = { items:[], shown:{}, cur:null, at:0, wait:null };
+var noticeView = { items:[], shown:{}, cur:null, at:0, wait:null, ready:null, loud:false };
 function noticeToken(){ var p = getPlayer(); return p && p.token ? p.token : ""; }
 function noticeSeen(n){
   if (noticeView.shown[n.id] || n.seen) return true;
@@ -39268,25 +39271,70 @@ function noticeMaybe(){
   if (document.hidden || stepRemindBusy() || $("step-remind-modal").classList.contains("on")) {
     noticeView.wait = setTimeout(noticeMaybe, 2500); return;
   }
+  /* 影片先載好再跳出來，一跳出就會動；網路慢最多等 5 秒 */
+  if (next.video && (!noticeView.ready || noticeView.ready.id !== next.id)) {
+    noticeView.ready = { id:next.id, v:noticeVideo(next), ok:false };
+    var r = noticeView.ready, go = function(){ if (!r.ok) { r.ok = true; noticeMaybe(); } };
+    r.v.addEventListener("canplay", go); r.v.addEventListener("error", go); setTimeout(go, 5000);
+    return;
+  }
+  if (next.video && !noticeView.ready.ok) return;
   noticeOpen(next);
+}
+/* 沒有進度條和播放鍵：自動播放，點畫面或「開聲音」切換聲音，播完可以再看一次 */
+function noticeVideo(n){
+  var v = document.createElement("video");
+  v.preload = "auto"; v.setAttribute("playsinline", ""); v.disablePictureInPicture = true; v.controls = false;
+  if (n.poster) v.poster = n.poster;
+  v.src = n.video; v.load();
+  return v;
+}
+/* 只有自己把遊戲聲音關掉的人，影片才先靜音（App 會記住開關；網頁版是還沒按過就算沒關） */
+function noticeLoud(){
+  if (typeof houseSoundOn === "undefined" || houseSoundOn) return true;
+  return typeof LS_SOUND === "undefined" && !houseSoundStarted;
+}
+function noticePlay(v, loud){
+  var b = $("notice-sound");
+  function mark(){
+    b.hidden = false;
+    b.textContent = v.ended ? "再看一次" : v.paused ? "點一下播放" : v.muted ? "開聲音" : "關聲音";
+    var on = !!noticeView.cur && !v.paused && !v.ended && !v.muted; /* 影片有聲音時，背景音樂先停 */
+    if (on !== noticeView.loud) { noticeView.loud = on; if (typeof houseSoundSync === "function") houseSoundSync(); }
+  }
+  function play(sound){
+    v.muted = !sound;
+    var p = v.play();
+    if (p && p.catch) p.catch(function(){
+      if (sound && noticeView.cur) play(false); /* 瀏覽器不給自動出聲：先靜音播 */
+      else mark(); /* 省電模式連靜音都不給播：留按鈕讓人點 */
+    });
+  }
+  ["playing", "pause", "ended", "volumechange"].forEach(function(k){ v.addEventListener(k, mark); });
+  v.onclick = b.onclick = function(){
+    if (v.ended) v.currentTime = 0;
+    if (v.paused || v.ended) play(true); else v.muted = !v.muted;
+  };
+  play(loud);
 }
 function noticeOpen(n){
   noticeView.cur = n;
   var again = noticeSeen(n), media = $("notice-media"), reward = !again && noticeToken() && n.reward > 0;
-  media.textContent = "";
+  media.querySelectorAll("video,img").forEach(function(e){ e.remove(); }); $("notice-sound").hidden = true;
   if (n.video) {
-    var v = document.createElement("video");
-    v.controls = true; v.preload = "metadata"; v.setAttribute("playsinline", "");
-    if (n.poster) v.poster = n.poster;
-    v.src = n.video;
-    v.addEventListener("error", function(){ media.hidden = true; }); /* 影片壞了就只看文字 */
-    media.appendChild(v);
+    var v = noticeView.ready && noticeView.ready.id === n.id ? noticeView.ready.v : noticeVideo(n);
+    noticeView.ready = null;
+    if (!v.error) {
+      v.addEventListener("error", function(){ media.hidden = true; }); /* 影片壞了就只看文字 */
+      media.appendChild(v);
+      noticePlay(v, noticeLoud());
+    }
   } else if (n.poster) {
     var img = new Image(); img.alt = ""; img.src = n.poster;
     img.onerror = function(){ media.hidden = true; };
     media.appendChild(img);
   }
-  media.hidden = !media.firstChild;
+  media.hidden = !media.querySelector("video,img");
   $("notice-title").textContent = n.title;
   $("notice-body").textContent = n.body || ""; $("notice-body").hidden = !n.body;
   $("notice-reward").hidden = !reward;
@@ -39299,9 +39347,9 @@ function noticeClose(){
   var n = noticeView.cur; if (!n) return;
   var first = !noticeSeen(n), token = noticeToken(), v = $("notice-media").querySelector("video");
   if (v) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch(e) {} }
-  $("notice-media").textContent = "";
+  if (v) v.remove();
   $("notice-modal").classList.remove("on");
-  noticeView.cur = null; noticeView.shown[n.id] = 1; /* 這次開著不再跳；沒送成功的話下次打開會再跳 */
+  noticeView.cur = null; if (noticeView.loud) { noticeView.loud = false; if (typeof houseSoundSync === "function") houseSoundSync(); } noticeView.shown[n.id] = 1; /* 這次開著不再跳；沒送成功的話下次打開會再跳 */
   if (first && token) {
     api("/notice", { method:"POST", token:token, body:{ id:n.id } }).then(function(d){
       if (!(d.reward > 0)) return;
