@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.27-4 -->
+<!-- app-version: 2026.12.27-5 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -3963,7 +3963,7 @@ body.ui2 #me-q3-row[hidden]{display:none}
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.27-4</p>
+      <p class="app-ver">版本 2026.12.27-5</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -12496,6 +12496,7 @@ function furnHouseState(){
     else if (map[furnPreview]) out[map[furnPreview]] = true;
   }
   if (!furnIsTree(furnPreview)) out.tree = cat3TreeTry(out.tree); /* 測試版試用跳台 */
+  if (furnPreview !== "furn_cat_yarn") out.yarn = cat3YarnTry(out.yarn);
   cat3ToysTry(out); /* 測試版試用小狗玩具 */
   return out;
 }
@@ -22085,7 +22086,7 @@ function px3BuildFurniture(key, box){
 /* ===== 新寵物與家具（網頁測試版）：六隻新貓、六隻新小狗、兔子、垂耳兔、倉鼠、熊貓 =====
    模型不塞在這個檔案裡：放在網頁旁邊的 cat3/，測試版進小屋時才下載那一隻。
    下載失敗或手機建不起來就照舊用原本的模型。原始碼在 步步小窩_建模研究/src/.build/gamecat.ts。 */
-var CAT3_VER = "3", CAT3_CODE = "8";
+var CAT3_VER = "3", CAT3_CODE = "9";
 /* 三種畫質：hair＝高（真的有毛）、flat＝中（毛畫成平面紋路）、pixel＝像素版（完全照遊戲原本的模型、家具和玩法）。
    只換外觀，互動和拜訪的流程都不變；選擇記在這支手機 */
 var CAT3_MODE_KEY = "aerobic_cat3_mode_v1", CAT3_MODES = [["hair", "高"], ["flat", "中"], ["pixel", "像素版"]];
@@ -22142,7 +22143,7 @@ function cat3Store(){
   var me = "aerobic-cat3-" + CAT3_VER;
   cat3Box = !window.caches ? Promise.resolve(null) : caches.keys().then(function(ks){
     ks.forEach(function(k){ if (k.indexOf("aerobic-cat3-") === 0 && k !== me) caches.delete(k); });
-    return caches.open(me).then(function(box){ box.delete("cat3/cat3.js?v=3"); box.delete("cat3/cat3.js?v=4"); box.delete("cat3/cat3.js?v=5"); box.delete("cat3/cat3.js?v=6"); return box; }); /* 舊的程式檔不用留 */
+    return caches.open(me).then(function(box){ ["cat3.js?v=3", "cat3.js?v=4", "cat3.js?v=5", "cat3.js?v=6", "cat3.js?v=7", "cat3.js?v=8", "tree_s.bin?v=3", "tree_m.bin?v=3", "tree_l.bin?v=3"].forEach(function(f){ box.delete("cat3/" + f); }); return box; }); /* 舊檔不用留 */
   }).catch(function(){ return null; });
   return cat3Box;
 }
@@ -22161,7 +22162,7 @@ function cat3Fetch(url){
 function cat3Get(name){
   var f = /^f?(color|height)_/.test(name) ? name + ".webp" : name === "code" ? "cat3.js" : name + ".bin";
   if (cat3L.data[name]) return Promise.resolve();
-  return cat3Fetch("cat3/" + f + "?v=" + (name === "code" ? CAT3_CODE : CAT3_VER)).then(function(r){
+  return cat3Fetch("cat3/" + f + "?v=" + (name === "code" ? CAT3_CODE : /^tree_/.test(name) ? "4" : CAT3_VER)).then(function(r){
     return /webp$/.test(f) ? r.blob() : name === "code" ? r.text() : r.arrayBuffer();
   }).then(function(b){
     cat3L.data[name] = b instanceof Blob ? URL.createObjectURL(b) : b;
@@ -22180,8 +22181,8 @@ function cat3Need(f, dog){
     if (!f.course && (f.rope || f.bone || f.ball)) d.push("dbasket");
     return d;
   }
-  var n = ["bed", "bowls", "yarn"];
-  if (f.tree) n.push(f.tree === "furn_cat_tree_s" ? "tree_s" : f.tree === "furn_cat_tree_m" ? "tree_m" : "tree_l");
+  var n = ["bed", "bowls", f.yarn ? "yarnb" : "yarn"];
+  if (f.tree) n.push(f.tree === "furn_cat_tree_s" ? "tree_s" : f.tree === "furn_cat_tree_m" ? "tree_m" : f.tree === "furn_cat_tree_lux" ? "tree_x" : "tree_l");
   if (f.tunnel) n.push("tunnel");
   if (f.fountain) n.push("fountain");
   return n;
@@ -22260,7 +22261,7 @@ if (NEXT_TEST_ON && $("me-q3")) { $("me-q3").addEventListener("click", function(
 
 /* 試用跳台：測試版養貓時不用買就能擺。只記在這支手機，不寫進購買與擺放紀錄。
    還沒選過時：有擺自己的跳台就用自己的，沒有就先放中型。 */
-var CAT3_TREE_KEY = "aerobic_cat3_tree_v1", CAT3_TREES = [["none", "收起來"], ["furn_cat_tree_s", "小"], ["furn_cat_tree_m", "中"], ["furn_cat_tree_l", "大"]];
+var CAT3_TREE_KEY = "aerobic_cat3_tree_v1", CAT3_TREES = [["none", "收起來"], ["furn_cat_tree_s", "小"], ["furn_cat_tree_m", "中"], ["furn_cat_tree_l", "大"], ["furn_cat_tree_lux", "豪華"]];
 function cat3TreeTry(own){
   if (!NEXT_TEST_ON) return own;
   try {
@@ -22269,6 +22270,13 @@ function cat3TreeTry(own){
     if (!CAT3_TREES.some(function(o){ return o[0] === v; })) return own || "furn_cat_tree_m";
     return v === "none" ? null : v;
   } catch(e){ return own; }
+}
+
+/* 試用大毛線球：同樣只記在這支手機；沒選過就照自己買的 */
+var CAT3_YARN_KEY = "aerobic_cat3_yarn_v1";
+function cat3YarnTry(own){
+  if (!NEXT_TEST_ON) return own;
+  try { if (!CAT3_PETS.test(cat3Look(pxEffectiveLook()).pet)) return own; var v = localStorage.getItem(CAT3_YARN_KEY); return v === null ? own : v === "1"; } catch(e){ return own; }
 }
 
 /* 試用小狗玩具：用新小狗時不用買就能擺，同樣只記在這支手機 */
@@ -22282,7 +22290,7 @@ function cat3ToysTry(out){
 
 /* 新家具比較大：佈置時的半寬、半深、選取圈（家具登記的方向） */
 var CAT3_DOG_SIZE = { petbed:[0.96, 0.76, 1.22], fountain:[0.42, 0.62, 0.8] };
-var CAT3_SIZE = { petbed:[0.76, 0.76, 0.98], tunnel:[0.96, 0.6, 1.15], yarn:[0.86, 0.6, 1.0], fountain:[0.36, 0.52, 0.68] };
+var CAT3_SIZE = { petbed:[0.76, 0.76, 0.98], tunnel:[0.96, 0.6, 1.15], yarn:[0.94, 0.68, 1.08], fountain:[0.36, 0.52, 0.68] };
 
 /* ── 畫質按鈕：小屋左邊的小標籤，點開可以切三種畫質、跑測速 ── */
 var cat3B = null, cat3Open = false, cat3Out3 = ""; /* 測速進度、面板開著沒、上次測速結果：換畫質會重建小屋，記在外面才接得上 */
@@ -22293,7 +22301,7 @@ function cat3Panel(scene){
     '<b>畫質</b><div class="cat3-lv cat3-mode" role="group" aria-label="畫質"></div><p class="cat3-tip"></p>' +
     '<div class="cat3-dogbox"><b>試用寵物（不用買）</b><div class="cat3-lv cat3-dog" role="group" aria-label="試用寵物"></div></div>' +
     '<div class="cat3-toybox"><b>試用小狗玩具</b><div class="cat3-lv cat3-toy" role="group" aria-label="試用小狗玩具"></div></div>' +
-    '<div class="cat3-treebox"><b>試用貓跳台（不用買）</b><div class="cat3-lv cat3-tree" role="group" aria-label="試用貓跳台"></div></div>' +
+    '<div class="cat3-treebox"><b>試用貓跳台（不用買）</b><div class="cat3-lv cat3-tree" role="group" aria-label="試用貓跳台"></div><b>試用毛線球（不用買）</b><div class="cat3-lv cat3-yarn" role="group" aria-label="試用毛線球"></div></div>' +
     '<button type="button" class="cat3-run">三種都測速（約 30 秒）</button><pre class="cat3-out" aria-live="polite"></pre><button type="button" class="cat3-copy" hidden>複製結果</button></div>';
   $("house-overlay").appendChild(box);
   var q = function(s){ return box.querySelector(s); }, chip = q(".cat3-chip"), pane = q(".cat3-pane"), run = q(".cat3-run"), out = q(".cat3-out"), copy = q(".cat3-copy");
@@ -22318,16 +22326,21 @@ function cat3Panel(scene){
       toast(o[1] + (on ? "收起來了" : "擺出來了")); syncHouseLook(); }); });
   }
   function trees(){
-    var now = furnHouseState().tree || "none", row = q(".cat3-tree"); if (now === "furn_cat_tree_lux") now = "furn_cat_tree_l";
+    var now = furnHouseState().tree || "none", row = q(".cat3-tree");
     row.innerHTML = "";
     CAT3_TREES.forEach(function(o){ pill(row, o[1], now === o[0], function(){ if (now === o[0]) return; try { localStorage.setItem(CAT3_TREE_KEY, o[0]); } catch(e){}
-      toast(o[0] === "none" ? "貓跳台收起來了" : "換成" + o[1] + "型貓跳台"); syncHouseLook(); }); });
+      toast(o[0] === "none" ? "貓跳台收起來了" : "換成" + o[1] + (o[1].length > 1 ? "" : "型") + "貓跳台"); syncHouseLook(); }); });
+  }
+  function yarns(){
+    var on = !!furnHouseState().yarn, row = q(".cat3-yarn"); row.innerHTML = "";
+    [["0", "一般"], ["1", "大毛線球"]].forEach(function(o){ var me = on === (o[0] === "1"); pill(row, o[1], me, function(){ if (me) return; try { localStorage.setItem(CAT3_YARN_KEY, o[0]); } catch(e){}
+      toast("換成" + (o[0] === "1" ? "大毛線球" : "一般毛線球")); syncHouseLook(); }); });
   }
   function render(){
     var row = q(".cat3-mode"); row.innerHTML = "";
     CAT3_MODES.forEach(function(o){ pill(row, o[1], cat3Mode === o[0], function(){ if (cat3Mode === o[0]) return; toast("畫質換成" + o[1]); cat3SetMode(o[0]); }); });
     q(".cat3-tip").textContent = { hair:"真的有毛，最蓬鬆，也最吃效能。", flat:"毛畫成手繪紋路，乾淨又順。", pixel:"原本的方塊模型、家具和玩法。試用的新寵物要選高或中才看得到。" }[cat3Mode];
-    trees(); dogs(); run.hidden = !can; run.disabled = !!cat3B; out.textContent = cat3B ? "測試中：" + cat3ModeName(cat3Mode) + "…（請不要切換畫面）" : cat3Out3; copy.hidden = !!cat3B || !cat3Out3;
+    trees(); yarns(); dogs(); run.hidden = !can; run.disabled = !!cat3B; out.textContent = cat3B ? "測試中：" + cat3ModeName(cat3Mode) + "…（請不要切換畫面）" : cat3Out3; copy.hidden = !!cat3B || !cat3Out3;
   }
   function show(v){ cat3Open = v; pane.hidden = !v; chip.setAttribute("aria-expanded", String(v)); }
   function go(){ var B = cat3B; B.wait = true; var m = B.q[B.r.length], same = m === cat3Mode; setTimeout(function(){ if (cat3B !== B) return; if (same) { B.wait = false; B.t = -1.5; B.f = []; render(); } else cat3SetMode(m, true); }, 0); }
@@ -25016,7 +25029,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     .filter(Boolean));
   /* ── 新貓與貓家具（網頁測試版）：模型下載好就換上，互動改走新流程 ── */
   if (cat3Wants(cfg) && petAnim) {
-    const need = cfg.dog3 ? cat3Need(FURN, true) : cat3Need({ tree: treeInfo && FURN.tree, tunnel: !!tunnelToy, fountain: !!fountainGroup });
+    const need = cfg.dog3 ? cat3Need(FURN, true) : cat3Need({ yarn: isCat && FURN.yarn, tree: treeInfo && FURN.tree, tunnel: !!tunnelToy, fountain: !!fountainGroup });
     const load = () => { cat3Load(need, cfg.dog3 || PET.id).then(() => { cat3Ready = true; }, (e) => { cat3L.err = String((e && e.message) || e); if (cat3P) cat3P.text(); }); };
     cat3Attach = () => {
       cat3Ready = false;
@@ -25036,7 +25049,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
           if (of("corner")) dp.corner = { obj: of("corner"), data: "dbasket" };
           cat3 = window.__Cat3Lib.stageDog({ rig: petRig, pet: pet, inp: petIn, cam: camera, scene: scene, pieces: dp, data: cat3L.data, id: cfg.dog3, rug: rugGroup, ball: ballToy });
         } else {
-        const pc = { bed: { obj: petBed, data: "bed", rot: Math.PI / 2 }, bowls: { obj: bowls, data: "bowls", rot: Math.PI }, yarn: { obj: yarnToy, data: "yarn", y: 0.03 } };
+        const pc = { bed: { obj: petBed, data: "bed", rot: Math.PI / 2 }, bowls: { obj: bowls, data: "bowls", rot: Math.PI }, yarn: { obj: yarnToy, data: need[2], y: 0.03 } };
         if (treeInfo) pc.tree = { obj: treeInfo.group, data: need[3] };
         if (tunnelToy) pc.tunnel = { obj: tunnelToy, data: "tunnel" };
         if (fountainGroup) pc.fountain = { obj: fountainGroup, data: "fountain", rot: Math.PI / 2 };
