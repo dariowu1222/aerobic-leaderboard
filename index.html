@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.27-3 -->
+<!-- app-version: 2026.12.27-4 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -3963,7 +3963,7 @@ body.ui2 #me-q3-row[hidden]{display:none}
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.27-3</p>
+      <p class="app-ver">版本 2026.12.27-4</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -19831,11 +19831,13 @@ function px3Cfg(look){
 var px3PetAccCache = {}, px3PetAccMat = null;
 function px3PetAccV2(c){
   const T = THREE, rig = c.rig, pet = c.pet, acc = c.acc;
+  pet.userData.acc3 = acc;
   if (!acc || acc === "none") return true;
   pet.updateMatrixWorld(true);
   const mat = px3PetAccMat || (px3PetAccMat = new T.MeshLambertMaterial({ vertexColors: true }));
   const hang = (geo, boneKey) => {
     const mesh = new T.Mesh(geo, mat);
+    mesh.userData.acc3 = 1;
     pet.add(mesh); pet.updateMatrixWorld(true); (rig[boneKey] || rig.chest).attach(mesh);   /* 以寵物座標建好，再掛到骨頭上（位置不變） */
     return mesh;
   };
@@ -22083,7 +22085,7 @@ function px3BuildFurniture(key, box){
 /* ===== 新寵物與家具（網頁測試版）：六隻新貓、六隻新小狗、兔子、垂耳兔、倉鼠、熊貓 =====
    模型不塞在這個檔案裡：放在網頁旁邊的 cat3/，測試版進小屋時才下載那一隻。
    下載失敗或手機建不起來就照舊用原本的模型。原始碼在 步步小窩_建模研究/src/.build/gamecat.ts。 */
-var CAT3_VER = "3", CAT3_CODE = "7";
+var CAT3_VER = "3", CAT3_CODE = "8";
 /* 三種畫質：hair＝高（真的有毛）、flat＝中（毛畫成平面紋路）、pixel＝像素版（完全照遊戲原本的模型、家具和玩法）。
    只換外觀，互動和拜訪的流程都不變；選擇記在這支手機 */
 var CAT3_MODE_KEY = "aerobic_cat3_mode_v1", CAT3_MODES = [["hair", "高"], ["flat", "中"], ["pixel", "像素版"]];
