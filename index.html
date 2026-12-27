@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.27-5 -->
+<!-- app-version: 2026.12.28-1 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -3963,7 +3963,7 @@ body.ui2 #me-q3-row[hidden]{display:none}
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.27-5</p>
+      <p class="app-ver">版本 2026.12.28-1</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -16966,7 +16966,7 @@ function pxRoomCutaway(room, furniture, keep){
       });
     });
   }
-  return { groups:Array.from(groups.values()), update:update };
+  return { groups:Array.from(groups.values()), update:update, layers:layers };
 }
 
 /* ---------- 商店卡 3D 預覽 ----------
@@ -17123,7 +17123,7 @@ function pxPrevReleaseCache(){
 }
 function pxPrevModel(group, key){
   if (group === "house") {
-    var hsig = "house:" + key;
+    var hsig = "house:" + key + (cat3HouseOn() ? ":3" : "");
     var hhit = pxPrev.cache.get(hsig);
     if (hhit) return hhit;
     var ext = pxBuildHouseExterior(houseCfg(key),
@@ -17139,6 +17139,18 @@ function pxPrevModel(group, key){
       groundR: 0.8, upper: true, /* 自帶草地，不用綠圓盤 */
       swing: true /* 院子很深，只小幅左右擺看正面，不整圈轉 */ };
     pxPrevCacheSet(hsig, hentry);
+    if (cat3HouseOn()) cat3Q = cat3Q.then(function(){ /* 一張一張換，畫面不會一次卡住 */
+      return new Promise(function(ok){
+        var alive = function(){ return pxPrev.renderer && pxPrev.cache.get(hsig) === hentry; };
+        if (!alive()) return ok();
+        setTimeout(ok, 8000);
+        cat3HouseSkin(ext, key, false, pxPrev.renderer, pxPrev.camera, pxPrev.scene, alive, function(S){
+          S.tick(1);
+          pxPrev.entries.forEach(function(e){ if (e.group === "house") e.drawn = false; });
+          pxPrevKick(); ok();
+        });
+      });
+    });
     return hentry;
   }
   if (group === "furn") {
@@ -22086,7 +22098,7 @@ function px3BuildFurniture(key, box){
 /* ===== 新寵物與家具（網頁測試版）：六隻新貓、六隻新小狗、兔子、垂耳兔、倉鼠、熊貓 =====
    模型不塞在這個檔案裡：放在網頁旁邊的 cat3/，測試版進小屋時才下載那一隻。
    下載失敗或手機建不起來就照舊用原本的模型。原始碼在 步步小窩_建模研究/src/.build/gamecat.ts。 */
-var CAT3_VER = "3", CAT3_CODE = "9";
+var CAT3_VER = "3", CAT3_CODE = "10";
 /* 三種畫質：hair＝高（真的有毛）、flat＝中（毛畫成平面紋路）、pixel＝像素版（完全照遊戲原本的模型、家具和玩法）。
    只換外觀，互動和拜訪的流程都不變；選擇記在這支手機 */
 var CAT3_MODE_KEY = "aerobic_cat3_mode_v1", CAT3_MODES = [["hair", "高"], ["flat", "中"], ["pixel", "像素版"]];
@@ -22209,6 +22221,12 @@ function cat3Need(f, dog){
   }
   setTimeout(function(){ if (window.requestIdleCallback) requestIdleCallback(look, { timeout:3000 }); else look(); }, 3000);
 })();
+function cat3Boot(){
+  if (window.__Cat3Lib) return;
+  window.__cat3 = {};
+  var s = document.createElement("script"); s.textContent = cat3L.data.code; document.head.appendChild(s); s.remove();
+  if (!window.__Cat3Lib) throw new Error("程式沒有啟動");
+}
 function cat3Load(names, id){
   var need = ["code"].concat(cat3Files(id), names).filter(function(n){ return !cat3L.data[n]; });
   var packed = cat3Files(id).concat(names).some(function(n){ return cat3L.data[n] instanceof ArrayBuffer; }); /* 下載好但還沒解開 */
@@ -22217,11 +22235,7 @@ function cat3Load(names, id){
   var t0 = performance.now();
   cat3L.err = ""; cat3L.got = 0; cat3L.all = need.length;
   cat3L.busy = Promise.all(need.map(cat3Get)).then(function(){
-    if (!window.__Cat3Lib) {
-      window.__cat3 = {};
-      var s = document.createElement("script"); s.textContent = cat3L.data.code; document.head.appendChild(s); s.remove();
-      if (!window.__Cat3Lib) throw new Error("程式沒有啟動");
-    }
+    cat3Boot();
     /* 一次解一個檔，中間讓畫面先動 */
     return Object.keys(cat3L.data).reduce(function(q, n){
       return q.then(function(){
@@ -22424,6 +22438,62 @@ function cat3Drop(keep){
   if (!window.__Cat3Lib || !window.__Cat3Lib.dropLite) return;
   window.__Cat3Lib.dropLite(keep);
   for (var k in cat3Lites) if (!keep.some(function(i){ return k.indexOf(i) === 0; })) delete cat3Lites[k];
+}
+/* ===== 新房屋（網頁測試版）：五間的外觀、遠景、室內 =====
+   高、中畫質才換；像素版和下載失敗時照舊。原本的房屋留著當骨架（藏起來），
+   門、柵門、院子互動、佈置、走路都照原本的程式。原始碼在 步步小窩_建模研究/src/.build/gamehouse.ts。 */
+var CAT3_HV = "1", cat3HF = {}, cat3HTex = null, cat3HBad = {};
+function cat3HouseOn(){ var c = navigator.connection; return NEXT_TEST_ON && cat3Mode !== "pixel" && !(c && c.saveData && !window.__Cat3Lib) && typeof THREE !== "undefined" && !!THREE.DataArrayTexture; }
+function cat3HouseLib(){
+  if (window.__Cat3Lib) return Promise.resolve();
+  if (cat3L.busy) return cat3L.busy.catch(function(){}).then(cat3HouseLib2);
+  return cat3HouseLib2();
+}
+function cat3HouseLib2(){
+  return window.__Cat3Lib ? Promise.resolve() : cat3Fetch("cat3/cat3.js?v=" + CAT3_CODE).then(function(r){ return r.text(); }).then(function(s){ cat3L.data.code = s; cat3Boot(); });
+}
+/* 下載某一間要用的檔案（壓縮檔留在記憶體，約 0.3～0.5 MB，換房子才放掉） */
+function cat3HouseGet(id, parts){
+  if (cat3HBad[id] > 2) return Promise.reject(new Error("skip"));
+  var out = {};
+  if (!cat3HTex) cat3HTex = Promise.all([cat3HouseLib(), cat3Fetch("cat3/h_tex.webp?v=" + CAT3_HV).then(function(r){ return r.blob(); })]).then(function(a){ return window.__Cat3Lib.houseTexture(URL.createObjectURL(a[1])); });
+  return Promise.all([cat3HTex].concat(parts.map(function(p){
+    var k = id + "_" + p;
+    if (!cat3HF[k]) cat3HF[k] = cat3Fetch("cat3/h_" + k + ".bin?v=" + CAT3_HV).then(function(r){ return r.arrayBuffer(); });
+    return cat3HF[k].then(function(b){ out[p] = b; });
+  }))).then(function(){ return out; }, function(e){
+    cat3HBad[id] = (cat3HBad[id] || 0) + 1; cat3HTex = window.__Cat3Lib ? cat3HTex : null;
+    parts.forEach(function(p){ delete cat3HF[id + "_" + p]; }); if (!window.__Cat3Lib) cat3HTex = null; throw e;
+  });
+}
+function cat3HouseErr(e){ window.__cat3HErr = String((e && e.stack) || e); }
+/* 外觀換上：ext＝原本的房屋；alive 回傳 false 就放棄；ready(S) 時已經看得到 */
+function cat3HouseSkin(ext, id, far, renderer, camera, scene, alive, ready){
+  if (!cat3HouseOn()) return;
+  cat3HouseGet(id, far ? ["out", "far"] : ["out"]).then(function(b){
+    if (!alive()) return null;
+    return window.__Cat3Lib.houseOut(id, b, ext, !far);
+  }).then(function(S){
+    if (!S) return;
+    var show = function(){
+      if (!show) return; show = null;
+      if (!alive() || !cat3HouseOn()) { S.dispose(); return; }
+      ext.group.children.forEach(function(c){ if (!c.isLight) c.visible = false; });
+      ext.group.add(S.group); ext.cat3 = S;
+      ext.sunDisc = null; ext.dayLife = []; ext.windowGlow = null; /* 這些由新天空接手 */
+      ext.tick = S.tick; ready(S);
+    };
+    renderer.compileAsync(S.group, camera, scene).then(show, show); setTimeout(function(){ if (show) show(); }, 5000);
+  }).catch(cat3HouseErr);
+}
+/* 室內換上。o 見 houseIn；alive、ready 同上 */
+function cat3HouseRoom(id, o, renderer, camera, scene, alive, ready){
+  if (!cat3HouseOn()) return;
+  cat3HouseGet(id, ["in"]).then(function(b){ return alive() ? window.__Cat3Lib.houseIn(id, b["in"], o) : null; }).then(function(S){
+    if (!S) return;
+    if (!alive() || !cat3HouseOn()) { S.dispose(); return; }
+    S.show(); ready(S);
+  }).catch(cat3HouseErr);
 }
 function buildPixelHouseScene(mount, cfg, posStore, hooks){
   cfg = cat3Cfg(cfg);
@@ -25162,6 +25232,13 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
      寵物配合（早上伸懶腰打哈欠、中午精神好搖尾巴、晚上打哈欠
      自己走去睡窩）。不重建場景，只改燈光與顏色。 */
   const roomBg = new THREE.Color(TH.bg);
+  let cat3H = null;
+  if (!TH.night) {
+    const keep3 = new Set([ballToy, yarnToy, ropeToy, boneToy, tunnelToy, fountainStream, waterSurface, beam, floorSpot].concat(hangBalls, furniObjs, cutaway.groups));
+    cat3HouseRoom(HOUSE.id, { room: room, old: room.children.filter((c) => !keep3.has(c)), cut: cutaway, rug: rugGroup, bed: personBed, shell: fpShell },
+      renderer, camera, scene, () => !disposed, (S) => { cat3H = S; });
+    setTimeout(() => { if (!disposed && lobby.house3 && house3d.open) lobby.house3.sleep(); }, 3000); /* 大廳那間先放掉顯示卡記憶體 */
+  }
   const nightBg = new THREE.Color("#262c45");
   let lampLight = null;
   if (TEST_VERSION_ON && !TH.night) {
@@ -25194,6 +25271,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     stretchPulse = Math.max(0, stretchPulse - dt);
     if (!TEST_VERSION_ON || TH.night) return;
     const d = pxDaySample(HOUSE.sky);
+    if (cat3H) cat3H.tick(t, d);
     const bg = scene.background;
     bg.copy(roomBg).lerp(nightBg, d.indoor);
     scene.fog.color.copy(bg);
@@ -27128,6 +27206,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     disposed = true;
     const joyEl = document.getElementById("house-joy");
     cat3Hold = false;
+    if (cat3H) { cat3H.dispose(); cat3H = null; }
     if (cat3P) cat3P.dispose();
     if (joyEl) { joyEl.classList.remove("locked");
       joyEl.setAttribute("aria-disabled", "false"); }
@@ -30494,6 +30573,8 @@ function buildVisitScene(mount, data, hooks){
   var exterior = pxBuildHouseExterior(HOUSE,
     { box:box, texBox:texBox, pixelTex:pixelTex }, false);
   scene.add(exterior.group);
+  var visitH = [], visitDead = false;
+  cat3HouseSkin(exterior, HOUSE.id, true, renderer, camera, scene, function(){ return !visitDead; }, function(S){ visitH.push(S); });
   var doorX = exterior.doorX, facadeZ = exterior.facadeZ;
 
   /* 對方室內：基礎房間（地板/牆面跟房屋主題走）＋專屬裝潢 */
@@ -30929,6 +31010,9 @@ function buildVisitScene(mount, data, hooks){
   var cutaway = pxRoomCutaway(room,
     (room.userData.pxCutFurniture || []), []);
   pxMergeStatic(room, furnKeep.concat(cutaway.groups));
+  var visitIn = null;
+  if (!TH.night) cat3HouseRoom(HOUSE.id, { room:room, old:room.children.filter(function(c){ return furnKeep.indexOf(c) < 0 && cutaway.groups.indexOf(c) < 0; }), cut:cutaway,
+    rug:rugGroup, rugS:[4.6 / 3.7, 3.4 / 3.0], table:[1.42, 1.3] }, renderer, camera, scene, function(){ return !visitDead; }, function(S){ visitIn = S; visitH.push(S); });
 
   /* 兩組人物（正式版模型，穿各自造型）＋兩隻寵物 */
   function personRig(look){
@@ -31677,7 +31761,7 @@ function buildVisitScene(mount, data, hooks){
     }
     t += dt;
     phaseT += dt;
-    exterior.tick(t);
+    if (exterior.group.visible) exterior.tick(t); else if (visitIn) visitIn.tick(t, null);
     [A.visitor, A.host, A.petA, A.petB].forEach(function(a){
       a.moving = false; a.speed = 0;
     });
@@ -32879,6 +32963,7 @@ function buildVisitScene(mount, data, hooks){
     },
     dispose:function(){
       disposed = true;
+      visitDead = true; visitH.forEach(function(S){ S.dispose(); }); visitH = []; visitIn = null;
       visitWear.forEach(function(w){ w.dispose(); });
       [petA, petB].forEach(function(p){
         if (p.petRig) try { p.petRig.dispose(); } catch (e) {}
@@ -33942,6 +34027,10 @@ function lobbyInit(){
       }
     }
     if (lobby.place) fyDay(d);
+    if (extHouse && extHouse.cat3) {
+      extHouse.cat3.day = d;
+      if (dayStars) dayStars.visible = dayMoon.visible = dayBugs.visible = false; /* 新天空有自己的星星、月亮、螢火蟲 */
+    }
     if (extHouse) {
       var sd = extHouse.sunDisc;
       if (sd) {
@@ -33968,7 +34057,7 @@ function lobbyInit(){
      簡單草原、木屋森林、石頭屋山地、城堡皇宮花園、豪宅海邊
      度假村），買/試看哪間就換哪間，天空色跟著環境走 ── */
   var doorOpen = 0, doorTarget = 0; /* 0 關門、1 全開 */
-  var extHouse = null, extId = "";
+  var extHouse = null, extId = "", extSkin = false;
   function applyDoor(){
     if (extHouse) extHouse.doors.forEach(function(d){
       d.pivot.rotation.y = d.openAngle * doorOpen;
@@ -33976,9 +34065,11 @@ function lobbyInit(){
   }
   function syncExterior(){
     var id = lobby.place || houseEffectiveId();
-    if (id === extId && extHouse) return;
-    extId = id;
+    var skin3 = !lobby.place && cat3HouseOn();
+    if (id === extId && extHouse && skin3 === extSkin) return;
+    extId = id; extSkin = skin3;
     if (extHouse) {
+      if (extHouse.cat3) { extHouse.cat3.dispose(); extHouse.cat3 = null; lobby.house3 = null; }
       scene.remove(extHouse.group);
       var shared = new Set(matCache.values());
       if (!fyKeep(extHouse, id)) extHouse.group.traverse(function(o){
@@ -34018,6 +34109,17 @@ function lobbyInit(){
     }
     cam.dist = clampNum(cam.dist, 4.2, maxDist());
     doorOpen = 0; doorTarget = 0; applyDoor();
+    if (skin3) (function(E){
+      for (var k3 in cat3HF) if (k3.indexOf(id + "_") !== 0) delete cat3HF[k3]; /* 只留現在這間的檔案 */
+      cat3HouseSkin(E, id, true, renderer, camera, scene, function(){ return extHouse === E; }, function(S){
+        lobby.house3 = S;
+        buildBlockGrid(); clearPassable(); /* 擋路改照新模型 */
+        [person, pet].forEach(function(a, i){
+          var r, q, x, z; /* 剛好站在新的擺設裡：挪到最近的空地 */
+          if (yact.id || !blockedAt(a.x, a.z)) return;
+          for (r = 0.3; r < 4; r += 0.3) for (q = 0; q < 16; q++) { x = a.x + Math.sin(q * 0.3927) * r; z = a.z + Math.cos(q * 0.3927) * r; if (!blockedAt(x, z) && (i || Math.hypot(x - pet.x, z - pet.z) > 0.8)) { a.x = a.tx = x; a.z = a.tz = z; place(a); return; } } });
+      });
+    })(extHouse);
   }
 
   /* ── 人物與寵物（沿用屋內模型） ── */
@@ -34194,6 +34296,12 @@ function lobbyInit(){
   function buildBlockGrid(){
     GRID.a.fill(0); GRID.tlo.fill(99); GRID.thi.fill(-99);
     if (!extHouse) return;
+    if (extHouse.cat3) {
+      extHouse.cat3.mark(function(a, b, c, d){ gridMark(a, b, c, d); }, camMark, 0.46);
+      var yc3 = extHouse.yard;
+      if (yc3 && yc3.block) yc3.block.forEach(function(r){ gridMark(r.x0, r.z0, r.x1, r.z1, null, 0); });
+      return;
+    }
     extHouse.group.updateMatrixWorld(true);
     var bb = new THREE.Box3(), v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
     extHouse.group.traverse(function(o){
@@ -35833,8 +35941,8 @@ function lobbyInit(){
                r:0.6 + (i * 0.29 % 0.7), sp:0.5 + (i * 0.17 % 0.4), ph:i * 1.7 };
     });
   tickFlies = function(t){
-    flutter.visible = !lobby.reduced && !fyIn("room");
-    if (lobby.reduced) return;
+    flutter.visible = !lobby.reduced && !fyIn("room") && !(extHouse && extHouse.cat3); /* 新房屋有自己的蝴蝶 */
+    if (!flutter.visible) return;
     flies.forEach(function(f){
       var a = t * f.sp + f.ph;
       var x = f.cx + Math.cos(a) * f.r + Math.sin(a * 2.3) * 0.25;
@@ -35976,6 +36084,8 @@ function lobbyInit(){
     }
     lobby._loginTick(t);
     applyCam();
+    if (extHouse && extHouse.cat3) { renderer.shadowMap.autoUpdate = false; if ((lobby.shN = (lobby.shN || 0) + 1) % 2) renderer.shadowMap.needsUpdate = true; }
+    else renderer.shadowMap.autoUpdate = true;
     renderer.render(scene, camera);
   }
   lobby._kick();
