@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.28-10 -->
+<!-- app-version: 2026.12.28-12 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -3574,7 +3574,7 @@ body.fm-on.scene-full #toast{left:22%;max-width:300px}
 .cat3-tip{margin:0 0 10px;font-size:13px;line-height:1.5;color:#7a5a45}
 .cat3-dogbox[hidden],.cat3-run[hidden]{display:none}
 body.ui2 #me-q3{width:174px;grid-template-columns:repeat(3,1fr)}
-body.ui2 #me-q3-row[hidden]{display:none}
+body.ui2 #me-q3-row[hidden],body.ui2 #me-follow-row[hidden]{display:none}
 </style>
 </head>
 <body class="lobby-on not-joined test-version ui2">
@@ -4012,6 +4012,10 @@ body.ui2 #me-q3-row[hidden]{display:none}
             <button type="button" data-q3="pixel">像素</button>
           </div>
         </div>
+        <div class="u-li u-li-set" id="me-follow-row" hidden>
+          <span class="u-li-t2"><b>走路時畫面跟著轉</b><small>覺得暈就關掉</small></span>
+          <button type="button" class="u-switch" id="me-follow" role="switch" aria-checked="true" aria-label="走路時畫面跟著轉"><span><i></i></span></button>
+        </div>
         <div class="seg" id="me-version-mode" role="group" aria-label="版本" hidden>
           <button type="button" data-version-mode="orig">正式版</button>
           <button type="button" data-version-mode="test">測試版</button>
@@ -4054,7 +4058,7 @@ body.ui2 #me-q3-row[hidden]{display:none}
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.28-10</p>
+      <p class="app-ver">版本 2026.12.28-12</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -23923,7 +23927,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       ghostParts.push({ mesh: o, kind: kind, solid: o.material, ghost: ghost });
     });
   }
-  let ghostOn = false;
+  let ghostOn = false, p3NoHand = false;
   const setGhost = (on) => {
     if (on === ghostOn) return;
     ghostOn = on;
@@ -24154,7 +24158,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
      （互動時退開）。動作進行中（摸摸、撒嬌、餵食、逗玩、賽道、
      丟球機、合照…）鎖住視角和方向鍵／搖桿，做完才放開；
      自己跑來撒嬌也一樣，要中途停下改按任何按鈕 */
-  let fpWatchT = 0, fpManualT = 0;
+  let fpWatchT = 0, fpManualT = 0; const turnH = { v:0, drag:0 };
   /* 俯瞰／肩後的互動鏡頭（2026.12.21）：camWatchT＝還要跟著寵物幾秒（按寵物互動鈕
      時打開，動作還在做就一直延長，跟第一人稱的 fpWatchT 同一套；撒嬌一定開）。
      俯瞰：寵物跑出畫面中間（直式手機看不到整間房，碗、窩常在畫面外）鏡頭就慢慢
@@ -25242,10 +25246,10 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       /* 第一人稱／肩後：拖畫面轉頭；動作進行中視角鎖住不給轉 */
       if (actionBusy()) return;
       if (ctl.view === "ots" && (dx || dy)) camWatchT = 0; /* 自己轉視角＝不用自動跟了 */
-      ctl.fpYaw -= dx * 0.0065;
+      turnH.drag = performance.now(); ctl.fpYaw -= dx * 0.0065;
       ctl.fpPitch = clamp(ctl.fpPitch - dy * 0.005, -1.05, 0.95);
     } else if (pointers.size === 1) {
-      cam.yaw -= dx * 0.005;
+      turnH.drag = performance.now(); cam.yaw -= dx * 0.005;
       cam.pitch = clamp(cam.pitch + dy * 0.004, 0.24, 1.32);
     } else if (pointers.size === 2 && !(ctl.fp && !ctl.hold)) {
       const [a, b] = [...pointers.values()];
@@ -27333,6 +27337,12 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     }
     posStore.cam = { yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist,
                      tx: camTarget.x, ty: camTarget.y, tz: camTarget.z };
+    if (camFollowOn) {
+      const fim = ctl.fp && !ctl.hold, go = ctl.manual && P.mode === "walk";
+      const tv = camFollow(turnH, go && P.target ? Math.atan2(P.target.x - person.position.x, P.target.z - person.position.z) : P.yaw,
+        fim ? ctl.fpYaw : cam.yaw + Math.PI, go && !(fpWatchT > 0) && !(camWatchT > 0) && (fim || !camAnim), dt);
+      if (fim) ctl.fpYaw += tv; else cam.yaw += tv;
+    }
     applyCam();
     const fpOn = TEST_VERSION_ON && ctl.view === "fp" && !ctl.hold;
     const otsOn = TEST_VERSION_ON && ctl.view === "ots" && !ctl.hold;
@@ -27541,7 +27551,9 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     /* 第一人稱平常看不到自己；互動鏡頭時露出手臂、身體半透明不擋寵物 */
     const showGhost = fpOn && (fpWatching || fpOff.lengthSq() > 0.09);
     setGhost(showGhost || otsGhost);
-    person.visible = !fpOn || showGhost;
+    if (P.mode === "pet" || P.mode === "toPet" || P.mode === "cuddle" || C.mode === "cute") p3NoHand = true;
+    else if (!showGhost || P.mode === "throw" || P.mode === "catch" || P.mode === "wave") p3NoHand = false;
+    person.visible = !fpOn || (showGhost && !(p3NoHand && _m.p3));
     fpShell.visible = TEST_VERSION_ON && ctl.fp;
     /* 沉浸視角在屋裡：牆都不淡出；肩後視角時擋住人物的家具照舊變透明 */
     if (fpOn) cutaway.update(camera, dt, Math.PI / 4, null, null);
@@ -34665,7 +34677,7 @@ function lobbyInit(){
     scene.add(outEdge);
   }
   var otsLift = 0;
-  var yawGoal = null, pitchGoal = null, distGoal = null;
+  var yawGoal = null, pitchGoal = null, distGoal = null, turnL = { v:0, drag:0 };
   function clampNum(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
   function maxDist(){ return fyMax() || extId === "castle" ? 42 : 38; }
   function fitDist(){
@@ -36675,7 +36687,7 @@ function lobbyInit(){
     var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
     pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
     if (pointers.size === 1) {
-      yawGoal = null; pitchGoal = null;
+      yawGoal = null; pitchGoal = null; turnL.drag = performance.now();
       cam.yaw -= dx * 0.005;
       cam.pitch = ots ? clampNum(cam.pitch + dy * 0.004, -0.35, 0.85)
                       : clampNum(cam.pitch + dy * 0.004, 0.1, 1.15);
@@ -37063,6 +37075,15 @@ function lobbyInit(){
     fyFrame(dt, t, roaming);
     if (extHouse && !lobby.reduced) extHouse.tick(t);
     if (TEST_VERSION_ON) tickFlies(t);
+    if (camFollowOn && !lobby.entering) {
+      var tv = camFollow(turnL, driving ? Math.atan2(mx, mz) : person.yaw, cam.yaw + Math.PI, (driving || !!roam.tap) && person.moving && yawGoal == null && !yact.id && (ots || !fyIn("room")), dt);
+      if (tv && !ots) { /* 從上面看的時候，轉過去會被房子或樹擋住就不轉 */
+        var ty2 = cam.yaw + tv * 12, cp2 = Math.cos(cam.pitch), hid = false;
+        for (var td2 = 1; td2 < 9 && !hid; td2 += 0.5) hid = camBlocked(focus.x + td2 * cp2 * Math.sin(ty2), 1.5 + td2 * Math.sin(cam.pitch), focus.z + td2 * cp2 * Math.cos(ty2));
+        if (hid) { tv = 0; turnL.v *= 0.8; }
+      }
+      cam.yaw += tv;
+    }
     /* 環景／縮放按鈕的平滑移動 */
     if (yawGoal != null) {
       cam.yaw = lerpAngle(cam.yaw, yawGoal, Math.min(1, dt * 3.4));
@@ -37094,6 +37115,27 @@ function lobbyInit(){
   lobby._kick();
 }
 
+/* 走路時畫面慢慢跟著人轉（測試版，2026.12.28-12）：最快每秒約 40 度；手機開了「減少動態效果」就預設關 */
+var LS_CAM_FOLLOW = "aerobic_cam_follow_v1";
+var camFollowOn = NEXT_TEST_ON && (function(){
+  try { var v = localStorage.getItem(LS_CAM_FOLLOW); if (v) return v === "on"; } catch(e){}
+  return !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+})();
+function camFollow(st, heading, fwd, on, dt){
+  var d = Math.atan2(Math.sin(heading - fwd), Math.cos(heading - fwd)), want = 0;
+  if (on && performance.now() - st.drag > 1200 && Math.abs(d) > 0.06) want = 0.7 * Math.sin(d) * Math.max(0, Math.min(1, 1.1 + Math.cos(d)));
+  st.v += (want - st.v) * Math.min(1, dt * 3);
+  if (Math.abs(st.v) < 0.002) st.v = 0;
+  return st.v * dt;
+}
+(function(){
+  var row = $("me-follow-row"), b = $("me-follow"); if (!row || !b || !NEXT_TEST_ON) return;
+  row.hidden = false; b.setAttribute("aria-checked", camFollowOn ? "true" : "false");
+  b.addEventListener("click", function(){
+    camFollowOn = !camFollowOn; b.setAttribute("aria-checked", camFollowOn ? "true" : "false");
+    try { localStorage.setItem(LS_CAM_FOLLOW, camFollowOn ? "on" : "off"); } catch(e){}
+  });
+})();
 /* 黑色圓形遮罩：擴張蓋滿 → 張開露出屋內 */
 function lobbyIris(cover, cb){
   var el = $("iris");
