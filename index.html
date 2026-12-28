@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.28-4 -->
+<!-- app-version: 2026.12.28-5 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -1518,6 +1518,16 @@ body.scene-full #winter-entry{display:none}
 #notice-x{position:absolute;right:24px;top:24px;z-index:1;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,250,240,.92);color:#3d2a18;font-size:18px;font-weight:900;touch-action:manipulation}
 #notice-ok:focus-visible,#notice-x:focus-visible,#notice-sound:focus-visible{outline:3px solid #12805c;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.notice-card{animation:none}}
+#sb-box{position:fixed;left:8px;top:44%;z-index:100001;display:flex;align-items:flex-start;gap:6px;font-size:13px}
+#sb-open{border:0;border-radius:999px;padding:10px 12px;font:inherit;font-weight:800;background:#5b3fa8;color:#fff;box-shadow:0 2px 8px rgba(40,20,90,.35);opacity:.86}
+#sb-open.run{background:#c2410c;opacity:1}
+#sb-panel{width:216px;background:#fffdf6;color:#3b2a1c;border-radius:16px;padding:12px;box-shadow:0 6px 24px rgba(40,25,10,.3);display:grid;gap:8px}
+#sb-panel[hidden]{display:none}
+#sb-panel p{margin:0;display:grid}#sb-panel p b{font-size:18px}#sb-panel small{font-size:12px;line-height:1.45;color:#6d5743}
+#sb-panel button{border:0;border-radius:10px;min-height:40px;padding:6px 4px;font:inherit;font-weight:700;background:#efe6d6;color:#3b2a1c}
+#sb-panel #sb-auto{background:#5b3fa8;color:#fff}#sb-panel #sb-auto[aria-pressed="true"]{background:#c2410c}
+.sb-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+body.login-on #sb-box{display:none}
 #step-remind-modal{position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;
   padding:20px;background:rgba(4,14,19,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #step-remind-modal.on{display:flex}
@@ -4042,7 +4052,7 @@ body.ui2 #me-q3-row[hidden]{display:none}
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.28-4</p>
+      <p class="app-ver">版本 2026.12.28-5</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -9298,6 +9308,95 @@ var NEXT_TEST_ON = (function(){
   try { return localStorage.getItem(LS_VERSION_MODE) === "test"; }
   catch(e){ return false; } })();
 var TEST_VERSION_ON = true;
+/* ---------- 管理員測試沙盒（只在網頁測試版，而且伺服器認得是管理員才開） ----------
+   金幣用不完、可以自己加步數。買東西、換裝、佈置、步數、任務獎勵全部只存在這台裝置：
+   1. localStorage：遊戲進度的鍵改寫到「sb|原本的鍵」，正式版的資料一個字都不動；帳號、登入、版本、畫質等設定照舊共用。
+   2. 伺服器：/shop 的寫入全部攔在這裡，不送出去；讀回來的資料加上沙盒的金幣、買過的東西和步數。
+   旗標由 /notice 的 admin 決定；就算有人自己改旗標，也只是改到自己的畫面，伺服器收不到任何東西。 */
+var SB = (function(){
+  var FLAG = "aerobic_sb_owner_v1", STATE = "aerobic_sb_state_v1", DEAD = "\u0000", COINS = 9999999;
+  var KEEP = /^aerobic_(player|login|version_mode|shortcut|notice|news|app_news|admin|auto_update|weight|time_lock|cat3_mode|cat3_level|step_remind|sb_)/;
+  var P = window.Storage && Storage.prototype, G = P && P.getItem, S = P && P.setItem, R = P && P.removeItem, L, tok = "", st = null;
+  function hash(s){ var h = 5381; for (var i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return String(h); }
+  function token(){ try { return (JSON.parse(G.call(L, "aerobic_player_v1")) || {}).token || ""; } catch (e) { return ""; } }
+  function box(k){ k = String(k); return k.indexOf("aerobic_") === 0 && !KEEP.test(k); }
+  var o = { on:false, coins:COINS };
+  /* 伺服器說是管理員就打開，說不是就關掉；有變才重新載入 */
+  o.admin = function(yes){
+    try {
+      if (!NEXT_TEST_ON || !L) return;
+      if (yes && !o.on && token()) { S.call(L, FLAG, hash(token())); if (G.call(L, FLAG)) location.reload(); }
+      else if (!yes && o.on) { o.off(); location.reload(); }
+    } catch (e) {}
+  };
+  /* 關掉並清空沙盒，正式的資料原封不動 */
+  o.off = function(){
+    if (P.getItem !== G) { P.getItem = G; P.setItem = S; P.removeItem = R; }
+    o.on = false; o.wipe(); R.call(L, FLAG);
+  };
+  o.wipe = function(){ Object.keys(L).forEach(function(k){ if (k.indexOf("sb|") === 0 || k === STATE) R.call(L, k); }); st = null; };
+  try { L = window.localStorage; if (!NEXT_TEST_ON || !token() || G.call(L, FLAG) !== hash(token())) return o; } catch (e) { return o; }
+  o.on = true; tok = token();
+  P.getItem = function(k){
+    if (this !== L || !box(k)) return G.call(this, k);
+    var v = G.call(L, "sb|" + k); return v === null ? G.call(L, k) : v === DEAD ? null : v;
+  };
+  P.setItem = function(k, v){
+    if (this !== L || !box(k)) {
+      S.call(this, k, v);
+      if (this === L && k === "aerobic_player_v1" && token() !== tok) { o.off(); setTimeout(function(){ location.reload(); }, 900); } /* 換人登入：沙盒不跟過去 */
+      return;
+    }
+    S.call(L, "sb|" + k, String(v));
+  };
+  P.removeItem = function(k){
+    if (this !== L || !box(k)) return R.call(this, k);
+    if (G.call(L, k) === null) R.call(L, "sb|" + k); else S.call(L, "sb|" + k, DEAD);
+  };
+  function state(){
+    if (!st) { try { st = JSON.parse(G.call(L, STATE)); } catch (e) {} st = st || {}; st.own = st.own || []; st.eq = st.eq || {}; st.px = st.px || {}; }
+    if (st.day !== todayTaipei()) { st.day = todayTaipei(); st.add = 0; }
+    return st;
+  }
+  function save(){ try { S.call(L, STATE, JSON.stringify(st)); } catch (e) {} }
+  o.steps = function(){ return Number(state().add) || 0; };
+  o.setSteps = function(n){ state().add = Math.max(0, Math.min(9000000, Math.floor(n))); save(); apiCacheClear(); };
+  /* 寫入：只有 /shop 會改到遊戲進度，全部在這裡回答 */
+  o.post = function(path, opts){
+    if (path !== "/shop" || opts.method !== "POST") return null;
+    var b = opts.body || {}, s = state(), r = { ok:true, coins:COINS };
+    if (b.action === "buy") {
+      if (s.own.indexOf(b.item_key) < 0) s.own.push(b.item_key);
+      (shopState && shopState.items && shopState.items.length ? shopState.items : FALLBACK_ITEMS).forEach(function(it){ if (it.item_key === b.item_key && (it.kind === "frame" || it.kind === "title")) s.eq[it.kind] = b.item_key; });
+    } else if (b.action === "equip") {
+      if (b.kind === "frame" || b.kind === "title") s.eq[b.kind] = b.item_key || null; else s.px[b.kind] = b.item_key || null;
+    } else if (b.action === "task_claim") r.claimed_total = b.total;
+    else if (b.action === "mailbox_claim") { r.claimed = 0; r.count = 0; }
+    save(); apiCacheClear();
+    return Promise.resolve(r);
+  };
+  function add(row, n){ row.steps = (Number(row.steps) || 0) + n; if ("points" in row) row.points = (Number(row.points) || 0) + n; if (Number(row.walk_km)) row.walk_km = Number(row.walk_km) + n * 0.0007; return row; }
+  /* 讀取：伺服器的資料加上沙盒的部分（只改自己那一列） */
+  o.get = function(path, data){
+    if (!data) return data;
+    var s = state(), n = o.steps(), me = getPlayer() || {}, k;
+    if (path === "/shop") {
+      data.coins = COINS; data.owned = (data.owned || []).concat(s.own.filter(function(k){ return (data.owned || []).indexOf(k) < 0; }));
+      if ("frame" in s.eq) data.equipped_frame = s.eq.frame; if ("title" in s.eq) data.equipped_title = s.eq.title;
+      data.equipped_pixel = Object.assign({}, data.equipped_pixel);
+      for (k in s.px) if (s.px[k]) data.equipped_pixel[k] = s.px[k]; else delete data.equipped_pixel[k];
+      delete data.house_layout; data.mailbox = []; /* 佈置看這台的；真的信箱獎勵留到正式版領 */
+    } else if (n && path === "/leaderboard?range=today" && Array.isArray(data.rows)) {
+      var hit = data.rows.filter(function(r){ return r.nickname === me.nickname; })[0];
+      if (hit) add(hit, n); else data.rows.push({ nickname:me.nickname, steps:n, points:n });
+    } else if (n && path === "/leaderboard?range=history" && Array.isArray(data.days)) {
+      var d = data.days.filter(function(r){ return r.record_date === s.day; })[0];
+      if (d) add(d, n); else data.days.push({ record_date:s.day, steps:n, points:n });
+    }
+    return data;
+  };
+  return o;
+})();
 /* 院子改造（2026-12-22，先做基礎小屋）：整片草原都能走、樹籬當邊界（不再有光帶）、
    大門加寬且走近自動打開、側門小路、小路盡頭長椅、四個互動點（澆水、打滾、喝水、坐下）。
    只有「我的→設定→測試版」打開時才用（NEXT_TEST_ON），正式版照原本的院子。 */
@@ -9621,6 +9720,7 @@ function api(path, opts){
   opts = opts || {};
   var method = opts.method || "GET";
   var cacheKey = null;
+  if (SB.on) { var sbr = SB.post(path, opts); if (sbr) return sbr; }
   if (method === "GET") {
     cacheKey = path + "|" + (opts.token || "-");
     /* force（手動重新整理）不讀快取，但同路徑已有請求在飛就共用那支，
@@ -9657,6 +9757,7 @@ function api(path, opts){
         throw e;
       }
       if (method === "GET") syncServerNickname(path, opts.token, data);
+      if (SB.on && method === "GET") data = SB.get(path, data);
       if (cacheKey) apiCache[cacheKey] = { at: Date.now(), data: data };
       return data;
     });
@@ -33268,6 +33369,7 @@ $("me-delete").addEventListener("click", function(){
       $("me-delete-nick").value = "";
       $("me-leave").click();
       /* 本機的任務、月目標、造型也一起清掉，不留給下一個帳號 */
+      if (SB.on) SB.off();
       Object.keys(localStorage).forEach(function(k){
         if (k.indexOf("aerobic_") === 0) localStorage.removeItem(k);
       });
@@ -33680,6 +33782,7 @@ function farmData(){
   if (!farmMem) { farmMem = { f:farmLoad() }; farmMem.f.coins = farmMem.seen = Math.max(0, farmReal() + farmMem.f.d); }
   var f = farmMem.f;
   f.d += f.coins - farmMem.seen;
+  if (SB.on) f.d = Math.max(0, f.d); /* 沙盒的金幣花不完 */
   f.coins = farmMem.seen = Math.max(0, farmReal() + f.d);
   return f;
 }
@@ -39902,6 +40005,7 @@ function loginDone(d, fresh){
     var look = fresh ? null : podLookOf({ equipped_pixel:s.equipped_pixel }, false, false);
     var house = fresh ? null : visitHouseIdOf({ equipped_pixel:s.equipped_pixel });
     var keep = [LS_LOGIN_LOOK, LS_LOGIN_INFO, "aerobic_news_seen_v1", "aerobic_app_news_v1"];
+    if (SB.on) SB.off();
     Object.keys(localStorage).forEach(function(k){
       if (k.indexOf("aerobic_") === 0 && keep.indexOf(k) < 0) localStorage.removeItem(k); });
     if (look) loginLs(LS_LOOK, look);
@@ -40155,6 +40259,7 @@ function noticeLoad(force){
   var token = noticeToken();
   api("/notice", { token:token, force:true }).then(function(d){
     if (token !== noticeToken()) return;
+    if (token && d && typeof d.admin === "boolean") SB.admin(d.admin);
     noticeView.items = d && Array.isArray(d.items) ? d.items : [];
     $("me-notice-open").classList.toggle("hidden", !noticeView.items.length);
     $("me-notice-v").textContent = noticeView.items.length ? noticeView.items.length + " 則" : "";
@@ -40277,6 +40382,48 @@ $("me-admin-open").addEventListener("click", function(){
 document.addEventListener("visibilitychange", function(){ if (!document.hidden) noticeLoad(); });
 setTimeout(function(){ noticeLoad(true); }, 1500);
 
+/* ---------- 管理員測試面板：加步數（只有沙盒打開時才出現） ---------- */
+(function(){
+  if (!SB.on) return;
+  FARM_MAX = 10000000; /* 測試時一天可以走超過 10 萬步 */
+  var auto = 0, busy = false, sure = 0, w = document.createElement("div");
+  w.id = "sb-box";
+  w.innerHTML = '<button id="sb-open" type="button" aria-expanded="false" aria-controls="sb-panel">測試</button>' +
+    '<div id="sb-panel" role="group" aria-label="測試工具" hidden><p><b id="sb-n"></b><small id="sb-s"></small></p>' +
+    '<div class="sb-g"><button type="button" data-sb="1000">+1,000</button><button type="button" data-sb="5000">+5,000</button><button type="button" data-sb="20000">+20,000</button></div>' +
+    '<button type="button" data-sb="auto" id="sb-auto" aria-pressed="false">自動加步數</button>' +
+    '<button type="button" data-sb="zero">步數恢復真實</button><button type="button" data-sb="wipe" id="sb-wipe">測試資料全部重來</button>' +
+    '<small>金幣用不完。這裡的東西只在這台的測試版，正式版不受影響。</small></div>';
+  document.body.appendChild(w);
+  function draw(){
+    $("sb-n").textContent = (Number(todayRow.steps) || 0).toLocaleString() + " 步";
+    $("sb-s").textContent = "其中測試加的 " + SB.steps().toLocaleString();
+    $("sb-auto").textContent = auto ? "停止自動加" : "自動加（每秒 500 步）";
+    $("sb-auto").setAttribute("aria-pressed", auto ? "true" : "false");
+    $("sb-open").classList.toggle("run", !!auto);
+    $("sb-wipe").textContent = sure ? "再按一次就清空" : "測試資料全部重來";
+  }
+  /* 直接改畫面上的步數，不用等伺服器；之後重讀時 SB.get 會加上同一份，數字一致 */
+  function change(n){
+    var old = SB.steps(); SB.setSteps(old + n); n = SB.steps() - old;
+    todayRow = { steps:(Number(todayRow.steps) || 0) + n, km:todayRow.km ? todayRow.km + n * 0.0007 : 0 };
+    $("today-steps").textContent = todayRow.steps.toLocaleString();
+    lobbySync(); autoRewards(); farmSync(); draw();
+  }
+  function stop(){ clearInterval(auto); auto = 0; }
+  w.addEventListener("click", function(ev){
+    var b = ev.target.closest("button"), v = b && b.getAttribute("data-sb"); if (!b) return;
+    if (b.id === "sb-open") { var h = !$("sb-panel").hidden; $("sb-panel").hidden = h; b.setAttribute("aria-expanded", h ? "false" : "true"); sure = 0; return draw(); }
+    if (v !== "wipe") sure = 0;
+    if (v === "auto") { if (auto) stop(); else auto = setInterval(function(){ if (!document.hidden) change(500); }, 1000); }
+    else if (v === "zero") { stop(); change(-SB.steps()); var f = farmData(); f.done = Math.min(f.done, todayRow.steps); farmSave(); loadToday(true); }
+    else if (v === "wipe") { if (!sure) sure = 1; else { stop(); SB.wipe(); location.reload(); return; } }
+    else change(Number(v));
+    draw();
+  });
+  ["pointerdown", "touchstart"].forEach(function(e){ w.addEventListener(e, function(ev){ ev.stopPropagation(); }, { passive:true }); });
+  setInterval(function(){ if (!$("sb-panel").hidden) draw(); }, 1000);
+})();
 /* ---------- init ---------- */
 renderPlayer();
 loadBoard();
