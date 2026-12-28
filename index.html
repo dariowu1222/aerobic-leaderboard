@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.28-1 -->
+<!-- app-version: 2026.12.28-3 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -3963,7 +3963,7 @@ body.ui2 #me-q3-row[hidden]{display:none}
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.28-1</p>
+      <p class="app-ver">版本 2026.12.28-3</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -22098,7 +22098,7 @@ function px3BuildFurniture(key, box){
 /* ===== 新寵物與家具（網頁測試版）：六隻新貓、六隻新小狗、兔子、垂耳兔、倉鼠、熊貓 =====
    模型不塞在這個檔案裡：放在網頁旁邊的 cat3/，測試版進小屋時才下載那一隻。
    下載失敗或手機建不起來就照舊用原本的模型。原始碼在 步步小窩_建模研究/src/.build/gamecat.ts。 */
-var CAT3_VER = "3", CAT3_CODE = "10";
+var CAT3_VER = "3", CAT3_CODE = "11";
 /* 三種畫質：hair＝高（真的有毛）、flat＝中（毛畫成平面紋路）、pixel＝像素版（完全照遊戲原本的模型、家具和玩法）。
    只換外觀，互動和拜訪的流程都不變；選擇記在這支手機 */
 var CAT3_MODE_KEY = "aerobic_cat3_mode_v1", CAT3_MODES = [["hair", "高"], ["flat", "中"], ["pixel", "像素版"]];
@@ -22494,6 +22494,41 @@ function cat3HouseRoom(id, o, renderer, camera, scene, alive, ready){
     if (!alive() || !cat3HouseOn()) { S.dispose(); return; }
     S.show(); ready(S);
   }).catch(cat3HouseErr);
+}
+/* ===== 新農場（網頁測試版）：五座農場、農舍、動物、收成 =====
+   高、中畫質才換；像素版和下載失敗時照舊。原本的農場留著當骨架（藏起來），走路、點選、動物欄、買賣都照原本的程式。
+   原始碼在 步步小窩_建模研究/src/.build/gamefarm.ts。 */
+var farm3Wait = {};
+function farm3Lib(k){ return cat3HouseOn() && window.__Cat3Lib && window.__Cat3Lib.farmHas(k) ? window.__Cat3Lib : null; }
+/* 動物或收成的模型：還沒下載就先去拿，拿到了再叫 done 重擺 */
+function farm3Need(k, done){
+  if (!cat3HouseOn() || farm3Lib(k) || farm3Wait[k]) return;
+  farm3Wait[k] = 1;
+  cat3HouseGet("fa", [k]).then(function(b){ if (!cat3HouseOn()) return; window.__Cat3Lib.farmPut(k, b[k]); done(k); }).catch(cat3HouseErr).then(function(){ delete farm3Wait[k]; });
+}
+/* 場景換上：E＝遊戲原本的農場或農舍 */
+function farm3Skin(E, lv, name, renderer, camera, scene, alive, ready){
+  var room = E.place.charAt(0) === "r", part = room ? "room" : "land";
+  if (E.farm3) { farm3Show(E, true); ready(E.farm3); return; }
+  cat3HouseGet("f" + lv, [part]).then(function(b){ return alive() ? window.__Cat3Lib.farmPlace(b[part], room, name) : null; }).then(function(S){
+    if (!S) return;
+    var show = function(){
+      if (!show) return; show = null;
+      if (!alive() || !cat3HouseOn() || E.farm3) { S.dispose(); return; }
+      E.farm3 = S; farm3Show(E, true); ready(S);
+    };
+    renderer.compileAsync(S.group, camera, scene).then(show, show); setTimeout(function(){ if (show) show(); }, 5000);
+  }).catch(cat3HouseErr);
+}
+function farm3Show(E, on){
+  var S = E.farm3; if (!S) return;
+  if (on && !S.on) {
+    E.group.children.forEach(function(c){ if (!c.isLight && c.visible && c !== E.goods) { c.visible = false; S.hid.push(c); } });
+    E.group.add(S.group); E.tick0 = E.tick; E.tick = S.tick; S.on = true;
+  } else if (!on && S.on) {
+    S.hid.forEach(function(c){ c.visible = true; }); S.hid = []; E.group.remove(S.group); E.tick = E.tick0; S.on = false; S.sleep();
+  }
+  E.sig = null;
 }
 function buildPixelHouseScene(mount, cfg, posStore, hooks){
   cfg = cat3Cfg(cfg);
@@ -34065,7 +34100,7 @@ function lobbyInit(){
   }
   function syncExterior(){
     var id = lobby.place || houseEffectiveId();
-    var skin3 = !lobby.place && cat3HouseOn();
+    var skin3 = cat3HouseOn();
     if (id === extId && extHouse && skin3 === extSkin) return;
     extId = id; extSkin = skin3;
     if (extHouse) {
@@ -34109,7 +34144,17 @@ function lobbyInit(){
     }
     cam.dist = clampNum(cam.dist, 4.2, maxDist());
     doorOpen = 0; doorTarget = 0; applyDoor();
-    if (skin3) (function(E){
+    if (lobby.place) {
+      if (skin3) (function(E){
+        var land = id.split(":")[1], lv = FARM_MAP[land].lv, room = id.charAt(0) === "r";
+        for (var k3 in cat3HF) if (k3.indexOf("fa_") && k3.indexOf("f" + lv + "_")) delete cat3HF[k3];
+        farm3Skin(E, lv, farmLand(land).n, renderer, camera, scene, function(){ return extHouse === E; }, function(){
+          fyShelf(); if (lobby._kick) lobby._kick();
+          if (room) { var L = fyStore["farm:" + land]; if (L && L.farm3) L.farm3.sleep(); } /* 農場先放掉顯示卡記憶體 */
+        });
+      })(extHouse); else { farm3Show(extHouse, false); fyShelf(); }
+    } else if (window.__Cat3Lib) window.__Cat3Lib.farmFree();
+    if (skin3 && !lobby.place) (function(E){
       for (var k3 in cat3HF) if (k3.indexOf(id + "_") !== 0) delete cat3HF[k3]; /* 只留現在這間的檔案 */
       cat3HouseSkin(E, id, true, renderer, camera, scene, function(){ return extHouse === E; }, function(S){
         lobby.house3 = S;
@@ -34302,6 +34347,7 @@ function lobbyInit(){
       if (yc3 && yc3.block) yc3.block.forEach(function(r){ gridMark(r.x0, r.z0, r.x1, r.z1, null, 0); });
       return;
     }
+    var f3 = extHouse.farm3 && extHouse.farm3.on && extHouse.farm3.group; if (f3) extHouse.group.remove(f3);
     extHouse.group.updateMatrixWorld(true);
     var bb = new THREE.Box3(), v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
     extHouse.group.traverse(function(o){
@@ -34333,6 +34379,7 @@ function lobbyInit(){
                  Math.max(v[0].x, v[1].x, v[2].x), Math.max(v[0].z, v[1].z, v[2].z));
       }
     });
+    if (f3) extHouse.group.add(f3);
     /* 院子改造：水面這類踩不到的地方另外標成擋路 */
     var ycb = extHouse.yard;
     if (ycb && ycb.block) ycb.block.forEach(function(r){ gridMark(r.x0, r.z0, r.x1, r.z1, null, 0); });
@@ -35321,6 +35368,7 @@ function lobbyInit(){
   function fyLand(){ return lobby.place ? lobby.place.split(":")[1] : ""; }
   function fyMap(){ return fyIn("farm") ? FARM_MAP[fyLand()] : null; }
   function fyDispose(ext){
+    if (ext.farm3) { ext.farm3.dispose(); ext.farm3 = null; }
     var shared = new Set(matCache.values());
     ext.group.traverse(function(o){
       if (o.geometry && o.geometry !== boxGeo) o.geometry.dispose();
@@ -35370,10 +35418,13 @@ function lobbyInit(){
     if (!fyIn("room") || !extHouse || !extHouse.place) return;
     var bag = farmPre ? {} : farmData().bag, list = [], sig = "";
     Object.keys(FARM_GOODS).forEach(function(k){ ["", "_g"].forEach(function(g){ var n = bag[k + g] || 0; sig += n + ","; while (n > 0) { list.push([k, g ? 1 : 0, Math.min(8, n)]); n -= 8; } }); });
+    var g3 = extHouse.farm3 && extHouse.farm3.on && farm3Lib("goods"); if (extHouse.farm3 && extHouse.farm3.on && !g3) farm3Need("goods", function(){ if (extHouse) extHouse.sig = null; fyShelf(); fy.list.forEach(function(o){ o.sig = null; }); fySync(); });
+    if (g3) sig += "|3";
     if (sig === extHouse.sig) return;
     extHouse.sig = sig;
     if (extHouse.goods) { extHouse.group.remove(extHouse.goods); extHouse.goods.traverse(function(o){ if (o.geometry && o.geometry !== boxGeo) o.geometry.dispose(); }); extHouse.goods = null; }
     if (!list.length) return;
+    if (g3) { extHouse.goods = g3.farmStock(list, extHouse.farm3.slots); extHouse.group.add(extHouse.goods); return; }
     var root = new THREE.Group(), slots = extHouse.model.slots;
     list.slice(0, slots.length).forEach(function(q, i){
       var c = new THREE.Group(), s = slots[i]; c.position.set(s[0], s[1], s[2]); root.add(c);
@@ -35409,6 +35460,7 @@ function lobbyInit(){
     var e = extHouse, on = d.lamps > 0.35;
     if (!e || !e.model) return;
     if (e.lit !== on) { e.lit = on; e.model.night(on); }
+    if (e.farm3) e.farm3.day = d;
     if (!fyIn("room")) return;
     scene.background.set(on ? "#27345e" : "#f7e6c8"); scene.fog.color.copy(scene.background); scene.fog.near = 80; scene.fog.far = 160;
     hemi.color.set(on ? "#ffd9a0" : "#fff8ea"); hemi.groundColor.set(on ? "#7a5a48" : "#e6c9a0"); hemi.intensity = on ? 1.7 : 1.5;
@@ -35485,6 +35537,7 @@ function lobbyInit(){
   var fy = { root:null, list:[], npc:null, hearts:null, heartT:9, ring:null, look:null, shift:0, back:0, sel:0, syncT:0, tags:[] };
   var fyTpl = {}, fyV = new THREE.Vector3(), fyLib = null;
   function fyGood(k, gold){
+    var L3 = farm3Lib("goods"); if (L3) return L3.farmGood(k, gold);
     var key = k + gold;
     if (!fyTpl[key]) {
       var q = new THREE.Group(), y = "#ffc933", y2 = "#ffe07a";
@@ -35533,16 +35586,19 @@ function lobbyInit(){
     fyShelf();
     if (!fy.root) return;
     farmHud();
+    var on3 = cat3HouseOn(), again = function(){ if (fy.root) fySync(); };
+    if (on3) farm3Need("goods", function(){ fy.list.forEach(function(o){ o.sig = null; }); again(); });
     var M = fyMap(), f = farmData(), home = farmPre ? [] : farmHome(f, f.land).home, at = 0;
-    fy.list = fy.list.filter(function(o){ if (home.indexOf(o.a) >= 0 && farmStage(o.a) === o.st) return true; if (home.indexOf(o.a) >= 0) o.a._at = [o.x, o.z, o.yaw]; fyDropAnimal(o); return false; });
+    fy.list = fy.list.filter(function(o){ if (home.indexOf(o.a) >= 0 && farmStage(o.a) === o.st && o.m3 === !!farm3Lib(o.a.k)) return true; if (home.indexOf(o.a) >= 0) o.a._at = [o.x, o.z, o.yaw]; fyDropAnimal(o); return false; });
     home.forEach(function(a){
       var n = FARM_KINDS[a.k].slots, cs = M.cells.slice(at, at + n), o = null, x0 = 99, x1 = -99, z0 = 99, z1 = -99, i;
       at += n;
       cs.forEach(function(c){ x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); z0 = Math.min(z0, c[1]); z1 = Math.max(z1, c[1]); });
       for (i = 0; i < fy.list.length; i++) if (fy.list[i].a === a) o = fy.list[i];
       if (!o) {
-        var m = fyLib(a.k, farmStage(a), M.cells.length > 4 || pxPerfTier > 0 ? 1 : 0.75), p = a._at; delete a._at;
-        o = { a:a, st:farmStage(a), m:m, g:m.root, prod:new THREE.Group(), sig:"", x:p ? p[0] : (x0 + x1) / 2, z:p ? p[1] : (z0 + z1) / 2, yaw:p ? p[2] : 0.3 - (a.id % 3) * 0.3,
+        var A3 = farm3Lib(a.k); if (on3 && !A3) farm3Need(a.k, again);
+        var m = A3 ? A3.farmPet(a.k, farmStage(a)) : fyLib(a.k, farmStage(a), M.cells.length > 4 || pxPerfTier > 0 ? 1 : 0.75), p = a._at; delete a._at;
+        o = { a:a, st:farmStage(a), m3:!!A3, m:m, g:m.root, prod:new THREE.Group(), sig:"", x:p ? p[0] : (x0 + x1) / 2, z:p ? p[1] : (z0 + z1) / 2, yaw:p ? p[2] : 0.3 - (a.id % 3) * 0.3,
               tx:0, tz:0, pause:1 + a.id % 3, happy:0, ph:a.id * 1.7 };
         o.tx = o.x; o.tz = o.z; o.g.position.set(o.x, 0, o.z);
         fy.root.add(o.g); fy.root.add(o.prod); fy.list.push(o);
@@ -36084,7 +36140,7 @@ function lobbyInit(){
     }
     lobby._loginTick(t);
     applyCam();
-    if (extHouse && extHouse.cat3) { renderer.shadowMap.autoUpdate = false; if ((lobby.shN = (lobby.shN || 0) + 1) % 2) renderer.shadowMap.needsUpdate = true; }
+    if (extHouse && (extHouse.cat3 || extHouse.farm3 && extHouse.farm3.on)) { renderer.shadowMap.autoUpdate = false; if ((lobby.shN = (lobby.shN || 0) + 1) % 2) renderer.shadowMap.needsUpdate = true; }
     else renderer.shadowMap.autoUpdate = true;
     renderer.render(scene, camera);
   }
