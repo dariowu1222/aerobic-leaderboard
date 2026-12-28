@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.28-5 -->
+<!-- app-version: 2026.12.28-6 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -4052,7 +4052,7 @@ body.ui2 #me-q3-row[hidden]{display:none}
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.28-5</p>
+      <p class="app-ver">版本 2026.12.28-6</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -36645,6 +36645,29 @@ function lobbyInit(){
       lobbyRaf = requestAnimationFrame(frame);
     }
   };
+  /* 30 張切回 60 張的那一下在手機上會頓，所以全螢幕時停下一陣子才省電。
+     降級只看全速的時候，連續兩輪（各 90 張）都慢才降，而且這裡只降第一級；
+     更慢的由下面原本的規則接手。 */
+  var smAct = -1e9, smFull = false, smAcc = 0, smN = 0, smSlow = 0, smPrev = 0;
+  lobby._holdMs = 120000;
+  function lobbySmooth(now, moving){
+    var full = document.body.classList.contains("scene-full"), gap = now - smPrev;
+    if (moving || full !== smFull) smAct = now;
+    smFull = full; smPrev = now;
+    var fast = moving || full && now - smAct < lobby._holdMs;
+    if (!fast || lobby.entering || gap > 250) { smAcc = smN = smSlow = 0; return fast; }
+    smAcc += gap;
+    if (++smN >= 90) {
+      smSlow = smAcc / smN > 26 ? smSlow + 1 : 0;
+      smAcc = smN = 0;
+      if (smSlow >= 2 && pxPerfTier === 0 && pxPerfDrop()) {
+        smSlow = 0;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pxPixelRatioCap()));
+        resize(true);
+      }
+    }
+    return fast;
+  }
   function frame(now){
     lobbyRaf = 0;
     if (!lobbyActive()) return;
@@ -36669,6 +36692,7 @@ function lobbyInit(){
       pitchGoal != null || distGoal != null ||
       (TEST_VERSION_ON && (Math.hypot(roam.jx, roam.jy) > 0.18 ||
        !!roam.tap || ots || now / 1000 - roam.lastT < 10));
+    if (NEXT_TEST_ON) camMoving = lobbySmooth(now, !!camMoving);
     if (now - lastRender < (!lobby.entering && !camMoving ? 30 : PX_MIN_FRAME_MS)) return;
     var dt = Math.min(0.085, (now - last) / 1000);
     last = now; lastRender = now;
