@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.28-9 -->
+<!-- app-version: 2026.12.28-10 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -4054,7 +4054,7 @@ body.ui2 #me-q3-row[hidden]{display:none}
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.28-9</p>
+      <p class="app-ver">版本 2026.12.28-10</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -20370,7 +20370,7 @@ function px3PetAccV2(c){
 /* ===== 新人物（網頁測試版）：圓潤的人物、髮型、帽子、眼鏡和衣服，加上重新做過的動作 =====
    原本的方塊人物留著當骨架（看不到），走路、陪寵物、院子活動的時間和位置全照原本的程式，只換外觀和手腳的擺法。
    模型一件一個小檔放在 cat3/，只下載身上穿的那幾件；像素版、省流量或下載失敗時照舊用原本的人物。原始碼在 遊戲模組/人物模型/。 */
-var P3_VER = "1", P3_CODE = "1", p3D = {}, p3B = {}, p3Bad = {}, p3Lib = null, p3Cur = null;
+var P3_VER = "1", P3_CODE = "2", p3D = {}, p3B = {}, p3Bad = {}, p3Lib = null, p3Cur = null;
 var P3_HAIR = { twintail:"twin", spiky:"buzz" }, P3_OUT = { daily:"casual", cat:"cathoodie", moonm:"moon_m", moonf:"moon_f" };
 /* 遊戲的髮色 → 新頭髮的顏色（髮絲會有明暗，要先調過才像） */
 var P3_COLOR = { "#2e2a33":"#2b2118", "#6b3f2a":"#7a4a21", "#4a3428":"#402818", "#e88ca0":"#f28bb4", "#5d8ac9":"#4a90d9", "#9b7ec9":"#9b6dd6", "#f2c94c":"#e8b93c", "#d9d9de":"#d9dee6" };
@@ -22487,7 +22487,7 @@ function cat3Store(){
     ks.forEach(function(k){ if (k.indexOf("aerobic-cat3-") === 0 && k !== me) caches.delete(k); });
     return caches.open(me).then(function(box){ box.keys().then(function(ks){ ks.forEach(function(q){
       var m = /\/([^\/]+)\.(js|bin)\?v=(\w+)$/.exec(q.url), n = m && m[1];
-      if (n && (n === "cat3" ? m[3] !== CAT3_CODE : m[2] === "bin" && !/^(p|look)_/.test(n) && m[3] !== (/^h_/.test(n) ? CAT3_HB : CAT3_BIN))) box.delete(q);
+      if (n && (n === "cat3" ? m[3] !== CAT3_CODE : n === "person" ? typeof P3_CODE === "string" && m[3] !== P3_CODE : m[2] === "bin" && !/^(p|look)_/.test(n) && m[3] !== (/^h_/.test(n) ? CAT3_HB : CAT3_BIN))) box.delete(q);
     }); }).catch(function(){}); return box; }); /* 舊檔不用留 */
   }).catch(function(){ return null; });
   return cat3Box;
