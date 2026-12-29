@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.28-19 -->
+<!-- app-version: 2026.12.29-1 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -3653,6 +3653,7 @@ body.dk-on.scene-full #toast,body.qt-on.scene-full #toast{top:calc(12px + var(--
 #dk-sheet{left:auto;right:0;top:0;bottom:0;width:calc(396px + env(safe-area-inset-right,0px));max-width:56%;max-height:none;margin:0;padding:12px calc(14px + env(safe-area-inset-right,0px)) calc(10px + var(--u-safe-b)) 14px;border-radius:24px 0 0 24px}
 .fm-side{grid-template-columns:repeat(5,auto)}.fm-side button{width:62px}
 }
+.fc-live,.fc-on .fc-trial{display:none}.fc-on .fc-live{display:inline}
 </style>
 </head>
 <body class="lobby-on not-joined test-version ui2">
@@ -4088,7 +4089,7 @@ body.dk-on.scene-full #toast,body.qt-on.scene-full #toast{top:calc(12px + var(--
           <span class="u-li-t2"><span><b>測試版</b><button type="button" class="u-link" id="u-ver-more" aria-expanded="false" aria-controls="u-ver-desc">了解差異</button></span><small>先試佈置、農場、新人物和新寵物</small></span>
           <button type="button" class="u-switch" id="u-ver-switch" role="switch" aria-checked="false" aria-label="測試版"><span><i></i></span></button>
         </div>
-        <p class="u-li-desc" id="u-ver-desc" hidden>預設是正式版。上一輪測試版的新功能（院子散步、小屋自由走動和三種視角、撒嬌、早中晚時間變化、新的小屋操作畫面…）已經全部放進正式版。測試版可以自己佈置每一間房屋和農場：放大畫面後點「佈置」，屋頂、牆壁、圍籬都能換顏色，也能換季節、換島外的風景、買配件擺在空地上；金幣先照畫面上的餘額計算，不會真的扣掉，佈置也只有這支手機看得到。想好好看風景，點「看全景」會把畫面上的按鈕都藏起來。測試版也換上新的人物，商店裡的髮型、衣服、配件和每一種動作都重新做過；還有新貓、新小狗、兔子、垂耳兔、倉鼠、熊貓和家具：進小屋點左上角的標籤，每一種寵物都可以試用，也能換跳台大小、測手機順不順；畫質可以選高（有毛）、中（手繪紋路）、像素版（原本的樣子）。也可以試「農場」：每個人都有一座小小農場，可以在田裡種蘿蔔、番茄、南瓜，也可以跟商人買小雞和其他動物。走的每一步都會讓作物和動物長大，收成再拿去賣。想換大一點的農場，到「商店」的「房屋」裡看「農舍」，可以先進去逛再決定。農場還在試玩，照你現有的金幣計算，不會真的扣掉；資料只存在這支手機，之後正式開放會重新開始。農場的木箱、推車、水桶和裡面的蔬果改自 <a href="https://huggingface.co/datasets/nvidia/simready-assets" target="_blank" rel="noopener noreferrer">NVIDIA SimReady Assets</a>，授權 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>，有修改。測試版的背景音樂、貓狗叫聲和音效也是新的，點一下畫面就會開始播；按喇叭可以關掉，關了會記住。切換後畫面會重新載入一次。<br>音效來源：小豬叫聲「<a href="https://soundbible.com/1019-Snorting-Pig.html" target="_blank" rel="noopener noreferrer">Snorting Pig</a>」由 Caroline Ford 錄製，授權 <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>，已剪接修音。其他錄音來自 <a href="https://bigsoundbank.com/" target="_blank" rel="noopener noreferrer">BigSoundBank</a>（Joseph Sardin，CC0）。</p>
+        <p class="u-li-desc" id="u-ver-desc" hidden>預設是正式版。上一輪測試版的新功能（院子散步、小屋自由走動和三種視角、撒嬌、早中晚時間變化、新的小屋操作畫面…）已經全部放進正式版。測試版可以自己佈置每一間房屋和農場：放大畫面後點「佈置」，屋頂、牆壁、圍籬都能換顏色，也能換季節、換島外的風景、買配件擺在空地上；<span class="fc-trial">金幣先照畫面上的餘額計算，不會真的扣掉，佈置也只有這支手機看得到。</span><span class="fc-live">買東西會用到你真的金幣，朋友來拜訪也看得到你的佈置。</span>想好好看風景，點「看全景」會把畫面上的按鈕都藏起來。測試版也換上新的人物，商店裡的髮型、衣服、配件和每一種動作都重新做過；還有新貓、新小狗、兔子、垂耳兔、倉鼠、熊貓和家具：進小屋點左上角的標籤，每一種寵物都可以試用，也能換跳台大小、測手機順不順；畫質可以選高（有毛）、中（手繪紋路）、像素版（原本的樣子）。也可以試「農場」：每個人都有一座小小農場，可以在田裡種蘿蔔、番茄、南瓜，也可以跟商人買小雞和其他動物。走的每一步都會讓作物和動物長大，收成再拿去賣。想換大一點的農場，到「商店」的「房屋」裡看「農舍」，可以先進去逛再決定。<span class="fc-trial">農場還在試玩，照你現有的金幣計算，不會真的扣掉；資料只存在這支手機，之後正式開放會重新開始。</span><span class="fc-live">農場已經正式開始，買賣都用真的金幣，換手機登入也還在。</span>農場的木箱、推車、水桶和裡面的蔬果改自 <a href="https://huggingface.co/datasets/nvidia/simready-assets" target="_blank" rel="noopener noreferrer">NVIDIA SimReady Assets</a>，授權 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>，有修改。測試版的背景音樂、貓狗叫聲和音效也是新的，點一下畫面就會開始播；按喇叭可以關掉，關了會記住。切換後畫面會重新載入一次。<br>音效來源：小豬叫聲「<a href="https://soundbible.com/1019-Snorting-Pig.html" target="_blank" rel="noopener noreferrer">Snorting Pig</a>」由 Caroline Ford 錄製，授權 <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>，已剪接修音。其他錄音來自 <a href="https://bigsoundbank.com/" target="_blank" rel="noopener noreferrer">BigSoundBank</a>（Joseph Sardin，CC0）。</p>
         <div class="u-li u-li-set" id="me-q3-row" hidden>
           <span class="u-li-t2"><b>寵物畫質</b><small>只換樣子，玩法不變</small></span>
           <div class="seg u-seg" id="me-q3" role="group" aria-label="寵物畫質">
@@ -4143,7 +4144,7 @@ body.dk-on.scene-full #toast,body.qt-on.scene-full #toast{top:calc(12px + var(--
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.28-19</p>
+      <p class="app-ver">版本 2026.12.29-1</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -30911,6 +30912,7 @@ function openPlayer(idx, el){
   $("player-modal").classList.add("on");
   renderPlayerModal();
   $("player-close").focus();
+  if (NEXT_TEST_ON && !isMe) fcVisitGet(row.nickname);
   var seq = ++playerSeq;
   function alive(){
     return seq === playerSeq && $("player-modal").classList.contains("on");
@@ -31588,7 +31590,7 @@ function buildVisitScene(mount, data, hooks){
     { box:box, texBox:texBox, pixelTex:pixelTex }, false);
   scene.add(exterior.group);
   var visitH = [], visitDead = false;
-  cat3HouseSkin(exterior, HOUSE.id, true, renderer, camera, scene, function(){ return !visitDead; }, function(S){ visitH.push(S); });
+  cat3HouseSkin(exterior, HOUSE.id, true, renderer, camera, scene, function(){ return !visitDead; }, function(S){ visitH.push(S); fcVisitDress(S, exterior, HOUSE.id, data.nick, scene, function(){ return !visitDead; }); });
   var doorX = exterior.doorX, facadeZ = exterior.facadeZ;
 
   /* 對方室內：基礎房間（地板/牆面跟房屋主題走）＋專屬裝潢 */
@@ -34718,7 +34720,7 @@ function farmCatalog(){
     });
   }
   var fd = farmData();
-  box.innerHTML = '<p class="fm-shopnote">' + (shopState ? "農場可以用 <b>" + farmNum(fd.coins) + "</b> 金幣" : "加入後就能用金幣買農舍") + "<small>農場還在試玩，不會真的扣掉你的金幣</small></p>" + '<div class="px-grid">' + FARM_LANDS.map(function(l){
+  box.innerHTML = '<p class="fm-shopnote">' + (shopState ? "農場可以用 <b>" + farmNum(fd.coins) + "</b> 金幣" : "加入後就能用金幣買農舍") + "<small>" + (fc && fc.on ? "買賣都會用到你真的金幣" : "農場還在試玩，不會真的扣掉你的金幣") + "</small></p>" + '<div class="px-grid">' + FARM_LANDS.map(function(l){
     var now = l.id === fd.land, own = fd.lands.indexOf(l.id) >= 0;
     return '<div class="px-item' + (now ? " sel" : "") + '" data-land="' + l.id + '">' + (now ? '<span class="badge free">使用中</span>' : own ? '<span class="badge free">已擁有</span>' : "") +
       '<img alt="' + l.n + '" src="' + FARM_IMG["land_" + l.id] + '"><div class="nm">' + l.n + '</div><div class="desc">' + l.room + "<br>" + l.plots + " 塊田・動物 " + l.slots + " 格</div>" +
@@ -35156,8 +35158,12 @@ function dkItem(k){ for (var i = 0; i < DK_ITEMS.length; i++) if (DK_ITEMS[i][0]
 function dkEnvOf(k){ for (var i = 0; i < DK_ENV.length; i++) if (DK_ENV[i][0] === k) return DK_ENV[i]; return null; }
 function dkData(){
   if (dkMem) return dkMem;
-  var o = null, r = { v:2, own:{}, env:[], at:{} };
+  var o = null;
   try { o = JSON.parse(localStorage.getItem(LS_DECO)); } catch (e) {}
+  return dkMem = dkRead(o);
+}
+function dkRead(o){
+  var r = { v:2, own:{}, env:[], at:{} };
   o = o && typeof o === "object" ? o : {};
   DK_ITEMS.forEach(function(q){ var n = Math.floor(Number(o.own && o.own[q[0]])); if (n > 0) r.own[q[0]] = Math.min(99, n); });
   DK_ENV.forEach(function(q){ if (Array.isArray(o.env) && o.env.indexOf(q[0]) >= 0) r.env.push(q[0]); });
@@ -35170,7 +35176,7 @@ function dkData(){
     if (dkIsFarm(w) && r.env.indexOf(a.around) >= 0) b.around = a.around;
     DK_SLOT[w].forEach(function(q, i){ var p = a.put && a.put[i]; if (Array.isArray(p) && left[p[0]] > 0) { left[p[0]]--; b.put[i] = [p[0], (Number(p[1]) || 0) & 7]; } });
   });
-  return dkMem = r;
+  return r;
 }
 function dkNew(){ return { pal:{}, season:"summer", around:"sky", put:{} }; }
 function dkSave(){ try { localStorage.setItem(LS_DECO, JSON.stringify(dkData())); } catch (e) {} }
@@ -41656,6 +41662,199 @@ setTimeout(function(){ noticeLoad(true); }, 1500);
   sheet.addEventListener("keydown", function(e){ e.stopPropagation(); if (e.key === "Escape") dkClose(); });
   setTimeout(dkPicSync, 1500);
 })();
+/* ---------- 農場和佈置存到帳號 ----------
+   後台（/farm）沒開放時這支什麼都不做，農場照試玩的方式存在手機、不扣真的金幣。
+   開放後：畫面先照同一份規則動，再把「做了什麼」送給後台；價格、步數、金幣以後台算的為準，
+   後台說不行就恢復原狀。試玩的進度不帶過去，只有免費的顏色和季節留著。 */
+var LS_FC = "aerobic_farm_cloud_v1";
+var fc = { on:false, who:"", token:"", q:[], job:null, busy:false, tries:0, timer:0, depth:0, at:0, steps:-1, asked:"", base:null, fresh:false, names:{}, deco:null, dkTimer:0, visit:{} };
+function fcMe(){ var p = getPlayer(); return NEXT_TEST_ON && !SB.on && p && p.token && p.token !== "offline" ? p : null; }
+function fcWho(p){ return String(p.player_id || p.nickname || ""); }
+function fcCopy(o){ return JSON.parse(JSON.stringify(o, function(k, v){ return k.charAt(0) === "_" ? undefined : v; })); }
+function fcCache(){
+  if (!fc.on || !fc.base) return;
+  try { localStorage.setItem(LS_FC, JSON.stringify({ who:fc.who, base:fc.base, job:fc.job, q:fc.q, t:Date.now() })); } catch (e) {}
+}
+/* 開始、換人、登出 */
+function fcStart(){
+  var p = fcMe(), c = null; if (!p) { if (fc.on) fcOff(); return; }
+  if (fc.on && fc.who !== fcWho(p)) fcOff();
+  fc.asked = p.token; fc.token = p.token;
+  try { c = JSON.parse(localStorage.getItem(LS_FC)); } catch (e) {}
+  if (!fc.on && c && c.who === fcWho(p) && c.base && c.base.farm) { /* 上次的樣子先放出來，沒有網路也能看 */
+    fcEnter(p); fcTake(c.base, true);
+    if (Date.now() - c.t < 864e5) { fc.job = c.job || null; fc.q = Array.isArray(c.q) ? c.q : []; }
+    if (fc.job || fc.q.length) return fcSend();
+  }
+  fcGet();
+}
+function fcEnter(p){ document.body.classList.add("fc-on"); fc.on = true; fc.who = fcWho(p); fc.token = p.token; fc.base = null; }
+/* 關掉：回到試玩（試玩的資料一直都在，沒有被蓋掉） */
+function fcOff(){
+  document.body.classList.remove("fc-on"); clearTimeout(fc.timer); clearTimeout(fc.dkTimer); fc.on = fc.busy = false; fc.job = fc.base = fc.deco = null; fc.q = []; fc.names = {}; fc.visit = {}; fc.steps = -1;
+  try { localStorage.removeItem(LS_FC); } catch (e) {}
+  farmMem = dkMem = null; farmClose(); fcDraw(true);
+}
+function fcGet(){
+  var p = fcMe(), tk = p && p.token; if (!p || fc.busy) return;
+  fc.busy = true; fc.at = Date.now(); fc.steps = farmSteps();
+  api("/farm", { token:tk, force:true }).then(function(r){
+    fc.busy = false; if (fc.token !== tk) return;
+    if (!r || !r.ok || !r.farm) { if (fc.on && r && r.error === "farm_closed") fcOff(); return; }
+    if (fc.on) { fcDeco(); if (fc.job || fc.q.length) return fcSend(); return fcTake(r); }
+    var old = dkRead((function(){ try { return JSON.parse(localStorage.getItem(LS_DECO)); } catch (e) { return null; } })()), first = r.rev === 1;
+    farmClose(); fcEnter(p); fcTake(r);
+    if (first) { fcKeepColor(old); toast("農場正式開始了！\n從小小農場開始，買賣會用真的金幣", 4200); }
+  }).catch(function(){ fc.busy = false; if (fc.on && (fc.job || fc.q.length)) fcSend(); });
+}
+/* 試玩時調的顏色和季節是免費的，留著 */
+function fcKeepColor(old){
+  var A = dkData().at, n = 0;
+  Object.keys(DK_AT).forEach(function(w){ var a = old.at[w]; if (Object.keys(a.pal).length || a.season !== "summer") { A[w].pal = a.pal; A[w].season = a.season; n++; } });
+  if (n) { dkSave(); fcDraw(true); }
+}
+/* 收下後台的樣子。動物和田沿用原本的物件，3D 裡的動物才不會重新出現 */
+function fcTake(r, cached){
+  var day = r.today || farmDay(), n = farmFix(r.farm, day), old = farmMem && farmMem.f, before = old ? JSON.stringify([fcCopy(old), dkMem]) : "", f = n;
+  n.coins = n.d = 0; n.who = "";
+  if (old) {
+    var A = {}; old.animals.forEach(function(a){ A[a.id + a.k] = a; });
+    n.animals = n.animals.map(function(a){ var o = A[a.id + a.k]; return o ? Object.assign(o, a) : a; });
+    n.plots = n.plots.map(function(q, i){ var o = old.plots[i]; return q && o && o.k === q.k ? Object.assign(o, q) : q; });
+    Object.keys(old).forEach(function(k){ delete old[k]; }); f = Object.assign(old, n);
+  }
+  if (!cached && isFinite(Number(r.coins))) {
+    Object.keys(apiCache).forEach(function(k){ if (k.indexOf("/shop") === 0) delete apiCache[k]; });
+    if (shopState && shopState.coins !== r.coins) { shopState.coins = r.coins; setCoins(r.coins); }
+  }
+  farmMem = { f:f, seen:0 }; f.coins = farmMem.seen = Math.max(0, farmReal());
+  dkMem = dkRead(r.deco); fc.deco = fcCopy(dkMem);
+  fc.names = {}; f.animals.forEach(function(a){ fc.names[a.id] = a.n; });
+  fc.base = { ok:true, farm:r.farm, deco:r.deco, coins:r.coins, today:day };
+  fcCache(); if (before !== JSON.stringify([fcCopy(f), dkMem])) fcDraw(!old);
+}
+function fcDraw(all){
+  if (typeof lobby === "undefined") return;
+  if (lobby._farm) lobby._farm.sync();
+  farmHudSig = ""; farmHud(); farmCatalog();
+  if (["buy", "name"].indexOf(farmUi.view) < 0) farmRender(); /* 正在打名字，不要重畫 */
+  dkRender(); if (lobby._deco && (all || dkPlace())) lobby._deco.apply();
+}
+/* 後台說不行，或一直連不上：回到後台最後確認過的樣子 */
+function fcUndo(msg){
+  clearTimeout(fc.timer); clearTimeout(fc.dkTimer); fc.job = null; fc.q = []; fc.tries = 0;
+  if (fc.base) fcTake(fc.base, !fc.fresh); fc.fresh = false; fc.at = 0;
+  if (msg) toast(msg, 3200);
+}
+function fcPush(a){ fc.q.push(a); fcCache(); if (!fc.busy && !fc.tries) { clearTimeout(fc.timer); fc.timer = setTimeout(fcSend, 120); } }
+function fcSend(){
+  var p = fcMe(), tk; clearTimeout(fc.timer); if (!fc.on || fc.busy || !p || fcWho(p) !== fc.who) return;
+  if (!fc.job) { if (!fc.q.length) return; fc.job = { op:Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12) + "0000", acts:fc.q.splice(0, 30) }; }
+  tk = p.token; fc.busy = true; fcCache();
+  api("/farm", { method:"POST", token:tk, body:fc.job }).then(function(r){
+    fc.busy = false; if (!fc.on || fc.token !== tk) return;
+    fc.job = null; fc.tries = 0; fc.at = Date.now();
+    if (!r.farm) return r.error === "farm_closed" ? fcOff() : fcUndo("剛剛的沒有存到，請再試一次");
+    if (!r.ok) { clearTimeout(fc.dkTimer); fc.q = []; fcTake(r); return toast((r.why || "剛剛的沒有存到") + "，已經恢復原狀", 3200); }
+    fcDeco(); if (fc.q.length) { fc.base = r; fc.fresh = true; return fcSend(); } /* 後面還有沒送的，先記著，不要換掉畫面 */
+    fc.fresh = false; fcTake(r);
+  }).catch(function(e){
+    fc.busy = false; if (!fc.on || fc.token !== tk) return;
+    var again = !e.code || ["try_again", "save_failed", "query_failed", "server_error"].indexOf(e.code) >= 0;
+    if (!again || navigator.onLine === false || ++fc.tries > 3) { fcUndo("連不上網路，剛剛的沒有存到"); return; }
+    fc.timer = setTimeout(fcSend, [0, 1500, 4000, 8000][fc.tries]); /* 同一個代號重送，不會扣兩次 */
+  });
+}
+/* 佈置：比對上次送出的樣子，買的先送、擺的後送 */
+function fcDeco(){
+  clearTimeout(fc.dkTimer); if (!fc.on || !fc.deco || !dkMem) return;
+  var d = dkMem, o = fc.deco, L = [];
+  Object.keys(d.own).forEach(function(k){ for (var n = d.own[k] - (o.own[k] || 0); n > 0; n -= 20) L.push({ a:"item", k:k, n:Math.min(20, n) }); });
+  d.env.forEach(function(k){ if (o.env.indexOf(k) < 0) L.push({ a:"env", k:k }); });
+  var P = Object.keys(d.at).filter(function(w){ return JSON.stringify(d.at[w]) !== JSON.stringify(o.at[w]); }), at = {};
+  /* 有變的地方一次送：配件在兩個地方互換時，後台才不會以為數量不夠 */
+  P.forEach(function(w){ at[w] = d.at[w]; }); if (P.length) L.push({ a:"deco", at:fcCopy(at) });
+  fc.deco = fcCopy(d); L.forEach(fcPush);
+}
+/* 規則做成了才記下來。買種子順便種下、賣動物順便收產物，只記最外面那一個 */
+function fcWrap(fn, act){
+  return function(f){
+    if (!fc.on || !farmMem || f !== farmMem.f || fc.depth) return fn.apply(null, arguments);
+    var a = act.apply(null, arguments), r; fc.depth++;
+    try { r = fn.apply(null, arguments); } finally { fc.depth--; }
+    if (r && a) fcPush(a);
+    return r;
+  };
+}
+(function(){
+  if (!NEXT_TEST_ON) return;
+  farmBuy = fcWrap(farmBuy, function(f, k, n){ return { a:"buy", k:k, n:farmName(n, k) }; });
+  farmTake = fcWrap(farmTake, function(f, a){ return a.store.length ? { a:"take", id:a.id } : null; });
+  farmSellAnimal = fcWrap(farmSellAnimal, function(f, id){ return { a:"sellpet", id:id }; });
+  farmSell = fcWrap(farmSell, function(f, pick){ var p = {}; Object.keys(pick).forEach(function(k){ var n = Math.min(f.bag[k] || 0, Math.floor(Number(pick[k]) || 0)); if (n > 0) p[k] = n; }); return { a:"sell", pick:p }; });
+  farmLandBuy = fcWrap(farmLandBuy, function(f, id){ return { a:"land", id:id }; });
+  farmLandUse = fcWrap(farmLandUse, function(f, id){ return { a:"move", id:id }; });
+  farmSeedBuy = fcWrap(farmSeedBuy, function(f, k){ return { a:"seed", k:k }; });
+  farmPlant = fcWrap(farmPlant, function(f, i, k){ return { a:"plant", i:i, k:k }; });
+  farmWater = fcWrap(farmWater, function(f, i){ return { a:"water", i:i }; });
+  farmReap = fcWrap(farmReap, function(f, i){ return { a:"reap", i:i }; });
+  farmDig = fcWrap(farmDig, function(f, i){ return { a:"dig", i:i }; });
+  var save = farmSave, back = farmBack, pull = farmPull, up = farmCatchUp, dsave = dkSave;
+  farmSave = function(){
+    if (!fc.on) return save();
+    farmData().animals.forEach(function(a){ if (fc.names[a.id] && fc.names[a.id] !== a.n) fcPush({ a:"name", id:a.id, n:a.n }); fc.names[a.id] = a.n; });
+  };
+  farmBack = function(){ var had = fc.on && farmData().back; back(); if (had && !farmData().back) fcPush({ a:"seen" }); };
+  farmCatchUp = function(d, w){ if (!fc.on) up(d, w); };
+  /* 每 1.5 秒會問一次：步數有變、換日或過了 10 分鐘才真的去拿 */
+  farmPull = function(){
+    var p = fcMe();
+    if (p ? fc.asked !== p.token || fc.on && fc.who !== fcWho(p) : fc.on) fcStart();
+    if (!fc.on) return pull();
+    if (fc.busy || fc.job || fc.q.length || document.hidden) return;
+    var w = Date.now() - fc.at; if (w > 600000 || w > 20000 && (farmSteps() !== fc.steps || farmDay() !== fc.base.today)) fcGet();
+  };
+  dkSave = function(){
+    if (!fc.on) return dsave();
+    var d = dkData(), o = fc.deco; clearTimeout(fc.dkTimer);
+    if (Object.keys(d.own).some(function(k){ return d.own[k] !== o.own[k]; }) || d.env.length !== o.env.length) fcDeco();
+    else fc.dkTimer = setTimeout(fcDeco, 900); /* 拉顏色時不要一直送 */
+  };
+  document.addEventListener("visibilitychange", function(){ if (document.hidden && fc.on) { fcDeco(); fcSend(); } });
+  fcStart();
+})();
+/* ── 拜訪：對方的顏色、季節和配件 ── */
+function fcVisitGet(nick){
+  var p = fcMe(); if (!p || !fc.on) return Promise.resolve(null);
+  var c = fc.visit[nick]; if (c && Date.now() - c.t < 60000) return c.p;
+  c = { t:Date.now(), p:api("/farm?visit=" + encodeURIComponent(nick), { token:p.token }).then(function(r){
+    if (!r || !r.ok || !r.home) return null;
+    var own = {}; DK_ITEMS.forEach(function(q){ own[q[0]] = 99; });
+    return dkRead({ own:own, env:DK_ENV.map(function(q){ return q[0]; }), at:r.home.at || {} }).at; /* 別人的資料一樣先檢查過 */
+  }).catch(function(){ delete fc.visit[nick]; return null; }) };
+  fc.visit[nick] = c; return c.p;
+}
+var fcBin = null;
+function fcItems(){
+  if (window.__Cat3Lib.decoHas()) return Promise.resolve();
+  return fcBin || (fcBin = cat3Fetch("cat3/h_deco.bin?v=" + CAT3_HB).then(function(r){ return r.arrayBuffer(); }).then(function(b){ window.__Cat3Lib.decoPut(b); fcBin = null; }, function(e){ fcBin = null; throw e; }));
+}
+/* S＝剛換上的房屋外觀，ext＝原本的房屋（每格呼叫 ext.tick） */
+function fcVisitDress(S, ext, id, nick, scene, alive){
+  if (!DK_AT[id]) return;
+  fcVisitGet(nick).then(function(at){
+    var a = at && at[id], L = window.__Cat3Lib, T = [], tick = ext.tick, bye = S.dispose, env = null, box = null; if (!a || !alive()) return;
+    if (Object.keys(a.pal).length || a.season !== "summer") L.decoPaint(S.parts, DK_REG[id], a.pal, a.season);
+    if (a.season !== "summer") { env = L.decoEnv("sky", a.season, 9, 0, scene.fog.color); S.group.add(env.group); if (lobby.reduced) env.group.visible = false; else T.push(env.tick); }
+    ext.tick = function(t){ tick(t); T.forEach(function(f){ f(t); }); };
+    S.dispose = function(){ if (env) env.dispose(); if (box) box.removeFromParent(); bye.call(S); };
+    var P = a.put, K = Object.keys(P); if (!K.length) return;
+    return fcItems().then(function(){
+      if (!alive()) return; box = new THREE.Group(); box.name = "deco"; S.group.add(box);
+      K.forEach(function(i){ var q = DK_SLOT[id][i], o = L.decoItem(P[i][0]); o.g.position.set(q[0], 0, q[1]); o.g.rotation.y = q[2] + P[i][1] * Math.PI / 4; box.add(o.g); if (o.tick && !lobby.reduced) T.push(o.tick); });
+    });
+  }).catch(cat3HouseErr);
+}
 /* ---------- init ---------- */
 renderPlayer();
 loadBoard();
