@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.29-4 -->
+<!-- app-version: 2026.12.29-7 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -4145,7 +4145,7 @@ body.dk-on.scene-full #toast,body.qt-on.scene-full #toast{top:calc(12px + var(--
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.29-4</p>
+      <p class="app-ver">版本 2026.12.29-7</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -22673,7 +22673,7 @@ function px3BuildFurniture(key, box){
 /* ===== 新寵物與家具（網頁測試版）：六隻新貓、六隻新小狗、兔子、垂耳兔、倉鼠、熊貓 =====
    模型不塞在這個檔案裡：放在網頁旁邊的 cat3/，測試版進小屋時才下載那一隻。
    下載失敗或手機建不起來就照舊用原本的模型。原始碼在 步步小窩_建模研究/src/.build/gamecat.ts。 */
-var CAT3_VER = "3", CAT3_CODE = "17", CAT3_BIN = "5"; /* CAT3_BIN：.bin 模型檔的版本，換了模型一定要加，不然手機會一直用存著的舊檔 */
+var CAT3_VER = "3", CAT3_CODE = "18", CAT3_BIN = "5"; /* CAT3_BIN：.bin 模型檔的版本，換了模型一定要加，不然手機會一直用存著的舊檔 */
 /* 三種畫質：hair＝高（真的有毛）、flat＝中（毛畫成平面紋路）、pixel＝像素版（完全照遊戲原本的模型、家具和玩法）。
    只換外觀，互動和拜訪的流程都不變；選擇記在這支手機 */
 var CAT3_MODE_KEY = "aerobic_cat3_mode_v1", CAT3_MODES = [["hair", "高"], ["flat", "中"], ["pixel", "像素版"]];
@@ -36519,6 +36519,7 @@ function lobbyInit(){
     if (!yact.id) return;
     var A0 = YACT[yact.id];
     if (A0 && A0.end) A0.end(keepPos);
+    rollEnd();
     if (yact.id === "sit" && !keepPos) {
       /* 站起來：回到長椅前面 */
       var yc = extHouse && extHouse.yard;
@@ -36597,7 +36598,7 @@ function lobbyInit(){
   /* 測試用：讓外面讀得到院子互動的狀態 */
   lobby._yardDbg = function(){ return { yact:yact, person:person, pet:pet, cam:cam, roam:roam, fx:function(){ return yardFx; }, near:function(){ return yardNear; },
     blocked:function(x, z){ return blockedAt(x, z); }, ext:function(){ return extHouse; }, bounds:outBounds,
-    book:function(){ return yardLoad(); }, picks:function(){ return YPICK; },
+    anim:function(){ return lobbyPetAnim; }, book:function(){ return yardLoad(); }, picks:function(){ return YPICK; },
     farmWalk:function(n){ yardLoad().farm.last -= n; return yardFarmSync(); },
     info:function(){ var r = renderer.info.render; return { calls:r.calls, triangles:r.triangles }; } }; };
   /* 走向定點：先照碰撞走，卡住或太久就直接走過去 */
@@ -36608,6 +36609,61 @@ function lobbyInit(){
     return false;
   }
   function yardFace(a, yaw, dt){ a.yaw = lerpAngle(a.yaw, yaw, Math.min(1, dt * 6)); place(a); }
+  /* ── 初始小屋：草堆打滾（圓潤版）。像素版照舊走下面原本那段 ── */
+  var RO = { straw:null, v:new THREE.Object3D(), cam:null };
+  /* 乾草：細細彎彎的草桿，從身體旁邊彈起來再落到地上 */
+  function rollStraw(k, t, x, z){
+    var m = RO.straw, n = 44, i;
+    if (!m) {
+      if (k <= 0) return;
+      var g = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-0.11, 0, 0), new THREE.Vector3(0, 0.035, 0), new THREE.Vector3(0.11, -0.01, 0)), 4, 0.0085, 5);
+      m = RO.straw = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ color:0xffffff }), n); m.frustumCulled = false; m.receiveShadow = true;
+      for (i = 0; i < n; i++) m.setColorAt(i, new THREE.Color(["#f3d982", "#e6bf5c", "#d5a848", "#f7e6a6"][i % 4]));
+      scene.add(m);
+    }
+    m.visible = k > 0; if (k <= 0) return;
+    for (i = 0; i < n; i++) {
+      var r1 = (i * 0.6180) % 1, r2 = (i * 0.7549) % 1, r3 = (i * 0.5698) % 1, a = i * 2.39996, o = RO.v, s = k, d, y;
+      if (i < 20) { d = 0.25 + 0.5 * Math.sqrt(r1); y = 0.045; o.rotation.set((r3 - 0.5) * 0.3, a * 1.7, (r2 - 0.5) * 0.3); } /* 鋪在地上的 */
+      else { /* 彈起來的：0.75 秒飛、之後躺在地上，再縮小換下一輪 */
+        var q = (t / 1.7 + r2) % 1, f = Math.min(1, q / 0.45), h = 0.3 + 0.35 * r3; d = 0.28 + f * (0.3 + 0.3 * r1); y = 0.045 + 0.12 * (1 - f) + h * 4 * f * (1 - f);
+        s *= Math.min(1, q * 14) * Math.min(1, (1 - q) * 6); o.rotation.set(f * 5 * (r1 - 0.5), a + f * 3, f * 6 * (r3 - 0.5) * (1 - f)); }
+      o.position.set(x + Math.cos(a) * d, y, z + Math.sin(a) * d); o.scale.setScalar(Math.max(0.001, s * (0.8 + 0.5 * r2))); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
+    }
+    m.instanceMatrix.needsUpdate = true;
+  }
+  function rollTick(dt, t, s){
+    var y = cam.yaw, R = RO.cam, i;
+    if (!R || R.ots !== ots) {
+      if (!R) { /* 人站到旁邊一點、狗的後面，不要擋在鏡頭前 */
+        R = RO.cam = { at:performance.now(), pitch:cam.pitch, dist:cam.dist, yaw:y - 1.2, p:null };
+        for (i = 0; i < 6 && !R.p; i++) { var g = i % 2 ? -1 : 1, e = 1.15 + (i >> 1) * 0.3, px = s.x + g * e * Math.cos(y) - 0.45 * Math.sin(y), pz = s.z - g * e * Math.sin(y) - 0.45 * Math.cos(y); if (!blockedAt(px, pz)) R.p = [px, pz]; }
+        if (!R.p) R.p = [person.x, person.z];
+      } else { R.pitch = cam.pitch; R.dist = cam.dist; }
+      R.ots = ots; pitchGoal = ots ? 0.42 : 0.5; distGoal = ots ? 4.8 : 8; yact.look = [s.x, s.z]; yact.lookO = ots ? 1 : 0; yact.lookY = -0.75;
+    }
+    var nm, ok = yardGo(person, R.p[0], R.p[1], 2.2, dt); if (ok) yardFace(person, Math.atan2(pet.x - person.x, pet.z - person.z), dt);
+    if (yact.ph === "go") {
+      if (yact.k <= 0) { if (yardGo(pet, s.x, s.z, 2.8, dt)) yact.k = 0.001; return; }
+      pet.moving = false; yact.k += dt; yardFace(pet, R.yaw, dt);
+      if (yact.k < 0.45 || lobbyStride > 0.02) return; /* 真的站定了才叫得動，不然動作會馬上被取消 */
+      nm = null; try { nm = lobbyPetAnim && lobbyPetAnim.play ? lobbyPetAnim.play("flop") : null; } catch (er) {}
+      yact.flop = nm ? 1 : 0; yact.ph = "do"; yact.t = 0; return;
+    }
+    pet.moving = false; var T = yact.t, L = yact.flop ? 5.9 : 3.4;
+    if (yact.ph === "shake") { /* 站起來甩一甩，把身上的草甩掉 */
+      rollStraw(Math.max(0, 1 - T / 1.7), t, pet.x, pet.z); if (T > 2) yardCancel(); return;
+    }
+    /* 躺下以後一下側躺、一下翻肚；倉鼠沒有躺下的動作，改成左右扭扭 */
+    if (yact.flop) lobbyPetIn.tumble = Math.min(1, Math.max(0, T - 1) * 2, Math.max(0, (4.7 - T) * 1.6)) * (0.5 - 0.5 * Math.cos((T - 1) * 3.4));
+    else yact.roll = Math.min(1, T * 2.5, Math.max(0, (L - T) * 2.5)) * (0.5 + 0.5 * Math.sin(T * 6));
+    rollStraw(Math.min(1, Math.max(0, (T - 0.35) * 3), Math.max(0, (L - T) * 2)), t, pet.x, pet.z);
+    if (T > L) { yact.roll = lobbyPetIn.tumble = 0; nm = null; try { nm = lobbyPetAnim.play("shake"); } catch (er2) {} if (!nm) { yardCancel(); return; } yact.ph = "shake"; yact.t = 0; }
+  }
+  function rollEnd(){
+    var R = RO.cam; if (!R) return; RO.cam = null; lobbyPetIn.tumble = 0; rollStraw(0); yact.look = null; yact.lookO = 0; yact.lookY = 0; yact.flop = 0;
+    if (R.ots === ots && turnL.drag <= R.at) { pitchGoal = R.pitch; distGoal = R.dist; }
+  }
   /* 每幀：有互動在進行就回傳 true（人物寵物由這裡帶，不走一般的跟隨） */
   function yardTick(dt, t, driving){
     if (!yact.id) return false;
@@ -36628,6 +36684,8 @@ function lobbyInit(){
         if (yardGo(pet, 12.15, 4.1, 2.4, dt)) { yact.petMode = "sit"; yardFace(pet, Math.PI * 0.85, dt); }
         if (yact.t > 4.6) yardCancel();
       }
+    } else if (yact.id === "roll" && cat3HouseOn()) {
+      rollTick(dt, t, s);
     } else if (yact.id === "roll") {
       if (yact.ph === "go") {
         person.moving = false;
@@ -36768,7 +36826,7 @@ function lobbyInit(){
       });
     }
     /* 打滾：草屑 */
-    var rolling = yact.id === "roll" && yact.ph === "do" && yact.t > 0.9 && yact.t < 3.4;
+    var rolling = yact.id === "roll" && !RO.cam && yact.ph === "do" && yact.t > 0.9 && yact.t < 3.4;
     yardFx.bits.visible = rolling;
     if (rolling) yardFx.bits.children.forEach(function(bm, bi){
       var q2 = ((yact.t - 0.9) * 0.9 + bi / 7) % 1, a2 = bi * 0.9;
@@ -40195,7 +40253,7 @@ function uMeRender(){
    「我的→設定→看這次更新了什麼」可以隨時再看。
    下次改版要再跳一次：換掉 NEWS_ID、NEWS_PAGES 和 NEWS_IMG（圖是內嵌的 JPEG）。 */
 var LS_NEWS_SEEN = "aerobic_news_seen_v1";
-var NEWS_ID = "2026.12.29-4";
+var NEWS_ID = "2026.12.29-7";
 /* 圖片和影片放在 news/ 資料夾，翻到那一頁才下載，不會拖慢開遊戲。
    figs：[檔名, 圖說, 給讀屏的說明]，檔名結尾 .mp4 的是影片，封面用同名的 .jpg。
    只寫玩得到、看得到的新東西（使用者 2026-12-29）：不寫技術改善、登入、步數，也不提測試版。
