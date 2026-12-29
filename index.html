@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.28-17 -->
+<!-- app-version: 2026.12.28-19 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -4143,7 +4143,7 @@ body.dk-on.scene-full #toast,body.qt-on.scene-full #toast{top:calc(12px + var(--
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.28-17</p>
+      <p class="app-ver">版本 2026.12.28-19</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -17385,7 +17385,7 @@ function pxPrevCacheSet(sig, entry){
    留在預覽 context 裡，跟大廳＋小屋場景疊在一起就是記憶體峰值，
    iPhone WebView 峰值一高就被系統回收閃退。回商店時預覽會自己重建。 */
 function pxPrevReleaseCache(){
-  if (NEXT_TEST_ON) cat3Drop(lobby.cat3 ? [lobby.cat3] : []);
+  if (NEXT_TEST_ON) { cat3Drop(lobby.cat3 ? [lobby.cat3] : []); cat3FurnD = {}; }
   if (!pxPrev.cache.size) return;
   var shared = new Set(pxPrev.matCache.values());
   if (pxPrev.scene && pxPrev.current) pxPrev.scene.remove(pxPrev.current);
@@ -17437,7 +17437,7 @@ function pxPrevModel(group, key){
     return hentry;
   }
   if (group === "furn") {
-    var fsig = "furn:" + key;
+    var fsig = "furn:" + key + (cat3CardOn(key) ? ":3" + cat3Mode : "");
     var fhit = pxPrev.cache.get(fsig);
     if (fhit) return fhit;
     var fbuilt = px3BuildFurniture(key, pxPrevBox);
@@ -17459,6 +17459,7 @@ function pxPrevModel(group, key){
       groundR: Math.max(0.55, Math.hypot(fsize.x, fsize.z) / 2 * 0.95),
       upper:false };
     pxPrevCacheSet(fsig, fentry);
+    if (cat3CardOn(key)) pxPrevFurn3(fentry, key, fsig);
     return fentry;
   }
   var look = pxEffectiveLook();
@@ -22517,7 +22518,7 @@ function px3BuildFurniture(key, box){
 /* ===== 新寵物與家具（網頁測試版）：六隻新貓、六隻新小狗、兔子、垂耳兔、倉鼠、熊貓 =====
    模型不塞在這個檔案裡：放在網頁旁邊的 cat3/，測試版進小屋時才下載那一隻。
    下載失敗或手機建不起來就照舊用原本的模型。原始碼在 步步小窩_建模研究/src/.build/gamecat.ts。 */
-var CAT3_VER = "3", CAT3_CODE = "14", CAT3_BIN = "5"; /* CAT3_BIN：.bin 模型檔的版本，換了模型一定要加，不然手機會一直用存著的舊檔 */
+var CAT3_VER = "3", CAT3_CODE = "15", CAT3_BIN = "5"; /* CAT3_BIN：.bin 模型檔的版本，換了模型一定要加，不然手機會一直用存著的舊檔 */
 /* 三種畫質：hair＝高（真的有毛）、flat＝中（毛畫成平面紋路）、pixel＝像素版（完全照遊戲原本的模型、家具和玩法）。
    只換外觀，互動和拜訪的流程都不變；選擇記在這支手機 */
 var CAT3_MODE_KEY = "aerobic_cat3_mode_v1", CAT3_MODES = [["hair", "高"], ["flat", "中"], ["pixel", "像素版"]];
@@ -22916,6 +22917,14 @@ function cat3HouseRoom(id, o, renderer, camera, scene, alive, ready, fail){
     if (!S) return;
     if (!alive() || !cat3HouseOn()) { S.dispose(); return; }
     S.show(); ready(S);
+    /* 第一次進第一人稱才下載大門牆（約 40KB）；下載失敗就留著原本的，不影響房間 */
+    var tick = S.tick, asked = !o.shell, was = false;
+    S.tick = function(t, d){
+      tick(t, d); var fp = !!o.shell && o.shell.visible; if (fp || was) S.see(fp ? camera : null); was = fp;
+      if (asked || !fp) return; asked = true;
+      var k = id + "_fp"; if (!cat3HF[k]) cat3HF[k] = cat3Fetch("cat3/h_" + k + ".bin?v=" + CAT3_HB).then(function(r){ return r.arrayBuffer(); });
+      cat3HF[k].then(function(b){ if (alive() && cat3HouseOn()) S.fp(b); }).catch(function(e){ delete cat3HF[k]; cat3HouseErr(e); });
+    };
   }).catch(function(e){ cat3HouseErr(e); if (fail) fail(); });
 }
 /* ===== 新農場（網頁測試版）：五座農場、農舍、動物、收成 =====
@@ -22952,6 +22961,74 @@ function farm3Show(E, on){
     S.hid.forEach(function(c){ c.visible = true; }); S.hid = []; E.group.remove(S.group); E.tick = E.tick0; S.on = false; S.sleep();
   }
   E.sig = null;
+}
+/* ===== 小屋以外的家具也換成圓潤版：商店卡、拜訪別人的小屋（網頁測試版的高、中畫質） =====
+   模型檔和小屋裡用的是同一份；像素版、下載失敗時照原本的方塊家具。
+   狗賽道的圓潤版還沒進場景，商店卡和拜訪都先維持原樣。原始碼在 步步小窩_建模研究/src/.build/gamefurn.ts */
+var cat3FurnD = {};
+function cat3FurnGet(names){
+  return cat3HouseLib().then(function(){
+    cat3Style(); var out = {};
+    return Promise.all(names.map(function(n){
+      var d = cat3L.data[n];
+      if (d && !(d instanceof ArrayBuffer)) { out[n] = d; return; } /* 小屋已經載好的直接用 */
+      if (!cat3FurnD[n]) cat3FurnD[n] = cat3Fetch("cat3/" + n + ".bin?v=" + CAT3_BIN).then(function(r){ return r.arrayBuffer(); }).then(function(b){ var one = { x:b }; window.__cat3un(one); return one.x; });
+      return cat3FurnD[n].then(function(d2){ out[n] = d2; }, function(e){ delete cat3FurnD[n]; throw e; });
+    })).then(function(){ return out; });
+  });
+}
+function cat3FurnMake(D, name, ballOnly){ return window.__Cat3Lib.furnPiece(name.replace(/^v_/, ""), D[name], cat3Level(), ballOnly); }
+/* 商店家具卡：[模型檔, x, z, 轉幾度] */
+var CAT3_CARD = { furn_cat_tree_s:[["tree_s"]], furn_cat_tree_m:[["tree_m"]], furn_cat_tree_l:[["tree_l"]], furn_cat_tree_lux:[["tree_x"]],
+  furn_cat_yarn:[["yarnb"]], furn_cat_tunnel:[["tunnel"]], furn_dog_ball:[["drainbow"]], furn_dog_rope:[["drope"]], furn_dog_bone:[["dbone"]],
+  furn_dog_launcher:[["dlauncher", -0.3, 0], ["dspare", 0.6, 0.25]], furn_water_fountain:[["fountain"]] };
+function cat3CardOn(key){ return !!CAT3_CARD[key] && cat3HouseOn(); }
+function pxPrevFurn3(entry, key, sig){
+  var alive = function(){ return pxPrev.renderer && pxPrev.cache.get(sig) === entry; }, L = CAT3_CARD[key];
+  cat3Q = cat3Q.then(function(){ /* 一張一張換，畫面不會一次卡住 */
+    if (!alive()) return;
+    return cat3FurnGet(L.map(function(q){ return q[0]; })).then(function(D){
+      if (!alive()) return;
+      var g = new THREE.Group(), b = new THREE.Box3(), s = new THREE.Vector3(), c = new THREE.Vector3();
+      L.forEach(function(q){ var p = cat3FurnMake(D, q[0]); p.group.position.set(q[1] || 0, 0, q[2] || 0); p.group.rotation.y = q[3] || 0; p.tick(1); g.add(p.group); });
+      b.setFromObject(g); b.getSize(s); b.getCenter(c); g.position.set(-c.x, -b.min.y, -c.z);
+      return new Promise(function(ok){
+        var go = function(){
+          if (!go) return; go = null; ok();
+          if (!alive()) { g.traverse(function(o){ if (o.geometry) o.geometry.dispose(); }); return; }
+          entry.obj.children.slice().forEach(function(o){ entry.obj.remove(o); o.traverse(function(m){ if (m.geometry && m.geometry !== pxPrev.boxGeo) m.geometry.dispose(); }); });
+          entry.obj.add(g);
+          entry.cy = s.y / 2; entry.fitH = Math.max(s.y * 1.1, Math.hypot(s.x, s.z) / (288 / 216)) * 1.1 + 0.03; entry.groundR = Math.max(s.y > 0.4 ? 0.55 : 0.2, Math.hypot(s.x, s.z) / 2 * 0.95);
+          pxPrev.entries.forEach(function(e){ if (e.group === "furn") e.drawn = false; });
+          pxPrevKick();
+        };
+        pxPrev.renderer.compileAsync(g, pxPrev.camera, pxPrev.scene).then(function(){ if (go) go(); }, function(){ if (go) go(); }); setTimeout(function(){ if (go) go(); }, 5000);
+      });
+    });
+  }).catch(function(e){ window.__cat3Err = String((e && e.stack) || e); });
+}
+/* 拜訪：list＝[[原本的家具, 模型檔, 轉幾度, 大小, 只留毛線球], …]。原本的留著當骨架，只換看得到的樣子 */
+function cat3VisitFurn(list, renderer, camera, scene, alive, ready){
+  if (!cat3HouseOn() || !list.length) return;
+  list.forEach(function(q){ if (/^(tree_|yarnb|tunnel|d?bowls|d?bed|d?fountain|dbasket|dlauncher|dspare)/.test(q[1])) q[1] = "v_" + q[1]; }); /* 拜訪是遠看，用三角形少的版本（做法見 瘦身/說明.txt） */
+  cat3FurnGet(list.map(function(q){ return q[1]; })).then(function(D){
+    if (!alive()) return;
+    var all = new THREE.Group(), P = list.map(function(q){ var h = new THREE.Group(), p = cat3FurnMake(D, q[1], q[4]); h.rotation.y = q[2] || 0; h.scale.setScalar(q[3] || 1); h.add(p.group); all.add(h); return { h:h, p:p, obj:q[0], name:q[1].replace(/^v_/, "") }; });
+    var go = function(){
+      if (!go) return; go = null;
+      if (!alive()) { P.forEach(function(q){ q.p.dispose(); }); return; }
+      P.forEach(function(q){ q.obj.children.forEach(function(c){ c.visible = false; }); q.obj.add(q.h); if (/bowls|bone|yarn/.test(q.name)) q.h.traverse(function(o){ o.castShadow = false; }); });
+      ready({ get:function(re){ var q = P.filter(function(x){ return re.test(x.name); })[0]; return q && q.p; }, tick:function(t){ P.forEach(function(q){ q.p.tick(t); }); }, dispose:function(){ P.forEach(function(q){ q.p.dispose(); }); } });
+    };
+    renderer.compileAsync(all, camera, scene).then(function(){ if (go) go(); }, function(){ if (go) go(); }); setTimeout(function(){ if (go) go(); }, 5000);
+  }).catch(function(e){ window.__cat3Err = String((e && e.stack) || e); });
+}
+/* 甩繩：方塊繩節換成圓的（長寬照原本的程式伸縮） */
+function cat3RoundRope(segs, knots){
+  if (!cat3HouseOn()) return;
+  var g = new THREE.LatheGeometry([[0, -0.5], [0.28, -0.48], [0.43, -0.42], [0.5, -0.32], [0.5, 0.32], [0.43, 0.42], [0.28, 0.48], [0, 0.5]].map(function(p){ return new THREE.Vector2(p[0], p[1]); }), 14); g.rotateZ(Math.PI / 2);
+  var k = new THREE.SphereGeometry(0.55, 16, 12);
+  segs.forEach(function(m){ m.geometry = g; }); knots.forEach(function(m){ m.geometry = k; });
 }
 function buildPixelHouseScene(mount, cfg, posStore, hooks){
   cfg = cat3Cfg(cfg);
@@ -31949,8 +32026,28 @@ function buildVisitScene(mount, data, hooks){
   pxMergeStatic(room, furnKeep.concat(cutaway.groups));
   var visitIn = null;
   if (!TH.night) cat3HouseRoom(HOUSE.id, { room:room, old:room.children.filter(function(c){ return furnKeep.indexOf(c) < 0 && cutaway.groups.indexOf(c) < 0; }), cut:cutaway,
-    rug:rugGroup, rugS:[4.6 / 3.7, 3.4 / 3.0], table:[1.42, 1.3] }, renderer, camera, scene, function(){ return !visitDead; }, function(S){ visitIn = S; visitH.push(S); });
+    rug:rugGroup, bed:sofa, rugS:[4.6 / 3.7, 3.4 / 3.0], table:[1.42, 1.3] }, renderer, camera, scene, function(){ return !visitDead; }, function(S){ visitIn = S; visitH.push(S); });
 
+  var visitF = null;
+  (function(){
+    var dog = hostCfg.species === "dog", L = [[petBedGroup, dog ? "dbed" : "bed", dog ? Math.PI / 2 : Math.PI / 2, dog ? 0.6 : 0.72], [bowlsGroup, dog ? "dbowls" : "bowls", 0, 1]];
+    if (launcher) L.push([launcher, "dlauncher", 0, 1.05]);
+    if (lBuilt && lBuilt.basket) L.push([lBuilt.basket, "dspare", 0, 0.9]);
+    if (FURN.basket) L.push([basket, "dbasket", -Math.PI / 2, 0.62]);
+    if (tBuilt) L.push([tBuilt.group, { furn_cat_tree_s:"tree_s", furn_cat_tree_m:"tree_m", furn_cat_tree_l:"tree_l", furn_cat_tree_lux:"tree_x" }[FURN.tree]]);
+    if (yarnToyV) L.push([yarnToyV, "yarnb", 0, 1, true]);
+    if (tunnelToyV) L.push([tunnelToyV, "tunnel", 0, 0.95]);
+    if (boneToyV) L.push([boneToyV, "dbone"]);
+    if (fBuilt) L.push([fBuilt.group, dog ? "dfountain" : "fountain", Math.PI / 2]);
+    setTimeout(function(){ /* 球在後面才建立 */
+      if (visitDead) return;
+      L.push([ball, FURN.ball ? "drainbow" : "dtennis", 0, 1.5]); cat3RoundRope(ropeSegs, ropeKnots);
+      cat3VisitFurn(L, renderer, camera, scene, function(){ return !visitDead; }, function(S){
+        visitF = S; visitH.push(S); var T3 = S.get(/^tree_/);
+        if (T3 && treePerches.length) treePerches = T3.perches().map(function(p, i, a){ return { x:p.x, y:p.y, z:p.z, top:i === a.length - 1 }; }); /* 爬新跳台的每一層 */
+      });
+    }, 0);
+  })();
   /* 兩組人物（正式版模型，穿各自造型）＋兩隻寵物 */
   function personRig(look){
     var m = px3BuildModels(px3Cfg(look), box);
@@ -32729,6 +32826,12 @@ function buildVisitScene(mount, data, hooks){
     });
     if (fountainStreamV)
       fountainStreamV.scale.y = 0.3 * (0.85 + Math.sin(t * 9) * 0.15);
+    if (visitF && (phaseNow === "inside" || phaseNow === "play")) {
+      visitF.tick(t);
+      var y3 = visitF.get(/^yarn/), l3 = visitF.get(/^dlauncher/);
+      if (y3) y3.roll(yarnToyV.rotation.z);
+      if (l3) l3.launch(launcherBarrel.rotation.y, 0.38 - launcherBarrel.position.z, launcherLightMat.emissive.r + launcherLightMat.emissive.g > 0.25 ? 1 : 0);
+    }
 
     if (phaseNow === "arrive") {
       happyTarget = 0.35;
@@ -41546,7 +41649,7 @@ setTimeout(function(){ noticeLoad(true); }, 1500);
   document.addEventListener("keydown", function(e){ if (dkQuiet && e.key === "Escape") { e.stopImmediatePropagation(); dkQuietSet(false); } }, true); /* 先叫回按鈕，再按一次才是縮小 */
   sheet.addEventListener("input", function(e){ /* 拉顏色時一格畫面最多換一次 */
     var w = dkPlace(); if (e.target.id !== "dk-any" || !w) return;
-    dkData()[w].pal[dkUi.part] = dkSoft(e.target.value.toLowerCase());
+    dkData().at[w].pal[dkUi.part] = dkSoft(e.target.value.toLowerCase());
     if (!wait) wait = requestAnimationFrame(function(){ wait = 0; dkSave(); lobby._deco.apply(); });
   });
   sheet.addEventListener("change", function(e){ if (e.target.id === "dk-any") dkRender(); });
