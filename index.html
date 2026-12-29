@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.28-15 -->
+<!-- app-version: 2026.12.28-16 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -3367,6 +3367,14 @@ body.at-farm #fm-enter,body.at-room #fm-enter,body:not(.at-farm):not(.at-room) .
 body.at-farm #fm-out,body.at-room #fm-home,body.at-room .fm-walk,body.at-room #fm-take{display:none!important}
 /* 在農場時，進屋子和冬至影片這些家裡的按鈕先收起來 */
 body.at-farm #scene-enter,body.at-room #scene-enter,body.at-farm #winter-entry,body.at-room #winter-entry{display:none!important}
+/* 大按鈕（進屋子、進農舍、出去）放右下角，跟左邊的搖桿分開，免得按錯 */
+body.next-test .scene-enter{left:auto;right:max(16px,env(safe-area-inset-right,0px));transform:none}
+body.next-test .scene-enter:active{transform:scale(.95)}
+body.next-test.house-preview.scene-full #lobby-joy{bottom:calc(134px + env(safe-area-inset-bottom))}
+body.next-test.house-preview.scene-full .lobby-view-btn{bottom:calc(202px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.next-test.house-preview.scene-full .lobby-act-btn{bottom:calc(258px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.next-test.house-preview.scene-full .lobby-book-btn{bottom:calc(318px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media (max-width:340px){body.next-test .scene-enter{padding:14px 26px}}
 /* 跟家門口一樣的大按鈕：農場是「進農舍」，農舍裡換成「出去」 */
 #fm-in,#fm-leave{display:none}
 body.scene-full.at-farm:not(.fm-on) #fm-in,body.scene-full.at-room:not(.fm-on) #fm-leave{display:inline-flex}
@@ -3636,7 +3644,9 @@ body.qt-on.scene-full #lobby-scene>*:not(#lobby-stage):not(#qt-back){display:non
 #dk-tags .on{z-index:1}
 #dk-tags .on span{width:36px;height:36px;border-color:#fffaf0;background:var(--u-amber);font-size:17px;line-height:30px;opacity:1}
 body.dk-on.scene-full .fm-hud,body.dk-on.scene-full .fm-side,body.dk-on.scene-full #fm-tags,body.dk-on.scene-full #fm-enter,body.dk-on.scene-full #lobby-sound,body.dk-on.scene-full #lobby-day-clock,body.dk-on.scene-full #scene-expand,body.dk-on.scene-full #winter-entry,body.dk-on.scene-full #lobby-joy,body.dk-on.scene-full .lobby-view-btn,body.dk-on.scene-full .lobby-act-btn:not([hidden]),body.dk-on.scene-full .lobby-book-btn:not([hidden]),body.dk-on.scene-full .scene-enter{display:none!important}
-body.dk-on.scene-full #toast{top:calc(12px + var(--u-safe-t));bottom:auto;box-sizing:border-box;width:max-content;max-width:min(320px,calc(100% - 24px));padding:11px 18px;font-size:16px;line-height:1.35}
+/* 看全景的提示固定兩行，框放寬到裝得下，不會剩一個字自己一行 */
+body.qt-on.scene-full #toast{white-space:pre-line;text-align:center}
+body.dk-on.scene-full #toast,body.qt-on.scene-full #toast{top:calc(12px + var(--u-safe-t));bottom:auto;box-sizing:border-box;width:max-content;max-width:min(320px,calc(100% - 24px));padding:11px 18px;font-size:16px;line-height:1.35}
 @media (max-height:760px) and (min-width:641px),(max-height:700px){#dk-sheet{max-height:58%}#dk-sheet .fm-tabs button{min-height:44px}}
 @media (max-height:600px) and (max-width:639px){body.dk-ok .fm-side{gap:5px}body.dk-ok .fm-side button{min-height:50px;padding:3px 2px 4px;font-size:13px;line-height:1.15}body.dk-ok .fm-side img,body.dk-ok .fm-side svg{width:24px;height:24px}}
 @media (max-height:480px) and (min-width:640px){
@@ -4133,7 +4143,7 @@ body.dk-on.scene-full #toast{top:calc(12px + var(--u-safe-t));bottom:auto;box-si
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.28-15</p>
+      <p class="app-ver">版本 2026.12.28-16</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -34859,7 +34869,8 @@ function dkQuietSet(on){
   if (on) farmClose();
   dkQuiet = on; document.body.classList.toggle("qt-on", on); $("qt-back").hidden = !on; clearTimeout(dkQuietT);
   if (lobby._deco) lobby._deco.wide(on);
-  if (on) { toast("拖著轉、兩指放大縮小；點一下畫面，按鈕就會出現", 3200); dkQuietPeek(); }
+  if (on) { toast("拖著轉、兩指放大縮小\n點一下畫面，按鈕就會出現", 3200); dkQuietPeek(); }
+  else $("toast").classList.remove("on"); /* 按鈕回來了，提示就不用留著 */
 }
 /* ===== 明亮遊戲大廳：360 環景小島＋進屋轉場 =====
    外觀沿用屋內同一套人物/寵物模型（px3BuildModels）；五種房屋
