@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.29-1 -->
+<!-- app-version: 2026.12.29-2 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -4144,7 +4144,7 @@ body.dk-on.scene-full #toast,body.qt-on.scene-full #toast{top:calc(12px + var(--
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.29-1</p>
+      <p class="app-ver">版本 2026.12.29-2</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -9531,6 +9531,21 @@ cabin: {
   keep: [[10.6, 0.5, 1.7], [9.9, 2.55, 2.5], [12.5, 3.4, 1.6], [12.6, 5.6, 1.7], [-10.6, 0.8, 2.6], [-10.2, -3.5, 1.9],
          [0.3, -11, 1.8], [0.5, -13.3, 3.0], [0, -8, 1.6], [0, 16.4, 2.6]]
 } };
+/* 石頭屋（山谷探險，2026-12-29）。late＝房屋外觀和柵欄不變，玩的東西由大廳另外擺（三間院子/） */
+PX_YARD.stone = {
+  late: true, book: true, edge: true, size: "整座山谷", bookNote: "在山谷裡敲到、撿到的石頭都記在這裡。",
+  bounds: { x0:-14, x1:14, z0:-12.2, z1:16.8 }, inner: { x0:-13.4, x1:13.4, z0:-11.6, z1:15.8 },
+  /* 擋路：礦石、溫泉、疊石台、回音木牌、毛巾架 */
+  block: [{ x0:-11.8, x1:-10.4, z0:-6.25, z1:-4.65 }, { x0:9.75, x1:13.05, z0:-8.05, z1:-4.75 }, { x0:12.4, x1:13.4, z0:3.1, z1:3.9 }, { x0:0.8, x1:1.5, z0:-11.2, z1:-10.8 }, { x0:13.15, x1:13.85, z0:-7.55, z1:-6.3 }],
+  spots: [
+    { id:"mine",  label:"⛏️ 敲礦石", x:-9.95, z:-5.5,  r:1.1,  mx:-11.05, my:1.95, mz:-5.5 },
+    { id:"ride",  label:"🛤️ 坐礦車", x:-9.7,  z:-4.2,  r:1.35, mx:-8.65,  my:1.55, mz:-4.2 },
+    { id:"soak",  label:"♨️ 泡溫泉", x:9.2,   z:-6.0,  r:1.5,  mx:11.4,   my:1.75, mz:-6.4 },
+    { id:"stack", label:"⚖️ 疊石頭", x:11.9,  z:4.1,   r:1.4,  mx:12.9,   my:1.45, mz:3.5 },
+    { id:"echo",  label:"📣 對山喊", x:0,     z:-10.75, r:1.4, mx:0,      my:2.2,  mz:-11.3 }
+  ],
+  keep: [[-11, -5.5, 1.9], [-9.7, -4.6, 1.5], [-8.6, -3.4, 1.4], [-8, -6.2, 1.5], [-5, -6.9, 1.4], [-2, -6.9, 1.4], [1, -6.9, 1.4], [4, -6.9, 1.4], [6.6, -7.2, 1.8], [11.4, -6.4, 2.6], [9.2, -6.2, 1.6], [12.6, 3.7, 1.9], [0, -11, 1.9]]
+};
 function pxYard(id){ return YARD_V2_ON ? (PX_YARD[id] || null) : null; }
 if (document.body) {
   document.body.classList.add("test-version");
@@ -9643,6 +9658,7 @@ if (TEST_VERSION_ON) {
       dayTimeLock = order[(order.indexOf(dayTimeLock) + 1) % order.length];
       try { localStorage.setItem(LS_TIME_LOCK, dayTimeLock); } catch(e){}
       pxDayClockSync();
+      if (NEXT_TEST_ON && houseAudio) { if (houseAudio.player) houseAudio.player.turn = true; houseSoundSync(); } /* 音樂也換成那個時段的編曲 */
       if (typeof lobby !== "undefined" && lobby._kick) lobby._kick();
     });
   });
@@ -13441,7 +13457,7 @@ function pxBuildHouseExterior(house, h, night) {
     glowBox(g, 0.2, 0.22, 0.2, night ? "#ffd98a" : "#fff3d0", sx * 1.62, 1.42, -5.4);
   }
   const gatePostCol = id === "castle" ? "#8a8794" : id === "modern" ? "#3a3a42" : "#8a5f36";
-  const yardCfg = pxYard(id); /* 院子改造的設定，沒有就是原本的院子 */
+  const yardAll = pxYard(id), yardCfg = yardAll && !yardAll.late ? yardAll : null; /* 院子改造的設定，沒有就是原本的院子 */
   const gates = [];
   const gateHW = yardCfg ? yardCfg.gate : 1.08;
   const yardKeepTree = (p) => !(yardCfg && yardCfg.skip && yardCfg.skip.some((q) => q[0] === p[0] && q[1] === p[1]));
@@ -15464,7 +15480,7 @@ function pxBuildHouseExterior(house, h, night) {
                  /* 加長的門板打開時掃過的地方也不擋路 */
                  { x0: doorX - 2.05, x1: doorX + 2.05, z0: 5.9, z1: 6.8 }].concat(yardCfg.open || []) : []),
     gates: gates,
-    yard: yardCfg,
+    yard: yardAll,
     tick: (t) => tickers.forEach((fn) => fn(t)),
     sunDisc: sunDisc,
     dayLife: dayLife,
@@ -20545,7 +20561,7 @@ function p3Do(id){ if (typeof lobby !== "undefined" && lobby.place) lobby.p3fm =
 function p3House(m, P, o){
   m.p3.now = { P:P, o:o }; p3Cur = m; /* 檢查用 */
   var S = m.p3.S, id = { pet:"pet", cuddle:"cuddle", "throw":"throw", "catch":"catch" }[P.mode] || "";
-  S.fp = o.fp; S.moving = o.moving; S.gait = P.gait; S.crouch = P.crouch; S.waving = o.waving; S.lie = P.lieAmt; S.idle = P.mode === "idle" && !o.busy;
+  S.fp = o.fp; S.moving = o.moving; S.gait = P.gait; S.crouch = P.crouch; S.waving = o.waving; S.lie = P.lieAmt; S.idle = (P.mode === "idle" || P.mode === "hello") && !o.busy;
   if (id === "throw" && P.throwT > 1.7) id = "";
   if (!id && P.crouch > 0.05 && /^(pet|cuddle|catch)$/.test(S.act)) { S.x += o.dt; if (S.act === "pet") S.x = Math.max(S.x, 5); return; } /* 站起來的時候手慢慢收 */
   if (id && id !== S.act && id !== "throw") { try { S.cloud = new p3Lib.Cloud(o.pet); S.pet = Object.assign({ head:o.head, mouth:0 }, p3Lib.headSize(o.pet, o.head)); } catch(e){ S.cloud = S.pet = null; window.__p3Err = String((e && e.stack) || e); } }
@@ -20563,7 +20579,7 @@ function p3Lobby(m, o){
   p3Cur = m;
   var S = m.p3.S, y = o.yact, id = "", ph = y.ph, x = y.t, s3 = function(k){ k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
   S.moving += ((o.moving ? 1 : 0) - S.moving) * 0.25; if (S.moving < 0.01) S.moving = 0; S.gait = o.gait;
-  var wave = o.wave || (y.id === "splash" && ph === "do" && x < 4.4); S.waving += ((wave ? 1 : 0) - S.waving) * 0.16; if (S.waving < 0.01) S.waving = 0;
+  var wave = o.wave || y.wave || (y.id === "splash" && ph === "do" && x < 4.4); S.waving += ((wave ? 1 : 0) - S.waving) * 0.16; if (S.waving < 0.01) S.waving = 0;
   S.idle = !o.moving && !y.id && !o.busy;
   if (y.id === "sit" && y.sit > 0.02) { id = "sit"; S.k = y.sit; S.seat = 0.56; S.away = o.away; }
   else if (y.id === "water" && ph === "do") { id = "water"; S.x = x / 4.6; }
@@ -20576,6 +20592,9 @@ function p3Lobby(m, o){
     else if (ph === "back") S.hit = 1 - s3(x / 0.3); else if (ph === "split") S.hit = 1 - s3((x - 0.35) / 0.45);
   }
   else if (y.id === "farm" && ph === "do") { id = y.k === 1 ? "plant" : y.k === 2 ? "water" : "harvest"; S.x = x / 2.3; }
+  else if ((y.id === "ride" || y.id === "soak") && y.sit > 0.02) { id = "sit"; S.k = y.sit; S.seat = y.id === "ride" ? 0.27 : 0.16; S.away = 0; }
+  else if (y.id === "mine" && ph !== "go") { id = "chop"; S.k = 0; S.hit = 0; if (ph === "aim") S.k = (1 - Math.cos(x * 3.4)) / 2; else if (ph === "swing") { S.hit = 0.8 * s3(x / 0.16); S.k = y.q; } else if (ph === "back" || ph === "gem") S.hit = 0.8 * (1 - s3(x / 0.3)); }
+  else if (y.id === "y3pick" && ph === "do") { id = "pick"; S.x = x; }
   else if (!y.id && o.fm && !o.moving) { var q = (performance.now() - o.fm.t) / o.fm.ms; if (q < 1) { id = o.fm.id; S.x = q; } }
   S.act = id;
   return id;
@@ -23069,7 +23088,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   const hat = cfg.hat;
   const glasses = cfg.glasses;
   const petAcc = cfg.petAcc;
-  const sayBubble = hooks.bubble; /* 人物 */
+  const sayBubble = hooks.bubble; /* 人物（正式版才用） */
   const showBubble = NEXT_TEST_ON ? (t) => petFx(t) : sayBubble; /* 寵物 */
   const setStatus = hooks.status;
   /* 重用同一個 renderer：每次換裝新建 WebGL context 又沒徹底釋放，
@@ -24155,7 +24174,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     }
   };
 
-  /* ── 寵物不說話（網頁測試版，2026-12-29）：不出台詞泡泡，改用身體動作，和身邊冒出來的愛心、星星、Z、水滴、飯粒、腳邊的灰塵 ── */
+  /* ── 寵物和人物都不說話（網頁測試版，2026-12-29）：不出台詞泡泡，改用身體動作，和身邊冒出來的愛心、星星、Z、水滴、飯粒、腳邊的灰塵 ── */
   const PET_FX_TEST = NEXT_TEST_ON, petFxs = [], petGest = { k: "", t: 0 };
   const petFxTex = (k) => {
     const all = window.__petFxTex || (window.__petFxTex = {});
@@ -24176,9 +24195,10 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
   /* 每一種怎麼飄：[大小, 往上的速度, 重力, 往旁邊散開, 活多久] */
   const PET_FX = { love: [0.34, 0.5, 0, 0.16, 1.7], joy: [0.3, 0.95, 1.1, 0.5, 1.2], sleep: [0.32, 0.34, 0, 0.1, 2.4],
                    drink: [0.17, 1.35, 3.6, 0.4, 0.85], eat: [0.13, 1.3, 3.8, 0.45, 0.8], run: [0.34, 0.16, 0, 0.45, 0.7] };
-  const petFxPut = (k, n) => {
-    const at = k === "run" ? pet.position.clone() : petHead.getWorldPosition(new THREE.Vector3()), q = PET_FX[k];
-    if (k === "run") at.y += 0.12;
+  const petFxPut = (k, n, who) => {
+    const at = who ? pHead.getWorldPosition(new THREE.Vector3()) : k === "run" ? pet.position.clone() : petHead.getWorldPosition(new THREE.Vector3()), q = PET_FX[k];
+    if (who) { if (P.lieAmt > 0.5) at.y += 0.35; else { at.y += 0.42; const f = cam.yaw + Math.PI / 2, d = petFxs.length % 2 ? 0.42 : -0.42; at.x += Math.sin(f) * d; at.z += Math.cos(f) * d; } } /* 人物：頭的兩邊，不擋臉 */
+    else if (k === "run") at.y += 0.12;
     else if (k === "drink" || k === "eat") at.y = Math.max(0.16, at.y - 0.1);
     else at.y += 0.24;
     for (let i = 0; i < n && petFxs.length < 18; i++) {
@@ -24204,9 +24224,18 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     petGest.k = L[(L.indexOf(petGest.k) + 1) % 3]; petGest.t = petGest.k === "hop" ? 1.5 : 2.2;
     if (C.mode === "sit" || C.mode === "idle") C.timer = Math.max(C.timer || 0, 2.8);
   };
-  let petFxT = 0;
+  /* 點人物：揮手、開心跳、拍手、哼歌搖擺輪流，每次旁邊冒愛心或星星 */
+  let helloN = -1;
+  const personGest = (k) => { P.mode = "hello"; P.waveT = 0; P.crouch = 0; P.woke = 0; if (_m.p3) _m.p3.play(k); };
+  const personHello = () => {
+    const L = _m.p3 ? ["wave", "hop", "clap", "sway"] : ["wave"], k = L[helloN = (helloN + 1) % L.length];
+    if (k === "wave") { P.mode = "wave"; P.waveT = 0; } else personGest(k);
+    petFxPut(helloN % 2 ? "joy" : "love", 2, 1); petFxPut(helloN % 2 ? "joy" : "love", 2, 1);
+  };
+  let petFxT = 0, lieFxT = 1;
   const petFxFrame = (dt) => {
     if (!PET_FX_TEST) return;
+    if (P.mode === "sleep" && P.lieAmt > 0.9) { if ((lieFxT -= dt) <= 0) { lieFxT = 1.5; petFxPut("sleep", 1, 1); } } else lieFxT = 0.4; /* 人物睡覺：頭上飄 Z */
     /* 睡覺、吃飯、喝水：做多久就冒多久 */
     const ph = cat3U ? cat3Ph : "", uk = C.mode === "use" && C.use ? C.use.kind : "";
     const k = ph ? (/睡(?!醒)/.test(ph) ? "sleep" : /喝水/.test(ph) ? "drink" : /吃(?!飽)|啃/.test(ph) ? "eat" : "")
@@ -24755,7 +24784,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       P.mode = "sleep";
       P.sleepT = 0;
       P.sleepFrom = { x: person.position.x, z: person.position.z, yaw: P.yaw };
-      sayBubble("（躺好，閉眼睛）", 3000);
+      if (!NEXT_TEST_ON) sayBubble("（躺好，閉眼睛）", 3000);
       setStatus(`${PERSON.name}躺在床上睡一下，${PET.name}在旁邊陪著。`);
     });
   };
@@ -25069,9 +25098,11 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         setStatus(`${PERSON.name}被叫醒了，起身伸個懶腰。`);
         return;
       }
-      P.mode = "wave";
-      P.waveT = 0;
-      sayBubble(pick(PERSON.lines));
+      if (NEXT_TEST_ON) personHello(); else {
+        P.mode = "wave";
+        P.waveT = 0;
+        sayBubble(pick(PERSON.lines));
+      }
       setStatus(`${PERSON.name}揮揮手跟你打招呼。`);
     },
     personWalk: () => {
@@ -25542,9 +25573,11 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         setStatus(`${PERSON.name}被叫醒了，起身伸個懶腰。`);
         return;
       }
-      P.mode = "wave";
-      P.waveT = 0;
-      sayBubble(pick(PERSON.lines));
+      if (NEXT_TEST_ON) personHello(); else {
+        P.mode = "wave";
+        P.waveT = 0;
+        sayBubble(pick(PERSON.lines));
+      }
       setStatus(`點到${PERSON.name}，揮手跟你打招呼。`);
     } else if (TEST_VERSION_ON && !who && !busy && !posStore.focus &&
                P.mode !== "sleep" && P.mode !== "pet") {
@@ -27212,6 +27245,14 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
           P.timer = rand(4, 8);
         }
       }
+    } else if (P.mode === "hello") {
+      /* 人物用動作打招呼（測試版）：面向鏡頭做一個小動作 */
+      P.waveT += dt;
+      P.yaw = lerpAngle(P.yaw, ctl.view === "ots" ? Math.atan2(camera.position.x - person.position.x, camera.position.z - person.position.z) : cam.yaw, clamp(dt * 8, 0, 1));
+      if (P.waveT > 3) {
+        const woke = P.woke; P.mode = "idle"; P.timer = rand(3, 7); P.woke = 0;
+        if (woke) { const p = freePoint(); personWalkTo(p.x, p.z); } /* 睡醒伸完懶腰照原本走開；留在床邊時肩後鏡頭會被牆擠住，看不到人 */
+      }
     } else if (P.mode === "wave") {
       P.waveT += dt;
       P.yaw = lerpAngle(P.yaw, cam.yaw, clamp(dt * 8, 0, 1));
@@ -27298,10 +27339,13 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         P.lieAmt = 0;
         person.position.y = 0;
         P.timer = rand(5, 9);
-        sayBubble("（睡醒了，伸個懶腰）", 2600);
+        if (!NEXT_TEST_ON) sayBubble("（睡醒了，伸個懶腰）", 2600);
         setStatus(`${PERSON.name}睡醒起身了，精神很好。`);
-        const p = freePoint();
-        personWalkTo(p.x, p.z);
+        if (NEXT_TEST_ON && _m.p3) { personGest("stretch"); P.woke = 1; }
+        else {
+          const p = freePoint();
+          personWalkTo(p.x, p.z);
+        }
       }
     } else if (!busy && !fetchSeq && !editOn && !posStore.focus && P.mode === "idle" &&
                (TEST_VERSION_ON || !ctl.fp) && nowT - ctl.lastT > 12) {
@@ -27671,9 +27715,17 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
                           clamp(cy, 0.35, 3.6),
                           clamp(cz, -3.55, 3.55 + ROOM_EZ));
       fpLook.set(fpEye.x + fx * 4 + rx * otsOff * otsSh, pivY - 0.35 + Math.sin(pitch) * 4, fpEye.z + fz * 4 + rz * (otsOff + 0.08) * otsSh);
+      if (NEXT_TEST_ON) {
+        P.bedK = clamp((P.bedK || 0) + (P.mode === "sleep" && P.sleepT > 0.3 || P.mode === "hello" && P.woke ? dt : -dt) * 1.6, 0, 1);
+        if (P.bedK > 0) {
+          const k = P.bedK * P.bedK * (3 - 2 * P.bedK), hx = fpEye.x, hz = fpEye.z, L = Math.hypot(hx, hz) || 1;
+          camera.position.lerp(new THREE.Vector3(clamp(hx - hx / L * 3, -4.1, 4.1 + ROOM_EX), 2.5, clamp(hz - hz / L * 3, -3.5, 3.5 + ROOM_EZ)), k);
+          fpLook.lerp(new THREE.Vector3(hx, fpEye.y - 0.15, hz), k);
+        }
+      }
       camera.lookAt(fpLook);
       /* 鏡頭被牆頂到貼在主人背後（不到 1.5）：主人變半透明，不擋畫面 */
-      otsNearT = dUsed < 1.5 && P.mode !== "sleep"
+      otsNearT = dUsed < 1.5 && P.mode !== "sleep" && !(P.bedK > 0.2)
         ? Math.min(0.4, otsNearT + dt) : Math.max(0, otsNearT - dt);
       if (otsNearT >= 0.2) otsGhost = true;
       else if (otsNearT <= 0) otsGhost = false;
@@ -28434,8 +28486,73 @@ Object.assign(LISTS, { cabin:["hearth", "brook", "letter"], stone:["lantern", "v
 Object.assign(GAIN, {"title": 1.02, "path": 1.16, "breeze": 1.07, "granny": 1.12, "ball": 1.063, "gates": 1.107, "gallery": 1.131, "hearth": 1.061, "brook": 1.04, "letter": 1.143, "lantern": 1.043, "valley": 1.095, "clouds": 1.144, "seabar": 1.17, "sail": 1.072, "dusk": 1.121}); Object.keys(GAIN).forEach(function(k){ SONGS[k].gain = GAIN[k]; });
 
 
-  /* 早：清爽、中：完整、晚：慢一點、柔一點 */
-  var DAY = { m:{ bpm:0.98, tone:7500, v:1.19 }, n:{ bpm:1, tone:12000, v:1.19 }, e:{ bpm:0.9, tone:4200, v:1.05 } };
+()=>0&&0||""
+/* ── 早上／晚上的編曲：旋律和和弦照第三版，只換伴奏、主唱樂器、速度 ──
+   早上：清爽輕快一點點，拇指琴、長笛、陶笛，少打擊、少弦樂。
+   晚上：慢、柔、留白多，豎琴／吉他慢慢撥，音樂盒、大提琴、單簧管；完全沒有打擊。
+   封面主題曲不分時段。 */
+Object.assign(LAYS, {
+  mBass:[{ i:"bass", lo:40, v:0.34, hold:5, 8:"r . . . . . f .", 6:"r . . . . ." }],
+  mDew:[{ i:"kalimba", lo:65, v:0.15, hold:4, every:2, 8:". . . . 2 . 3 .", 6:". . . 2 . 3" }],
+  mPick:[{ i:"kalimba", lo:58, v:0.20, hold:3, 8:"0 . 2 . 1 . 2 .", 6:"0 . 1 . 2 ." }],
+  mHarp:[{ i:"harp", lo:53, v:0.26, hold:5, 8:"0 . 1 2 . . 3 .", 6:"0 1 2 . 3 ." }],
+  mShk:[{ i:"shaker2", v:0.20, 8:". . o . . . o .", 6:". . . . o ." }],
+  mAir:[{ i:"strings", lo:57, v:0.15, long:1, 8:"x . . . . . . .", 6:"x . . . . ." }],
+  nHarp:[{ i:"harp", lo:50, v:0.27, hold:8, 8:"0 . . . 2 . . .", 6:"0 . . 2 . ." }],
+  nGuit:[{ i:"guitar", lo:50, v:0.25, hold:8, 8:"0 . . 1 . . 2 .", 6:"0 . 1 . 2 ." }],
+  nBass:[{ i:"bass", lo:40, v:0.30, hold:8, 8:"r . . . . . . .", 6:"r . . . . ." }],
+  nCel:[{ i:"celli", lo:41, v:0.24, long:1, 8:"r . . . . . . .", 6:"r . . . . ." }],
+  nWarm:[{ i:"warm", lo:50, v:0.25, long:1, 8:"x . . . . . . .", 6:"x . . . . ." }],
+  nStar:[{ i:"glock", lo:65, v:0.10, hold:5, every:4, 8:". . . . . . 2 .", 6:". . . . 2 ." }]
+});
+var DAY_LAY = {
+  m:{ gpick:"gpick", g3:"g3", banjo:"mPick", mar332:"mPick", marP:"mPick", marQ:"mDew", mar3:"mDew", pizzE:"pizzE", pizzP:"pizzP", bossaN:"bossaN", cemb:"mHarp", pizz3:"pizz3", harpq:"mHarp", harpm:"mHarp", harp6:"harp6",
+      bassA:"mBass", bassG:"mBass", bass3:"mBass", bassQ:"mBass", cel:"mBass", shkB:"mShk", shkA:"mShk", shk3:"mShk", wood:"wood", spark:"mDew", spark3:"mDew", sparkq:"mDew", kal6:"mDew", pad3:"mAir", warmq:"mAir" },
+  e:{ gpick:"H", g3:"H", banjo:"H", mar332:"", marP:"H", marQ:"", mar3:"", pizzE:"H", pizzP:"H", bossaN:"H", cemb:"H", pizz3:"", harpq:"H", harpm:"H", harp6:"H",
+      bassA:"nBass", bassG:"nBass", bass3:"nBass", bassQ:"nBass", cel:"nCel", spark:"nStar", spark3:"nStar", sparkq:"nStar", pad3:"nWarm", warmq:"nWarm" }
+};
+/* 每段的主唱（+＝疊唱），照 form 的順序；h＝晚上用哪種撥弦 */
+var DAY_LEAD = {
+  path:{ m:"kalimba flute flute ocarina flute+kalimba kalimba", e:"mbox guitarlead clarinet cello clarinet+guitarlead mbox", h:"nGuit", s:[0.93, 0.78] },
+  breeze:{ m:"kalimba flute ocarina clarinet flute+kalimba kalimba", e:"mbox guitarlead ocarina cello ocarina+cello mbox", h:"nHarp", s:[0.96, 0.84] },
+  granny:{ m:"guitarlead clarinet flute clarinet+guitarlead guitarlead", e:"mbox cello guitarlead cello+mbox mbox", h:"nHarp", s:[1.06, 0.92] },
+  hearth:{ m:"kalimba flute flute ocarina flute+kalimba kalimba", e:"guitarlead clarinet guitarlead cello clarinet+guitarlead guitarlead", h:"nGuit", s:[0.93, 0.78] },
+  brook:{ m:"kalimba ocarina flute clarinet flute+kalimba kalimba", e:"mbox clarinet clarinet cello clarinet+mbox mbox", h:"nHarp", s:[1, 0.86] },
+  letter:{ m:"guitarlead flute clarinet flute+guitarlead guitarlead", e:"mbox guitarlead cello clarinet+cello mbox", h:"nGuit", s:[1.06, 0.92] },
+  lantern:{ m:"kalimba ocarina ocarina flute ocarina+kalimba kalimba", e:"mbox ocarina erhu cello erhu+mbox mbox", h:"nHarp", s:[0.95, 0.8] },
+  valley:{ m:"kalimba ocarina flute flute+kalimba kalimba", e:"mbox cello violins cello+mbox mbox", h:"nHarp", s:[1.03, 0.9] },
+  clouds:{ m:"kalimba flute clarinet flute+clarinet kalimba", e:"mbox clarinet cello clarinet+cello mbox", h:"nHarp", s:[1.06, 0.92] },
+  ball:{ m:"kalimba flute flute clarinet flute+kalimba ocarina flute+clarinet kalimba", e:"mbox clarinet violins cello clarinet violins cello+mbox mbox", h:"nHarp", s:[0.94, 0.8] },
+  gates:{ m:"horn clarinet flute ocarina violins+flute horn", e:"mbox cello horn clarinet cello+horn mbox", h:"nHarp", s:[0.96, 0.82] },
+  gallery:{ m:"kalimba clarinet flute clarinet+kalimba kalimba", e:"harp cello clarinet cello+harp harp", h:"nHarp", s:[1.06, 0.92] },
+  seabar:{ m:"kalimba marimba flute ocarina flute+kalimba kalimba", e:"guitarlead clarinet guitarlead cello clarinet+guitarlead guitarlead", h:"nGuit", s:[0.94, 0.8] },
+  sail:{ m:"kalimba flute ocarina flute clarinet flute+kalimba kalimba", e:"mbox clarinet cello guitarlead cello clarinet+cello mbox", h:"nHarp", s:[0.96, 0.82] },
+  dusk:{ m:"kalimba flute clarinet flute+guitarlead guitarlead", e:"guitarlead cello clarinet cello+guitarlead mbox", h:"nGuit", s:[1.05, 0.92] }
+};
+var DAY_GAIN = {"pathm": [1.11, [1.01, 1.05, 1.01, 0.99, 0.88, 0.97]], "pathe": [0.86, [0.98, 0.99, 1.09, 1.01, 0.96, 0.94]], "breezem": [1.09, [1.28, 1.01, 0.99, 1.07, 0.89, 1.17]], "breezee": [0.877, [1.17, 1.12, 0.91, 1.11, 0.85, 1.08]], "grannym": [1.023, [1.42, 1.18, 1.0, 1.0, 1.25]], "grannye": [0.99, [1.36, 1.02, 1.0, 0.86, 1.12]], "hearthm": [1.116, [1.19, 1.03, 1.02, 0.98, 0.9, 1.12]], "hearthe": [0.928, [1.0, 1.04, 0.96, 1.1, 0.96, 0.93]], "brookm": [1.016, [1.47, 1.02, 0.99, 1.07, 0.87, 1.21]], "brooke": [0.848, [1.37, 1.01, 1.02, 0.99, 0.92, 1.09]], "letterm": [1.041, [1.26, 1.0, 1.06, 0.87, 1.2]], "lettere": [0.879, [1.34, 1.14, 1.0, 0.91, 1.25]], "lanternm": [1.052, [1.19, 1.03, 1.01, 0.99, 0.92, 1.08]], "lanterne": [0.837, [1.23, 0.97, 1.08, 1.02, 0.98, 1.1]], "valleym": [1.035, [1.64, 1.0, 1.01, 0.94, 1.54]], "valleye": [0.943, [1.4, 1.0, 0.99, 1.0, 1.21]], "cloudsm": [1.075, [1.97, 1.0, 1.04, 0.87, 1.66]], "cloudse": [0.857, [1.82, 1.12, 1.0, 0.96, 1.45]], "ballm": [0.973, [0.9, 1.01, 1.01, 1.07, 0.89, 1.0, 0.88, 0.87]], "balle": [0.809, [0.88, 1.0, 1.04, 0.87, 1.0, 1.01, 0.84, 0.83]], "gatesm": [1.03, [1.13, 1.12, 0.99, 1.01, 0.95, 0.91]], "gatese": [0.94, [1.21, 1.05, 1.0, 0.94, 1.0, 1.12]], "gallerym": [0.971, [1.96, 1.13, 1.0, 0.98, 1.53]], "gallerye": [0.895, [2.5, 1.05, 1.0, 0.94, 2.07]], "seabarm": [1.147, [1.1, 1.51, 1.01, 0.99, 0.91, 1.04]], "seabare": [0.904, [0.98, 1.07, 0.93, 1.14, 0.88, 0.92]], "sailm": [1.032, [1.16, 1.03, 0.99, 1.0, 1.04, 0.97, 1.14]], "saile": [0.859, [1.15, 1.09, 1.0, 1.07, 0.98, 0.96, 1.07]], "duskm": [1.007, [1.79, 1.0, 1.08, 0.9, 1.35]], "duske": [0.884, [1.46, 1.03, 1.0, 0.96, 1.36]]}; /* 量過響度再調：[整首音量, 每段主唱的微調]；早上跟中午一樣大，晚上小 2dB */
+var dayCache = {};
+function variant(id, day){
+  var S = SONGS[id], D = DAY_LEAD[id]; if (day === "n" || !D) return S;
+  var key = id + day; if (dayCache[key]) return dayCache[key];
+  var used = {}, leads = D[day].split(" "), end = leads.length - 1;
+  var plan = S.plan.map(function(p, i){
+    var out = [], seen = {};
+    p.lay.split(" ").forEach(function(q){
+      var m = /^([a-zA-Z0-9]+?)([@<]\d+)?$/.exec(q), g = DAY_LAY[day][m[1]]; if (g === "H") g = D.h;
+      if (!g || seen[g]) return; seen[g] = 1; used[g] = 1; out.push(g + (m[2] || ""));
+    });
+    var need = function(g){ if (!seen[g]) { seen[g] = used[g] = 1; out.push(g); } };
+    if (day === "e" && i > 0) need("nWarm");
+    if (day === "e" && i > 0 && i < end) need(D.h);
+    var l = leads[i].split("+");
+    return { lay:out.join(" "), lead:l[0], second:l[1], lv:DAY_GAIN[key] ? DAY_GAIN[key][1][i] : 1, av:day === "e" ? 1.3 : 1 };
+  });
+  return dayCache[key] = Object.assign({}, S, { bars:null, layers:null, plan:plan, lay:Object.keys(used).join(" "), bpm:Math.round(S.bpm * D.s[day === "m" ? 0 : 1]),
+    swing:day === "e" ? 0 : S.swing, rest:day === "e" ? 35 : S.rest, gain:DAY_GAIN[key] ? DAY_GAIN[key][0] : S.gain });
+}
+
+  /* 速度寫在每首的早晚編曲裡，這裡只管亮度 */
+  var DAY = { m:{ bpm:1, tone:11000, v:1.19 }, n:{ bpm:1, tone:12000, v:1.19 }, e:{ bpm:1, tone:5200, v:1.19 } };
   var REST = 25; /* 兩首中間停幾秒 */
   function dayKey(p){ return p === "morning" ? "m" : p === "noon" ? "n" : "e"; }
   function compile(song){
@@ -28462,6 +28579,20 @@ Object.assign(GAIN, {"title": 1.02, "path": 1.16, "breeze": 1.07, "granny": 1.12
     return song;
   }
   function seconds(song){ compile(song); return song.bars.length * song.bar * 30 / song.bpm + 1.5; }
+  /* 整首實際秒數（最後兩小節會慢下來） */
+  function lengthOf(song){ compile(song); return (song.bars.length - 2 + 1 / 0.92 + 1 / 0.8) * song.bar * 30 / song.bpm + 1.5; }
+  /* 一首播完後要停幾秒：讓這個時段的最後一首剛好在換時段的時候播完。
+     left＝離換時段幾秒，lens＝接下來依序幾首的長度，want＝平常想停幾秒。
+     排得下 n 首就把多的時間平均分給 n 個空檔；一首都排不下就安靜等到換時段 */
+  function gapFor(left, lens, want){
+    if (!isFinite(left)) return want;
+    var best = null, sum = 0;
+    for (var n = 1; n <= lens.length; n++) {
+      sum += lens[n - 1]; var g = (left - sum) / n; if (g < 8) break;
+      if (best === null || Math.abs(g - want) < Math.abs(best - want)) best = g;
+    }
+    return left > 60 && best !== null && best < left ? best : Math.max(want, left + 1);
+  }
   function secondOf(song, b, day){ return song.plan ? b.second : b.sec === "A2" && song.second && song.second[day]; }
   function leadOf(song, b, day){ var sec = b.sec; return b.lead ? b.lead : (sec === "B" || sec === "C" ? song.leadB : song.lead)[day]; }
   function plays(l, b){ return b.lay ? b.lay.indexOf(l.group) >= 0 : !l.on || l.on.indexOf(b.sec) >= 0; }
@@ -28515,8 +28646,8 @@ Object.assign(GAIN, {"title": 1.02, "path": 1.16, "breeze": 1.07, "granny": 1.12
     return { input:input, stop:function(){ all.forEach(function(n){ n.disconnect(); }); } };
   };
   /* 開始播：回傳 tick，由 HouseAudio 原本的 200ms 計時器呼叫 */
-  Player.prototype.start = function(house, dest, getDay){
-    var self = this, ctx = this.ctx, token = ++this.token, list = LISTS[house], day = dayKey(getDay());
+  Player.prototype.start = function(house, dest, getDay, getLeft){ /* getDay(幾秒後)＝那時候的時段；getLeft()＝離換時段還有幾秒（固定時段＝Infinity） */
+    var self = this, ctx = this.ctx, token = ++this.token, list = LISTS[house], day;
     var same = this.house === house && this.song && this.next > ctx.currentTime && !this.jump;
     if (this.house !== house) { /* 換房子：從這間上次聽到的那首接下去；第一次隨機挑一首 */
       this.bank = {}; this.house = house;
@@ -28525,6 +28656,9 @@ Object.assign(GAIN, {"title": 1.02, "path": 1.16, "breeze": 1.07, "granny": 1.12
     }
     if (this.jump) { this.at[house] = Math.max(0, list.indexOf(this.jump)); this.song = null; this.jump = null; }
     if (!same) this.next = ctx.currentTime + 0.25;
+    if (this.song && this.turn && this.day !== dayKey(getDay(0))) { this.song = null; this.next = ctx.currentTime + 0.25; same = false; }
+    this.turn = false; /* 自己按時鐘換時段：同一首馬上換成那個時段的編曲 */
+    day = this.song ? this.day : dayKey(getDay(0)); /* 一首歌從頭到尾用同一個時段的編曲，換下一首才跟著早晚換 */
     var tone = ctx.createBiquadFilter(), send = ctx.createGain(), sides = {};
     tone.type = "lowpass"; tone.Q.value = -3; tone.frequency.value = DAY[day].tone;
     tone.channelCount = 2; tone.channelCountMode = "explicit"; /* 聲道數一變濾波器會重設，聽起來喀一下 */
@@ -28575,7 +28709,7 @@ Object.assign(GAIN, {"title": 1.02, "path": 1.16, "breeze": 1.07, "granny": 1.12
       window.setTimeout(warm, 16);
     };
     var load = function(){ /* 換上目前輪到的那首 */
-      self.id = list[self.at[house]]; self.song = compile(SONGS[self.id]); self.step = 0; self.bar = 0; self.bank = {}; ready = false;
+      self.id = list[self.at[house]]; day = self.day = dayKey(getDay(Math.max(0, self.next - ctx.currentTime))); self.song = compile(variant(self.id, day)); tone.frequency.setTargetAtTime(DAY[day].tone, ctx.currentTime, 0.1); self.step = 0; self.bar = 0; self.bank = {}; ready = false;
       send.gain.setTargetAtTime(self.song.hall ? 0.34 : 0.24, ctx.currentTime, 0.1);
       prepare();
     };
@@ -28584,9 +28718,6 @@ Object.assign(GAIN, {"title": 1.02, "path": 1.16, "breeze": 1.07, "granny": 1.12
       var song = self.song, bi = Math.floor(self.step / song.bar), s = self.step % song.bar, b = song.bars[bi];
       if (s === 0) {
         self.bar = bi;
-        var d = dayKey(getDay());
-        if (d !== day) { day = d; prepare(); }
-        tone.frequency.setTargetAtTime(DAY[day].tone, t, 0.8);
       }
       var left = song.bars.length - bi, slow = left === 1 ? 0.8 : left === 2 ? 0.92 : 1; /* 結尾慢慢停下來 */
       var sd = 30 / (song.bpm * DAY[day].bpm * slow), half = b.ch.length > 1 && s === song.bar / 2;
@@ -28620,15 +28751,17 @@ Object.assign(GAIN, {"title": 1.02, "path": 1.16, "breeze": 1.07, "granny": 1.12
       while (self.next < ctx.currentTime + 0.7) {
         if (self.step >= self.song.bars.length * self.song.bar) { /* 播完：停幾秒，換下一首 */
           if (house === "title" && self.titleDone && self.titleDone()) return; /* 已經進遊戲：換成自己房子的音樂 */
-          self.next += self.song.rest || REST;
           if (!self.only) self.at[house] = (self.at[house] + 1) % list.length;
+          var want = self.song.rest || REST, wait = self.next - ctx.currentTime, left = getLeft && house !== "title" ? getLeft() - wait : Infinity, lens = [];
+          for (var q = 0; q < 15 && isFinite(left); q++) lens.push(lengthOf(variant(list[(self.at[house] + q) % list.length], day)));
+          self.next += left > 0 ? gapFor(left, lens, want) : want;
           load(); return;
         }
         self.next += doStep(self.next); self.step++;
       }
     };
   };
-  return { Player:Player, SONGS:SONGS, LISTS:LISTS, INST:INST, compile:compile, seconds:seconds, needs:needs, REST:REST, SR:SR, SL:SL,
+  return { Player:Player, SONGS:SONGS, LISTS:LISTS, INST:INST, compile:compile, variant:variant, lengthOf:lengthOf, gapFor:gapFor, seconds:seconds, needs:needs, REST:REST, SR:SR, SL:SL,
            label:function(house){ return LISTS[house].map(function(k){ return SONGS[k].name; }).join("、"); },
            sampleData:function(id, m){ return tidy(INST[id].mk(hz(m)), INST[id].sus); } };
 })();
@@ -29146,6 +29279,7 @@ function pxSfxWalk(o, phase, kind, vol){
   if (old == null || n === old) return;
   var a = pxSfxNow(); if (a) a.fx().step(kind || (typeof lobby !== "undefined" && lobby.place ? lobby.place.charAt(0) === "r" ? "floor" : "grass" : PX_GROUND[a.houseId]) || "grass", a.master, n % 2 ? 1 : -1, vol);
 }
+function pxSfxTap(kind){ var a = pxSfxNow(); if (a) a.fx().step(kind, a.master, 0, 1.6); }
 /* 叫聲：同一時間不會一直叫 */
 var pxCryAt = 0;
 function pxSfxCry(name, gap){
@@ -29268,7 +29402,7 @@ class HouseAudio {
     if (!ctx || !master || !this.noiseBuf)
       return;
     const v2 = this.musicV2, list = this.titleOn ? "title" : this.houseId;
-    const key = `${this.houseId}-${this.inside ? "in" : "out"}${v2 ? "-" + list : ""}`;
+    const key = `${this.houseId}-${this.inside ? "in" : "out"}${v2 ? "-" + list + "-" + dayTimeLock : ""}`;
     if (this.scene?.key === key)
       return;
     const out = ctx.createGain();
@@ -29315,7 +29449,7 @@ class HouseAudio {
         return true;
       };
     }
-    const v2Tick = v2 ? this.player.start(list, musBus, () => "noon") : null; /* 早上、晚上也先用同一版編曲 */
+    const v2Tick = v2 ? this.player.start(list, musBus, pxMusicDay, pxMusicLeft) : null;
     const tick = () => {
       if (ctx.state !== "running") return; /* 還沒解鎖先不排音，解鎖後 interval 會接上 */
       if (v2Tick) v2Tick();
@@ -29915,6 +30049,9 @@ class HouseAudio {
 var LS_SOUND = NEXT_TEST_ON ? "aerobic_sound_v1" : undefined;
 var houseSoundOn = false;
 if (LS_SOUND) { houseSoundOn = true; try { houseSoundOn = localStorage.getItem(LS_SOUND) !== "off"; } catch (e) {} }
+/* 音樂的時段：幾秒後是早上、中午還是晚上；離換時段還有幾秒（按時鐘固定時段的話就不用對齊） */
+function pxMusicDay(sec){ return dayPhaseOf(pxDayForce === null && dayTimeLock === "auto" ? ((Date.now() + sec * 1000) % DAY_MS) / DAY_MS : dayU()); }
+function pxMusicLeft(){ var P = DAY_MS / 3; return dayTimeLock === "auto" ? (P - Date.now() % P) / 1000 : Infinity; }
 function pxOnCover(){ return typeof loginView !== "undefined" && !!loginView && loginView.on; }
 var houseAudio = null;
 var houseSoundStarted = false;
@@ -30004,7 +30141,7 @@ function houseEmoji(text){
 }
 function houseSay(text, ms){
   var b = $("house-bubble"); if (!b) return;
-  b.textContent = NEXT_TEST_ON ? houseEmoji(text).replace("😺", "😊").replace("🐾", "✨") : houseEmoji(text);
+  b.textContent = houseEmoji(text);
   b.classList.add("on");
   clearTimeout(house3d.bubbleTimer);
   house3d.bubbleTimer = setTimeout(function(){ b.classList.remove("on"); }, Math.min(ms || 3200, 2600));
@@ -36169,6 +36306,7 @@ function lobbyInit(){
       scene.remove(yardFx.root);
       if (yardFx.can.parent) yardFx.can.parent.remove(yardFx.can);
       if (yardFx.cab) yardCabinDrop(yardFx.cab);
+      if (yardFx.y3) y3Drop(yardFx.y3);
       yardFx = null;
     }
     var yc = extHouse && extHouse.yard;
@@ -36207,7 +36345,7 @@ function lobbyInit(){
     scene.add(root);
     yardFx = { root:root, marks:marks, drops:drops, bits:bits, rip:rip, can:can, cab:null };
     p3Soft(drops); p3Soft(bits); marks.forEach(function(m){ p3Soft(m, "soft"); });
-    if (yc.book) yardCabinBuild(root);
+    if (yc.late) y3Build(root); else if (yc.book) yardCabinBuild(root);
   }
   function yardReset(){ yardCancel(); yardNear = null; yardBuildFx(); fyBuild(); }
   function yardPress(){
@@ -36362,7 +36500,7 @@ function lobbyInit(){
     var near = null, nd = 99;
     for (var i = 0; i < yc.spots.length; i++) {
       var s = yc.spots[i], d = Math.hypot(person.x - s.x, person.z - s.z);
-      var show = roaming && !lobby.entering && yact.id !== s.id && d < 11;
+      var show = roaming && !lobby.entering && yact.id !== s.id && !(yc.late && yact.id) && d < 11;
       var m = yardFx.marks[i];
       m.visible = show;
       if (show) { m.position.y = s.my + Math.sin(t * 2.2 + i) * 0.07; m.rotation.y = t * 1.6 + i; }
@@ -36377,6 +36515,7 @@ function lobbyInit(){
         if (pd < 1.3 && pd < nd) { nd = pd; near = { id:"pick", pi:Cq.pickList[pi], label:pp[0] === "mush" ? "🍄 撿蘑菇" : "🌰 撿松果" }; }
       }
     }
+    if (yardFx.y3 && !near && !yact.id && roaming && !lobby.entering) near = y3Near(near, nd);
     yardNear = near;
     var label = yact.id === "sit" ? "站起來" : yact.id ? (yact.btn || "")
       : near ? (near.id === "farm" ? yardFarmLabel() : near.label) : "";
@@ -36414,6 +36553,7 @@ function lobbyInit(){
       yardRipMat.opacity = 0.42;
     }
     if (Cq) yardCabinFrame(dt, t, roaming, yc);
+    y3Frame(dt, t, roaming);
     var bookOn = !!(yc.book && roaming && !lobby.entering);
     if (yardBookBtn && yardBookBtn.hidden === bookOn) yardBookBtn.hidden = !bookOn;
   }
@@ -36448,10 +36588,12 @@ function lobbyInit(){
     var el = $("yard-book-list");
     if (!el) return;
     var b = yardLoad(), h = "";
-    YB_ITEMS.forEach(function(it){
+    var pn = el.parentNode && el.parentNode.querySelector("p"), yn = extHouse && extHouse.yard && extHouse.yard.bookNote; if (pn) pn.textContent = yn || "在院子裡釣到、撿到、種出來的東西都記在這裡。";
+    y3Items().forEach(function(it){
       var c = b.n[it[0]] || 0;
       h += '<div class="yard-book-item' + (c ? "" : " none") + '"><b>' + it[1] + "</b>" + it[2] + "<i>" + (c ? "× " + c : "還沒有") + "</i></div>";
     });
+    if (extId === "stone") h += '<div class="yard-book-item' + (b.stack ? "" : " none") + '"><b>⚖️</b>疊石頭<i>' + (b.stack ? "最高 " + b.stack + " 顆" : "還沒有") + "</i></div>";
     el.innerHTML = h;
   }
   if (yardBookBtn) yardBookBtn.addEventListener("click", function(){ yardBookDraw(); if (yardBookBox) yardBookBox.hidden = false; });
@@ -36943,6 +37085,407 @@ function lobbyInit(){
     }
   }
 
+
+  /* ── 院子改造（石頭屋、城堡、現代豪宅）：共用的部分 ──
+     Y3_YARD[房子] = { build:擺東西, frame:每一幀 }；玩法一樣放在 YACT。景物都不能「種」和「澆水」，那是農場的事 */
+  var Y3_YARD = {}, y3Geo = null, y3Cam0 = null;
+  function y3Geos(){
+    if (y3Geo) return y3Geo;
+    var G = y3Geo = {}, T = THREE;
+    var flat = function(g){ g = g.index ? g.toNonIndexed() : g; g.computeVertexNormals(); var ix = []; for (var i = 0; i < g.attributes.position.count; i++) ix.push(i); g.setIndex(ix); return g; }; /* 合併時只認有索引的形狀 */
+    G.ball = new T.SphereGeometry(0.5, 18, 12); G.cy = new T.CylinderGeometry(0.5, 0.5, 1, 20); G.cz = G.cy.clone().rotateX(Math.PI / 2); G.cx = G.cy.clone().rotateZ(Math.PI / 2);
+    G.hex = flat(new T.CylinderGeometry(0.5, 0.4, 1, 6)); G.tip = flat(new T.ConeGeometry(0.5, 1, 6)); G.ring = new T.TorusGeometry(0.5, 0.06, 8, 28).rotateX(Math.PI / 2);
+    /* 圓角方塊 */
+    var s = G.box = new T.SphereGeometry(0.5, 20, 14), a = s.attributes.position, n = s.attributes.normal, q = function(v, e){ return Math.sign(v) * Math.pow(Math.abs(v), e); }, i, x, y, z, r;
+    for (i = 0; i < a.count; i++) {
+      x = a.getX(i) * 2; y = a.getY(i) * 2; z = a.getZ(i) * 2; r = 0.5 / Math.pow(Math.pow(Math.abs(x), 8) + Math.pow(Math.abs(y), 8) + Math.pow(Math.abs(z), 8), 0.125);
+      a.setXYZ(i, x * r, y * r, z * r); x = q(x, 7); y = q(y, 7); z = q(z, 7); r = 1 / (Math.hypot(x, y, z) || 1); n.setXYZ(i, x * r, y * r, z * r);
+    }
+    /* 石頭：球面加起伏，三種樣子 */
+    [1.7, 4.1, 8.3].forEach(function(k, j){
+      var g = new T.SphereGeometry(0.5, 14, 10), p = g.attributes.position;
+      for (var v = 0; v < p.count; v++) { var X = p.getX(v), Y = p.getY(v), Z = p.getZ(v), m = 1 + 0.11 * Math.sin(X * 7 + k) * Math.cos(Z * 6 - k) + 0.07 * Math.sin(Y * 9 + X * 5 + k * 2); p.setXYZ(v, X * m, Math.max(-0.36, Y * m), Z * m); }
+      g.computeVertexNormals(); G["rock" + j] = g;
+    });
+    return G;
+  }
+  /* 放一塊：kind 形狀、c 顏色、[長寬高]、[位置]、[轉向]。像素版一律用方塊 */
+  function y3Put(par, kind, c, size, pos, rot){
+    var px = !cat3HouseOn(), m;
+    if (px && kind === "ring") {
+      m = new THREE.Group();
+      for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4, b = new THREE.Mesh(boxGeo, mat(c)); b.position.set(Math.cos(a) * size[0] / 2, 0, Math.sin(a) * size[2] / 2); b.rotation.y = -a; b.scale.set(0.07, 0.07, size[2] * 0.42); m.add(b); }
+    } else { m = new THREE.Mesh(px ? boxGeo : y3Geos()[kind], mat(c)); m.scale.set(size[0], size[1], size[2]); m.castShadow = m.receiveShadow = true; }
+    m.position.set(pos[0], pos[1], pos[2]); if (rot) m.rotation.set(rot[0] || 0, rot[1] || 0, rot[2] || 0, "YXZ");
+    par.add(m); return m;
+  }
+  function y3Gem(par, c, h, x, y, z, rx, rz){
+    var g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx || 0, x * 3 + z, rz || 0); par.add(g);
+    y3Put(g, "hex", c, [h * 0.36, h * 0.72, h * 0.36], [0, h * 0.36, 0]); y3Put(g, "tip", c, [h * 0.36, h * 0.3, h * 0.36], [0, h * 0.87, 0]);
+    return g;
+  }
+  function y3Sprite(w, h, draw){
+    var c = document.createElement("canvas"); c.width = w; c.height = h; var g = c.getContext("2d"); if (g) draw(g, w, h);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  function y3Spr(C, tex, par){ var m = new THREE.SpriteMaterial({ map:tex, transparent:true, depthWrite:false }), s = new THREE.Sprite(m); s.visible = false; C.trash.push(m); (par || C.root).add(s); return s; }
+  function y3Build(root){
+    var D = Y3_YARD[extId]; if (!D) return;
+    var C = yardFx.y3 = { id:extId, root:root, hand:[], trash:[], pickSig:"x", pickList:[], syncT:0, cam:null };
+    C.still = new THREE.Group(); root.add(C.still); C.picks = new THREE.Group(); root.add(C.picks);
+    D.build(C); C.still.updateMatrixWorld(true); pxMergeHouseStatic(C.still); y3PickDraw(C);
+  }
+  function y3Drop(C){
+    C.hand.forEach(function(h){ if (h.parent) h.parent.remove(h); });
+    yardWipe(C.still); yardWipe(C.picks); C.trash.forEach(function(m){ if (m.map && m.dispose) m.map.dispose(); m.dispose(); });
+  }
+  /* 鏡頭：玩的時候轉到看得清楚的角度，結束回到原本的遠近；手指轉過畫面就聽使用者的 */
+  function y3View(yaw, pitch, dist){
+    var C = yardFx && yardFx.y3; if (!C) return;
+    if (!C.cam) C.cam = { at:performance.now(), pitch:cam.pitch, dist:cam.dist };
+    if (turnL.drag > C.cam.at) return;
+    yawGoal = yaw; if (!ots) { if (pitch != null) pitchGoal = pitch; if (dist != null) distGoal = dist; }
+  }
+  function y3ViewEnd(){
+    yact.look = null;
+    var C = yardFx && yardFx.y3; if (!C || !C.cam) return;
+    if (!ots && turnL.drag <= C.cam.at) { pitchGoal = C.cam.pitch; distGoal = C.cam.dist; }
+    C.cam = null;
+  }
+  function y3Pet(name){ try { if (lobbyPetAnim && lobbyPetAnim.play) lobbyPetAnim.play(name); } catch (e) {} }
+  /* 站到 (x, z)；那裡有東西擋著就找最近的空地 */
+  function y3Free(a, x, z){
+    for (var r = 0; r < 4; r += 0.4) for (var i = 0; i < (r ? 12 : 1); i++) {
+      var X = x + Math.cos(i * 0.524) * r, Z = z + Math.sin(i * 0.524) * r;
+      if (!blockedAt(X, Z) && !blockedAt(X + 0.2, Z) && !blockedAt(X - 0.2, Z) && !blockedAt(X, Z + 0.2) && !blockedAt(X, Z - 0.2)) { a.x = X; a.z = Z; place(a); return; }
+    }
+    a.x = x; a.z = z; place(a);
+  }
+  /* 從一個地方跳到另一個地方（上車、下水）：k 0～1 */
+  function y3Hop(a, x0, z0, x1, z1, k){ a.x = x0 + (x1 - x0) * k; a.z = z0 + (z1 - z0) * k; place(a); }
+  function y3PetHop(k, y0, y1, up){ yact.jumpK = k < 1 ? k : null; yact.jumpDy = y1 - y0; yact.petY = Math.max(0.001, y0 + (y1 - y0) * k + Math.sin(Math.PI * k) * up); }
+  var y3PetH = {}; /* 寵物多高：泡溫泉時矮的墊高一點，臉不會泡到水裡 */
+  function y3PetTall(){
+    var k = pxEffectiveLook().pet || "", b; if (y3PetH[k]) return y3PetH[k];
+    try { b = new THREE.Box3().setFromObject(pet.obj); b = b.max.y - b.min.y; } catch (e) { b = 0; }
+    return b > 0.15 && b < 2 ? (y3PetH[k] = b) : 0.7;
+  }
+  function y3Ease(k){ k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }
+  /* 今天撿得到的東西：D.picks = [[x, z]…]，每天換一批 */
+  function y3PickDraw(C){
+    var D = Y3_YARD[C.id]; if (!D.picks) return;
+    var b = yardLoad(), day = yardDay(), g = b[D.pickKey] || (b[D.pickKey] = { day:0, got:[] });
+    if (g.day !== day) { g.day = day; g.got = []; yardSave(); }
+    var seed = (day * 7 + 13) % 2147483647, rnd = function(){ return ((seed = seed * 16807 % 2147483647) - 1) / 2147483646; }, list = []; rnd(); rnd();
+    D.picks.forEach(function(p, i){ var a = rnd(), q = rnd(); if (a < 0.62 && g.got.indexOf(i) < 0) list.push({ i:i, x:p[0], z:p[1], kind:D.pickKind(q) }); });
+    var sig = day + ":" + list.map(function(q){ return q.i; }).join(","); C.pickList = list;
+    if (sig === C.pickSig) return; C.pickSig = sig; yardWipe(C.picks);
+    list.forEach(function(q){ D.pickPut(C.picks, q); }); if (list.length) pxMergeHouseStatic(C.picks);
+  }
+  YACT.y3pick = {
+    tick: function(dt){
+      var C = yardFx && yardFx.y3, D = C && Y3_YARD[C.id], p = C && C.pickList.filter(function(q){ return q.i === yact.item; })[0];
+      if (yact.k) { person.moving = false; if (yact.t > 0.85) yardCancel(); return; }
+      if (!p) { yardCancel(); return; }
+      var dx = p.x - person.x, dz = p.z - person.z, d = Math.hypot(dx, dz);
+      if (yact.ph === "go") {
+        if (d < 0.5 || yact.t > 2.2) { yact.ph = "do"; yact.t = 0; person.moving = false; } else if (!stepCol(person, dx / d, dz / d, 1.8, dt)) yact.t = 9;
+        return;
+      }
+      person.moving = false; yardFace(person, Math.atan2(dx, dz), dt);
+      if (yact.t > 0.45) { yact.k = 1; yardLoad()[D.pickKey].got.push(p.i); yardGain(p.kind); toast("撿到" + y3Name(p.kind) + "！", 1500); y3PickDraw(C); }
+    },
+    pose: function(){ YACT.pick.pose(); }
+  };
+  /* 收集冊：每間院子有自己的一頁 */
+  function y3Items(){ var D = Y3_YARD[extId]; return D && extHouse && extHouse.yard && D.items ? D.items : YB_ITEMS; }
+  function y3Name(k){ var L = y3Items(); for (var i = 0; i < L.length; i++) if (L[i][0] === k) return L[i][2]; return ""; }
+  function y3Ico(c, kind){
+    return '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">' + (kind === "gem" ? '<path d="M16 2 25 11 21 29H11L7 11Z" fill="' + c + '" stroke="#5a4632" stroke-opacity=".35" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 2 18 12 16 29 11 11Z" fill="#fff" opacity=".35"/>'
+      : '<ellipse cx="16" cy="18" rx="13" ry="9.5" fill="' + c + '" stroke="#5a4632" stroke-opacity=".35" stroke-width="1.5"/><ellipse cx="11.5" cy="14" rx="4.5" ry="2.2" fill="#fff" opacity=".6"/>' + (kind === "star" ? '<path d="m17 12 1.8 3.8 4.2.5-3.1 2.8.9 4.1-3.8-2.1-3.7 2.1.8-4.1-3-2.8 4.1-.5Z" fill="#fff6c4"/>' : "")) + "</svg>";
+  }
+  /* 每一幀：離得近的可以撿的東西 */
+  function y3Near(near, nd){
+    var C = yardFx.y3; if (!C) return near;
+    C.pickList.forEach(function(q){ var d = Math.hypot(person.x - q.x, person.z - q.z); if (d < 1.25 && d < nd) { nd = d; near = { id:"y3pick", pi:q.i, label:Y3_YARD[C.id].pickLabel }; } });
+    return near;
+  }
+  function y3Frame(dt, t, roaming){
+    var C = yardFx.y3; if (!C) return;
+    if ((C.syncT -= dt) <= 0) { C.syncT = 2; y3PickDraw(C); }
+    Y3_YARD[C.id].frame(C, dt, t, roaming);
+  }
+  /* ── 石頭屋的院子（山谷探險）：敲礦石、坐礦車、泡溫泉、撿亮石、疊石頭、山谷回音 ── */
+  var YS = { L1:2.8, R:2.9, L2:11.75, x:-8.65, z0:-1.2, gap:1.42, s0:3.0, ore:[-11.05, -5.5], spa:[11.4, -6.4], wat:0.44, stack:[12.9, 3.5] };
+  YS.arc = YS.R * Math.PI / 2; YS.s1 = YS.L1 + YS.arc + YS.L2 - 0.25;
+  /* 鐵軌上 s 公尺的地方：[x, z, 面向] */
+  function ysAt(s){
+    if (s < YS.L1) return [YS.x, YS.z0 - s, Math.PI];
+    s -= YS.L1; var cx = YS.x + YS.R, cz = YS.z0 - YS.L1;
+    if (s < YS.arc) { var a = s / YS.R; return [cx - YS.R * Math.cos(a), cz - YS.R * Math.sin(a), Math.PI - a]; }
+    return [cx + s - YS.arc, cz - YS.R, Math.PI / 2];
+  }
+  function ysCart(C, par){
+    var g = new THREE.Group(), w = "#9a6a40", d = "#7c5232", k = "#5f646d"; par.add(g);
+    y3Put(g, "box", d, [0.66, 0.08, 0.96], [0, 0.30, 0]);
+    [-1, 1].forEach(function(s){
+      y3Put(g, "box", w, [0.07, 0.40, 1.10], [s * 0.38, 0.50, 0], [0, 0, -s * 0.14]); y3Put(g, "box", w, [0.76, 0.40, 0.07], [0, 0.50, s * 0.53], [s * 0.14, 0, 0]);
+      y3Put(g, "box", k, [0.08, 0.06, 1.22], [s * 0.41, 0.70, 0]); y3Put(g, "box", k, [0.88, 0.06, 0.08], [0, 0.70, s * 0.57]);
+      y3Put(g, "box", k, [0.03, 0.40, 0.09], [s * 0.425, 0.50, 0.26], [0, 0, -s * 0.14]); y3Put(g, "box", k, [0.03, 0.40, 0.09], [s * 0.425, 0.50, -0.26], [0, 0, -s * 0.14]);
+    });
+    y3Put(g, "box", "#c79a6b", [0.62, 0.06, 0.30], [0, 0.53, -0.26]);
+    y3Put(g, "box", k, [0.08, 0.06, 0.34], [0, 0.24, -0.68]);
+    pxMergeHouseStatic(g);
+    var ws = []; [-0.32, 0.32].forEach(function(z){ var a = new THREE.Group(); a.position.set(0, 0.19, z); g.add(a); [-1, 1].forEach(function(s){ y3Put(a, "cx", "#4a4e57", [0.07, 0.28, 0.28], [s * 0.33, 0, 0]); y3Put(a, "box", "#8d929c", [0.085, 0.22, 0.05], [s * 0.33, 0, 0]); y3Put(a, "box", "#8d929c", [0.085, 0.05, 0.22], [s * 0.33, 0, 0]); }); pxMergeHouseStatic(a); ws.push(a); });
+    g.userData.ws = ws; return g;
+  }
+  function ysCartAt(C, s){
+    C.s = s;
+    C.carts.forEach(function(g, i){ var q = s - i * YS.gap, p = ysAt(q); g.position.set(p[0], 0, p[1]); g.rotation.y = p[2]; g.userData.ws.forEach(function(w){ w.rotation.x = q / 0.14; }); });
+  }
+  Y3_YARD.stone = {
+    items: [["gemP", y3Ico("#b79ae8", "gem"), "紫水晶"], ["gemB", y3Ico("#6fd6cf", "gem"), "藍水晶"], ["gemY", y3Ico("#f6cf5c", "gem"), "黃水晶"], ["gemK", y3Ico("#f4a3bd", "gem"), "粉晶"], ["gemR", y3Ico("#ff9f6b", "gem"), "夕陽石"],
+      ["pebW", y3Ico("#e9eef0"), "白亮石"], ["pebG", y3Ico("#9fd3a8"), "綠亮石"], ["pebO", y3Ico("#f2b27a"), "橘亮石"], ["pebS", y3Ico("#6f8fd6", "star"), "星星石"]],
+    pickKey: "peb", pickLabel: "✨ 撿亮石",
+    picks: [[10.1, 0.4], [10.2, 1.9], [12.4, -2.7], [13.9, -2.4], [9.2, -2.8], [9.0, 3.4], [-9.0, 5.4], [-1.9, -9.6], [2.3, -10.4], [13.3, -8.9], [3.4, 13.4], [-7.4, 15.8], [-12.6, -8.9], [8.9, 14.6]],
+    pickKind: function(q){ return q < 0.36 ? "pebW" : q < 0.65 ? "pebG" : q < 0.93 ? "pebO" : "pebS"; },
+    pickPut: function(g, q){ var c = { pebW:"#eef2f3", pebG:"#8fd0a0", pebO:"#f4ae72", pebS:"#6f8fd6" }[q.kind]; y3Put(g, "ball", c, [0.30, 0.17, 0.23], [q.x, 0.09, q.z], [0, q.i, 0]); y3Put(g, "ball", "#ffffff", [0.09, 0.03, 0.06], [q.x - 0.05, 0.168, q.z + 0.03]); if (q.kind === "pebS") y3Put(g, "tip", "#fff0a8", [0.09, 0.10, 0.09], [q.x + 0.04, 0.19, q.z]); },
+    build: function(C){
+      var S = C.still, i, p, a;
+      /* 鐵軌：枕木、兩條軌、兩頭的擋車木 */
+      var end = YS.s1 + 1.0, st = -0.1;
+      for (var s = st; s <= end; s += 0.56) { p = ysAt(s); y3Put(S, "box", i++ % 2 ? "#8a6242" : "#7a5538", [1.02, 0.07, 0.19], [p[0], 0.035, p[1]], [0, p[2], 0]); }
+      [-0.33, 0.33].forEach(function(o){
+        var seg = function(s0, s1){ var A = ysAt(s0), B = ysAt(s1), f = function(q){ return [q[0] + Math.cos(q[2]) * o, q[1] - Math.sin(q[2]) * o]; }, a = f(A), b = f(B); y3Put(S, "box", "#9aa0aa", [0.065, 0.07, Math.hypot(a[0] - b[0], a[1] - b[1]) + 0.05], [(a[0] + b[0]) / 2, 0.10, (a[1] + b[1]) / 2], [0, Math.atan2(b[0] - a[0], b[1] - a[1]), 0]); };
+        var c0 = YS.L1, c1 = YS.L1 + YS.arc, n = 10; seg(st - 0.1, c0); for (var j = 0; j < n; j++) seg(c0 + YS.arc * j / n, c0 + YS.arc * (j + 1) / n); seg(c1, end);
+      });
+      [st - 0.05, end].forEach(function(s){ p = ysAt(s); y3Put(S, "box", "#7a5538", [0.98, 0.16, 0.16], [p[0], 0.42, p[1]], [0, p[2], 0]); [-0.36, 0.36].forEach(function(o){ y3Put(S, "box", "#6b4a30", [0.13, 0.48, 0.13], [p[0] + Math.cos(p[2]) * o, 0.24, p[1] - Math.sin(p[2]) * o]); }); });
+      C.carts = [ysCart(C, C.root), ysCart(C, C.root)]; C.back = false; ysCartAt(C, YS.s0);
+      /* 礦石：大石頭上長水晶 */
+      var ox = YS.ore[0], oz = YS.ore[1];
+      y3Put(S, "rock0", "#8f8681", [1.30, 1.25, 1.25], [ox - 0.05, 0.42, oz]); y3Put(S, "rock1", "#9d948e", [0.72, 0.62, 0.70], [ox + 0.18, 0.20, oz + 0.62], [0, 1, 0]); y3Put(S, "rock2", "#857c78", [0.62, 0.50, 0.62], [ox + 0.10, 0.16, oz - 0.66], [0, 2, 0]);
+      [["#b79ae8", 0.55, 0.05, 0.92, 0.10, 0, -0.35], ["#6fd6cf", 0.46, 0.36, 0.72, 0.30, 0.45, -0.75], ["#f6cf5c", 0.40, 0.40, 0.62, -0.26, -0.55, -0.85], ["#f4a3bd", 0.34, -0.22, 0.90, -0.24, -0.45, 0.25]].forEach(function(q){ y3Gem(S, q[0], q[1], ox + q[2], q[3], oz + q[4], q[5], q[6]); });
+      /* 溫泉：石頭圍一圈、木桶、疊好的毛巾 */
+      var cx = YS.spa[0], cz = YS.spa[1];
+      y3Put(S, "cy", "#8f9a92", [3.1, 0.06, 3.1], [cx, 0.03, cz]);
+      for (i = 0; i < 15; i++) { a = i / 15 * Math.PI * 2; var big = 0.50 + 0.13 * Math.sin(i * 2.7); y3Put(S, "rock" + i % 3, ["#a59c94", "#938a83", "#b3aaa1"][i % 3], [big + 0.10, 0.62 + 0.10 * Math.sin(i * 1.9), big + 0.04], [cx + Math.cos(a) * 1.62, 0.24, cz + Math.sin(a) * 1.60], [0, i * 1.3, 0]); }
+      y3Put(S, "cy", "#c79a6b", [0.34, 0.28, 0.34], [13.5, 0.14, -6.5]); y3Put(S, "ring", "#8a5f36", [0.35, 0.35, 0.35], [13.5, 0.20, -6.5]);
+      y3Put(S, "box", "#a97a4b", [0.62, 0.07, 0.40], [13.5, 0.30, -7.3]); [[-0.22, -0.12], [0.22, -0.12], [-0.22, 0.12], [0.22, 0.12]].forEach(function(q){ y3Put(S, "box", "#8a5f36", [0.07, 0.28, 0.07], [13.5 + q[0], 0.14, -7.3 + q[1]]); });
+      y3Put(S, "box", "#fdf6ea", [0.40, 0.09, 0.28], [13.5, 0.38, -7.3]); y3Put(S, "box", "#f7b9c4", [0.38, 0.09, 0.27], [13.5, 0.47, -7.3]);
+      C.water = new THREE.Mesh(new THREE.CircleGeometry(1.52, 40).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ transparent:true, opacity:0.80, depthWrite:false, map:y3Sprite(256, 256, function(g, w){
+        g.fillStyle = "#8adbd8"; g.fillRect(0, 0, w, w); var r = g.createRadialGradient(w / 2, w / 2, 20, w / 2, w / 2, w / 2); r.addColorStop(0, "rgba(82,190,200,.75)"); r.addColorStop(1, "rgba(190,240,232,.85)"); g.fillStyle = r; g.fillRect(0, 0, w, w);
+        g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 5; g.lineCap = "round"; for (var i = 0; i < 26; i++) { var x = (i * 73) % 240 + 8, y = (i * 131) % 240 + 8; g.beginPath(); g.moveTo(x - 11, y); g.quadraticCurveTo(x, y - 8, x + 12, y + 1); g.stroke(); } }) }));
+      C.water.position.set(cx, YS.wat, cz); C.water.renderOrder = 1; C.root.add(C.water); C.trash.push(C.water.material, C.water.geometry);
+      var puff = y3Sprite(64, 64, function(g, w){ var r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, "rgba(255,255,255,.85)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+      C.steam = []; for (i = 0; i < 7; i++) C.steam.push(y3Spr(C, puff));
+      C.ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.47, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color:"#ffffff", transparent:true, opacity:0, depthWrite:false })); C.ring.renderOrder = 2; C.root.add(C.ring); C.trash.push(C.ring.material, C.ring.geometry);
+      /* 疊石頭的石台 */
+      y3Put(S, "rock1", "#8d857e", [1.05, 0.44, 0.85], [YS.stack[0], 0.12, YS.stack[1]], [0, 0.4, 0]); y3Put(S, "cy", "#a89f96", [0.66, 0.06, 0.56], [YS.stack[0], 0.30, YS.stack[1]]);
+      C.st = []; for (i = 0; i < 13; i++) { var m = y3Put(C.root, "rock" + i % 3, ["#b8afa5", "#9a9189", "#c9c0b4", "#a39b92"][i % 4], [1, 1, 1], [0, 0, 0]); m.visible = false; m.userData.v = {}; C.st.push(m); }
+      /* 山谷回音的木牌 */
+      y3Put(S, "box", "#7a5538", [0.11, 1.0, 0.11], [1.15, 0.5, -11.0]); y3Put(S, "box", "#c79a6b", [0.86, 0.50, 0.08], [1.15, 1.05, -10.96], [-0.08, -0.25, 0]);
+var sg = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.40), new THREE.MeshLambertMaterial({ transparent:true, map:y3Sprite(180, 100, function(g){ /* 牌子上畫一個喇叭和兩道聲波 */
+        g.strokeStyle = g.fillStyle = "#fff6e0"; g.lineCap = g.lineJoin = "round"; g.lineWidth = 9; g.beginPath(); g.moveTo(38, 42); g.lineTo(38, 60); g.lineTo(52, 60); g.lineTo(86, 80); g.lineTo(86, 22); g.lineTo(52, 42); g.closePath(); g.fill(); g.stroke();
+        [22, 44].forEach(function(r){ g.beginPath(); g.arc(94, 51, r, -0.75, 0.75); g.stroke(); }); }) }));
+      sg.position.set(1.135, 1.055, -10.908); sg.rotation.set(-0.08, -0.25, 0, "YXZ"); C.root.add(sg); C.trash.push(sg.material, sg.geometry);
+      C.say = [0, 1, 2, 3].map(function(){ return y3Spr(C, null); }); C.sayT = {};
+      /* 十字鎬（拿在手上）、敲出來的水晶、碎石 */
+      C.pick = new THREE.Group(); y3Put(C.pick, "cy", "#b98a5e", [0.055, 0.78, 0.055], [0, 0, 0]); y3Put(C.pick, "box", "#8a939e", [0.13, 0.10, 0.10], [0, 0.34, 0]);
+      y3Put(C.pick, "tip", "#aeb7c0", [0.085, 0.27, 0.085], [0.17, 0.325, 0], [0, 0, -1.75]); y3Put(C.pick, "tip", "#aeb7c0", [0.085, 0.27, 0.085], [-0.17, 0.325, 0], [0, 0, 1.75]);
+      C.pick.userData.p3 = 1; C.pick.visible = false; C.hand.push(C.pick); C.pick.children.forEach(function(m){ m.userData.p3 = 1; });
+      C.gem = y3Gem(C.root, "#b79ae8", 0.5, 0, 0, 0); C.gem.visible = false;
+      C.chip = []; for (i = 0; i < 8; i++) { var q = y3Put(C.root, "rock" + i % 3, i % 3 ? "#a39b92" : "#fff0b8", [0.09, 0.09, 0.09], [0, 0, 0]); q.visible = false; q.castShadow = false; C.chip.push(q); }
+    },
+    frame: function(C, dt, t){
+      var id = yact.id, ph = yact.ph, i, k, cx = YS.spa[0], cz = YS.spa[1];
+      /* 沒人坐的礦車自己慢慢開回去 */
+      if (C.back && id !== "ride") { var v = Math.min(3.2, 0.5 + (C.s - YS.s0) * 1.6); ysCartAt(C, Math.max(YS.s0, C.s - v * dt)); if (C.s <= YS.s0 + 0.01) C.back = false; }
+      var rs = yardSpot("ride"); if (rs) { rs.r = C.back ? 0 : 1.35; rs.my = C.back ? -9 : 1.55; }
+      /* 溫泉的熱氣和水波；離很遠就不畫 */
+      var near = Math.hypot(focus.x - cx, focus.z - cz) < 13; C.water.rotation.y = Math.sin(t * 0.22) * 0.5;
+      C.steam.forEach(function(s, j){ s.visible = near && !lobby.reduced; if (!s.visible) return; var q = (t * 0.17 + j / 7) % 1, a = j * 2.4; s.position.set(cx + Math.cos(a) * 0.95 + Math.sin(t * 0.7 + j) * 0.12, YS.wat + 0.15 + q * 1.5, cz + Math.sin(a) * 0.85); s.scale.setScalar(0.55 + q * 0.95); s.material.opacity = 0.36 * Math.sin(Math.PI * q); });
+      var rip = id === "soak" && ph !== "go" ? person : null; C.ring.material.opacity = 0;
+      if (rip) { k = (t * 0.45) % 1; C.ring.position.set(rip.x, YS.wat + 0.012, rip.z); C.ring.scale.setScalar(0.7 + k * 1.3); C.ring.material.opacity = 0.5 * (1 - k); }
+      /* 挖礦 */
+      var mining = id === "mine" && ph !== "go"; C.pick.visible = mining;
+      if (mining && models && C.pick.parent !== (models.toolR || models.armR)) { (models.toolR || models.armR).add(C.pick); C.pick.position.set(0, models.p3 ? -0.58 : -0.6, models.p3 ? 0.17 : 0.34); C.pick.rotation.set(Math.PI / 2, 0, 0); }
+      var hx = YS.ore[0] + 0.62, hz = YS.ore[1], pop = mining && (ph === "back" || ph === "gem") && yact.t < 0.5;
+      C.chip.forEach(function(m, j){ m.visible = pop; if (!pop) return; var q = yact.t / 0.5, a = j * 0.8 - 2.8; m.position.set(hx + 0.10 + Math.abs(Math.cos(a)) * q * 0.7, 0.72 + Math.sin(q * Math.PI) * 0.45 - q * 0.62, hz + Math.sin(a) * q * 0.75); m.rotation.set(q * 6, a, q * 4); });
+      C.gem.visible = mining && ph === "gem";
+      if (C.gem.visible) { k = y3Ease(yact.t / 0.6); C.gem.position.set(hx - 0.30 * k, 0.75 + 0.80 * k, hz); C.gem.rotation.set(0, yact.t * 3.2, 0); C.gem.scale.setScalar(0.4 + 0.6 * k); }
+      if (id !== "stack" && C.stN) { C.stN = 0; C.st.forEach(function(m){ m.visible = false; }); }
+      if (id !== "echo") C.say.forEach(function(s){ s.visible = false; });
+    }
+  };
+  /* ── 敲礦石：十字鎬舉到最高時按下去 ── */
+  var YS_GEM = [["gemP", "#b79ae8", 28], ["gemB", "#6fd6cf", 28], ["gemY", "#f6cf5c", 22], ["gemK", "#f4a3bd", 16], ["gemR", "#ff9f6b", 6]];
+  YACT.mine = {
+    tick: function(dt){
+      var ax = YS.ore[0] + 1.12, az = YS.ore[1], C = yardFx.y3;
+      var okp = yardGo(pet, ax + 0.55, az - 0.55, 2.4, dt); if (okp) { yact.petMode = "sit"; yardFace(pet, -Math.PI * 0.42, dt); }
+      if (yact.ph === "go") { if (yardGo(person, ax, az, 2.0, dt)) { yact.ph = "set"; yact.t = 0; yact.k = 0; yact.look = [-10.4, az]; y3View(0.36, 0.36, 6.0); } return; }
+      person.moving = false; yardFace(person, -Math.PI / 2, dt); yact.btn = "";
+      if (yact.ph === "set") { if (yact.t > 0.45) { yact.ph = "aim"; yact.t = 0; } }
+      else if (yact.ph === "aim") yact.btn = "⛏️ 敲！";
+      else if (yact.ph === "swing") { if (yact.t > 0.2) {
+        yact.k += yact.q > 0.82 ? 2 : 1; pxSfxTap("stone");
+        if (yact.k >= 3) { /* 敲三下，舉到最高才敲算兩下 */
+          var r = Math.random() * 100, g = YS_GEM[0]; for (var i = 0; i < YS_GEM.length; i++) { r -= YS_GEM[i][2]; if (r <= 0) { g = YS_GEM[i]; break; } }
+          C.gem.traverse(function(m){ if (m.isMesh) m.material = mat(g[1]); }); yact.ph = "gem"; yact.t = 0; yardGain(g[0]); toast("敲出" + y3Name(g[0]) + "了！", 1800); y3Pet("tilt");
+        } else { yact.ph = "back"; yact.t = 0; } } }
+      else if (yact.ph === "back") { if (yact.t > 0.35) { yact.ph = "aim"; yact.t = 0; } }
+      else if (yact.ph === "gem" && yact.t > 2.0) { yact.ph = "set"; yact.t = 0; yact.k = 0; }
+    },
+    press: function(){ if (yact.ph === "go") return false; if (yact.ph === "aim") { yact.q = (1 - Math.cos(yact.t * 3.4)) / 2; yact.ph = "swing"; yact.t = 0; } return true; },
+    end: y3ViewEnd,
+    pose: function(t){ var p = yact.ph; if (p === "gem") yact.ph = "back"; YACT.chop.pose(t); yact.ph = p; }
+  };
+  /* ── 坐礦車：人坐前面、寵物坐後面，從礦坑繞到屋後的溫泉 ── */
+  YACT.ride = {
+    start: function(){ return !yardFx.y3.back; },
+    tick: function(dt){
+      var C = yardFx.y3, A = ysAt(C.s), B = ysAt(C.s - YS.gap), side = 1.05;
+      if (yact.ph === "go") {
+        var a = yardGo(person, A[0] - side, A[1], 2.0, dt), b = yardGo(pet, B[0] - side + 0.12, B[1] - 0.62, 2.4, dt);
+        if (a) { person.moving = false; yardFace(person, Math.PI / 2, dt); }
+        if (a && (b || yact.t > 3.5)) { yact.ph = "in"; yact.t = 0; yact.from = [person.x, person.z, pet.x, pet.z]; y3View(A[2] - Math.PI - 0.55, 0.46, 6.4); }
+        return;
+      }
+      person.moving = pet.moving = false; yact.btn = "";
+      var F = yact.from, k;
+      if (yact.ph === "in") {
+        k = y3Ease(yact.t / 0.7); y3Hop(person, F[0], F[1], A[0], A[1], k); yact.sit = k; yact.lift3 = 0.30 * k + Math.sin(Math.PI * k) * 0.35; person.yaw = lerpAngle(person.yaw, A[2], Math.min(1, dt * 8));
+        var h = Math.min(1, Math.max(0, (yact.t - 0.35) / 0.55)); y3Hop(pet, F[2], F[3], B[0], B[1], h); pet.yaw = lerpAngle(pet.yaw, B[2], Math.min(1, dt * 8)); y3PetHop(h, 0, 0.36, 0.45); if (h >= 1) yact.petMode = "sit";
+        if (yact.t > 1.15) { yact.ph = "do"; yact.t = 0; yact.v = 0; }
+      } else if (yact.ph === "do") {
+        var left = YS.s1 - C.s; yact.v = Math.min(yact.v + dt * 1.5, 3.1, 0.35 + left * 1.3); ysCartAt(C, Math.min(YS.s1, C.s + yact.v * dt)); pxSfxWalk(C, C.s * Math.PI / 1.12, "wood", 0.55);
+        A = ysAt(C.s); B = ysAt(C.s - YS.gap); var j = Math.sin(C.s * 5.6) * 0.012 * Math.min(1, yact.v);
+        yact.sit = 1; yact.lift3 = 0.30 + j; yact.petY = 0.36 - j; yact.petMode = "sit";
+        person.x = A[0]; person.z = A[1]; person.yaw = A[2]; pet.x = B[0]; pet.z = B[1]; pet.yaw = B[2]; place(person); place(pet); C.carts[0].position.y = j; C.carts[1].position.y = -j;
+        y3View(A[2] - Math.PI - 0.55, 0.46, 6.4);
+        if (left < 0.02) { yact.ph = "out"; yact.t = 0; yact.from = [A[0], A[1], B[0], B[1]]; C.carts[0].position.y = C.carts[1].position.y = 0; }
+      } else {
+        k = y3Ease(yact.t / 0.7); y3Hop(person, F[0], F[1], F[0] + 0.25, F[1] - 1.1, k); yact.sit = 1 - k; yact.lift3 = 0.30 * (1 - k) + Math.sin(Math.PI * k) * 0.35;
+        h = Math.min(1, yact.t / 0.6); y3Hop(pet, F[2], F[3], F[2] + 0.1, F[3] - 1.0, h); y3PetHop(h, 0.36, 0, 0.4); if (h >= 1) { yact.petY = 0; yact.petMode = null; }
+        if (yact.t > 0.75) { yact.out = 1; yardCancel(); toast("到溫泉囉！", 1500); }
+      }
+    },
+    press: function(){ return yact.ph !== "go"; },
+    end: function(){
+      var C = yardFx && yardFx.y3; if (!C) return; C.carts[0].position.y = C.carts[1].position.y = 0; y3ViewEnd();
+      if (!yact.out && yact.ph !== "go") { var A = ysAt(C.s), B = ysAt(C.s - YS.gap), q = C.s > YS.L1 + YS.arc * 0.5; y3Free(person, A[0] - (q ? 0 : 1.05), A[1] - (q ? 1.1 : 0)); y3Free(pet, B[0] - (q ? 0 : 1.0), B[1] - (q ? 1.0 : 0)); }
+      C.back = C.s > YS.s0 + 0.05; yact.out = 0; yact.lift3 = 0;
+    },
+    pose: function(){ y3SitPose(); }
+  };
+  /* 舊人物和方塊人物的坐姿；新人物由 p3Lobby 擺。lift3＝坐的地方離地多高 */
+  function y3SitPose(){
+    var k = yact.sit || 0; models.pLegL.rotation.x = models.pLegR.rotation.x = -1.47 * k; models.armL.rotation.x = models.armR.rotation.x = -0.32 * k; models.armR.rotation.z = 0.1;
+    if (person.obj) person.obj.position.y = yact.lift3 || 0;
+  }
+  /* ── 泡溫泉：人和寵物一起坐進水裡 ── */
+  YACT.soak = {
+    tick: function(dt, t){
+      var ex = 9.2, ez = -6.0, P = [11.0, -6.72], Q = [11.92, -6.35], deep = Math.max(0.03, Math.min(0.40, YS.wat - y3PetTall() * 0.42));
+      if (yact.ph === "go") {
+        var a = yardGo(person, ex, ez, 2.0, dt), b = yardGo(pet, ex - 0.1, ez + 0.95, 2.4, dt);
+        if (a) { person.moving = false; yardFace(person, Math.PI / 2, dt); }
+        if (a && (b || yact.t > 3.5)) { yact.ph = "in"; yact.t = 0; yact.from = [person.x, person.z, pet.x, pet.z]; yact.look = [11.4, -6.5]; y3View(-0.12, 0.46, 7.2); }
+        return;
+      }
+      person.moving = pet.moving = false; var F = yact.from, k, h;
+      if (yact.ph === "in") {
+        yact.btn = ""; k = y3Ease(yact.t / 1.1); y3Hop(person, F[0], F[1], P[0], P[1], k); yact.lift3 = Math.sin(Math.PI * Math.min(1, k * 1.25)) * 0.55 * (k < 0.8 ? 1 : 0) + 0.04 * k; yact.sit = y3Ease((k - 0.6) / 0.4); person.yaw = lerpAngle(person.yaw, k > 0.5 ? 0.12 : Math.PI / 2, Math.min(1, dt * 7));
+        h = Math.min(1, Math.max(0, (yact.t - 0.5) / 0.8)); y3Hop(pet, F[2], F[3], Q[0], Q[1], h); pet.yaw = lerpAngle(pet.yaw, h > 0.6 ? -0.2 : Math.PI / 2, Math.min(1, dt * 7)); y3PetHop(h, 0, deep, 0.7);
+        if (h >= 1 && k >= 1) { yact.ph = "do"; yact.t = 0; yact.petMode = "sit"; }
+      } else {
+        yact.btn = "♨️ 起來"; yact.sit = 1; yact.lift3 = 0.04 + Math.sin(t * 1.3) * 0.006; yact.petY = deep + Math.sin(t * 1.3 + 1) * 0.008; yact.petMode = "sit"; yact.jumpK = null; yardFace(person, 0.12, dt); yardFace(pet, -0.2, dt);
+        if (yact.t > 7) { yact.t = 0; y3Pet(Math.random() < 0.5 ? "yawn" : "tilt"); }
+      }
+    },
+    press: function(){ return yact.ph === "in"; },
+    end: function(){ if (yact.ph !== "go") { person.x = 9.2; person.z = -6.0; pet.x = 9.0; pet.z = -5.1; y3Pet("shake"); } yact.lift3 = 0; y3ViewEnd(); },
+    pose: function(){ y3SitPose(); }
+  };
+  /* ── 疊石頭：石頭左右移動，按一下放下去；歪太多就倒了重來 ── */
+  function ysStone(i){ var w = Math.max(0.24, 0.62 - i * 0.035); return [w, Math.max(0.13, 0.20 - i * 0.006), w * 0.82]; }
+  YACT.stack = {
+    tick: function(dt){
+      var C = yardFx.y3, bx = YS.stack[0], bz = YS.stack[1], m, i, z;
+      if (yardGo(pet, bx - 1.75, bz + 0.95, 2.4, dt)) { yact.petMode = "sit"; yardFace(pet, Math.PI * 0.42, dt); }
+      if (yact.ph === "go") { if (yardGo(person, bx - 1.0, bz + 0.62, 2.0, dt)) { yact.ph = "slide"; yact.t = 0; C.stN = 1; yact.k = 0; yact.h = 0.33; yact.x = 0; yact.lean = 0; yact.look = [bx - 0.25, bz]; y3View(0.30, 0.24, 5.4); } return; }
+      person.moving = false; yardFace(person, Math.PI * 0.62, dt); yact.btn = "";
+      var n = yact.k, s = ysStone(n); m = C.st[n];
+      if (yact.ph === "slide") {
+        yact.btn = "👇 放下"; m.visible = true; m.scale.set(s[0], s[1], s[2]); m.rotation.set(0, n * 1.1, 0);
+        yact.q = Math.sin(yact.t * (1.7 + n * 0.12)) * 0.62; m.position.set(bx + yact.x + yact.q, yact.h + s[1] / 2 + 0.42, bz);
+      } else if (yact.ph === "drop") {
+        var f = Math.min(1, yact.t / 0.22); m.position.y = yact.h + s[1] / 2 + 0.42 * (1 - f * f);
+        if (f >= 1) {
+          var pw = n ? ysStone(n - 1)[0] : 0.8; pxSfxTap("stone");
+          if (Math.abs(yact.q) > pw * 0.46) { yact.ph = "fall"; yact.t = 0; C.st.forEach(function(o, j){ var d = Math.sign(yact.q) || 1; o.userData.v = { x:o.position.x, y:o.position.y, d:(j >= n - 2 ? 1 : 0.35) * d, r:0.4 + j * 0.13 }; }); y3StackEnd(n); }
+          else {
+            if (Math.abs(yact.q) < 0.055) { m.position.x -= yact.q; yact.q = 0; if (n) toast("穩穩的！", 900); }
+            yact.x += yact.q; yact.h += s[1] * 0.86; yact.k = ++n; yact.ph = n > 11 ? "full" : "rest"; yact.t = 0; if (n > 11) { y3StackEnd(n); y3Pet("tilt"); }
+          }
+        }
+      } else if (yact.ph === "rest") { if (yact.t > 0.28) { yact.ph = "slide"; yact.t = 0; } }
+      else if (yact.ph === "fall") {
+        for (i = 0; i <= n; i++) { m = C.st[i]; if (!m.visible) continue; var v = m.userData.v; z = yact.t; m.position.x = v.x + v.d * z * (0.5 + v.r); m.position.y = Math.max(0.09, v.y + z * 0.7 - z * z * 4.2); m.rotation.z = -v.d * Math.min(1.2, z * 2.4); }
+        if (yact.t > 1.5) this.again(C);
+      } else if (yact.ph === "full" && yact.t > 2.6) this.again(C);
+      /* 每疊高一點鏡頭跟著往後 */
+      if (yact.ph === "rest" && yact.t < 0.05 && n % 3 === 0) y3View(0.30, 0.24, 5.4 + n * 0.14);
+    },
+    again: function(C){ C.st.forEach(function(m){ m.visible = false; m.rotation.set(0, 0, 0); }); yact.ph = "slide"; yact.t = 0; yact.k = 0; yact.h = 0.33; yact.x = 0; },
+    press: function(){ if (yact.ph === "go") return false; if (yact.ph === "slide") { yact.ph = "drop"; yact.t = 0; } return true; },
+    end: function(){ if (yact.ph !== "go" && yact.ph !== "fall" && yact.ph !== "full" && yact.k > 1) y3StackEnd(yact.k); y3ViewEnd(); },
+    pose: function(){ var k = yact.ph === "drop" || yact.ph === "rest" ? 1 : 0.55; models.armR.rotation.x = -0.9 * k; models.armR.rotation.z = 0.1; models.pHead.rotation.y = 0; }
+  };
+  function y3StackEnd(n){
+    if (n < 1) return; var b = yardLoad(), old = b.stack || 0;
+    if (n > old) { b.stack = n; yardSave(); toast(n > 11 ? "疊滿 12 顆，太厲害了！" : old ? "疊了 " + n + " 顆，新紀錄！" : "疊了 " + n + " 顆！", 1900); }
+    else toast("疊了 " + n + " 顆，最高紀錄是 " + old + " 顆", 1900);
+  }
+  /* ── 山谷回音：對著雪山喊，聲音飛過去再一聲一聲傳回來，寵物歪頭找 ── */
+  var YS_SAY = ["note", "love", "star", "sun", "flower"];
+  /* 不用文字（人物也不說話）：聲波包著一個圖案，喊什麼心情就傳回什麼 */
+  function ysSay(C, k){
+    return C.sayT[k] || (C.sayT[k] = (function(){ var t = y3Sprite(256, 128, function(g){
+      var i, a, col = { note:"#7f8fd6", love:"#ff7f9f", star:"#ffc93f", sun:"#ff9f5a", flower:"#b79ae8" }[k]; g.lineJoin = g.lineCap = "round";
+      [38, 56, 74].forEach(function(r, n){ [0, Math.PI].forEach(function(c){ g.beginPath(); g.arc(128, 64, r, c - 0.62, c + 0.62); g.globalAlpha = 1 - n * 0.22; g.lineWidth = 13; g.strokeStyle = "#6b4a30"; g.stroke(); g.lineWidth = 7; g.strokeStyle = "#fffaf0"; g.stroke(); }); });
+      g.globalAlpha = 1; g.translate(128, 64); g.beginPath();
+      if (k === "love") { g.moveTo(0, 24); g.bezierCurveTo(-30, 2, -26, -22, -11, -21); g.bezierCurveTo(-4, -21, 0, -14, 0, -11); g.bezierCurveTo(0, -14, 4, -21, 11, -21); g.bezierCurveTo(26, -22, 30, 2, 0, 24); }
+      else if (k === "star") { for (i = 0; i < 10; i++) { a = i * Math.PI / 5 - Math.PI / 2; g[i ? "lineTo" : "moveTo"](Math.cos(a) * (i % 2 ? 11 : 25), Math.sin(a) * (i % 2 ? 11 : 25)); } g.closePath(); }
+      else if (k === "sun") { for (i = 0; i < 8; i++) { a = i * Math.PI / 4; g.moveTo(Math.cos(a) * 18, Math.sin(a) * 18); g.lineTo(Math.cos(a) * 25, Math.sin(a) * 25); } g.moveTo(14, 0); g.arc(0, 0, 14, 0, 7); }
+      else if (k === "flower") { for (i = 0; i < 5; i++) { a = i * Math.PI * 0.4 - Math.PI / 2; g.moveTo(Math.cos(a) * 14 + 9, Math.sin(a) * 14); g.arc(Math.cos(a) * 14, Math.sin(a) * 14, 9, 0, 7); } }
+      else { g.moveTo(-2, 16); g.ellipse(-9, 16, 9, 7, -0.3, 0, 7); g.moveTo(-1, 15); g.lineTo(-1, -22); g.quadraticCurveTo(6, -10, 16, -8); g.quadraticCurveTo(12, -2, -1, -8); }
+      g.lineWidth = 11; g.strokeStyle = "#fffaf0"; g.stroke(); if (k === "sun" || k === "note") { g.lineWidth = 5; g.strokeStyle = col; g.stroke(); } g.fillStyle = col; g.fill();
+      if (k === "flower") { g.beginPath(); g.arc(0, 0, 7, 0, 7); g.fillStyle = "#ffe08a"; g.fill(); }
+    }); C.trash.push(t); return t; })());
+  }
+  YACT.echo = {
+    tick: function(dt){
+      var C = yardFx.y3, x = yact.t;
+      if (yact.ph === "go") {
+        var ok = yardGo(person, 0, -10.75, 2.0, dt); yardGo(pet, -1.05, -10.5, 2.4, dt);
+        if (ok) { yact.ph = "do"; yact.t = 0; yact.q = Math.floor(Math.random() * YS_SAY.length); yact.k = 0; yact.look = [-0.35, -11.2]; y3View(0.98, 0.20, 7.2); } return;
+      }
+      person.moving = false; yardFace(person, Math.PI + 0.72, dt); if (yardGo(pet, -1.05, -10.5, 2.4, dt)) { yact.petMode = "sit"; yardFace(pet, Math.PI + 0.72 + (yact.k ? 0.5 * Math.sin(x * 1.8) : 0), dt); }
+      yact.wave = x > 0.15 && x < 1.25 ? 1 : 0; yact.btn = x > 4.4 ? "📣 再喊一次" : ""; if (x > 2.0 && !yact.k) { yact.k = 1; y3Pet("tilt"); }
+      var T = ysSay(C, YS_SAY[yact.q]);
+      C.say.forEach(function(s, i){
+        if (s.material.map !== T) { var had = !!s.material.map; s.material.map = T; if (!had) s.material.needsUpdate = true; }
+        var k = i ? (x - 1.45 - (i - 1) * 0.75) / 1.35 : (x - 0.2) / 1.25; s.visible = k > 0 && k < 1; if (!s.visible) return;
+        var w = i ? 1.85 - i * 0.3 : 1.0 + k * 0.7, e = y3Ease(k), far = i ? 3.2 - e * 1.7 : 0.7 + e * 2.6, sd = i ? [0, -0.42, 0.40, -0.1][i] : 0.1; /* 往山谷的方向（看得到海的缺口）飛出去，再飛回來 */
+        s.scale.set(w * 0.95, w * 0.475, 1); s.material.opacity = (i ? 1 - i * 0.18 : 1) * Math.min(1, Math.sin(Math.PI * k) * 2.4);
+        s.position.set(-0.70 * far + 0.71 * sd, i ? 3.0 - e * 0.75 + i * 0.12 : 1.75 + e * 1.35, -10.75 - 0.71 * far - 0.70 * sd);
+      });
+    },
+    press: function(){ if (yact.ph === "go") return false; if (yact.t > 4.4) { yact.t = 0; yact.k = 0; yact.q = (yact.q + 1) % YS_SAY.length; } return true; },
+    end: function(){ yact.wave = 0; y3ViewEnd(); },
+    pose: function(t){ if (yact.wave) { models.armR.rotation.x = 0; models.armR.rotation.z = -2.5 + Math.sin(t * 9) * 0.32; } }
+  };
 
   /* ── 小屋農場：農場和農舍（跟房子分開的地方，共用這個畫面和走路方式） ──
      lobby.place：沒有＝自己的院子；"farm:tiny"＝農場；"room:tiny"＝農舍裡面 */
@@ -37908,6 +38451,7 @@ function lobbyInit(){
     }
     if (TEST_VERSION_ON) {
       var fxGoal = fy.look ? fy.look.x : roaming ? person.x : 0, fzGoal = fy.look ? fy.look.z : roaming ? person.z : -0.7;
+      if (yact.look && !ots && !fy.look) { fxGoal = yact.look[0]; fzGoal = yact.look[1]; }
       if (lobby.place) { var fp = fyFocus(); fxGoal = fp.x; fzGoal = fp.z; }
       var fk = ots ? Math.min(1, dt * 9) : Math.min(1, dt * 2.4);
       focus.x += (fxGoal - focus.x) * fk;
