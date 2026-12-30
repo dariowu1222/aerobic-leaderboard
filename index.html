@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.30-3 -->
+<!-- app-version: 2026.12.30-4 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -4152,7 +4152,7 @@ body.dk-on.scene-full #toast,body.qt-on.scene-full #toast{top:calc(12px + var(--
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.30-3</p>
+      <p class="app-ver">版本 2026.12.30-4</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -35512,7 +35512,7 @@ var DK_THEME = [["原本", {}],
   ["薰衣草", { 1:"#a58ccb", 2:"#f1ebfa", 3:"#8a6a55", 4:"#c3aee0", 5:"#fffaf0", 6:"#a58ccb" }],
   ["檸檬", { 1:"#f2c75c", 2:"#fffbe9", 3:"#b98352", 4:"#8fbf7a", 5:"#d3a06a", 6:"#f2c75c" }]];
 var DK_SEASON = [["spring", "春天", "#f9b9cb"], ["summer", "夏天", "#8dcb68"], ["autumn", "秋天", "#ea9447"], ["winter", "冬天", "#dcebf6"]];
-var DK_ENV = [["sky", "天空島", "#a9dcf3", 0], ["meadow", "大草原", "#a4d47a", 1000], ["sea", "海中央", "#4fb0c8", 1500], ["cloud", "雲海", "#ffffff", 2000]];
+var DK_ENV = [["sky", "天空島", "#a9dcf3", 0], ["meadow", "大草原", "#a4d47a", 0], ["sea", "海中央", "#4fb0c8", 0], ["cloud", "雲海", "#ffffff", 0]];
 /* 名稱、價格、擋路的範圍（半寬、半深）；兩根柱子的只擋柱子 */
 var DK_ITEMS = [["picnic", "野餐墊", 250, []], ["cherry", "櫻花樹", 300, [[0, 0, 0.2, 0.2]]], ["snow", "雪人", 350, [[0, 0, 0.6, 0.55]]], ["lights", "彩色燈串", 400, [[-1.2, 0, 0.12, 0.12], [1.2, 0, 0.12, 0.12]]],
   ["hive", "蜂箱", 450, [[0.05, 0, 1, 0.55]]], ["swing", "雙人鞦韆", 600, [[0, 0, 1.1, 0.5]]], ["arch", "玫瑰拱門", 650, [[-1, 0, 0.2, 0.3], [1, 0, 0.2, 0.3]]], ["pond", "鴨子水池", 800, [[0, 0, 1.25, 0.9]]],
@@ -35559,7 +35559,7 @@ function dkRead(o){
     var a = from[w] || {}, b = r.at[w] = dkNew();
     DK_PARTS.forEach(function(q){ if (a.pal && DK_COLOR.test(a.pal[q[0]])) b.pal[q[0]] = a.pal[q[0]]; });
     DK_SEASON.forEach(function(q){ if (a.season === q[0]) b.season = q[0]; });
-    if (r.env.indexOf(a.around) >= 0 && dkEnvFits(w, a.around)) b.around = a.around;
+    var e = dkEnvOf(a.around); if (e && (!e[3] || r.env.indexOf(e[0]) >= 0) && dkEnvFits(w, e[0])) b.around = e[0]; /* 不用錢的直接能換 */
     DK_SLOT[w].forEach(function(q, i){ var p = a.put && a.put[i]; if (Array.isArray(p) && left[p[0]] > 0) { left[p[0]]--; b.put[i] = [p[0], (Number(p[1]) || 0) & 7]; } });
   });
   return r;
@@ -35708,7 +35708,7 @@ function dkQuietSet(on){
   else $("toast").classList.remove("on"); /* 按鈕回來了，提示就不用留著 */
 }
 /* ---------- 佈置：小屋也能換島外環境（圓潤版、像素版共用） ----------
-   小屋原本就在海中央，所以「sky」在小屋代表原本的海邊，另外能換大草原、雲海。買過一次，小屋和農場都能用。
+   小屋原本就在海中央，所以「sky」在小屋代表原本的海邊，另外能換大草原、雲海。環境都不用錢（使用者 2026-12-30），想換就換。
    換的時候把原本的海、浪花、小船收起來，換回來再放出來；島本身和上面的東西都不動。 */
 /* 1＝小屋可以買環境。後台要先更新（收小屋的環境），不然買了會扣金幣又變回海邊；0＝只能先看看 */
 var DK_HOME_OPEN = 1;
@@ -40678,7 +40678,7 @@ function uMeRender(){
    「我的→設定→看這次更新了什麼」可以隨時再看。
    下次改版要再跳一次：換掉 NEWS_ID、NEWS_PAGES 和 NEWS_IMG（圖是內嵌的 JPEG）。 */
 var LS_NEWS_SEEN = "aerobic_news_seen_v1";
-var NEWS_ID = "2026.12.30-3", NEWS_LAST = "2026.12.29-6"; /* NEWS_LAST＝App 上一次跳的那一版 */
+var NEWS_ID = "2026.12.30-4", NEWS_SAME = "2026.12.30-3" /* 這次只改字，看過這一版的不再跳 */, NEWS_LAST = "2026.12.29-6"; /* NEWS_LAST＝App 上一次跳的那一版 */
 /* 圖片和影片放在 news/ 資料夾，翻到那一頁才下載，不會拖慢開遊戲。
    figs：[檔名, 圖說, 給讀屏的說明]，檔名結尾 .mp4 的是影片，封面用同名的 .jpg。
    只寫玩得到、看得到的新東西（使用者 2026-12-29）：不寫技術改善、登入、步數，也不提測試版。
@@ -40695,7 +40695,7 @@ var NEWS_ALL = [
     { farm:1, title:"收成可以一次賣掉", figs:[["sell.jpg", "", "農場商人的賣收成畫面，最下面是全部賣掉的按鈕"]],
       text:"找農場的商人點「賣收成」，再按「全部賣掉」就好，不用一樣一樣選" + (NEWS_APP ? "。作物熟了也可以通知你，種東西的時候會問要不要開，之後在「我的」也能改" : "") },
     { farm:1, title:"小屋可以搬到大草原和雲海", figs:[["env.mp4", "", "同一間小屋，外面從海邊換成大草原，再換成雲海"]],
-      text:"放大小屋後點「佈置」，再點「換環境」就能搬。大草原 1,000 金幣、雲海 2,000 金幣，買一次小屋和農場都能用。畫質選像素版的人，現在也能佈置了" },
+      text:"放大小屋後點「佈置」，再點「換環境」就能搬，不用花金幣，想換就換，農場也可以。畫質選像素版的人，現在也能佈置了" },
     { old:1, title:"寵物全部換新", figs:[["pets.mp4", "", "柯基、兔子、布偶貓、柴犬、熊貓、三花貓、倉鼠、垂耳兔輪流出現"]],
       text:"六種貓、三種小狗，還有兔子、垂耳兔、倉鼠和熊貓，樣子和動作都重新做過。牠們不再冒出文字，改用動作和愛心回應你。" },
     { old:1, title:"狗狗賽道搬到院子", figs:[["course.mp4", "", "柯基在小屋的院子跳欄、繞桿、走翹翹板、跳圈"]],
@@ -40722,7 +40722,7 @@ var NEWS_ALL = [
 if (!NEWS_APP && !NEXT_TEST_ON && $("me-news-open")) $("me-news-open").style.display = "none";
 var newsIdx = 0, newsBack = null;
 function newsSeen(){
-  try { return localStorage.getItem(LS_NEWS_SEEN) === NEWS_ID; } catch(e){ return true; }
+  try { return [NEWS_ID, NEWS_SAME].indexOf(localStorage.getItem(LS_NEWS_SEEN)) >= 0; } catch(e){ return true; }
 }
 function newsMarkSeen(){
   try { localStorage.setItem(LS_NEWS_SEEN, NEWS_ID); } catch(e){}
