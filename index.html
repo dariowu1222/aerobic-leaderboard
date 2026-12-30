@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.30-7 -->
+<!-- app-version: 2026.12.30-14 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -3594,7 +3594,7 @@ body.fm-on.scene-full #toast{left:22%;max-width:300px}
 .cat3-tip{margin:0 0 10px;font-size:13px;line-height:1.5;color:#7a5a45}
 .cat3-dogbox[hidden],.cat3-run[hidden]{display:none}
 body.ui2 #me-q3{width:174px;grid-template-columns:repeat(3,1fr)}
-body.ui2 #me-q3-row[hidden],body.ui2 #me-follow-row[hidden]{display:none}
+body.ui2 #me-q3-row[hidden],body.ui2 #me-fx-row[hidden],body.ui2 #me-follow-row[hidden]{display:none}
 /* ---------- 佈置小屋和農場（只有測試版） ---------- */
 #dk-home{position:absolute;left:12px;top:calc(120px + var(--u-safe-t));z-index:4;display:none;align-items:center;gap:8px;min-height:46px;padding:0 16px 0 12px;border:0;border-radius:23px;background:var(--u-cream);color:var(--u-ink);font-family:inherit;font-size:16px;font-weight:900;box-shadow:0 3px 10px rgba(61,42,24,.22);cursor:pointer}
 #dk-home svg{width:24px;height:24px;color:#a0622a}
@@ -4106,6 +4106,10 @@ body.dk-on.scene-full #toast,body.qt-on.scene-full #toast{top:calc(12px + var(--
             <button type="button" data-q3="pixel">像素</button>
           </div>
         </div>
+        <div class="u-li u-li-set" id="me-fx-row" hidden>
+          <span class="u-li-t2"><b>光影和粒子效果</b><small>手機會卡或發燙就關掉</small></span>
+          <button type="button" class="u-switch" id="me-fx" role="switch" aria-checked="true" aria-label="光影和粒子效果"><span><i></i></span></button>
+        </div>
         <div class="u-li u-li-set" id="me-follow-row" hidden>
           <span class="u-li-t2"><b>走路時畫面跟著轉</b><small>覺得暈就關掉</small></span>
           <button type="button" class="u-switch" id="me-follow" role="switch" aria-checked="true" aria-label="走路時畫面跟著轉"><span><i></i></span></button>
@@ -4152,7 +4156,7 @@ body.dk-on.scene-full #toast,body.qt-on.scene-full #toast{top:calc(12px + var(--
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.30-7</p>
+      <p class="app-ver">版本 2026.12.30-14</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -12557,6 +12561,20 @@ function pxDrawBack(box, pBody, back) {
       break;
   }
 }
+/* 男生新髮型（免費）：放在基本造型的最後面 */
+if (NEXT_TEST_ON) (function(){
+  var N = [["curtain","中分"],["quiff","飛機頭"],["fluffy","羊毛捲"],["wolf","狼尾"]];
+  PX_SECTIONS.forEach(function(sec){
+    if (sec.group === "hair") {
+      N.forEach(function(n){ sec.items.push({ key:"hair_" + n[0], name:n[1], tier:"basic" }); });
+      sec.sub = sec.items.length + " 種髮型，全部免費。";
+    }
+    if (sec.group === "hairdo") {
+      var at = 0; while (at < sec.items.length && sec.items[at].tier === "basic") at++;
+      N.forEach(function(n, i){ sec.items.splice(at + i, 0, { key:"hairdo_" + n[0], name:n[1], tier:"basic", hair:"hair_" + n[0], hat:"hat_none" }); });
+    }
+  });
+})();
 var PX_DEFAULT_LOOK = {
   person:"person_male", hairdo:"hairdo_short",
   hair:"hair_short", haircolor:"haircolor_black",
@@ -14349,6 +14367,7 @@ function pxBuildHouseExterior(house, h, night) {
       transparent: true,
       opacity: 0.75
     });
+    smokeMat.userData.fx = 1;
     for (let i = 0;i < 4; i++) {
       const p = pxDyn(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), smokeMat));
       p.castShadow = false;
@@ -16419,6 +16438,18 @@ function drawPerson(g, cx, gy, u, look){
     r(-6, 4, 12, 2, hc);
   } else if (hair === "hair_buzz") {
     r(-6, 1.2, 12, 2.2, hc);
+  } else if (hair === "hair_curtain") {
+    r(-6.6, 0, 13.2, 3, hc); r(-6.6, 3, 5, 1.6, hc); r(1.6, 3, 5, 1.6, hc);
+    r(-6.8, 4.6, 2.6, 3, hc); r(4.2, 4.6, 2.6, 3, hc);
+  } else if (hair === "hair_quiff") {
+    r(-6, 0.6, 12, 2.6, hc); r(-4.4, -2, 10, 2.8, hc); r(-1, -3.6, 6.8, 2, hc);
+    r(-6.2, 3, 1.4, 2.6, hc); r(4.8, 3, 1.4, 2.6, hc);
+  } else if (hair === "hair_fluffy") {
+    r(-7.6, 0.4, 4.4, 4.4, hc); r(-4.4, -2, 4.6, 4.6, hc); r(0, -2, 4.6, 4.6, hc); r(3.2, 0.4, 4.4, 4.4, hc);
+    r(-5, 2, 10, 2.8, hc); r(-7.8, 4.4, 2.6, 3, hc); r(5.2, 4.4, 2.6, 3, hc);
+  } else if (hair === "hair_wolf") {
+    r(-6.6, -0.6, 13.2, 4.2, hc); r(-6, 3.6, 2.4, 2, hc); r(-2.4, 3.6, 2, 1.4, hc); r(1, 3.6, 2.6, 2, hc);
+    r(-7.8, 3.6, 2, 5, hc); r(5.8, 3.6, 2, 5, hc); r(-7.2, 9.6, 1.6, 5.4, hc); r(5.6, 9.6, 1.6, 5.4, hc);
   } else { /* 短髮 */
     r(-6, 0, 12, 4, hc); r(-6, 4, 2, 3, hc); r(4, 4, 2, 3, hc);
     r(-4, 4, 3, 1.2, hc); r(1, 4, 3, 1.2, hc);
@@ -17181,8 +17212,51 @@ var pxPerfTier = (function(){
   return 0;
 })();
 function pxPixelRatioCap(){ return [1.5, 1.2, 1, 1][pxPerfTier]; }
-/* 第 3 級（最低）：再關掉即時陰影，其他畫面不變 */
-function pxPerfShadow(light){ light.castShadow = pxPerfTier < 3; }
+/* ── 「光影和粒子效果」開關（我的 → 設定，畫質下面；小屋的畫質面板也有），預設打開 ──
+   關掉就不算影子，天空不畫漸層，也不畫地上的燈光圈、燈的光暈、螢火蟲、炊煙、落葉和飄雪；早中晚的顏色照舊。
+   摸摸的愛心、撒花這種玩的時候才有的效果保留。 */
+var LS_FX = "aerobic_fx_v1", fxSuns = [];
+var fxOn = !NEXT_TEST_ON || (function(){ try { return localStorage.getItem(LS_FX) !== "off"; } catch(e){ return true; } })();
+function fxSun(light){ /* 只弱記住，換過場景的舊燈才放得掉 */
+  if (typeof WeakRef !== "function" || light.userData.fx) return;
+  light.userData.fx = 1; fxSuns = fxSuns.filter(function(r){ return r.deref(); }); fxSuns.push(new WeakRef(light));
+}
+function fxPuff(o){
+  if (o.isPoints) return o.name === "bugs" || o.name === "deco-fall";
+  if (o.isSprite) return o.material.blending === THREE.AdditiveBlending && o.scale.x < 10; /* 燈的光暈和螢火蟲；太陽、月亮比較大，愛心不是發光的，都留著 */
+  if (!o.isMesh || !o.geometry || Array.isArray(o.material)) return false;
+  var g = o.geometry, q = g.parameters; if (o.material.userData.fx) return true;
+  return g.type === "IcosahedronGeometry" && o.material.transparent && !o.material.depthWrite || g.type === "SphereGeometry" && q.radius === 0.24 && q.widthSegments === 10;
+}
+/* 每格叫一次：關著的時候每秒找一次剛長出來的（換房屋、換季），打開時還原一次 */
+function fxTick(scene){
+  var u = scene.userData; if (fxOn && !u.fxOff) return;
+  if (!fxOn && u.fxOff && (u.fxN = (u.fxN || 0) - 1) > 0) return; /* 剛關掉那一格馬上找 */
+  u.fxN = 45; u.fxOff = !fxOn; scene.traverse(function(o){ if (fxPuff(o)) o.layers.mask = fxOn ? 1 : 0; });
+}
+/* 沒有影子時，院子裡的人和寵物腳下放一塊淡淡的圓影，才不會像飄著；兩塊一起只畫一次 */
+var fxTex = null, fxM = null;
+function fxFeet(scene, L, hide){
+  var u = scene.userData, I = u.fxB; if (fxOn || hide) { if (I) I.visible = false; return; }
+  if (!I) {
+    if (!fxTex) { var c = document.createElement("canvas"); c.width = c.height = 64; var x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(40,34,30,.42)"); g.addColorStop(0.55, "rgba(40,34,30,.24)"); g.addColorStop(1, "rgba(40,34,30,0)"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); fxTex = new THREE.CanvasTexture(c); fxM = new THREE.Matrix4(); }
+    I = u.fxB = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map:fxTex, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2 }), 2); I.frustumCulled = false; I.renderOrder = 3; scene.add(I);
+  }
+  var any = false; for (var i = 0; i < 2; i++) { var o = L[i], q = o && o.position, on = o && o.visible && o.parent && q.y < 0.4, r = on ? (i ? 1.15 : 0.95) : 0; any = any || on; fxM.makeScale(r, 1, r); if (on) fxM.setPosition(q.x, q.y + 0.13, q.z); I.setMatrixAt(i, fxM); }
+  I.instanceMatrix.needsUpdate = true; I.visible = any;
+}
+function fxRow(){ var b = $("me-fx"); if (b) b.setAttribute("aria-checked", fxOn ? "true" : "false"); }
+function fxSet(v){
+  fxOn = !!v; try { localStorage.setItem(LS_FX, fxOn ? "on" : "off"); } catch(e){}
+  fxSuns.forEach(function(r){ var l = r.deref(); if (l) pxPerfShadow(l); }); fxRow();
+  if (typeof lobby !== "undefined" && lobby._kick) lobby._kick();
+}
+setTimeout(function(){
+  var row = $("me-fx-row"), b = $("me-fx"); if (!row || !b || !NEXT_TEST_ON) return;
+  row.hidden = false; fxRow(); b.addEventListener("click", function(){ fxSet(!fxOn); toast(fxOn ? "光影效果打開了" : "光影效果關掉了"); });
+}, 0);
+/* 第 3 級（最低）：再關掉即時陰影，其他畫面不變；「光影和粒子效果」關掉時也不算影子 */
+function pxPerfShadow(light){ light.castShadow = fxOn && pxPerfTier < 3; fxSun(light); }
 function pxPerfDrop(){
   if (pxPerfTier >= 3) return false;
   pxPerfTier++;
@@ -20236,7 +20310,8 @@ function px3Cfg(look){
     pet_hamster:"hamster", pet_panda:"panda", pet_blackshiba:"blackshiba" };
   var hairMap = { hair_short:"short", hair_long:"long", hair_ponytail:"ponytail",
     hair_curly:"curly", hair_twin:"twintail", hair_bun:"bun", hair_bob:"bob",
-    hair_buzz:"spiky" };
+    hair_buzz:"spiky", hair_curtain:"curtain", hair_quiff:"quiff",
+    hair_fluffy:"fluffy", hair_wolf:"wolf" };
   var hcMap = { haircolor_black:"black", haircolor_brown:"brown",
     haircolor_darkbrown:"darkbrown", haircolor_pink:"pink", haircolor_blue:"blue",
     haircolor_purple:"purple", haircolor_gold:"blonde", haircolor_silver:"grey" };
@@ -20609,7 +20684,7 @@ function px3PetAccV2(c){
 /* ===== 新人物（網頁測試版）：圓潤的人物、髮型、帽子、眼鏡和衣服，加上重新做過的動作 =====
    原本的方塊人物留著當骨架（看不到），走路、陪寵物、院子活動的時間和位置全照原本的程式，只換外觀和手腳的擺法。
    模型一件一個小檔放在 cat3/，只下載身上穿的那幾件；像素版、省流量或下載失敗時照舊用原本的人物。原始碼在 遊戲模組/人物模型/。 */
-var P3_VER = "1", P3_CODE = "3", p3D = {}, p3B = {}, p3Bad = {}, p3Lib = null, p3Cur = null;
+var P3_VER = "1", P3_HAIRV = "2", P3_CODE = "4", p3D = {}, p3B = {}, p3Bad = {}, p3Lib = null, p3Cur = null;
 var P3_HAIR = { twintail:"twin", spiky:"buzz" }, P3_OUT = { daily:"casual", cat:"cathoodie", moonm:"moon_m", moonf:"moon_f" };
 /* 遊戲的髮色 → 新頭髮的顏色（髮絲會有明暗，要先調過才像） */
 var P3_COLOR = { "#2e2a33":"#2b2118", "#6b3f2a":"#7a4a21", "#4a3428":"#402818", "#e88ca0":"#f28bb4", "#5d8ac9":"#4a90d9", "#9b7ec9":"#9b6dd6", "#f2c94c":"#e8b93c", "#d9d9de":"#d9dee6" };
@@ -20624,7 +20699,7 @@ function p3On(L){ return cat3HouseOn() && !(L && p3Bad[p3Key(L)] > 1); }
 function p3Have(L){ return !!p3Lib && p3Files(L).every(function(n){ return p3D[n]; }); }
 function p3Get(n){
   if (p3D[n]) return Promise.resolve();
-  return p3B[n] = p3B[n] || cat3Fetch("cat3/p_" + n + ".bin?v=" + P3_VER).then(function(r){ return r.arrayBuffer(); }).then(function(b){
+  return p3B[n] = p3B[n] || cat3Fetch("cat3/p_" + n + ".bin?v=" + (n.slice(0, 2) === "h_" ? P3_HAIRV : P3_VER)).then(function(r){ return r.arrayBuffer(); }).then(function(b){
     var d = p3Lib.decode(b);
     if (d.mo) for (var k in d.mo) { var m = d.mo[k], f = []; for (var i = 0; i < m.n; i++) f.push(new Float32Array(m.c)); for (var j = 0; j < m.c; j++) for (var q = 0, p = 0; q < m.n; q++) { p += m.d[j * m.n + q]; f[q][j] = p / 2000; } d.mo[k] = { f:f }; }
     p3D[n] = d; delete p3B[n];
@@ -21727,6 +21802,42 @@ function px3BuildModels(cfg, box){
       box(pHead, 0.09, 0.12, 0.09, HAIR, sx2 * 1.15, sy + sh / 2 + 0.03, sz * 1.1);
     }
     box(pHead, 0.6, 0.12, 0.1, HAIR, 0, 0.48, 0.25);
+  } else if (HAIR_STYLE === "curtain") {
+    // 中分：兩邊往外撥
+    box(pHead, 0.66, 0.2, 0.6, HAIR, 0, 0.57, -0.02);
+    box(pHead, 0.64, 0.44, 0.14, HAIR, 0, 0.32, -0.26);
+    for (const sx of [-1, 1]) {
+      box(pHead, 0.13, 0.42, 0.5, HAIR, 0.3 * sx, 0.32, -0.02);
+      const b1 = box(pHead, 0.27, 0.15, 0.12, HAIR, 0.18 * sx, 0.49, 0.27); b1.rotation.z = -0.42 * sx;
+      box(pHead, 0.12, 0.24, 0.12, HAIR, 0.3 * sx, 0.36, 0.25);
+    }
+  } else if (HAIR_STYLE === "quiff") {
+    // 飛機頭：兩側短、前面往上往旁邊撥
+    box(pHead, 0.62, 0.16, 0.56, HAIR, 0, 0.54, -0.02);
+    box(pHead, 0.62, 0.36, 0.12, HAIR, 0, 0.36, -0.26);
+    box(pHead, 0.1, 0.26, 0.46, HAIR, -0.29, 0.42, -0.04);
+    box(pHead, 0.1, 0.26, 0.46, HAIR, 0.29, 0.42, -0.04);
+    box(pHead, 0.54, 0.16, 0.48, HAIR, 0.02, 0.66, 0.02);
+    const q1 = box(pHead, 0.42, 0.16, 0.36, HAIR, 0.08, 0.78, 0.1); q1.rotation.x = -0.18;
+    box(pHead, 0.24, 0.12, 0.22, HAIR, 0.15, 0.89, 0.12);
+  } else if (HAIR_STYLE === "fluffy") {
+    // 羊毛捲：一球一球短短的
+    for (const [cx, cy, cz, cs] of [
+      [0, 0.62, -0.02, 0.6], [-0.22, 0.66, 0.12, 0.28], [0.02, 0.7, 0.16, 0.28], [0.24, 0.66, 0.1, 0.28],
+      [-0.24, 0.52, 0.25, 0.22], [-0.08, 0.5, 0.28, 0.2], [0.09, 0.51, 0.28, 0.21], [0.25, 0.52, 0.24, 0.22],
+      [-0.32, 0.46, 0.02, 0.25], [0.32, 0.46, 0.02, 0.25], [-0.31, 0.34, -0.14, 0.23], [0.31, 0.34, -0.14, 0.23],
+      [-0.16, 0.76, -0.12, 0.27], [0.14, 0.77, -0.1, 0.27], [0, 0.42, -0.28, 0.5], [-0.17, 0.24, -0.27, 0.22], [0.17, 0.24, -0.27, 0.22],
+    ]) box(pHead, cs, cs * 0.76, cs * 0.84, HAIR, cx, cy, cz);
+  } else if (HAIR_STYLE === "wolf") {
+    // 狼尾：上面有層次，後頸留長
+    box(pHead, 0.66, 0.24, 0.6, HAIR, 0, 0.58, -0.02);
+    box(pHead, 0.66, 0.4, 0.16, HAIR, 0, 0.34, -0.27);
+    box(pHead, 0.13, 0.34, 0.5, HAIR, -0.31, 0.37, -0.02);
+    box(pHead, 0.13, 0.34, 0.5, HAIR, 0.31, 0.37, -0.02);
+    fringe();
+    for (const [wx, wh] of [[-0.26, 0.3], [-0.09, 0.4], [0.09, 0.36], [0.26, 0.3]]) {
+      const w1 = box(pHead, 0.15, wh, 0.11, HAIR, wx, 0.08, -0.32); w1.rotation.x = 0.22;
+    }
   } else {
     // bun 丸子頭
     box(pHead, 0.64, 0.18, 0.58, HAIR, 0, 0.55, -0.02);
@@ -22680,7 +22791,7 @@ function px3BuildFurniture(key, box){
 /* ===== 新寵物與家具（網頁測試版）：六隻新貓、六隻新小狗、兔子、垂耳兔、倉鼠、熊貓 =====
    模型不塞在這個檔案裡：放在網頁旁邊的 cat3/，測試版進小屋時才下載那一隻。
    下載失敗或手機建不起來就照舊用原本的模型。原始碼在 步步小窩_建模研究/src/.build/gamecat.ts。 */
-var CAT3_VER = "3", CAT3_CODE = "19", CAT3_BIN = "5"; /* CAT3_BIN：.bin 模型檔的版本，換了模型一定要加，不然手機會一直用存著的舊檔 */
+var CAT3_VER = "3", CAT3_CODE = "22", CAT3_BIN = "5"; /* CAT3_BIN：.bin 模型檔的版本，換了模型一定要加，不然手機會一直用存著的舊檔 */
 /* 三種畫質：hair＝高（真的有毛）、flat＝中（毛畫成平面紋路）、pixel＝像素版（完全照遊戲原本的模型、家具和玩法）。
    只換外觀，互動和拜訪的流程都不變；選擇記在這支手機 */
 var CAT3_MODE_KEY = "aerobic_cat3_mode_v1", CAT3_MODES = [["hair", "高"], ["flat", "中"], ["pixel", "像素版"]];
@@ -22898,7 +23009,7 @@ function cat3Can(){ var L = house3d.look || {}, own = L.own3 || L.pet; return !!
 function cat3Panel(scene){
   var box = document.createElement("div"); box.className = "cat3-box";
   box.innerHTML = '<button type="button" class="cat3-chip" aria-expanded="false">畫質</button><div class="cat3-pane" hidden>' +
-    '<b>畫質</b><div class="cat3-lv cat3-mode" role="group" aria-label="畫質"></div><p class="cat3-tip"></p>' +
+    '<b>畫質</b><div class="cat3-lv cat3-mode" role="group" aria-label="畫質"></div><p class="cat3-tip"></p><b>光影和粒子效果</b><div class="cat3-lv cat3-fx" role="group" aria-label="光影和粒子效果"></div>' +
     '<div class="cat3-dogbox"><b>試用寵物（不用買）</b><div class="cat3-lv cat3-dog" role="group" aria-label="試用寵物"></div></div>' +
     '<div class="cat3-toybox"><b>試用小狗玩具</b><div class="cat3-lv cat3-toy" role="group" aria-label="試用小狗玩具"></div></div>' +
     '<div class="cat3-treebox"><b>試用貓跳台（不用買）</b><div class="cat3-lv cat3-tree" role="group" aria-label="試用貓跳台"></div><b>試用毛線球（不用買）</b><div class="cat3-lv cat3-yarn" role="group" aria-label="試用毛線球"></div></div>' +
@@ -22940,6 +23051,7 @@ function cat3Panel(scene){
     var row = q(".cat3-mode"); row.innerHTML = "";
     CAT3_MODES.forEach(function(o){ pill(row, o[1], cat3Mode === o[0], function(){ if (cat3Mode === o[0]) return; toast("畫質換成" + o[1]); cat3SetMode(o[0]); }); });
     q(".cat3-tip").textContent = { hair:"真的有毛，最蓬鬆，也最吃效能。", flat:"毛畫成手繪紋路，乾淨又順。", pixel:"原本的方塊模型、家具和玩法。試用的新寵物要選高或中才看得到。" }[cat3Mode];
+    var fr = q(".cat3-fx"); fr.innerHTML = ""; [["開", true], ["關", false]].forEach(function(o){ pill(fr, o[0], fxOn === o[1], function(){ if (fxOn === o[1]) return; fxSet(o[1]); toast("光影效果" + (o[1] ? "打開了" : "關掉了")); render(); }); });
     trees(); yarns(); dogs(); run.hidden = !can; run.disabled = !!cat3B; out.textContent = cat3B ? "測試中：" + cat3ModeName(cat3Mode) + "…（請不要切換畫面）" : cat3Out3; copy.hidden = !!cat3B || !cat3Out3;
   }
   function show(v){ cat3Open = v; pane.hidden = !v; chip.setAttribute("aria-expanded", String(v)); }
@@ -22976,6 +23088,48 @@ function cat3Out(cfg){
 }
 var cat3Lites = {}, cat3Q = Promise.resolve(), cat3Bad = {};
 function cat3LiteKey(id, size, bump){ return id + (cat3Mode === "flat" ? "~" : "") + size + (bump ? "b" : ""); }
+/* 貼圖改存成一般資料，不留在畫布上：iPhone 記憶體吃緊時圖會畫不出來、畫布也會被系統清空，院子裡的寵物就整隻變黑。
+   空的就重讀重畫，試三次還是空的就失敗（維持原本的樣子，不會出現全黑的寵物） */
+function cat3Solid(L, k, id){
+  var t = L[k], c = t && t.image, tries = 0, url = "", name = cat3Files(id)[k === "map" ? 2 : 1]; if (!c || !c.getContext) return Promise.resolve();
+  function read(){
+    var d = null, i; try { d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; } catch(e){}
+    for (i = 0; d && i < 64; i++) if (d[(((i * 2654435761) >>> 0) % (c.width * c.height)) * 4 + 3]) return d;
+    return null;
+  }
+  function draw(src){ return new Promise(function(ok){ var im = new Image(); im.onload = function(){ try { var g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, c.width, c.height); } catch(e){} im.onload = im.onerror = null; ok(); }; im.onerror = function(){ ok(); }; im.src = src; }); }
+  return (function go(){
+    var d = read();
+    if (d) {
+      var n = new THREE.DataTexture(new Uint8Array(d.buffer, d.byteOffset, d.byteLength), c.width, c.height);
+      n.colorSpace = t.colorSpace; n.anisotropy = t.anisotropy; n.wrapS = t.wrapS; n.wrapT = t.wrapT; n.flipY = t.flipY;
+      n.magFilter = t.magFilter; n.minFilter = t.minFilter; n.generateMipmaps = true; n.needsUpdate = true;
+      L[k] = n; t.dispose(); c.width = c.height = 1; if (url) URL.revokeObjectURL(url); return;
+    }
+    if (++tries > 3) { if (url) URL.revokeObjectURL(url); throw new Error("blank"); }
+
+    return new Promise(function(r){ setTimeout(r, 300 * tries * tries); }).then(function(){
+      return cat3Fetch("cat3/" + name + ".webp?v=" + CAT3_VER).then(function(r){ return r.arrayBuffer(); });
+    }).then(function(b){ if (url) URL.revokeObjectURL(url); return draw(url = URL.createObjectURL(new Blob([b], { type:"image/webp" }))); }, function(){}).then(go);
+  })();
+}
+/* 小屋裡用原圖：看圖是不是真的讀得到（縮成 8×8 畫一次，有東西才算） */
+function cat3ImgOk(im){
+  if (!im || im.complete === false || !im.width) return false;
+  try { var c = document.createElement("canvas"), g, d, i; c.width = c.height = 8; g = c.getContext("2d"); if (!g) return true;
+    g.drawImage(im, 0, 0, 8, 8); d = g.getImageData(0, 0, 8, 8).data; for (i = 3; i < 256; i += 4) if (d[i]) return true; return false;
+  } catch(e){ return true; }
+}
+/* 重抓一次檔案、重新解圖，放回同一張貼圖；k＝1 顏色、2 毛流起伏 */
+function cat3Reread(x, name){
+  return cat3Fetch("cat3/" + name + ".webp?v=" + CAT3_VER).then(function(r){ return r.arrayBuffer(); }).then(function(b){
+    var url = URL.createObjectURL(new Blob([b], { type:"image/webp" })), im = new Image();
+    return new Promise(function(ok){ im.onload = im.onerror = ok; im.src = url; }).then(function(){ return im.decode && im.decode().catch(function(){}); }).then(function(){
+      if (!cat3ImgOk(im)) { URL.revokeObjectURL(url); return false; }
+      cat3L.data[name] = url; x.image = im; x.needsUpdate = true; return true;
+    });
+  }).catch(function(){ return false; });
+}
 /* 下載並準備好某一隻的輕量版；一次一隻，每段只做幾毫秒，畫面不會卡 */
 function cat3Prep(id, size, bump){
   var key = cat3LiteKey(id, size, bump), mode = cat3Mode;
@@ -22991,10 +23145,10 @@ function cat3Prep(id, size, bump){
         (function run(){
           var t = performance.now(), L = null;
           try { while (!(L = step()) && performance.now() - t < 6); } catch(e){ return no(e); }
-          if (L) L.ready.then(function(){ ok(cat3Lites[key] = L); }); else setTimeout(run, 16);
+          if (L) L.ready.then(function(){ return cat3Solid(L, "map", id); }).then(function(){ return cat3Solid(L, "hmap", id); }).then(function(){ ok(cat3Lites[key] = L); }, no); else setTimeout(run, 16);
         })();
       });
-    }).catch(function(e){ if (mode === cat3Mode) cat3Bad[id] = (cat3Bad[id] || 0) + 1; throw e; });
+    }).catch(function(e){ if (mode === cat3Mode && e.message !== "blank") cat3Bad[id] = (cat3Bad[id] || 0) + 1; throw e; });
   });
   cat3Q = job.catch(function(){});
   return job;
@@ -23005,7 +23159,7 @@ function cat3Wear(models, cfg, size, bump, still){
   return L && models.petRig ? window.__Cat3Lib.wear({ rig:models.petRig, pet:models.pet, data:cat3L.data, id:id, lite:L, still:!!still }) : null;
 }
 /* 會動的場景用：準備好、編好著色器才換上。alive 回傳 false 就放棄；done(新外觀) 時舊的動作層要換成它的 */
-function cat3Dress(models, cfg, size, renderer, scene, camera, alive, done){
+function cat3Dress(models, cfg, size, renderer, scene, camera, alive, done, again){
   if (!cat3Out(cfg) || !models || !models.petRig) return;
   cat3Prep(cfg.dog3 || cfg.pet.id, size, true).then(function(L){
     if (!alive()) return;
@@ -23017,7 +23171,9 @@ function cat3Dress(models, cfg, size, renderer, scene, camera, alive, done){
     [function(){ renderer.initTexture(L.map); }, function(){ if (L.hmap) renderer.initTexture(L.hmap); },
      function(){ renderer.compileAsync(scene, camera).then(go, go); }].forEach(function(f, i){ setTimeout(function(){ if (show && alive()) f(); }, 60 * i + 30); });
     setTimeout(go, 6000);
-  }).catch(function(e){ window.__cat3Err = String((e && e.stack) || e); });
+  }).catch(function(e){ window.__cat3Err = String((e && e.stack) || e);
+    if (e && e.message === "blank" && (again || 0) < 3) setTimeout(function(){ if (alive()) cat3Dress(models, cfg, size, renderer, scene, camera, alive, done, (again || 0) + 1); }, 8000); /* 記憶體鬆一點再換上 */
+  });
 }
 /* 釋放輕量版：商店收起來、進小屋時叫；keep＝大廳正在用的那隻 */
 function cat3Drop(keep){
@@ -25985,20 +26141,29 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         const L = cat3.near + 0.47, a = launcherYaw + 0.8; Object.assign(launcherDrop, clampWalk({ x: launcherPos.x + Math.sin(a) * L, z: launcherPos.z + Math.cos(a) * L })); }
       if (cat3.dog) obstacles.forEach((o) => { if (o.x === petBedC.x && o.z === petBedC.z) o.r = 0.95; if (FURN.fountain && o.r === 0.5) o.r = 0.62; });
       /* 先留著舊的樣子，等顯示卡把新貓準備好再換上，畫面才不會卡住 */
-      cat3Hold = true; cat3.setLevel(0);
+      cat3Hold = true; cat3.setLevel(0); let seen3 = false; /* 顏色圖確定讀到了 */
       const show = () => { if (!cat3Hold) return; cat3Hold = false; cat3.setLevel(cat3Level()); if (cat3P) cat3P.text(); };
       const frame = () => new Promise((r) => requestAnimationFrame(r));
       (async () => {
-        for (const x of window.__Cat3Lib.textures()) {
+        const T = window.__Cat3Lib.textures(), F = cat3Files(cfg.dog3 || PET.id);
+        for (let k = 0; k < T.length; k++) {
+          const x = T[k];
           for (let i = 0; cat3Hold && i < 200 && !(x.image && x.image.complete && x.image.width); i++) await frame();
-          if (!cat3Hold || !x.image) continue;
-          if (x.image.decode) await x.image.decode().catch(() => {});
+          if (x.image && x.image.decode) await x.image.decode().catch(() => {});
+          /* 圖讀不到就重抓：顏色圖沒好之前不換上，不然整隻會變黑（先留著原本的樣子） */
+          for (let n = 0; cat3Hold && !disposed && !cat3ImgOk(x.image) && n < (k ? 1 : 8); n++) {
+            if (n) await new Promise((r) => setTimeout(r, Math.min(8000, 700 * n * n)));
+            if (cat3Hold && !disposed) await cat3Reread(x, F[k ? 1 : 2]);
+          }
+          if (!cat3Hold || disposed) return;
+          if (!x.image) { if (k) continue; return; }
+          if (!k) { if (!cat3ImgOk(x.image)) return; seen3 = true; }
           await frame();
           if (cat3Hold) renderer.initTexture(x);
         }
         if (cat3Hold) await renderer.compileAsync(scene, camera);
-      })().then(show, show);
-      setTimeout(show, 8000);
+      })().then(() => { if (seen3) show(); }, () => { if (seen3) show(); });
+      setTimeout(() => { if (seen3) show(); }, 8000);
     };
     cat3P = cat3Panel({ ready: () => !!cat3 && !cat3Hold, level: () => cat3 ? cat3.level() : cat3Level(), apply: (n) => { if (cat3 && !cat3Hold) cat3.setLevel(n); }, retry: () => { cat3L.err = ""; load(); } });
     load();
@@ -31866,7 +32031,7 @@ function buildVisitScene(mount, data, hooks){
   scene.background = new THREE.Color(HOUSE.sky);
   scene.fog = new THREE.Fog(new THREE.Color(HOUSE.sky), 36, 95);
   var glV = cat3HouseOn() ? glSky(scene) : null;
-  if (glV) { glV.day({ u:0.5, lamps:0, stars:0, sky:scene.background, sunCol:new THREE.Color(), hemiSky:new THREE.Color(), hemiGround:new THREE.Color() }, HOUSE.sky); glV.mesh.visible = true; scene.fog.color.copy(scene.background); }
+  if (glV) { glV.day({ u:0.5, lamps:0, stars:0, sky:scene.background, sunCol:new THREE.Color(), hemiSky:new THREE.Color(), hemiGround:new THREE.Color() }, HOUSE.sky); glV.mesh.visible = fxOn; if (!fxOn) scene.background.lerp(glV.mid, 0.4); scene.fog.color.copy(scene.background); }
   var camera = new THREE.PerspectiveCamera(42, 1, 0.1, 180);
   var cam = { yaw:0.34, pitch:0.3, dist:11.5 };
   var camTarget = new THREE.Vector3(0, 1.4, -0.4);
@@ -33133,6 +33298,7 @@ function buildVisitScene(mount, data, hooks){
     var rawDt = clock.getDelta();
     var dt = Math.min(rawDt, 0.08);
     if (document.hidden) return;
+    fxTick(scene);
     /* 跟小屋同一套：持續低於約 38fps 就降一階 */
     if (rawDt < 0.25) { slowAcc += rawDt; slowN++; }
     if (slowN >= 90) {
@@ -35007,7 +35173,7 @@ function farmBack(){
 /* 拿到金色種子：沒在看農場的時候先記著，走進農場再說 */
 var farmGot = 0;
 function farmGotSay(){
-  var c = document.body.classList; if (!farmGot || farmPre || farmUi.view || lobby.entering || !c.contains("scene-full") || !c.contains("at-farm")) return;
+  var c = document.body.classList; if (!farmGot || farmPre || farmUi.view || lobby.entering || $("toast").classList.contains("on") /* 前一句還在就等一下，不蓋掉 */ || !c.contains("scene-full") || !c.contains("at-farm")) return;
   toast("拿到 " + farmGot + " 顆金色種子，種出來可以賣兩倍", 3000); farmGot = 0;
 }
 /* 步數有變就讓動物長大；發生的事用提示說一聲 */
@@ -36126,15 +36292,15 @@ var GL_KEYS = [
 function glSky(scene){
   var C = function(){ return new THREE.Color(); }, c = [0,1,2,3,4,5,6].map(C), ta = C(), tb = C(), W = new THREE.Color("#ffffff"), B = new THREE.Color("#3f98ec");
   var U = { uH:{ value:c[0] }, uM:{ value:c[1] }, uT:{ value:c[2] }, uS:{ value:new THREE.Vector3(0, 0.3, -1) }, uG:{ value:C() }, uD:{ value:0 } };
-  var m = new THREE.Mesh(new THREE.SphereGeometry(10, 24, 16), new THREE.ShaderMaterial({ uniforms:U, side:THREE.BackSide, depthWrite:false, depthTest:false, fog:false,
+  var m = new THREE.Mesh(new THREE.SphereGeometry(10, 24, 16), new THREE.ShaderMaterial({ uniforms:U, side:THREE.BackSide, depthWrite:false, fog:false,
     vertexShader:"varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }",
     /* 最後加一點點雜訊，漸層才不會一條一條 */
     fragmentShader:"uniform vec3 uH, uM, uT, uS, uG; uniform float uD; varying vec3 vD; void main(){ vec3 d = normalize(vD); vec3 c = mix(uH, uM, smoothstep(-.02, .15, d.y)); c = mix(c, uT, smoothstep(.08, .46, d.y)); c = mix(c, uM, .85 * smoothstep(-.04, -.42, d.y)); float s = max(dot(d, uS), 0.); c += uG * (.55 * pow(s, 6.) + .5 * pow(s, 40.)); c = mix(c, mix(vec3(1., .95, .80), vec3(1., .91, .66), step(uD, 1.5)), step(.5, uD) * smoothstep(.99885, .99915, s)); gl_FragColor = vec4(c, 1.);\n#include <colorspace_fragment>\ngl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 200.; }" }));
-  m.frustumCulled = false; m.renderOrder = -1000; m.visible = false; scene.add(m);
+  m.frustumCulled = false; m.renderOrder = 1000; m.visible = false; scene.add(m); /* 排在所有不透明的東西後面 */
   function col(o, x, y, k, sky){ [[ta, x], [tb, y]].forEach(function(q){
       if (q[1] === "H") q[0].set(sky).lerp(W, 0.34); else if (q[1] === "M") q[0].set(sky).lerp(W, 0.04); else if (q[1] === "T") q[0].set(sky).lerp(B, 0.5); else q[0].set(q[1]); });
     return o.copy(ta).lerp(tb, k); }
-  return { mesh:m, disc:U.uD, hor:c[0], fill:c[6], fillI:0.5, on:false,
+  return { mesh:m, disc:U.uD, hor:c[0], mid:c[1], fill:c[6], fillI:0.5, on:false,
     /* 把早中晚的數值換成新的；d 是每格重算的共用資料，後面窗戶、燈、陰影都跟著用 */
     day:function(d, sky){
       var i = 0; while (i < GL_KEYS.length - 1 && GL_KEYS[i + 1][0] <= d.u) i++;
@@ -36401,7 +36567,7 @@ function lobbyInit(){
     dayBugMat = new THREE.PointsMaterial({ color:0xffe98a, size:0.16,
       transparent:true, opacity:0, depthWrite:false,
       blending:THREE.AdditiveBlending });
-    dayBugs = new THREE.Points(dayBugGeo, dayBugMat);
+    dayBugs = new THREE.Points(dayBugGeo, dayBugMat); dayBugs.name = "bugs";
     dayBugs.visible = false;
     scene.add(dayBugs);
   }
@@ -36411,7 +36577,9 @@ function lobbyInit(){
     var gl3 = NEXT_TEST_ON && !!extHouse && !!(extHouse.cat3 || extHouse.farm3 && extHouse.farm3.on);
     if (gl3 && !gl) gl = glSky(scene);
     if (gl3) { gl.day(d, hsky); glLamps(extHouse.cat3 || extHouse.farm3); }
-    if (gl) { gl.mesh.visible = gl3 && !fyIn("room"); gl.disc.value = gl3 && !extHouse.cat3 ? (d.stars > 0.5 ? 2 : d.u > 0.005 && d.u < 0.77 ? 1 : 0) : 0; } /* 農場沒有自己的太陽月亮，畫在天空上 */
+    if (gl3 && !fxOn) d.sky.lerp(gl.mid, 0.4); /* 天空不畫漸層時，用天邊和中間混起來的顏色 */
+    fxTick(scene); fxFeet(scene, [person && person.obj, pet && pet.obj], fyIn("room"));
+    if (gl) { gl.mesh.visible = gl3 && fxOn && !fyIn("room"); gl.disc.value = gl3 && !extHouse.cat3 ? (d.stars > 0.5 ? 2 : d.u > 0.005 && d.u < 0.77 ? 1 : 0) : 0; } /* 農場沒有自己的太陽月亮，畫在天空上 */
     scene.background.copy(d.sky);
     scene.fog.color.copy(d.sky);
     scene.fog.near = 36 - d.mist * 24;
@@ -36430,7 +36598,7 @@ function lobbyInit(){
     fill.intensity = gl3 ? gl.fillI : 0.5 * (1 - d.stars * 0.5);
     if (gl3) fill.color.copy(gl.fill); else fill.color.set(0xdfeaff);
     sun.shadow.normalBias = gl3 ? 0.06 : 0; /* 夕陽斜照時草地不會自己遮自己，留下一塊直線邊 */
-    var glP = extHouse && (extHouse.cat3 || extHouse.farm3); if (glP && glP.glPool) { glP.glPool.material.opacity = Math.min(1, d.lamps); glP.glPool.visible = gl3 && pxPerfTier < 2 && d.lamps > 0.03; /* 手機跑不順自動降級時，先收掉地上的光圈 */ }
+    var glP = extHouse && (extHouse.cat3 || extHouse.farm3); if (glP && glP.glPool) { glP.glPool.material.opacity = Math.min(1, d.lamps); glP.glPool.visible = gl3 && fxOn && pxPerfTier < 2 && d.lamps > 0.03; /* 手機跑不順自動降級時，先收掉地上的光圈 */ }
     if (dayStars) {
       dayStarMat.opacity = d.stars;
       dayStars.visible = d.stars > 0.02;
@@ -38105,7 +38273,7 @@ var sg = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.40), new THREE.MeshLambe
       var rs = yardSpot("ride"); if (rs) { rs.r = C.back ? 0 : 1.35; rs.my = C.back ? -9 : 1.55; }
       /* 溫泉的熱氣和水波；離很遠就不畫 */
       var near = Math.hypot(focus.x - cx, focus.z - cz) < 13; C.water.rotation.y = Math.sin(t * 0.22) * 0.5;
-      C.steam.forEach(function(s, j){ s.visible = near && !lobby.reduced; if (!s.visible) return; var q = (t * 0.17 + j / 7) % 1, a = j * 2.4; s.position.set(cx + Math.cos(a) * 0.95 + Math.sin(t * 0.7 + j) * 0.12, YS.wat + 0.15 + q * 1.5, cz + Math.sin(a) * 0.85); s.scale.setScalar(0.55 + q * 0.95); s.material.opacity = 0.36 * Math.sin(Math.PI * q); });
+      C.steam.forEach(function(s, j){ s.visible = near && fxOn && !lobby.reduced; if (!s.visible) return; var q = (t * 0.17 + j / 7) % 1, a = j * 2.4; s.position.set(cx + Math.cos(a) * 0.95 + Math.sin(t * 0.7 + j) * 0.12, YS.wat + 0.15 + q * 1.5, cz + Math.sin(a) * 0.85); s.scale.setScalar(0.55 + q * 0.95); s.material.opacity = 0.36 * Math.sin(Math.PI * q); });
       var rip = id === "soak" && ph !== "go" ? person : null; C.ring.material.opacity = 0;
       if (rip) { k = (t * 0.45) % 1; C.ring.position.set(rip.x, YS.wat + 0.012, rip.z); C.ring.scale.setScalar(0.7 + k * 1.3); C.ring.material.opacity = 0.5 * (1 - k); }
       /* 挖礦 */
