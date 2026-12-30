@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.30-4 -->
+<!-- app-version: 2026.12.30-6 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -4152,7 +4152,7 @@ body.dk-on.scene-full #toast,body.qt-on.scene-full #toast{top:calc(12px + var(--
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.30-4</p>
+      <p class="app-ver">版本 2026.12.30-6</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -22680,7 +22680,7 @@ function px3BuildFurniture(key, box){
 /* ===== 新寵物與家具（網頁測試版）：六隻新貓、六隻新小狗、兔子、垂耳兔、倉鼠、熊貓 =====
    模型不塞在這個檔案裡：放在網頁旁邊的 cat3/，測試版進小屋時才下載那一隻。
    下載失敗或手機建不起來就照舊用原本的模型。原始碼在 步步小窩_建模研究/src/.build/gamecat.ts。 */
-var CAT3_VER = "3", CAT3_CODE = "18", CAT3_BIN = "5"; /* CAT3_BIN：.bin 模型檔的版本，換了模型一定要加，不然手機會一直用存著的舊檔 */
+var CAT3_VER = "3", CAT3_CODE = "19", CAT3_BIN = "5"; /* CAT3_BIN：.bin 模型檔的版本，換了模型一定要加，不然手機會一直用存著的舊檔 */
 /* 三種畫質：hair＝高（真的有毛）、flat＝中（毛畫成平面紋路）、pixel＝像素版（完全照遊戲原本的模型、家具和玩法）。
    只換外觀，互動和拜訪的流程都不變；選擇記在這支手機 */
 var CAT3_MODE_KEY = "aerobic_cat3_mode_v1", CAT3_MODES = [["hair", "高"], ["flat", "中"], ["pixel", "像素版"]];
@@ -31865,6 +31865,8 @@ function buildVisitScene(mount, data, hooks){
   var scene = new THREE.Scene();
   scene.background = new THREE.Color(HOUSE.sky);
   scene.fog = new THREE.Fog(new THREE.Color(HOUSE.sky), 36, 95);
+  var glV = cat3HouseOn() ? glSky(scene) : null;
+  if (glV) { glV.day({ u:0.5, lamps:0, stars:0, sky:scene.background, sunCol:new THREE.Color(), hemiSky:new THREE.Color(), hemiGround:new THREE.Color() }, HOUSE.sky); glV.mesh.visible = true; scene.fog.color.copy(scene.background); }
   var camera = new THREE.PerspectiveCamera(42, 1, 0.1, 180);
   var cam = { yaw:0.34, pitch:0.3, dist:11.5 };
   var camTarget = new THREE.Vector3(0, 1.4, -0.4);
@@ -33257,6 +33259,7 @@ function buildVisitScene(mount, data, hooks){
           swapped = true;
           exterior.group.visible = false;
           room.visible = true;
+          if (glV) glV.mesh.visible = false;
           scene.background = new THREE.Color(TH.bg);
           scene.fog = new THREE.Fog(new THREE.Color(TH.bg), 19, 36);
           cam.yaw = 0.52;
@@ -36107,6 +36110,55 @@ var lobby = { ready:false, failed:false, entering:false, opened:false,
   reduced: !!(window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches) };
 
+/* ── 屋外打光（測試版、圓潤模型才有；像素版照舊）：漸層天空、暖陽、紫色傍晚、點燈光暈。
+   每格是：時間、天邊、中間、頭頂、太陽色、太陽強、天光、地光、天光強、補光色、補光強、太陽高、點燈 ── */
+var GL_KEYS = [
+  [0,    "#ffc8ae", "#e9a9b6", "#8f90c6", "#ffb893", 1.35, "#f3c9d6", "#a08890", 0.95, "#b7b4f0", 0.55, 16, 0.6],
+  [0.08, "#ffe7c9", "#f6d3cf", "#a3c3ea", "#ffd9a6", 1.95, "#fbe6e6", "#c0ab8c", 1.02, "#cfd6ff", 0.55, 24, 0],
+  [0.22, "#fbf6e2", "#c3e5f6", "#7fbef0", "#ffe9c2", 2.25, "#eef4fb", "#c6b48c", 1.06, "#dbe8ff", 0.5,  42, 0],
+  [0.5,  "H",       "M",       "T",       "#fff1d6", 2.45, "#ecf5ff", "#c9bf92", 1.1,  "#dfeaff", 0.5,  66, 0],
+  [0.62, "H",       "M",       "T",       "#ffe6bd", 2.35, "#f3f0f4", "#c9b58c", 1.06, "#dcdcff", 0.5,  46, 0],
+  [0.71, "#ffd595", "#f7a28c", "#8a78bd", "#ffb074", 2.35, "#dcbbe0", "#b08c7c", 1.04, "#b9a6f2", 0.7,  25, 0.8],
+  [0.77, "#f3a890", "#a874a8", "#4c478c", "#ff9f90", 1.15, "#ab9ddc", "#6e5c7c", 0.95, "#8f8cf0", 0.6,  20, 1],
+  [0.84, "#5563a0", "#36447c", "#18214a", "#b6c9ff", 0.8,  "#93a7ec", "#4c4d7c", 0.78, "#7f90e0", 0.4,  48, 1],
+  [0.95, "#5563a0", "#36447c", "#18214a", "#b6c9ff", 0.8,  "#93a7ec", "#4c4d7c", 0.78, "#7f90e0", 0.4,  48, 1]
+];
+function glSky(scene){
+  var C = function(){ return new THREE.Color(); }, c = [0,1,2,3,4,5,6].map(C), ta = C(), tb = C(), W = new THREE.Color("#ffffff"), B = new THREE.Color("#3f98ec");
+  var U = { uH:{ value:c[0] }, uM:{ value:c[1] }, uT:{ value:c[2] }, uS:{ value:new THREE.Vector3(0, 0.3, -1) }, uG:{ value:C() }, uD:{ value:0 } };
+  var m = new THREE.Mesh(new THREE.SphereGeometry(10, 24, 16), new THREE.ShaderMaterial({ uniforms:U, side:THREE.BackSide, depthWrite:false, depthTest:false, fog:false,
+    vertexShader:"varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }",
+    /* 最後加一點點雜訊，漸層才不會一條一條 */
+    fragmentShader:"uniform vec3 uH, uM, uT, uS, uG; uniform float uD; varying vec3 vD; void main(){ vec3 d = normalize(vD); vec3 c = mix(uH, uM, smoothstep(-.02, .15, d.y)); c = mix(c, uT, smoothstep(.08, .46, d.y)); c = mix(c, uM, .85 * smoothstep(-.04, -.42, d.y)); float s = max(dot(d, uS), 0.); c += uG * (.55 * pow(s, 6.) + .5 * pow(s, 40.)); c = mix(c, mix(vec3(1., .95, .80), vec3(1., .91, .66), step(uD, 1.5)), step(.5, uD) * smoothstep(.99885, .99915, s)); gl_FragColor = vec4(c, 1.);\n#include <colorspace_fragment>\ngl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 200.; }" }));
+  m.frustumCulled = false; m.renderOrder = -1000; m.visible = false; scene.add(m);
+  function col(o, x, y, k, sky){ [[ta, x], [tb, y]].forEach(function(q){
+      if (q[1] === "H") q[0].set(sky).lerp(W, 0.34); else if (q[1] === "M") q[0].set(sky).lerp(W, 0.04); else if (q[1] === "T") q[0].set(sky).lerp(B, 0.5); else q[0].set(q[1]); });
+    return o.copy(ta).lerp(tb, k); }
+  return { mesh:m, disc:U.uD, hor:c[0], fill:c[6], fillI:0.5, on:false,
+    /* 把早中晚的數值換成新的；d 是每格重算的共用資料，後面窗戶、燈、陰影都跟著用 */
+    day:function(d, sky){
+      var i = 0; while (i < GL_KEYS.length - 1 && GL_KEYS[i + 1][0] <= d.u) i++;
+      var a = GL_KEYS[i], b = GL_KEYS[i + 1] || GL_KEYS[0], u1 = b === GL_KEYS[0] ? 1 : b[0], f = Math.max(0, Math.min(1, (d.u - a[0]) / Math.max(1e-6, u1 - a[0]))), k = f * f * (3 - 2 * f), L = function(n){ return a[n] + (b[n] - a[n]) * k; };
+      col(c[0], a[1], b[1], k, sky); col(c[1], a[2], b[2], k, sky); col(c[2], a[3], b[3], k, sky);
+      col(d.sunCol, a[4], b[4], k, sky); col(d.hemiSky, a[6], b[6], k, sky); col(d.hemiGround, a[7], b[7], k, sky); col(c[6], a[9], b[9], k, sky);
+      d.sunI = L(5); d.hemiI = L(8); this.fillI = L(10); d.elev = L(11); d.lamps = L(12); d.sky.copy(c[0]);
+      var p = Math.max(0, Math.min(1, d.u / 0.76)), nt = d.stars > 0.5;
+      if (nt) U.uS.value.set(-22, 25, -58).normalize(); else U.uS.value.set(-46 + p * 74, 5 + Math.sin(p * Math.PI) * 24, -58).normalize();
+      U.uG.value.copy(d.sunCol).multiplyScalar(nt ? 0.10 : 0.16 + 0.22 * d.lamps);
+    } };
+}
+/* 路燈、壁燈：光暈放大變柔，地上多一圈暖光；整組只多畫一次 */
+var glPoolTex = null;
+function glLamps(H){
+  if (!H || H.gl || !H.group) return; H.gl = true;
+  var g = H.group.children.find(function(q){ return q.isGroup && q.children.length && q.children.every(function(s){ return s.isSprite; }); }); if (!g) return;
+  var P = g.children.map(function(s){ var k = s.scale.x; s.scale.setScalar(k * 1.2); return [s.position.x, s.position.y, s.position.z, k]; }).filter(function(p){ return p[1] < 3.6; }); if (!P.length) return;
+  if (!glPoolTex) { var c = document.createElement("canvas"); c.width = c.height = 64; var x = c.getContext("2d"), q = x.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, "rgba(255,172,84,.40)"); q.addColorStop(0.4, "rgba(255,150,66,.19)"); q.addColorStop(1, "rgba(255,140,50,0)"); x.fillStyle = q; x.fillRect(0, 0, 64, 64); glPoolTex = new THREE.CanvasTexture(c); }
+  var mt = new THREE.MeshBasicMaterial({ map:glPoolTex, transparent:true, opacity:0, depthWrite:false, fog:false, blending:THREE.AdditiveBlending }), I = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), mt, P.length), M = new THREE.Matrix4();
+  P.forEach(function(p, i){ var r = 2.1 + p[3] * 1.1; M.makeScale(r, 1, r).setPosition(p[0], 0.13 + i * 0.002, p[2]); I.setMatrixAt(i, M); });
+  I.frustumCulled = false; I.renderOrder = 4; H.group.add(I); H.glPool = I;
+  var bye = H.dispose; H.dispose = function(){ I.geometry.dispose(); mt.dispose(); I.dispose(); bye.call(H); };
+}
 function lobbyInit(){
   var mount = $("lobby-stage");
   if (!mount || typeof THREE === "undefined") { lobby.failed = true; return; }
@@ -36304,6 +36356,7 @@ function lobbyInit(){
      太陽光、晨霧、星星月亮、螢火蟲、太陽圓盤東升西落、晚上窗戶
      暖黃、白天小鳥蝴蝶晚上回家。不重建場景，只改燈光顏色與顯隱；
      星星螢火蟲各一個 Points 一次繪製。 */
+  var gl = null; /* 圓潤版的漸層天空和打光 */
   var dayStars = null, dayStarMat = null, dayMoon = null, dayMoonMats = [];
   var dayBugs = null, dayBugMat = null, dayBugGeo = null, dayBugBase = null;
   if (TEST_VERSION_ON) {
@@ -36354,7 +36407,11 @@ function lobbyInit(){
   }
   function applyDayLobby(dt, t){
     if (!TEST_VERSION_ON) return;
-    var d = pxDaySample(houseCfg(extId || houseEffectiveId()).sky);
+    var hsky = houseCfg(extId || houseEffectiveId()).sky, d = pxDaySample(hsky);
+    var gl3 = NEXT_TEST_ON && !!extHouse && !!(extHouse.cat3 || extHouse.farm3 && extHouse.farm3.on);
+    if (gl3 && !gl) gl = glSky(scene);
+    if (gl3) { gl.day(d, hsky); glLamps(extHouse.cat3 || extHouse.farm3); }
+    if (gl) { gl.mesh.visible = gl3 && !fyIn("room"); gl.disc.value = gl3 && !extHouse.cat3 ? (d.stars > 0.5 ? 2 : d.u > 0.005 && d.u < 0.77 ? 1 : 0) : 0; } /* 農場沒有自己的太陽月亮，畫在天空上 */
     scene.background.copy(d.sky);
     scene.fog.color.copy(d.sky);
     scene.fog.near = 36 - d.mist * 24;
@@ -36370,7 +36427,10 @@ function lobbyInit(){
     hemi.color.copy(d.hemiSky);
     hemi.groundColor.copy(d.hemiGround);
     hemi.intensity = d.hemiI;
-    fill.intensity = 0.5 * (1 - d.stars * 0.5);
+    fill.intensity = gl3 ? gl.fillI : 0.5 * (1 - d.stars * 0.5);
+    if (gl3) fill.color.copy(gl.fill); else fill.color.set(0xdfeaff);
+    sun.shadow.normalBias = gl3 ? 0.06 : 0; /* 夕陽斜照時草地不會自己遮自己，留下一塊直線邊 */
+    var glP = extHouse && (extHouse.cat3 || extHouse.farm3); if (glP && glP.glPool) { glP.glPool.material.opacity = Math.min(1, d.lamps); glP.glPool.visible = gl3 && pxPerfTier < 2 && d.lamps > 0.03; /* 手機跑不順自動降級時，先收掉地上的光圈 */ }
     if (dayStars) {
       dayStarMat.opacity = d.stars;
       dayStars.visible = d.stars > 0.02;
@@ -36380,7 +36440,7 @@ function lobbyInit(){
       });
       dayBugMat.opacity = d.bugs;
       dayBugs.visible = d.bugs > 0.02;
-      if (extHouse && extHouse.farm3 && extHouse.farm3.on) dayStars.visible = dayBugs.visible = false; /* 新農場有自己的星星和螢火蟲 */
+      if (extHouse && extHouse.farm3 && extHouse.farm3.on) dayStars.visible = dayBugs.visible = dayMoon.visible = false; /* 新農場有自己的星星和螢火蟲，月亮畫在天空上 */
       if (dayBugs.visible) {
         var arr = dayBugGeo.getAttribute("position");
         for (var i = 0; i < 40; i++) {
