@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.30-6 -->
+<!-- app-version: 2026.12.30-7 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -4152,7 +4152,7 @@ body.dk-on.scene-full #toast,body.qt-on.scene-full #toast{top:calc(12px + var(--
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.30-6</p>
+      <p class="app-ver">版本 2026.12.30-7</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -22909,7 +22909,7 @@ function cat3Panel(scene){
   if (cat3B && !cat3B.wait) cat3B = null;
   if (cat3B) { cat3B.wait = false; cat3B.t = -1.5; cat3B.f = []; }
   function chipText(){ chip.textContent = scene.idle ? (pixel || !can ? "畫質・" + cat3ModeName(cat3Mode) + (can && fps ? "・" + Math.round(fps) + " 張／秒" : "") : "畫質") : cat3L.err ? "新模型下載失敗，點我重試" : !scene.ready() ? (cat3L.busy ? "下載中 " + (cat3L.all ? Math.round(cat3L.got / cat3L.all * 100) : 0) + "%" : "準備中")
-    : "畫質・" + cat3ModeName(cat3Mode) + (cat3Mode === "hair" && scene.level() < 3 ? "（已減毛）" : "") + (fps ? "・" + Math.round(fps) + " 張／秒" : ""); }
+    : "畫質・" + cat3ModeName(cat3Mode) + (fps ? "・" + Math.round(fps) + " 張／秒" : ""); }
   function pill(row, label, on, f){ var b = document.createElement("button"); b.type = "button"; b.textContent = label; b.setAttribute("aria-pressed", String(on)); b.disabled = !!cat3B; b.onclick = f; row.appendChild(b); }
   function dogs(){
     var row = q(".cat3-dog"), L = house3d.look || {}, own = L.own3 || L.pet, now = L.dog3 || "", mine = { pet_shiba:"mame", pet_blackshiba:"kuro", pet_corgi:"corgi" }[own] || "", small = (/^pet_(rabbit|lop|hamster|panda)$/.exec(L.pet) || [])[1] || "";
