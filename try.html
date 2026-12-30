@@ -51,7 +51,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.30-1 -->
+<!-- app-version: 2026.12.30-2 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -4221,7 +4221,7 @@ body:has(#fm-sheet:not([hidden])) #sb-box,body:has(#dk-sheet:not([hidden])) #sb-
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.30-1</p>
+      <p class="app-ver">版本 2026.12.30-2</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -39893,6 +39893,7 @@ var sg = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.40), new THREE.MeshLambe
   window.addEventListener("resize", resize);
   /* 大廳一屏 flex 佈局：場景高度會隨加入狀態/鍵盤改變，跟著重算畫布 */
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(resize).observe(mount);
+  lobby._fit = function(){ resize(); };
   syncExterior();
   resize();
   cam.dist = fitDist();
@@ -40265,6 +40266,7 @@ function setSceneFull(on){
     if (t) t.textContent = on ? "縮小" : "全螢幕";
   }
   document.body.classList.toggle("scene-full", on);
+  if (typeof lobby !== "undefined" && lobby._fit) lobby._fit(); /* 封面剛收、馬上又放大時，瀏覽器不會說「大小變了」，自己量一次，不然 3D 畫面只剩一小塊 */
   if (!on && typeof farmClose === "function") { farmClose(); if (lobby._place) lobby._place.leave(); }
   if (!on && TEST_VERSION_ON && typeof lobby !== "undefined" &&
       lobby._isOts && lobby._isOts()) {
@@ -44122,7 +44124,7 @@ function tryCheck({ plan, said, sent, today, hour, walkOn, farmOn, open, now, la
   /* ---- 一打開的說明 ---- */
   var C = el('<div id="tc"><div role="dialog" aria-labelledby="tc-h"><h2 id="tc-h">試看農場和推播</h2><p>這裡都是假資料，怎麼玩都不會動到你的小屋和金幣</p>' +
     '<button type="button" data-tc="farm">看農場的新東西<small>金色種子、全部賣掉</small></button><button type="button" data-tc="lock">看推播<small>鎖上手機走路，看會收到什麼</small></button>' +
-    '<p class="tc-s">左邊的「試看」可以加步數，也可以再看推播</p></div></div>');
+    '<p class="tc-s">左邊的「試看」可以加步數，也可以再看推播</p><p class="tc-s">試看' + document.querySelector(".app-ver").textContent + '</p></div></div>');
   document.body.appendChild(C);
   C.addEventListener("click", function(ev){ var b = ev.target.closest("[data-tc]"); if (!b) return; C.hidden = true; if (document.body.classList.contains("login-on") && $("login-page")) $("login-page").click(); /* 跳過開頭的封面 */ if (b.getAttribute("data-tc") === "farm") toFarm(); else lock(); });
   var bar = $("sb-panel"), k = el('<button type="button" id="sb-lock">鎖上手機看推播</button>');
