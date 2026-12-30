@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.29-8 -->
+<!-- app-version: 2026.12.30-3 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -2150,9 +2150,9 @@ input,textarea{font-size:clamp(16px,4.6vw,17px)} /* ≥16px 避免 iOS 聚焦自
 .pod.pod1 .ppts{font-size:clamp(22px,7vw,27px)}
 .pod .pmeta{font-size:clamp(11.5px,3.3vw,12.5px)}
 .pod .ped .no{font-size:clamp(26px,8vw,32px)}
-.pod.pod1 .ped{height:clamp(76px,12.5dvh,98px)}
-.pod.pod2 .ped{height:clamp(56px,9dvh,70px)}
-.pod.pod3 .ped{height:clamp(44px,7dvh,54px)}
+.pod.pod1 .ped{height:clamp(96px,12.5dvh,104px)}
+.pod.pod2 .ped{height:clamp(78px,10dvh,84px)}
+.pod.pod3 .ped{height:66px} /* 三個都要放得下「第 N 名」，字才不會被切掉 */
 .lb-head{flex-wrap:wrap}
 #lb-range{font-size:clamp(12px,3.6vw,14px);white-space:nowrap}
 .row{gap:clamp(9px,3vw,12px);padding:12px clamp(10px,3.4vw,14px)}
@@ -3469,6 +3469,13 @@ body.fm-on.scene-full .fm-hud,body.fm-on.scene-full .fm-side,body.fm-on.scene-fu
 .fm-btn.wide{width:100%;margin-top:10px}
 .fm-foot{flex:none;display:flex;gap:10px;margin-top:12px}
 .fm-foot .fm-btn{flex:1;min-height:50px;font-size:16px}
+.fm-foot.fm-sell .fm-btn{line-height:1.3;padding:4px 8px}
+.fm-row.fm-gs .fm-btn.back{background:#fffaf0;color:#5a3c10}
+.fm-row.fm-gs{border-top:0;padding:6px 10px;margin-bottom:6px;border-radius:14px;background:#fff3cf;color:#5a3c10}
+.fm-row.fm-gs small{color:#5a3c10}
+.fm-row.fm-gs>img{width:44px;height:44px}
+.fm-row.fm-gs .fm-bar{background:#ecd9a0}
+.fm-row.fm-gs .fm-bar i{background:#e8a91c}
 .fm-step{display:flex;align-items:center;flex:none}
 .fm-step b{min-width:32px;text-align:center;font-size:18px}
 .fm-step button{width:44px;height:44px;border:0;border-radius:14px;background:var(--u-sand);color:var(--u-ink);font-size:20px;font-weight:900}
@@ -4145,7 +4152,7 @@ body.dk-on.scene-full #toast,body.qt-on.scene-full #toast{top:calc(12px + var(--
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.29-8</p>
+      <p class="app-ver">版本 2026.12.30-3</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -34561,8 +34568,9 @@ $("me-leave").addEventListener("click", function(){
 /* ---------- 小屋農場：規則 ----------
    只有計算、不碰畫面，之後搬到後台也照這份。數字來自「小屋與居民中心規劃.md」。
    現在只在測試版（NEXT_TEST_ON）用，資料存這支手機、用測試金幣，不動真的金幣和步數。 */
-/* 一天走多少都算，沒有上限；FARM_MAX、FARM_KEEP 只是擋壞掉的資料。FARM_GOLD：當天走滿才有的金色獎勵 */
-var FARM_MAX = 100000, FARM_GOLD = 8000, FARM_KEEP = 99, FARM_LOG = 70, FARM_DATE = /^\d{4}-\d\d-\d\d$/; /* FARM_LOG：記最近幾天算過的步數，要比後台給的 62 天長 */
+/* 一天走多少都算，沒有上限；FARM_MAX、FARM_KEEP 只是擋壞掉的資料。
+   FARM_GSTEP：每累積走這麼多步得 1 顆金色種子（分幾天走都算，剩下的留到下一顆）；種出來的賣價是原價的 FARM_GPAY 倍，已經含特產兩成 */
+var FARM_MAX = 100000, FARM_GSTEP = 10000, FARM_GPAY = 2.4, FARM_KEEP = 99, FARM_LOG = 70, FARM_DATE = /^\d{4}-\d\d-\d\d$/; /* FARM_LOG：記最近幾天算過的步數，要比後台給的 62 天長 */
 var FARM_KINDS = {
   chicken: { n:"小雞",  price:80,  slots:1, grow:15000, need:3000, good:"egg",     tip:"每走 3,000 步下 1 顆蛋" },
   pig:     { n:"小豬",  price:250, slots:2, grow:35000, need:9000, good:"truffle", tip:"每走 9,000 步找到 1 顆松露" },
@@ -34615,7 +34623,7 @@ FARM_LANDS.forEach(function(l){ FARM_SLOTS[l.id] = l.slots; });
 function farmLand(id){ for (var i = 0; i < FARM_LANDS.length; i++) if (FARM_LANDS[i].id === id) return FARM_LANDS[i]; return FARM_LANDS[0]; }
 var FARM_STAGE = ["寶寶", "小孩", "長大了"];
 
-function farmNew(day){ return { v:1, coins:0, d:0, day:day, done:0, seq:0, land:"tiny", lands:["tiny"], animals:[], bag:{}, made:{}, plots:[], seeds:{ radish:4 }, since:day, log:{}, pm:{ d:"", m:{} }, who:"", back:null }; }
+function farmNew(day){ return { v:1, coins:0, d:0, day:day, done:0, seq:0, land:"tiny", lands:["tiny"], animals:[], bag:{}, plots:[], seeds:{ radish:4 }, gs:0, gw:0, since:day, log:{}, who:"", back:null }; } /* gs＝金色種子幾顆，gw＝離下一顆已經走了幾步。不放進 seeds：舊的 App 不認得 */
 function farmStage(a){ var g = FARM_KINDS[a.k].grow; return a.grow >= g ? 2 : a.grow >= g * 0.4 ? 1 : 0; }
 /* 哪幾隻住得下：照買的先後排；住不下的先寄養（不長大、不生產，也不會不見） */
 function farmHome(f, house){
@@ -34633,12 +34641,12 @@ function farmRipe(p){ return !!p && p.grow >= FARM_CROPS[p.k].grow; }
 function farmCropStage(p){ var g = FARM_CROPS[p.k].grow; return p.grow >= g ? 2 : p.grow >= g * 0.4 ? 1 : 0; }
 /* 還要走幾步才能收（澆過水的步數多算一成） */
 function farmCropLeft(p){ return Math.ceil(Math.max(0, FARM_CROPS[p.k].grow - p.grow) / (p.w ? 1 + FARM_WATER : 1)); }
-function farmGrowPlot(p, add, day, gold){
+function farmGrowPlot(p, add, day){
   var need = FARM_CROPS[p.k].grow;
   if (p.grow >= need || add <= 0) return false;
   p.grow = Math.min(need, p.grow + Math.round(add));
   if (p.grow < need) return false;
-  p.ripe = day; p.g = gold;
+  p.ripe = day;
   return true;
 }
 function farmCropLv(f){ var n = 0; FARM_LANDS.forEach(function(l, i){ if (f.lands.indexOf(l.id) >= 0) n = i; }); return n; }
@@ -34649,63 +34657,54 @@ function farmSeedWhy(f, k){
   return f.coins < C.seed ? "金幣不夠" : "";
 }
 function farmSeedBuy(f, k){ if (farmSeedWhy(f, k)) return false; f.coins -= FARM_CROPS[k].seed; f.seeds[k] = (f.seeds[k] || 0) + 1; return true; }
-/* 種下：先用手上的種子，沒有就直接買一包 */
-function farmPlantWhy(f, i, k){
+/* 種下：先用手上的種子，沒有就直接買一包。g＝用金色種子，買得到種子的作物都能種，不用另外買種子 */
+function farmPlantWhy(f, i, k, g){
   if (i < 0 || i >= farmPlots(f)) return "沒有這塊田";
   if (f.plots[i]) return "這塊田已經種了";
+  if (!FARM_CROPS[k]) return "沒有這種種子";
+  if (g) return FARM_CROPS[k].lv > farmCropLv(f) ? farmSeedWhy(f, k) : f.gs > 0 ? "" : "沒有金色種子";
   return f.seeds[k] > 0 ? "" : farmSeedWhy(f, k);
 }
-function farmPlant(f, i, k){
-  if (farmPlantWhy(f, i, k)) return false;
-  if (!(f.seeds[k] > 0)) farmSeedBuy(f, k);
-  if (!--f.seeds[k]) delete f.seeds[k];
+function farmPlant(f, i, k, g){
+  if (farmPlantWhy(f, i, k, g)) return false;
+  if (g) f.gs--;
+  else { if (!(f.seeds[k] > 0)) farmSeedBuy(f, k); if (!--f.seeds[k]) delete f.seeds[k]; }
   while (f.plots.length < i) f.plots.push(null);
-  f.plots[i] = { k:k, grow:0, day:f.day, from:f.done, w:0, wd:"", ripe:"", g:0 }; /* 從種下的這一刻開始算步數 */
+  f.plots[i] = { k:k, grow:0, day:f.day, from:f.done, w:0, wd:"", ripe:"", g:g ? 1 : 0 }; /* 從種下的這一刻開始算步數 */
   return true;
 }
 /* 澆水：今天走的步數多算一成（種下後已經走的也補上）。一塊田一天一次，忘了也不會枯 */
 function farmWater(f, i){
   var p = farmPlot(f, i);
   if (!p || p.w || farmRipe(p)) return false;
-  p.w = 1; p.wd = f.day; farmGrowPlot(p, (f.done - (p.day === f.day ? p.from : 0)) * FARM_WATER, f.day, f.done >= FARM_GOLD ? 1 : 0);
+  p.w = 1; p.wd = f.day; farmGrowPlot(p, (f.done - (p.day === f.day ? p.from : 0)) * FARM_WATER, f.day);
   return true;
 }
 function farmReap(f, i){
   var p = farmPlot(f, i);
   if (!farmRipe(p)) return null;
   var q = p.k + (p.g ? "_g" : ""); f.bag[q] = (f.bag[q] || 0) + 1;
-  if (!p.g && p.ripe === f.day) f.made[p.k] = (f.made[p.k] || 0) + 1;
   f.plots[i] = null;
   return { k:p.k, g:p.g };
 }
-/* 挖起來：種子拿回來，長到一半的不算 */
-function farmDig(f, i){ var p = farmPlot(f, i); if (!p || farmRipe(p)) return false; f.seeds[p.k] = (f.seeds[p.k] || 0) + 1; f.plots[i] = null; return true; }
+/* 挖起來：種子（金色的也是）拿回來，長到一半的不算 */
+function farmDig(f, i){ var p = farmPlot(f, i); if (!p || farmRipe(p)) return false; if (p.g) f.gs++; else f.seeds[p.k] = (f.seeds[p.k] || 0) + 1; f.plots[i] = null; return true; }
 function farmEmpty(f){ var l = []; for (var i = 0; i < farmPlots(f); i++) if (!f.plots[i]) l.push(i); return l; }
 function farmRipeList(f){ var l = []; for (var i = 0; i < farmPlots(f); i++) if (farmRipe(f.plots[i])) l.push(i); return l; }
 function farmDryList(f){ var l = []; for (var i = 0; i < farmPlots(f); i++) if (f.plots[i] && !f.plots[i].w && !farmRipe(f.plots[i])) l.push(i); return l; }
-/* 換日：記下昨天算到幾步（log），之後昨天的步數變多才知道要補多少。
-   pm＝昨天收進袋子的產物，補算後滿 8,000 步也要變金色 */
+/* 換日：記下昨天算到幾步（log），之後昨天的步數變多才知道要補多少 */
 function farmRoll(f, day){
   if (f.day === day) return;
-  f.log[f.day] = f.done; f.pm = { d:f.day, m:f.made };
-  f.day = day; f.done = f.log[day] || 0; f.made = {};
+  f.log[f.day] = f.done;
+  f.day = day; f.done = f.log[day] || 0;
   f.plots.forEach(function(p){ if (p) p.w = 0; });
   farmLogTrim(f);
 }
 function farmLogTrim(f){ var k = Object.keys(f.log).sort(); while (k.length > FARM_LOG) delete f.log[k.shift()]; }
-/* 把 day 這一天從 from 步走到 to 步算進農場。買來、種下之前的步數不算 */
+/* 把 day 這一天從 from 步走到 to 步算進農場。買來、種下之前的步數不算；金色種子每一步都算 */
 function farmApply(f, day, from, to, house){
-  var ev = [], gold = to >= FARM_GOLD ? 1 : 0, made = day === f.day ? f.made : f.pm.d === day ? f.pm.m : {};
-  /* 走滿 8,000 步：那天生產的變金色，已經收進袋子的也一起變 */
-  if (from < FARM_GOLD && gold) {
-    f.animals.forEach(function(a){ a.store.forEach(function(s){ if (s.d === day) s.g = 1; }); });
-    f.plots.forEach(function(p){ if (p && p.ripe === day) p.g = 1; });
-    Object.keys(made).forEach(function(k){
-      var n = Math.min(made[k], f.bag[k] || 0);
-      if (n) { f.bag[k] -= n; f.bag[k + "_g"] = (f.bag[k + "_g"] || 0) + n; }
-      delete made[k];
-    });
-  }
+  var ev = [], got = Math.floor((f.gw + to - from) / FARM_GSTEP);
+  f.gw = (f.gw + to - from) % FARM_GSTEP; f.gs += got;
   function walked(o){ return o.day > day ? 0 : to - Math.max(from, o.day === day ? o.from : 0); }
   /* 先長大，剩下的步數接著累積生產：分幾天走都算，一次走很多也都算 */
   farmHome(f, house).home.forEach(function(a){
@@ -34717,18 +34716,19 @@ function farmApply(f, day, from, to, house){
       if (farmStage(a) < 2) return;
     }
     a.good += add;
-    while (a.good >= K.need && a.store.length < FARM_KEEP) { a.good -= K.need; a.store.push({ d:day, g:gold }); n++; }
+    while (a.good >= K.need && a.store.length < FARM_KEEP) { a.good -= K.need; a.store.push({ d:day, g:0 }); n++; }
     a.good = Math.min(a.good, K.need);
     if (n) ev.push({ t:"make", a:a, n:n });
   });
   for (var i = 0; i < farmPlots(f); i++) {
     var p = f.plots[i];
-    if (p && farmGrowPlot(p, walked(p) * (p.wd === day ? 1 + FARM_WATER : 1), day, gold)) ev.push({ t:"crop", p:p });
+    if (p && farmGrowPlot(p, walked(p) * (p.wd === day ? 1 + FARM_WATER : 1), day)) ev.push({ t:"crop", p:p });
   }
+  if (got) ev.push({ t:"seed", n:got });
   return ev;
 }
 /* 今天走了 steps 步。同一天重複呼叫只算多出來的步數，走回頭也不會倒扣。
-   回傳這次發生的事：[{ t:"grow"|"make", a }、{ t:"crop", p }] */
+   回傳這次發生的事：[{ t:"grow"|"make", a }、{ t:"crop", p }、{ t:"seed", n }]，拿到金色種子放最後 */
 function farmWalk(f, day, steps, house){
   farmRoll(f, day);
   var to = Math.min(FARM_MAX, Math.max(0, Math.floor(Number(steps) || 0))), from = f.done;
@@ -34753,13 +34753,14 @@ function farmPast(f, day, days, house){
   farmLogTrim(f);
   return r;
 }
-/* 「歡迎回來」要說的事：m＝哪隻生產幾份、g＝誰長大了、c＝哪種作物熟了幾塊。還沒看過就再補算會加在一起 */
+/* 「歡迎回來」要說的事：m＝哪隻生產幾份、g＝誰長大了、c＝哪種作物熟了幾塊、s＝拿到幾顆金色種子。還沒看過就再補算會加在一起 */
 function farmBackAdd(f, r){
-  var b = f.back || { n:0, days:0, m:{}, g:{}, c:{} };
+  var b = f.back || { n:0, days:0, m:{}, g:{}, c:{}, s:0 };
   b.n += r.n; b.days += r.days;
   r.ev.forEach(function(e){
     if (e.t === "make") b.m[e.a.id] = (b.m[e.a.id] || 0) + e.n;
     else if (e.t === "grow") b.g[e.a.id] = 1;
+    else if (e.t === "seed") b.s = (b.s || 0) + e.n;
     else b.c[e.p.k] = (b.c[e.p.k] || 0) + 1;
   });
   f.back = b;
@@ -34787,13 +34788,14 @@ function farmTake(f, a){
   var k = FARM_KINDS[a.k].good, r = { k:k, n:0, g:0 };
   a.store.forEach(function(s){
     if (s.g) { r.g++; f.bag[k + "_g"] = (f.bag[k + "_g"] || 0) + 1; }
-    else { r.n++; f.bag[k] = (f.bag[k] || 0) + 1; if (s.d === f.day) f.made[k] = (f.made[k] || 0) + 1; }
+    else { r.n++; f.bag[k] = (f.bag[k] || 0) + 1; }
   });
   a.store = [];
   return r;
 }
-function farmGoldPrice(k){ return Math.round(FARM_GOODS[k].price * 1.5); }
-/* 賣農產品：pick 例 { egg:2, egg_g:1 }。自己這座農場的特產多兩成 */
+/* 金色作物：兩倍再加兩成，哪座農場賣都一樣。以前留下來的金蛋、金牛奶照原本的 1.5 倍 */
+function farmGoldPrice(k){ return Math.round(FARM_GOODS[k].price * (FARM_GOODS[k].crop ? FARM_GPAY : 1.5)); }
+/* 賣農產品：pick 例 { egg:2, radish_g:1 }。自己這座農場的特產多兩成，金色作物已經含了，不再加一次 */
 function farmQuote(f, pick, house){
   var sum = 0, own = 0;
   Object.keys(pick).forEach(function(q){
@@ -34801,7 +34803,7 @@ function farmQuote(f, pick, house){
     if (!FARM_GOODS[k]) return;
     var n = Math.max(0, Math.min(f.bag[q] || 0, Math.floor(Number(pick[q]) || 0)));
     var v = n * (g ? farmGoldPrice(k) : FARM_GOODS[k].price);
-    sum += v; if (FARM_GOODS[k].from === house) own += v;
+    sum += v; if (FARM_GOODS[k].from === house && !(g && FARM_GOODS[k].crop)) own += v;
   });
   var plus = Math.round(own * 0.2);
   return { sum:sum, plus:plus, total:sum + plus };
@@ -34813,7 +34815,6 @@ function farmSell(f, pick, house){
     var n = Math.max(0, Math.min(f.bag[k] || 0, Math.floor(Number(pick[k]) || 0)));
     if (!n) return;
     f.bag[k] -= n; if (!f.bag[k]) delete f.bag[k];
-    if (f.made[k]) f.made[k] = Math.min(f.made[k], f.bag[k] || 0);
   });
   f.coins += q.total;
   return q.total;
@@ -34846,14 +34847,13 @@ function farmFix(o, day){
   if (!o || o.v !== 1 || !Array.isArray(o.animals)) return farmNew(day);
   var f = farmNew(day), num = function(v){ v = Math.floor(Number(v)); return v > 0 && isFinite(v) ? v : 0; };
   f.coins = num(o.coins); f.d = Math.trunc(Number(o.d)) || 0; f.day = String(o.day || day); f.done = Math.min(FARM_MAX, num(o.done)); f.seq = num(o.seq);
-  ["bag", "made"].forEach(function(p){ Object.keys(o[p] || {}).forEach(function(k){
-    if (FARM_GOODS[k.replace(/_g$/, "")] && num(o[p][k])) f[p][k] = num(o[p][k]); }); });
+  Object.keys(o.bag || {}).forEach(function(k){ if (FARM_GOODS[k.replace(/_g$/, "")] && num(o.bag[k])) f.bag[k] = num(o.bag[k]); });
+  f.gs = Math.min(99999, num(o.gs)); f.gw = Math.min(FARM_GSTEP - 1, num(o.gw)); /* 還沒有這兩項的舊農場從 0 開始 */
   /* 補算用的紀錄。舊資料沒有這幾項：從最後一次打開的那天開始補 */
   f.since = FARM_DATE.test(o.since) ? o.since : f.day; f.who = String(o.who || "");
   Object.keys(o.log || {}).forEach(function(k){ if (FARM_DATE.test(k)) f.log[k] = Math.min(FARM_MAX, num(o.log[k])); });
   var cnt = function(m){ var r = {}; Object.keys(m || {}).forEach(function(k){ if (num(m[k])) r[k] = num(m[k]); }); return r; };
-  if (o.pm) f.pm = { d:String(o.pm.d || ""), m:cnt(o.pm.m) };
-  if (o.back && num(o.back.n)) f.back = { n:num(o.back.n), days:num(o.back.days), m:cnt(o.back.m), g:cnt(o.back.g), c:cnt(o.back.c) };
+  if (o.back && num(o.back.n)) f.back = { n:num(o.back.n), days:num(o.back.days), m:cnt(o.back.m), g:cnt(o.back.g), c:cnt(o.back.c), s:num(o.back.s) };
   o.animals.slice(0, 40).forEach(function(a){
     if (!a || !FARM_KINDS[a.k]) return;
     var id = num(a.id) || f.seq + 1; f.seq = Math.max(f.seq, id);
@@ -34934,7 +34934,9 @@ if (NEXT_TEST_ON) "chicken0,chicken1,chicken2,pig0,pig1,pig2,sheep0,sheep1,sheep
 /* ---------- 小屋農場：資料與畫面 ----------
    只有測試版（我的→設定→測試版）會出現。資料存在這支手機。
    金幣：看得到的數字＝真的金幣餘額＋農場裡花掉或賺到的（f.d）。還沒接後台，所以不會真的扣玩家的金幣。 */
-var LS_FARM = "aerobic_farm_v2", farmMem = null, farmUi = { view:"", id:0, plot:0, last:"", kind:"", tab:0, pick:null }, farmPre = null; /* farmPre＝從商店進去逛的農場 */
+var LS_FARM = "aerobic_farm_v2", farmMem = null, farmUi = { view:"", id:0, plot:0, gold:0, last:"", kind:"", tab:0, pick:null }, farmPre = null; /* farmPre＝從商店進去逛的農場 */
+/* 金色種子的小圖：圓潤版、像素版共用 */
+if (NEXT_TEST_ON) FARM_IMG.gseed = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M31 6c10 8 19 20 19 32 0 12-8 20-19 20S12 50 12 38C12 26 21 14 31 6Z" fill="#ffc933" stroke="#c98500" stroke-width="3" stroke-linejoin="round"/><path d="M31 14c6 7 11 15 11 24 0 7-3 12-8 15 1-13 1-26-3-39Z" fill="#f0a81c"/><path d="M22 28c-3 5-4 11-2 16" fill="none" stroke="#fff3bf" stroke-width="5" stroke-linecap="round"/><path d="M52 6l2.200 6.300L60 14.500l-5.800 2.200L52 23l-2.200-6.300L44 14.500l5.800-2.200Z" fill="#ffe07a" stroke="#d99a1a" stroke-width="1.500" stroke-linejoin="round"/></svg>');
 var farmLibCache = null;
 function farmLib(){ return farmLibCache || (farmLibCache = farmLibLoad().buildFarmAnimal); }
 function farmDay(){ return todayTaipei(); }
@@ -34985,7 +34987,8 @@ function farmCatchUp(days, who){
   var r = farmPast(f, farmDay(), days, farmHouse());
   if (r.n) {
     if (r.days) farmBackAdd(f, r);
-    else if (r.ev.length && document.body.classList.contains("scene-full")) toast("昨天後來走的步數也算進來了", 2600);
+    else r.ev.forEach(function(e){ if (e.t === "seed") farmGot += e.n; });
+    if (!r.days && r.ev.length && document.body.classList.contains("scene-full")) toast("昨天後來走的步數也算進來了", 2600);
   }
   farmSave();
   if (!r.n) return;
@@ -34998,14 +35001,21 @@ function farmBack(){
   if (!f.back || farmPre || farmUi.view || lobby.entering || !c.contains("at-farm") || !c.contains("scene-full")) return;
   farmUi.back = f.back; f.back = null; farmSave(); farmOpen("back");
 }
+/* 拿到金色種子：沒在看農場的時候先記著，走進農場再說 */
+var farmGot = 0;
+function farmGotSay(){
+  var c = document.body.classList; if (!farmGot || farmPre || farmUi.view || lobby.entering || !c.contains("scene-full") || !c.contains("at-farm")) return;
+  toast("拿到 " + farmGot + " 顆金色種子，種出來可以賣兩倍", 3000); farmGot = 0;
+}
 /* 步數有變就讓動物長大；發生的事用提示說一聲 */
 function farmSync(){
   var f = farmData();
-  farmPull(); farmBack();
+  farmPull(); farmBack(); farmGotSay();
   var d0 = f.day, n0 = f.done, ev = farmWalk(f, farmDay(), farmSteps(), farmHouse());
   if (f.day === d0 && f.done === n0) return;
   farmSave();
   if (lobby._farm) lobby._farm.sync();
+  ev = ev.filter(function(e){ if (e.t === "seed") farmGot += e.n; return e.t !== "seed"; });
   if (ev.length) {
     var a = ev[ev.length - 1], s = a.t === "crop" ? FARM_CROPS[a.p.k].n + "可以收了" : a.a.n + (a.t === "make" ? farmMake(FARM_KINDS[a.a.k].good) + (a.n > 1 ? " ×" + a.n : "") : farmStage(a.a) === 2 ? "長大了！" : "變大一點了");
     if (document.body.classList.contains("scene-full")) toast(ev.length > 1 ? s + "，還有 " + (ev.length - 1) + " 個" : s, 2600);
@@ -35016,12 +35026,13 @@ function farmReady(){ var n = 0; farmHome(farmData(), farmHouse()).home.forEach(
 function farmNum(n){ return Number(n).toLocaleString("en-US"); }
 /* 金色的作物用同一張圖調成金色 */
 function farmPic(k, cls){ var g = !FARM_IMG[k] && /_g$/.test(k); return '<img class="' + (cls || "") + (g ? " fm-gold" : "") + '" alt="" src="' + FARM_IMG[g ? k.slice(0, -2) : k] + '">'; }
-/* 接下來再走幾步會有好事：最近的一塊田、動物生產、變金色 */
+function farmGoldLeft(f){ return FARM_GSTEP - f.gw; }
+/* 接下來再走幾步會有好事：最近的一塊田、動物生產、金色種子 */
 function farmNext(f){
-  var n = f.done, L = [], C = f.plots.slice(0, farmPlots(f)).filter(function(p){ return p && !farmRipe(p); });
+  var L = [], C = f.plots.slice(0, farmPlots(f)).filter(function(p){ return p && !farmRipe(p); });
   C.forEach(function(p){ L.push([farmCropLeft(p), "收" + FARM_CROPS[p.k].n, p.k]); });
   farmHome(f, f.land).home.forEach(function(a){ if (farmStage(a) < 2) L.push([FARM_KINDS[a.k].grow - a.grow, a.n + "長大", a.k + farmStage(a)]); else if (a.good < FARM_KINDS[a.k].need) L.push([FARM_KINDS[a.k].need - a.good, "有" + FARM_GOODS[FARM_KINDS[a.k].good].n, a.k + "2"]); });
-  if (n >= 3000 && n < FARM_GOLD && (L.length || f.animals.length)) L.push([FARM_GOLD - n, "收成變金色", "egg_g"]);
+  if (L.length) L.push([farmGoldLeft(f), "得金色種子", "gseed"]);
   return L.sort(function(a, b){ return a[0] - b[0]; })[0] || null;
 }
 var farmHudSig = "";
@@ -35041,7 +35052,7 @@ function farmHud(){
   if (!NEXT_TEST_ON) return;
   farmPicBase();
   var f = farmData(), h = farmHome(f, farmHouse()), ra = farmReady(), rp = farmRipeList(f).length, r = ra + rp, n = f.done, N = farmPlots(f), used = N - farmEmpty(f).length, nx = farmNext(f),
-    sig = [f.coins, f.land, h.left, ra, rp, used, n, f.animals.length, nx, !!shopState].join();
+    sig = [f.coins, f.land, h.left, ra, rp, used, n, f.animals.length, nx, f.gs, !!shopState].join();
   if (sig === farmHudSig) return;
   farmHudSig = sig;
   $("fm-coins").textContent = shopState ? farmNum(f.coins) : "--";
@@ -35051,9 +35062,9 @@ function farmHud(){
   $("fm-land-pic").src = FARM_IMG["land_" + f.land];
   $("fm-take").hidden = !r; $("fm-take-n").textContent = "收成 " + r + " 份"; $("fm-take-pic").src = FARM_IMG[ra ? "egg" : "radish"];
   $("fm-walk-n").textContent = farmNum(n);
-  $("fm-walk-bar").style.width = Math.max(2, Math.min(100, nx ? n / (n + nx[0]) * 100 : n / FARM_GOLD * 100)) + "%";
-  $("fm-walk-t").innerHTML = nx ? "再走 <b>" + farmNum(nx[0]) + "</b> 步<br>" + esc(nx[1]) : r ? "有東西<br>可以收了" : !used ? "先到田裡<br>種點東西吧" : "今天的收成<br>是金色！";
-  $("fm-walk-pic").src = FARM_IMG[nx ? nx[2] : r ? "sprout" : !used ? "soil" : "egg_g"];
+  $("fm-walk-bar").style.width = Math.max(2, Math.min(100, !nx ? r ? 100 : 0 : nx[2] === "gseed" ? f.gw / FARM_GSTEP * 100 : n / (n + nx[0]) * 100)) + "%";
+  $("fm-walk-t").innerHTML = nx ? "再走 <b>" + farmNum(nx[0]) + "</b> 步<br>" + esc(nx[1]) : r ? "有東西<br>可以收了" : "先到田裡<br>種點東西吧";
+  $("fm-walk-pic").src = FARM_IMG[nx ? nx[2] : r ? "sprout" : "soil"];
   $("fm-enter").setAttribute("aria-label", "去農場" + (r ? "，有 " + r + " 份可以收" : ""));
   $("fm-open").setAttribute("aria-label", "我的動物，用了 " + (h.total - h.left) + " 格，共 " + h.total + " 格" + (ra ? "，有 " + ra + " 份可以收" : ""));
   $("fm-field").setAttribute("aria-label", "我的田地，種了 " + used + " 塊，共 " + N + " 塊" + (rp ? "，有 " + rp + " 塊可以收" : ""));
@@ -35120,6 +35131,7 @@ function farmOpen(view, o){
   if (o.kind) u.kind = o.kind;
   if (o.plot != null) u.plot = o.plot;
   if (view === "plant" && was !== "plant") u.last = "";
+  if (view === "plant") u.gold = 0; /* 金色種子每次都要自己選，不會不小心用掉 */
   if (o.tab != null) u.tab = o.tab; else if (view === "shop" && !was) u.tab = 3;
   if (view === "shop" && u.tab === 1) { u.pick = {}; Object.keys(farmData().bag).forEach(function(k){ if (farmData().bag[k]) u.pick[k] = farmData().bag[k]; }); }
   if (view === "shop" && u.tab === 2) u.id = 0; /* 每次都重新選，免得賣到剛剛看的那隻 */
@@ -35193,8 +35205,16 @@ function farmState(a, away){
 var FARM_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 var FARM_C = '<i class="fm-coin" aria-hidden="true"></i>';
 var FARM_DROP = '<svg class="fm-drop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c3.6 4.6 6.5 8 6.5 11.7a6.5 6.5 0 0 1-13 0c0-3.7 2.9-7.1 6.5-11.7Z"/></svg>';
-/* 種子清單：mode "plant"＝直接種在這塊田，"seed"＝跟商人買一包 */
+/* 種東西時最上面那一列：有金色種子就能選用，沒有就說還要走幾步 */
+function farmGoldRow(f){
+  if (!f.gs) return '<div class="fm-row fm-gs">' + farmPic("gseed") + "<div><small>再走 " + farmNum(farmGoldLeft(f)) + " 步得金色種子</small>" + farmBar(f.gw / FARM_GSTEP) + "</div></div>";
+  return '<div class="fm-row fm-gs on">' + farmPic("gseed") + "<div><b>金色種子</b><small>有 " + f.gs + " 顆，種出來可以賣兩倍</small></div>" + farmBtn("gold", farmUi.gold ? 0 : 1, farmUi.gold ? "先不用" : "用金色種子", farmUi.gold ? "back" : "") + "</div>";
+}
+/* 種子清單：mode "plant"＝直接種在這塊田，"gold"＝用金色種子種，"seed"＝跟商人買一包 */
 function farmSeedRows(f, mode){
+  if (mode === "gold") return FARM_CROP_ORDER.filter(function(k){ return FARM_CROPS[k].lv <= farmCropLv(f); }).map(function(k){
+    return '<div class="fm-row">' + farmPic(k + "_g") + "<div><b>" + FARM_GOODS[k].gn + '</b><p class="fm-facts"><span>' + FARM_FOOT + farmNum(FARM_CROPS[k].grow) + " 步</span><span>賣 " + FARM_C + farmGoldPrice(k) + "</span></p></div>" + farmBtn("plantg", k, "種下", "price") + "</div>";
+  }).join("");
   var lv = farmCropLv(f), nx = FARM_CROP_ORDER.filter(function(k){ return FARM_CROPS[k].lv === lv + 1; });
   return FARM_CROP_ORDER.filter(function(k){ return FARM_CROPS[k].lv <= lv; }).map(function(k){
     var C = FARM_CROPS[k], n = f.seeds[k] || 0, use = mode === "plant" && n > 0, why = use ? "" : farmSeedWhy(f, k);
@@ -35242,12 +35262,12 @@ function farmRender(){
       if (keys.length > 1) s += '<p class="fm-pickall"><span>選了 <b>' + P + "</b> 份，共 " + A + " 份</span>" + farmBtn("pickall", P === A ? 0 : 1, P === A ? "都不選" : "全部選") + "</p>";
       keys.forEach(function(q){
         var g = /_g$/.test(q), k = q.replace(/_g$/, ""), G = FARM_GOODS[k], n = u.pick[q] = Math.min(f.bag[q], u.pick[q] || 0), nm = g ? G.gn : G.n;
-        s += '<div class="fm-row' + (n ? "" : " none") + '">' + farmPic(q) + "<div><b>" + nm + "</b>" + (G.from === f.land ? FARM_SPEC : "") + '<p class="fm-facts"><span>一' + G.u + " " + FARM_C + (g ? farmGoldPrice(k) : G.price) + '</span></p></div><div class="fm-step">' +
+        s += '<div class="fm-row' + (n ? "" : " none") + '">' + farmPic(q) + "<div><b>" + nm + "</b>" + (G.from === f.land && !(g && G.crop) ? FARM_SPEC : "") + '<p class="fm-facts"><span>一' + G.u + " " + FARM_C + (g ? farmGoldPrice(k) : G.price) + '</span></p></div><div class="fm-step">' +
           '<button type="button" data-fm="less" data-v="' + q + '" aria-label="' + nm + '少賣一個"' + (n ? "" : " disabled") + ">−</button><b>" + n + "<small>／" + f.bag[q] + '</small></b><button type="button" data-fm="more" data-v="' + q + '" aria-label="' + nm + '多賣一個"' + (n < f.bag[q] ? "" : " disabled") + ">＋</button></div></div>";
       });
       if (keys.length) {
         var Q = farmQuote(f, u.pick, house);
-        s += "</div>" + (Q.plus ? '<p class="fm-plus"><span>特產多賣兩成</span><b>＋' + Q.plus + "</b></p>" : "") + '<div class="fm-foot">' + farmBtn("sell", 1, Q.total ? "賣掉，拿 " + FARM_C + farmNum(Q.total) : "選幾個來賣", "main", !Q.total) + "</div><div>";
+        s += "</div>" + (Q.plus ? '<p class="fm-plus"><span>特產多賣兩成</span><b>＋' + Q.plus + "</b></p>" : "") + '<div class="fm-foot fm-sell">' + (P && P < A ? farmBtn("sell", 1, "<span>只賣選的 " + P + " 份<br>拿 " + farmNum(Q.total) + " 金幣</span>") : "") + farmBtn("sellall", 1, "<span>全部賣掉" + (P && P < A ? "<br>" : "，") + "拿 " + farmNum(farmQuote(f, f.bag, house).total) + " 金幣</span>", "main") + "</div><div>";
       }
     } else {
       if (!f.animals.length) s += '<p class="fm-empty">' + farmPic("chicken0") + "你還沒有養動物。</p>";
@@ -35272,7 +35292,7 @@ function farmRender(){
     s = farmHead("改名字", FARM_KINDS[a.k].n + "・" + FARM_STAGE[farmStage(a)], a.k + farmStage(a)) + '<div class="fm-body"><label class="fm-name"><span>名字（最多 6 個字）</span><input id="fm-name" type="text" maxlength="6" autocomplete="off" enterkeyhint="done" value="' + esc(a.n) + '"></label></div><div class="fm-foot two">' + farmBtn("card", a.id, "先不要") + farmBtn("nameok", a.id, "改好了", "main") + "</div>";
   } else if (u.view === "list") {
     var r = farmReady(), day = f.done;
-    s = farmHead("我的動物", "用了 " + (h.total - h.left) + " 格，共 " + h.total + " 格", "chicken0") + '<div class="fm-body"><p class="fm-day"><span>今天走了 <b>' + farmNum(day) + "</b> 步</span><span>" + (day >= FARM_GOLD ? "今天的產物是金色" : "滿 8,000 步，今天的變金色") + "</span></p>" + farmBar(Math.min(1, day / FARM_GOLD));
+    s = farmHead("我的動物", "用了 " + (h.total - h.left) + " 格，共 " + h.total + " 格", "chicken0") + '<div class="fm-body"><p class="fm-day"><span>今天走了 <b>' + farmNum(day) + "</b> 步</span><span>再走 <b>" + farmNum(farmGoldLeft(f)) + "</b> 步得金色種子</span></p>" + farmBar(f.gw / FARM_GSTEP);
     if (!f.animals.length) s += '<p class="fm-empty">' + farmPic("chicken0") + "動物欄還空著，去找商人買一隻吧。</p>";
     f.animals.forEach(function(b){
       var aw = h.away.indexOf(b) >= 0, T = farmState(b, aw);
@@ -35284,10 +35304,10 @@ function farmRender(){
     s = farmHead("我的田地", "種了 " + (N - emp.length) + " 塊，共 " + N + " 塊", "sprout") + '<div class="fm-body"><div class="fm-cards fm-plots">';
     for (var i = 0; i < N; i++) {
       var p = f.plots[i], C = p && FARM_CROPS[p.k], rp = farmRipe(p);
-      s += '<button type="button" class="fm-card fm-plot' + (rp ? " ripe" : p ? "" : " empty") + '" data-fm="plot" data-v="' + i + '">' + farmPic(!p ? "soil" : rp ? p.k + (p.g ? "_g" : "") : farmCropStage(p) ? p.k : "sprout") + "<span><b>" + (p ? (p.g ? "金" : "") + C.n : "空的田") + "</b>" +
+      s += '<button type="button" class="fm-card fm-plot' + (rp ? " ripe" : p ? "" : " empty") + '" data-fm="plot" data-v="' + i + '">' + farmPic(!p ? "soil" : (rp || farmCropStage(p) ? p.k : "sprout") + (p.g ? "_g" : "")) + "<span><b>" + (p ? p.g ? FARM_GOODS[p.k].gn : C.n : "空的田") + "</b>" +
         (!p ? "<em>點我來種</em>" : rp ? "<em>可以收成</em>" : farmBar(p.grow / C.grow) + "<small>再 " + farmNum(farmCropLeft(p)) + " 步</small>") + "</span>" + (p && p.w ? '<i class="fm-wet" title="澆過水了">' + FARM_DROP + "</i>" : "") + "</button>";
     }
-    s += "</div>" + '<p class="fm-note">' + (dry.length ? "澆過水的田，今天走的步數多算一成。忘了澆也不會枯。" : emp.length === N ? "種下以後，走的每一步都會讓作物長大。" : ripe.length ? "黃色框的可以收成了，點一下就收。" : "今天都照顧好了，去走走路吧！") + (more ? "另外 " + more + " 塊田的作物在大一點的農場等你。" : "") + "</p>" + farmMore(f, "可以種 " + farmNextLand(f).plots + " 塊田") + "</div>";
+    s += "</div>" + '<p class="fm-note">' + (dry.length ? "澆過水的田，今天走的步數多算一成。忘了澆也不會枯。" : emp.length === N ? "種下以後，走的每一步都會讓作物長大。" : ripe.length ? "黃色框的可以收成了，點一下就收。" : "今天都照顧好了，去走走路吧！") + (f.gs && emp.length ? "有 " + f.gs + " 顆金色種子，種東西的時候可以用。" : "") + (more ? "另外 " + more + " 塊田的作物在大一點的農場等你。" : "") + "</p>" + farmMore(f, "可以種 " + farmNextLand(f).plots + " 塊田") + "</div>";
     if (ripe.length) B.push(farmBtn("reap", 0, "全部收成（" + ripe.length + "）", "main"));
     if (dry.length) B.push(farmBtn("water", -1, FARM_DROP + "全部澆水", ripe.length ? "" : "main"));
     if (emp.length && B.length < 2) B.push(farmBtn("plot", emp[0], "種東西", B.length ? "" : "main"));
@@ -35295,14 +35315,15 @@ function farmRender(){
   } else if (u.view === "plant") {
     var left = farmEmpty(f), K5 = u.last && FARM_CROPS[u.last];
     if (left.indexOf(u.plot) < 0) return farmOpen("field");
-    s = farmHead("要種什麼？", "第 " + (u.plot + 1) + " 塊田", "soil") + '<div class="fm-body">' + farmSeedRows(f, "plant") + "</div>";
-    if (K5 && !farmPlantWhy(f, u.plot, u.last)) { var need = Math.max(0, left.length - (f.seeds[u.last] || 0)) * K5.seed; s += '<div class="fm-foot">' + farmBtn("plantall", u.last, "剩下 " + left.length + " 塊都種" + K5.n + (need ? " " + FARM_C + need : ""), "main", need > f.coins) + "</div>"; }
+    if (!f.gs) u.gold = 0;
+    s = farmHead("要種什麼？", "第 " + (u.plot + 1) + " 塊田", u.gold ? "gseed" : "soil") + '<div class="fm-body">' + farmGoldRow(f) + farmSeedRows(f, u.gold ? "gold" : "plant") + "</div>";
+    if (K5 && !u.gold && !farmPlantWhy(f, u.plot, u.last)) { var need = Math.max(0, left.length - (f.seeds[u.last] || 0)) * K5.seed; s += '<div class="fm-foot">' + farmBtn("plantall", u.last, "剩下 " + left.length + " 塊都種" + (f.gs ? "一般的" : "") + K5.n + (need ? " " + FARM_C + need : ""), "main", need > f.coins) + "</div>"; }
   } else if (u.view === "plot") {
     var p6 = farmPlot(f, u.plot), C6;
     if (!p6 || farmRipe(p6)) return farmOpen("field");
     C6 = FARM_CROPS[p6.k];
-    s = farmHead(C6.n, "第 " + (u.plot + 1) + " 塊田・" + ["剛發芽", "長高了"][farmCropStage(p6)], farmCropStage(p6) ? p6.k : "sprout") + '<div class="fm-body">' + farmBar(p6.grow / C6.grow) + '<p class="fm-note">再走 ' + farmNum(farmCropLeft(p6)) + " 步可以收成，賣 " + FARM_GOODS[p6.k].price + " 金幣。" + (p6.w ? "今天澆過水了，走的步數多算一成。" : "") + "</p>" +
-      (p6.w ? "" : farmBtn("water", u.plot, FARM_DROP + "澆水", "main wide")) + "</div>" + '<div class="fm-foot two">' + farmBtn("dig", u.plot, u.sure ? "確定挖起來" : "挖起來換別的", u.sure ? "bad" : "") + farmBtn("open", "field", "看全部的田") + "</div>" + (u.sure ? '<p class="fm-note">種子會拿回來，長到一半的要重新開始。</p>' : "");
+    s = farmHead(p6.g ? FARM_GOODS[p6.k].gn : C6.n, "第 " + (u.plot + 1) + " 塊田・" + ["剛發芽", "長高了"][farmCropStage(p6)], (farmCropStage(p6) ? p6.k : "sprout") + (p6.g ? "_g" : "")) + '<div class="fm-body">' + farmBar(p6.grow / C6.grow) + '<p class="fm-note">再走 ' + farmNum(farmCropLeft(p6)) + " 步可以收成，賣 " + (p6.g ? farmGoldPrice(p6.k) : FARM_GOODS[p6.k].price) + " 金幣。" + (p6.w ? "今天澆過水了，走的步數多算一成。" : "") + "</p>" +
+      (p6.w ? "" : farmBtn("water", u.plot, FARM_DROP + "澆水", "main wide")) + "</div>" + '<div class="fm-foot two">' + farmBtn("dig", u.plot, u.sure ? "確定挖起來" : "挖起來換別的", u.sure ? "bad" : "") + farmBtn("open", "field", "看全部的田") + "</div>" + (u.sure ? '<p class="fm-note">' + (p6.g ? "金色" : "") + "種子會拿回來，長到一半的要重新開始。</p>" : "");
   } else if (u.view === "landask") {
     var L4 = farmLand(u.kind), lack = L4.price - f.coins;
     s = farmHead(lack > 0 ? "金幣還不夠" : "買下" + L4.n + "嗎？", L4.room + "・" + L4.plots + " 塊田・動物 " + L4.slots + " 格", "land_" + L4.id) + '<div class="fm-body"><div class="fm-sum"><p><span>現在有</span><b>' + FARM_C + farmNum(f.coins) + "</b></p><p><span>" + L4.n + "</span><b>－" + farmNum(L4.price) + "</b></p><p><span>" + (lack > 0 ? "還差" : "買完剩") + "</span><b" + (lack > 0 ? ' class="lack"' : "") + ">" + farmNum(Math.abs(lack)) + "</b></p></div>" +
@@ -35315,12 +35336,13 @@ function farmRender(){
     s += "</div>" + (ks.length ? '<div class="fm-foot">' + farmBtn("tosell", 1, "拿去給商人賣", "main") + "</div>" : "");
   } else if (u.view === "seed") {
     var sd = FARM_CROP_ORDER.filter(function(k){ return f.seeds[k] > 0; });
-    s = farmHead("種子櫃", sd.length ? "手上的種子都在這裡" : "現在還是空的") + '<div class="fm-body">' + (sd.length ? '<div class="fm-cards">' + sd.map(function(k){ return '<div class="fm-card">' + farmPic(k) + "<b>" + FARM_CROPS[k].n + "</b><em>" + f.seeds[k] + " 包</em></div>"; }).join("") + "</div>" : '<p class="fm-empty">' + farmPic("sprout") + "種子可以跟商人買，也可以在種的時候直接買。</p>") +
-      '</div><div class="fm-foot two">' + farmBtn("toseed", 1, "買種子", sd.length ? "" : "main") + farmBtn("tofield", 1, "去田裡種", sd.length ? "main" : "") + "</div>";
+    s = farmHead("種子櫃", sd.length || f.gs ? "手上的種子都在這裡" : "現在還是空的") + '<div class="fm-body">' + (sd.length || f.gs ? '<div class="fm-cards">' + (f.gs ? '<div class="fm-card">' + farmPic("gseed") + "<b>金色種子</b><em>" + f.gs + " 顆</em></div>" : "") + sd.map(function(k){ return '<div class="fm-card">' + farmPic(k) + "<b>" + FARM_CROPS[k].n + "</b><em>" + f.seeds[k] + " 包</em></div>"; }).join("") + "</div>" : '<p class="fm-empty">' + farmPic("sprout") + "種子可以跟商人買，也可以在種的時候直接買。</p>") +
+      '</div><div class="fm-foot two">' + farmBtn("toseed", 1, "買種子", sd.length || f.gs ? "" : "main") + farmBtn("tofield", 1, "去田裡種", sd.length || f.gs ? "main" : "") + "</div>";
   } else if (u.view === "back") {
     var bk = u.back, bl = [], br = farmReady() + farmRipeList(f).length, row = function(pic, t, n){ bl.push('<div class="fm-row">' + farmPic(pic) + "<div><b>" + t + "</b></div>" + (n ? '<span class="fm-has">×' + n + "</span>" : "") + "</div>"); };
     f.animals.forEach(function(x){ if (bk.m[x.id]) row(FARM_KINDS[x.k].good, esc(x.n) + farmMake(FARM_KINDS[x.k].good), bk.m[x.id]); else if (bk.g[x.id]) row(x.k + farmStage(x), esc(x.n) + (farmStage(x) === 2 ? "長大了" : "變大一點了")); });
     FARM_CROP_ORDER.forEach(function(k){ if (bk.c[k]) row(k, FARM_CROPS[k].n + "可以收了", bk.c[k]); });
+    if (bk.s) row("gseed", "拿到金色種子", bk.s);
     s = farmHead("歡迎回來！", "農場都有好好等你", "sprout") + '<div class="fm-body"><p class="fm-back">' + FARM_FOOT + "這幾天走的 <b>" + farmNum(bk.n) + "</b> 步<br>都算進農場了</p>" + (bl.join("") || '<p class="fm-note">作物和動物又長大了一些。</p>') + '</div><div class="fm-foot">' + (br ? farmBtn("backtake", 1, "全部收成（" + br + "）", "main") : farmBtn("close", 1, "好", "main")) + "</div>";
   } else if (u.view === "cup") {
     s = farmHead("獎盃牆", "比賽還在準備中") + '<div class="fm-body"><p class="fm-note">等比賽開放，拿到的緞帶和獎盃會掛在這面牆上。</p></div>';
@@ -35350,19 +35372,20 @@ function farmDo(act, v){
     farmSave(); if (lobby._farm) { lobby._farm.sync(); lobby._farm.rain(wet); } p3Do("water");
     toast("澆好水了，長得更快", 2200); farmHud(); return farmRender();
   }
-  if (act === "plant" || act === "plantall") {
-    farmSync(); n = 0;
-    (act === "plant" ? [u.plot] : farmEmpty(f)).forEach(function(i){ if (farmPlant(f, i, v)) n++; });
-    if (!n) return toast(farmPlantWhy(f, u.plot, v) || "現在不能種", 2000);
+  if (act === "gold") { u.gold = Number(v); return farmRender(); }
+  if (act === "plant" || act === "plantall" || act === "plantg") {
+    farmSync(); n = 0; var gd = act === "plantg";
+    (act === "plantall" ? farmEmpty(f) : [u.plot]).forEach(function(i){ if (farmPlant(f, i, v, gd)) n++; });
+    if (!n) return toast(farmPlantWhy(f, u.plot, v, gd) || "現在不能種", 2000);
     farmSave(); if (lobby._farm) lobby._farm.sync(); farmHud(); p3Do("plant");
-    toast("種下" + FARM_CROPS[v].n + (n > 1 ? "，" + n + " 塊田" : "") + "了", 1800);
+    toast("種下" + (gd ? FARM_GOODS[v].gn : FARM_CROPS[v].n) + (n > 1 ? "，" + n + " 塊田" : "") + "了", 1800);
     var rest = farmEmpty(f); if (!rest.length) return farmOpen("field");
     farmOpen("plant", { plot:rest.filter(function(i){ return i > u.plot; })[0] || rest[0] }); u.last = v; return farmRender();
   }
   if (act === "seed") { farmSync(); if (!farmSeedBuy(f, v)) return toast(farmSeedWhy(f, v), 2000); farmSave(); farmHud(); toast("買了 1 包" + FARM_CROPS[v].n + "種子", 1600); return farmRender(); }
   if (act === "dig") {
     if (!u.sure) { u.sure = 1; return farmRender(); }
-    u.sure = 0; if (farmDig(f, Number(v))) { farmSave(); if (lobby._farm) lobby._farm.sync(); farmHud(); toast("挖起來了，種子放回櫃子", 2000); }
+    u.sure = 0; var dg = farmPlot(f, Number(v)), dgg = dg && dg.g; if (farmDig(f, Number(v))) { farmSave(); if (lobby._farm) lobby._farm.sync(); farmHud(); toast("挖起來了，" + (dgg ? "金色" : "") + "種子放回櫃子", 2000); }
     return farmOpen("plant", { plot:Number(v) });
   }
   if (act === "toanimal") return farmOpen("shop", { tab:0 });
@@ -35379,7 +35402,7 @@ function farmDo(act, v){
     return toast(a.n + "搬進你的農場了！", 2400);
   }
   if (act === "nameok") { a = farmFind(f, Number(v)); if (a) { a.n = farmName($("fm-name").value, a.k); farmSave(); } return farmOpen("card", { id:Number(v) }); }
-  if (act === "sell") { n = farmSell(f, u.pick, house); if (n) { farmSave(); farmHud(); toast("賣掉了，拿到 " + farmNum(n) + " 金幣", 2200); } return farmOpen("shop", { tab:1 }); }
+  if (act === "sell" || act === "sellall") { n = farmSell(f, act === "sell" ? u.pick : Object.assign({}, f.bag), house); if (n) { farmSave(); farmHud(); toast("賣掉了，拿到 " + farmNum(n) + " 金幣", 2200); } return farmOpen("shop", { tab:1 }); }
   if (act === "byeok") {
     a = farmFind(f, Number(v)); n = farmSellAnimal(f, Number(v));
     if (a && n) { farmSave(); farmHud(); if (lobby._farm) lobby._farm.sync(); toast(a.n + "搬去大牧場了，拿到 " + n + " 金幣", 2600); }
@@ -35687,8 +35710,8 @@ function dkQuietSet(on){
 /* ---------- 佈置：小屋也能換島外環境（圓潤版、像素版共用） ----------
    小屋原本就在海中央，所以「sky」在小屋代表原本的海邊，另外能換大草原、雲海。買過一次，小屋和農場都能用。
    換的時候把原本的海、浪花、小船收起來，換回來再放出來；島本身和上面的東西都不動。 */
-/* 正式後台還沒收小屋的環境之前，小屋只能先看看、不能買（買了會扣金幣又變回海邊）。後台更新後改成 1 */
-var DK_HOME_OPEN = 0;
+/* 1＝小屋可以買環境。後台要先更新（收小屋的環境），不然買了會扣金幣又變回海邊；0＝只能先看看 */
+var DK_HOME_OPEN = 1;
 function dkEnvLook(w, k){ return !DK_HOME_OPEN && !dkIsFarm(w) && k !== "sky"; }
 var DK_HOME_ENV = { sky:["sky", "原本的海邊", "#4fb0c8", 0], meadow:1, cloud:1 }, DK_HOME_R = 20;
 function dkEnvList(w){ return dkIsFarm(w) ? DK_ENV : DK_ENV.filter(function(q){ return DK_HOME_ENV[q[0]]; }).map(function(q){ return q[0] === "sky" ? DK_HOME_ENV.sky : q; }); }
@@ -39023,12 +39046,19 @@ var sg = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.40), new THREE.MeshLambe
   /* ── 田：每塊田照實際種的東西擺，同一種作物、同一個階段只做一次模型 ── */
   var fl = { geo:{}, mat:null, gold:null, wetGeo:null, wetMat:null, list:[], drops:null, on:[], t:9, frame:null }, flM = new THREE.Matrix4(), fyFar = 0;
   function fyFields(){ return fyIn("farm") && extHouse && extHouse.model && extHouse.model.plots || []; }
-  function fyCropGeo(k, st){ return fl.geo[k + st] || (fl.geo[k + st] = fyModels.cropGeometry(k, st)); }
+  /* 金色的：每個方塊照原本的深淺換成金色，葉子和果實都看得出來 */
+  function fyCropGeo(k, st, gold){
+    var q = k + st + (gold ? "g" : ""), g = fl.geo[q], c, i, v; if (g) return g;
+    if (!gold) return fl.geo[q] = fyModels.cropGeometry(k, st);
+    g = fl.geo[q] = fyCropGeo(k, st).clone(); c = g.attributes.color;
+    for (i = 0; i < c.count; i++) { v = Math.min(1, (c.getX(i) * 0.4 + c.getY(i) * 0.5 + c.getZ(i) * 0.1) * 1.15); c.setXYZ(i, 0.62 + 0.38 * v, 0.33 + 0.5 * v, 0.02 + 0.3 * v * v); }
+    return g;
+  }
   function fyFieldInit(){
     fl.list = []; fl.t = 9;
     if (!fl.mat) {
       fl.mat = new THREE.MeshLambertMaterial({ vertexColors:true }); fl.wetMat = new THREE.MeshLambertMaterial({ vertexColors:true });
-      fl.gold = new THREE.MeshLambertMaterial({ vertexColors:true, color:"#ffe38a", emissive:"#a86c00", emissiveIntensity:0.55 });
+      fl.gold = new THREE.MeshLambertMaterial({ vertexColors:true, emissive:"#a86c00", emissiveIntensity:0.35 });
       fl.wetGeo = fyModels.wetGeometry();
       fl.drops = new THREE.InstancedMesh(boxGeo, new THREE.MeshBasicMaterial({ color:"#7fd0f2" }), 96); fl.drops.frustumCulled = false;
       fl.frame = new THREE.Group();
@@ -39046,7 +39076,7 @@ var sg = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.40), new THREE.MeshLambe
       if (sig !== o.sig) {
         if (o.m) { fy.root.remove(o.m); o.m = null; }
         if (p) {
-          o.m = C3 ? C3.farmCrop(p.k, farmCropStage(p), p.g) : new THREE.Mesh(fyCropGeo(p.k, farmCropStage(p)), p.g ? fl.gold : fl.mat); o.m.castShadow = o.m.receiveShadow = true;
+          o.m = C3 ? C3.farmCrop(p.k, farmCropStage(p), p.g) : new THREE.Mesh(fyCropGeo(p.k, farmCropStage(p), p.g), p.g ? fl.gold : fl.mat); o.m.castShadow = o.m.receiveShadow = true;
           o.m.position.set(o.x, 0, o.z); fy.root.add(o.m); if (o.sig !== null && was !== sig.split("|")[0]) o.pop = 0.45;
         }
         o.sig = sig;
@@ -39273,7 +39303,7 @@ var sg = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.40), new THREE.MeshLambe
       fl.list.forEach(function(o, i){
         var q = farmPlot(f, i), d = Math.hypot(o.x - person.x, o.z - person.z); if (!q) return;
         if (farmRipe(q)) { if (inField || d < 7) L.push([o.x, 1.3, o.z, "可以收成", "ripe"]); }
-        else if (v === "plot" ? i === farmUi.plot : !inField && d < 2.9) L.push([o.x, 1.1, o.z, FARM_CROPS[q.k].n + " 再 " + farmNum(farmCropLeft(q)) + " 步", ""]);
+        else if (v === "plot" ? i === farmUi.plot : !inField && d < 2.9) L.push([o.x, 1.1, o.z, (q.g ? FARM_GOODS[q.k].gn : FARM_CROPS[q.k].n) + " 再 " + farmNum(farmCropLeft(q)) + " 步", ""]);
       });
     }
     layer.hidden = !L.length;
@@ -39795,6 +39825,7 @@ var sg = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.40), new THREE.MeshLambe
   window.addEventListener("resize", resize);
   /* 大廳一屏 flex 佈局：場景高度會隨加入狀態/鍵盤改變，跟著重算畫布 */
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(resize).observe(mount);
+  lobby._fit = function(){ resize(); };
   syncExterior();
   resize();
   cam.dist = fitDist();
@@ -40167,6 +40198,7 @@ function setSceneFull(on){
     if (t) t.textContent = on ? "縮小" : "全螢幕";
   }
   document.body.classList.toggle("scene-full", on);
+  if (typeof lobby !== "undefined" && lobby._fit) lobby._fit(); /* 封面剛收、馬上又放大時，瀏覽器不會說「大小變了」，自己量一次，不然 3D 畫面只剩一小塊 */
   if (!on && typeof farmClose === "function") { farmClose(); if (lobby._place) lobby._place.leave(); }
   if (!on && TEST_VERSION_ON && typeof lobby !== "undefined" &&
       lobby._isOts && lobby._isOts()) {
@@ -40646,38 +40678,45 @@ function uMeRender(){
    「我的→設定→看這次更新了什麼」可以隨時再看。
    下次改版要再跳一次：換掉 NEWS_ID、NEWS_PAGES 和 NEWS_IMG（圖是內嵌的 JPEG）。 */
 var LS_NEWS_SEEN = "aerobic_news_seen_v1";
-var NEWS_ID = "2026.12.29-8";
+var NEWS_ID = "2026.12.30-3", NEWS_LAST = "2026.12.29-6"; /* NEWS_LAST＝App 上一次跳的那一版 */
 /* 圖片和影片放在 news/ 資料夾，翻到那一頁才下載，不會拖慢開遊戲。
    figs：[檔名, 圖說, 給讀屏的說明]，檔名結尾 .mp4 的是影片，封面用同名的 .jpg。
    只寫玩得到、看得到的新東西（使用者 2026-12-29）：不寫技術改善、登入、步數，也不提測試版。
    只有 App 會自己跳出來；網頁測試版從「我的→看這次更新了什麼」看，網頁正式版沒有這些內容，不放入口。
-   farm:1＝農場後台有開放才介紹。 */
+   farm:1＝農場後台有開放才介紹。
+   old:1＝上一次介紹過的：App 自己跳出來、而且那次沒看過的人才會看到。 */
 var NEWS_DIR = "news/", NEWS_VER = "?v=2", NEWS_IMG = {};
 var NEWS_APP = document.documentElement.classList.contains("native-app");
 var NEWS_ALL = [
-    { farm:1, title:"有自己的農場了", figs:[["farm.mp4", "", "帶著柯基走在風車農場的小路上，旁邊是菜田和牛羊"]],
+    { old:1, farm:1, title:"有自己的農場了", figs:[["farm.mp4", "", "帶著柯基走在風車農場的小路上，旁邊是菜田和牛羊"]],
       text:"點大廳的「去農場」，可以種 10 種作物、養 5 種動物。每走一步，它們都會長大，收成賣給商人就能賺金幣。" },
-    { title:"寵物全部換新", figs:[["pets.mp4", "", "柯基、兔子、布偶貓、柴犬、熊貓、三花貓、倉鼠、垂耳兔輪流出現"]],
+    { farm:1, title:"走路就有金色種子", figs:[["gold.mp4", "", "帶著柯基走在風車農場，田裡種滿金色的番茄和南瓜"]],
+      text:"走路累積滿 10,000 步，就會拿到 1 顆金色種子，分幾天走都算。種出來的金番茄一籃賣 43 金幣，平常的只有 18。原本一天走 8,000 步作物會變金色，現在改成這樣" },
+    { farm:1, title:"收成可以一次賣掉", figs:[["sell.jpg", "", "農場商人的賣收成畫面，最下面是全部賣掉的按鈕"]],
+      text:"找農場的商人點「賣收成」，再按「全部賣掉」就好，不用一樣一樣選" + (NEWS_APP ? "。作物熟了也可以通知你，種東西的時候會問要不要開，之後在「我的」也能改" : "") },
+    { farm:1, title:"小屋可以搬到大草原和雲海", figs:[["env.mp4", "", "同一間小屋，外面從海邊換成大草原，再換成雲海"]],
+      text:"放大小屋後點「佈置」，再點「換環境」就能搬。大草原 1,000 金幣、雲海 2,000 金幣，買一次小屋和農場都能用。畫質選像素版的人，現在也能佈置了" },
+    { old:1, title:"寵物全部換新", figs:[["pets.mp4", "", "柯基、兔子、布偶貓、柴犬、熊貓、三花貓、倉鼠、垂耳兔輪流出現"]],
       text:"六種貓、三種小狗，還有兔子、垂耳兔、倉鼠和熊貓，樣子和動作都重新做過。牠們不再冒出文字，改用動作和愛心回應你。" },
-    { title:"狗狗賽道搬到院子", figs:[["course.mp4", "", "柯基在小屋的院子跳欄、繞桿、走翹翹板、跳圈"]],
+    { old:1, title:"狗狗賽道搬到院子", figs:[["course.mp4", "", "柯基在小屋的院子跳欄、繞桿、走翹翹板、跳圈"]],
       text:"在商店買賽道擺出來，院子就會出現。帶狗狗走過去點「跑賽道」，牠會跳欄、繞桿，一路跑到終點。還沒買也能先試跑。" },
-    { title:"人物和 30 套衣服也換新", figs:[["wear.mp4", "", "人物輪流穿上浴衣、廚師服、釣魚裝、太空裝、洋裝和西裝"]],
+    { old:1, title:"人物和 30 套衣服也換新", figs:[["wear.mp4", "", "人物輪流穿上浴衣、廚師服、釣魚裝、太空裝、洋裝和西裝"]],
       text:"臉、髮型和 30 套衣服都重新做過，走路、摸摸、坐下的動作也更自然。進小屋點「衣櫃」就能試穿。" },
-    { title:"畫質可以自己選", figs:[["quality.jpg", "", "同一個人和布偶貓，高、中、像素版三種畫質並排"]],
+    { old:1, title:"畫質可以自己選", figs:[["quality.jpg", "", "同一個人和布偶貓，高、中、像素版三種畫質並排"]],
       text:"到「我的」的設定就能換：「高」連毛都很細，「中」比較順，「像素版」是方塊樣子。手機比較舊、覺得卡，選像素版最順。" },
-    { farm:1, title:"小屋和農場自己佈置", figs:[["deco.mp4", "", "同一間小屋換上春天、夏天、秋天、冬天的樣子和不同顏色的屋頂"]],
+    { old:1, farm:1, title:"小屋和農場自己佈置", figs:[["deco.mp4", "", "同一間小屋換上春天、夏天、秋天、冬天的樣子和不同顏色的屋頂"]],
       text:"放大畫面後點「佈置」，屋頂、牆壁、圍籬都能換顏色，還能換季節、擺野餐墊和雪人。五間房屋、五座農場都可以；點「看全景」能把按鈕藏起來。" },
-    { title:"石頭屋：坐礦車、泡溫泉", figs:[["stone.mp4", "", "人物和柴犬坐著礦車繞過石頭屋"]],
+    { old:1, title:"石頭屋：坐礦車、泡溫泉", figs:[["stone.mp4", "", "人物和柴犬坐著礦車繞過石頭屋"]],
       text:"石頭屋的院子可以敲礦石、坐礦車、撿亮石、疊石頭、泡溫泉，還能對著山谷喊。找到的水晶會收進收集冊。" },
-    { title:"城堡：跟寵物跳支舞", figs:[["castle.mp4", "", "人物和布偶貓在城堡的紅地毯上跳舞"]],
+    { old:1, title:"城堡：跟寵物跳支舞", figs:[["castle.mp4", "", "人物和布偶貓在城堡的紅地毯上跳舞"]],
       text:"城堡的院子可以跳舞、喝下午茶、開寶箱、射箭、對著噴水池許願，還能採玫瑰。" },
-    { title:"現代豪宅：溜滑水道", figs:[["modern.mp4", "", "人物從粉紅色滑水道溜進泳池，柯基套著泳圈在旁邊"]],
+    { old:1, title:"現代豪宅：溜滑水道", figs:[["modern.mp4", "", "人物從粉紅色滑水道溜進泳池，柯基套著泳圈在旁邊"]],
       text:"豪宅外面就是泳池和沙灘，可以溜滑水道、衝浪、打排球、調果汁、爬燈塔、堆沙堡。沙灘上每天都有不同的貝殼可以撿。" },
-    { title:"到朋友家一起吃飯", figs:[["dine.mp4", "", "兩個人坐在木屋的餐桌前吃飯，柯基在後面"]],
+    { old:1, title:"到朋友家一起吃飯", figs:[["dine.mp4", "", "兩個人坐在木屋的餐桌前吃飯，柯基在後面"]],
       text:"拜訪朋友時點「一起吃飯」，兩個人會坐下來慢慢吃。房間、餐點和餐具都換成新的樣子了。" },
-    { title:"早中晚的音樂不一樣", figs:[["t_morning.jpg", "早上", "早上的小屋外觀"], ["t_noon.jpg", "中午", "中午的小屋外觀"], ["t_evening.jpg", "晚上", "晚上的小屋外觀，窗戶亮著暖黃燈"]],
+    { old:1, title:"早中晚的音樂不一樣", figs:[["t_morning.jpg", "早上", "早上的小屋外觀"], ["t_noon.jpg", "中午", "中午的小屋外觀"], ["t_evening.jpg", "晚上", "晚上的小屋外觀，窗戶亮著暖黃燈"]],
       text:"背景音樂全部重新做過，早上、中午、晚上會換不同的曲子，貓咪和小狗也會叫了。想安靜一點，按畫面上的喇叭就能關掉。" },
-    { title:"市民小鎮製作中", figs:[["town.jpg", "", "黃昏的小鎮剪影：城堡和房子前面，大家帶著寵物排成一排"]],
+    { old:1, title:"市民小鎮製作中", figs:[["town.jpg", "", "黃昏的小鎮剪影：城堡和房子前面，大家帶著寵物排成一排"]],
       text:"以後大家可以同時上線，帶著寵物在小鎮碰面、一起玩遊戲。現在還在蓋，蓋好再邀請你來。" }
 ], NEWS_PAGES = NEWS_ALL;
 if (!NEWS_APP && !NEXT_TEST_ON && $("me-news-open")) $("me-news-open").style.display = "none";
@@ -40760,7 +40799,9 @@ function newsRender(){
 function newsOpen(auto){
   var m = $("news-modal");
   if (!m || m.classList.contains("on")) return;
-  NEWS_PAGES = NEWS_ALL.filter(function(g){ return !g.farm || !NEWS_APP || fc.on; });
+  var all = auto && !newsLast(); /* 上次那幾頁也沒看過 */
+  NEWS_PAGES = NEWS_ALL.filter(function(g){ return (!g.farm || !NEWS_APP || fc.on) && (!g.old || all); });
+  if (!NEWS_PAGES.length) { if (auto) return; NEWS_PAGES = NEWS_ALL.filter(function(g){ return !g.farm; }); } /* 農場沒開：不要跳空的 */
   newsIdx = 0;
   newsRender();
   newsBack = document.activeElement;
@@ -40826,6 +40867,8 @@ document.addEventListener("keydown", function(ev){
   }, { passive: true });
 })();
 var newsWait = 0;
+var newsTry = 0;
+function newsLast(){ try { return [NEWS_LAST, NEWS_ID].indexOf(localStorage.getItem(LS_NEWS_SEEN)) >= 0; } catch(e){ return true; } }
 function newsMaybe(){
   if (!NEWS_APP || newsSeen()) return;
   if (!getPlayer()) { newsMarkSeen(); return; } /* 還沒加入：一進來就是新版，不用看更新消息 */
@@ -40834,6 +40877,7 @@ function newsMaybe(){
   if (document.body.classList.contains("login-on") || stepRemindBusy() || (sm && sm.classList.contains("on")) || (typeof lobby !== "undefined" && lobby && (sceneFullOn || lobby.place))) {
     clearTimeout(newsWait); newsWait = setTimeout(newsMaybe, 3000); return; /* 還在開始畫面、別的視窗開著，或正在玩：等一下再試 */
   }
+  if (!fc.on && ++newsTry < 8) { clearTimeout(newsWait); newsWait = setTimeout(newsMaybe, 1500); return; } /* 等農場回答有沒有開放，才不會少講 */
   newsOpen(true);
 }
 setTimeout(newsMaybe, 900);
@@ -43704,6 +43748,7 @@ function fcKeepColor(old){
 function fcTake(r, cached){
   var day = r.today || farmDay(), n = farmFix(r.farm, day), old = farmMem && farmMem.f, before = old ? JSON.stringify([fcCopy(old), dkMem]) : "", f = n;
   n.coins = n.d = 0; n.who = "";
+  if (old && fc.base && !cached && !fc.fresh && !fc.q.length && n.gs > old.gs && !(n.back && n.back.s)) farmGot += n.gs - old.gs; /* 關著遊戲時走到的 */
   if (old) {
     var A = {}; old.animals.forEach(function(a){ A[a.id + a.k] = a; });
     n.animals = n.animals.map(function(a){ var o = A[a.id + a.k]; return o ? Object.assign(o, a) : a; });
@@ -43782,7 +43827,7 @@ function fcWrap(fn, act){
   farmLandBuy = fcWrap(farmLandBuy, function(f, id){ return { a:"land", id:id }; });
   farmLandUse = fcWrap(farmLandUse, function(f, id){ return { a:"move", id:id }; });
   farmSeedBuy = fcWrap(farmSeedBuy, function(f, k){ return { a:"seed", k:k }; });
-  farmPlant = fcWrap(farmPlant, function(f, i, k){ return { a:"plant", i:i, k:k }; });
+  farmPlant = fcWrap(farmPlant, function(f, i, k, g){ return g ? { a:"plant", i:i, k:k, g:1 } : { a:"plant", i:i, k:k }; });
   farmWater = fcWrap(farmWater, function(f, i){ return { a:"water", i:i }; });
   farmReap = fcWrap(farmReap, function(f, i){ return { a:"reap", i:i }; });
   farmDig = fcWrap(farmDig, function(f, i){ return { a:"dig", i:i }; });
