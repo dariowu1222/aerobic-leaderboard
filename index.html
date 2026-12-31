@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.30-15 -->
+<!-- app-version: 2026.12.31-1 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -4156,7 +4156,7 @@ body.dk-on.scene-full #toast,body.qt-on.scene-full #toast{top:calc(12px + var(--
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.30-15</p>
+      <p class="app-ver">版本 2026.12.31-1</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -20807,7 +20807,7 @@ function px3PetAccV2(c){
 /* ===== 新人物（網頁測試版）：圓潤的人物、髮型、帽子、眼鏡和衣服，加上重新做過的動作 =====
    原本的方塊人物留著當骨架（看不到），走路、陪寵物、院子活動的時間和位置全照原本的程式，只換外觀和手腳的擺法。
    模型一件一個小檔放在 cat3/，只下載身上穿的那幾件；像素版、省流量或下載失敗時照舊用原本的人物。原始碼在 遊戲模組/人物模型/。 */
-var P3_VER = "1", P3_HAIRV = "2", P3_CODE = "4", p3D = {}, p3B = {}, p3Bad = {}, p3Lib = null, p3Cur = null;
+var P3_VER = "1", P3_HAIRV = "2", P3_OUTV = "2", P3_CODE = "5", p3D = {}, p3B = {}, p3Bad = {}, p3Lib = null, p3Cur = null;
 var P3_HAIR = { twintail:"twin", spiky:"buzz" }, P3_OUT = { daily:"casual", cat:"cathoodie", moonm:"moon_m", moonf:"moon_f" };
 /* 遊戲的髮色 → 新頭髮的顏色（髮絲會有明暗，要先調過才像） */
 var P3_COLOR = { "#2e2a33":"#2b2118", "#6b3f2a":"#7a4a21", "#4a3428":"#402818", "#e88ca0":"#f28bb4", "#5d8ac9":"#4a90d9", "#9b7ec9":"#9b6dd6", "#f2c94c":"#e8b93c", "#d9d9de":"#d9dee6" };
@@ -20822,7 +20822,7 @@ function p3On(L){ return cat3HouseOn() && !(L && p3Bad[p3Key(L)] > 1); }
 function p3Have(L){ return !!p3Lib && p3Files(L).every(function(n){ return p3D[n]; }); }
 function p3Get(n){
   if (p3D[n]) return Promise.resolve();
-  return p3B[n] = p3B[n] || cat3Fetch("cat3/p_" + n + ".bin?v=" + (n.slice(0, 2) === "h_" ? P3_HAIRV : P3_VER)).then(function(r){ return r.arrayBuffer(); }).then(function(b){
+  return p3B[n] = p3B[n] || cat3Fetch("cat3/p_" + n + ".bin?v=" + (n.slice(0, 2) === "h_" ? P3_HAIRV : n.slice(0, 2) === "o_" ? P3_OUTV : P3_VER)).then(function(r){ return r.arrayBuffer(); }).then(function(b){
     var d = p3Lib.decode(b);
     if (d.mo) for (var k in d.mo) { var m = d.mo[k], f = []; for (var i = 0; i < m.n; i++) f.push(new Float32Array(m.c)); for (var j = 0; j < m.c; j++) for (var q = 0, p = 0; q < m.n; q++) { p += m.d[j * m.n + q]; f[q][j] = p / 2000; } d.mo[k] = { f:f }; }
     p3D[n] = d; delete p3B[n];
