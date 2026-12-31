@@ -3725,6 +3725,8 @@ body.next-test #view-tasks .u-task.done:nth-child(2n) .u-task-ic{transform:rotat
 .mc-next-t small.mc-made{font-size:14px;line-height:1.35;color:#3a7a68}
 #mc-open{flex:none;height:44px;padding:0 16px;border:0;border-radius:22px;background:#3f8f76;color:#fff;font-size:15px;font-weight:900;font-family:inherit;cursor:pointer}
 /* 整頁月曆：位置都是 390 寬畫面的點，乘 --mc */
+/* 月曆打開時，後面那頁不能捲，也不顯示捲動條 */
+html.mc-lock,html.mc-lock body{overflow:hidden!important}#month-cal,html.mc-lock,html.mc-lock body{scrollbar-width:none}#month-cal::-webkit-scrollbar,html.mc-lock::-webkit-scrollbar,html.mc-lock body::-webkit-scrollbar{display:none}
 #month-cal{position:fixed;inset:0;z-index:101;display:none;overflow:hidden auto;overscroll-behavior:contain;color:#4a3426;
   background:repeating-linear-gradient(90deg,#fcebd2 0 calc(var(--mc)*22.5),#fbe5c4 calc(var(--mc)*22.5) calc(var(--mc)*45))}
 #month-cal.on{display:block;animation:mcIn .2s ease-out}
@@ -3732,8 +3734,9 @@ body.next-test #view-tasks .u-task.done:nth-child(2n) .u-task-ic{transform:rotat
 .mc-in{position:relative;width:calc(var(--mc)*390);margin:0 auto;padding:calc(max(env(safe-area-inset-top,0px),var(--top-padding,0px)) + 8px) 0 calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px)}
 #month-cal button{font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .mc-top,.mc-save{position:relative;margin:0 calc(var(--mc)*16);border-radius:22px;background:#fdf3e3;box-shadow:0 2px 0 #cdb89c,0 5px 10px rgba(140,95,50,.16)}
-.mc-top{display:flex;align-items:center;min-height:61px;padding:4px 14px 4px 2px;box-sizing:border-box}
-.mc-top span{flex:1;min-width:0;display:flex;flex-direction:column;white-space:nowrap}
+.mc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:61px;padding:4px 14px 4px 2px;box-sizing:border-box}
+.mc-top span{flex:none;display:flex;flex-direction:column;white-space:nowrap}
+@media (max-width:350px){.mc-top{gap:6px}#month-cal .mc-top b{font-size:15px}}
 .mc-top .mid{align-items:center}.mc-top .end{align-items:flex-end}
 .mc-top small{font-size:13px;font-weight:700;line-height:18px;color:#8a6a50}
 .mc-top b{font-size:max(17px,calc(var(--mc)*20));font-weight:900;line-height:1.3;display:flex;align-items:center;gap:5px}
@@ -11627,11 +11630,11 @@ function mcUpgrade(){
         if (native) localStorage.setItem(LS_HIDDEN, String(Math.max(0, other)));
         localStorage.setItem(LS_CREDITED, String(cr));
         localStorage.setItem(LS_MC_RULE, String(mark));
-        if (mark === 2 && !used && (mcGifted || MC_GIFT.coins)) localStorage.setItem(LS_MC_NOTE, "1"); /* 下次打開任務頁說一聲 */
+        if (mark === 2 && !used && (mcGifted || MC_GIFT.coins)) localStorage.setItem(LS_MC_NOTE, "1"); /* 信箱放一封通知 */
       } catch(e) {}
       if (typeof shopState !== "undefined" && shopState) setCoins(shopState.coins);
       if (typeof renderPxCatalog === "function") renderPxCatalog();
-      renderTasks(); renderMonth();
+      renderTasks(); renderMonth(); renderMailbox();
       syncTaskCoins();
       });
     });
@@ -42149,7 +42152,6 @@ function mcRender(){
       '<div class="mc-next">' + (s ? '<span class="mc-thumb">' + mcPic(s) + '</span><span class="mc-next-t"><b>' + esc(s.name) +
         "</b><small>再 " + (next.node - pr.got) + " 天</small>" + (made ? '<small class="mc-made">' + made + "</small>" : "") + "</span>" : '<span class="mc-next-t"><b>' + (made || mon + " 月獎品都拿到了") + "</b></span>") +
       '<button type="button" id="mc-open">看月曆</button></div>';
-    try { if (localStorage.getItem(LS_MC_NOTE)) { localStorage.removeItem(LS_MC_NOTE); $("toast").classList.add("mc-two"); setTimeout(function(){ $("toast").classList.remove("mc-two"); }, 3900); toast("12 月獎品都送你了" + (MC_GIFT.coins ? "，\n再送 " + MC_GIFT.coins.toLocaleString() + " 金幣" : ""), 3500); } } catch(e) {}
     if (html !== mcSig) { mcSig = html; $("mc-card").innerHTML = html; }
   }
   if (open) mcPage(pr, today, mon);
@@ -42191,13 +42193,13 @@ function mcOpen(){
   if (!mcImgs) mcImgs = ["paper", "rod", "shelf_top", "shelf_bottom", "stamp_paw", "stamp_shoe"].map(function(n){ var im = new Image(); im.src = mcImg(n); return im.decode ? im.decode().catch(function(){}) : null; });
   var go = false, show = function(){
     if (go || !mcOpenOn) return; go = true;
-    mcRender(); $("month-cal").classList.add("on"); $("month-cal").scrollTop = 0; $("month-cal").focus({ preventScroll:true });
+    mcRender(); $("month-cal").classList.add("on"); document.documentElement.classList.add("mc-lock"); $("month-cal").scrollTop = 0; $("month-cal").focus({ preventScroll:true });
   };
   Promise.all(mcImgs).then(show); setTimeout(show, 400);
 }
 function mcClose(){
   if (!mcOpenOn) return;
-  mcOpenOn = false; mcPop(0); $("month-cal").classList.remove("on"); mcRender();
+  mcOpenOn = false; mcPop(0); $("month-cal").classList.remove("on"); document.documentElement.classList.remove("mc-lock"); mcRender();
   var b = $("mc-open"); if (b && mcKey) b.focus({ preventScroll:true });
 }
 function mcPop(node){
@@ -42219,6 +42221,28 @@ function mcPop(node){
   $("mc-pop").addEventListener("click", function(ev){ if (ev.target === this || ev.target.closest("#mc-pop-ok")) mcPop(0); });
   document.addEventListener("keydown", function(ev){ if (ev.key === "Escape" && mcOpenOn) { if ($("mc-pop").classList.contains("on")) mcPop(0); else mcClose(); } });
   window.addEventListener("resize", function(){ if (mcOpenOn || $("view-tasks").classList.contains("on")) mcRender(); });
+})();
+/* 送 12 月獎品的消息放信箱：金幣已經自動入帳，這封只是通知，不用領。LS_MC_NOTE：1＝還沒看、2＝看過 */
+function mcMail(){
+  var v = "", p = getPlayer(); try { v = localStorage.getItem(LS_MC_NOTE) || ""; } catch(e) {}
+  return NEXT_TEST_ON && p && p.token && (v === "1" || v === "2") && todayTaipei() <= MC_GIFT.until ? v : "";
+}
+function mcMailNew(){ return mcMail() === "1" ? 1 : 0; }
+(function(){
+  if (!NEXT_TEST_ON) return;
+  var old = renderMailbox;
+  renderMailbox = function(){
+    old(); var v = mcMail(), entry = $("mail-entry"), list = $("mail-list"); if (!v || !entry || !list) return;
+    var open = $("mail-modal").classList.contains("on"), items = mailItems().length;
+    if (open && v === "1") { try { localStorage.setItem(LS_MC_NOTE, "2"); } catch(e) {} v = "2"; }
+    var n = items + (v === "1" ? 1 : 0);
+    $("mail-badge").textContent = n > 99 ? "99+" : String(n); entry.classList.toggle("has-mail", n > 0);
+    if (n) entry.setAttribute("aria-label", "信箱，有 " + n + " 封新信，點開看");
+    var h = '<div class="mail-item"><span class="env" aria-hidden="true">' + MAIL_ENV_SVG + '</span><div class="mail-info"><div class="mail-title">12 月獎品送你了</div><div class="mail-when">金幣已經入帳，獎品在「衣櫃」</div></div>' +
+      (MC_GIFT.coins ? '<div class="mail-amt">' + COIN_SVG + " +" + MC_GIFT.coins.toLocaleString() + "</div>" : "") + "</div>";
+    list.innerHTML = items ? h + list.innerHTML : h;
+    if (!items) $("mail-claim").textContent = "已經領好了";
+  };
 })();
 /* ---------- 衣櫃：部位分頁、款式小卡 ----------
    部位（頭髮／臉／配件／衣服／套裝）用分頁選；該部位所有款式排成一列小卡（真的模型＋名稱＋價錢或狀態），點了就穿上
@@ -42351,8 +42375,8 @@ function uMeRender(){
     : up.ok ? up.text.replace("已自動上傳", "已上傳") : up.text.replace(" 自動上傳", " 上傳");
   scV.className = "u-li-v" + (joined && !scInstalled() ? " warn" : up.ok ? " ok" : "");
   var mailV = $("u-me-mail-v"), n = 0;
-  try { n = joined ? mailItems().length : 0; } catch(e) {}
-  mailV.textContent = n ? n + " 封未領" : "沒有新信";
+  try { n = joined ? mailItems().length + mcMailNew() : 0; } catch(e) {}
+  mailV.textContent = n ? n + (NEXT_TEST_ON ? " 封新信" : " 封未領") : "沒有新信";
   mailV.className = "u-li-v" + (n ? " warn" : "");
   $("u-me-ver").textContent = typeof NEWS_ID !== "undefined" ? NEWS_ID : "";
   /* 蒐藏有獎勵可領：底部「我的」分頁亮紅點（信箱在大廳右上角有自己的數字） */
