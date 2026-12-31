@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.31-2 -->
+<!-- app-version: 2026.12.31-3 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -3191,6 +3191,22 @@ body.ui2 #fit-room button,
 body.ui2 .coll-seg .coll-tool,
 body.ui2 #sc-reinstall{min-height:44px}
 body.ui2 .info-btn::after{content:"";position:absolute;inset:-5px}
+/* 點封面後的轉場（測試版） */
+#sm-fx{position:fixed;inset:0;z-index:230;overflow:hidden;visibility:hidden;pointer-events:none;contain:strict}
+#sm-fx.on{visibility:visible;pointer-events:auto}
+#sm-fx svg.l,#sm-fx svg.r{position:absolute;top:-4%;height:108%;width:82%;will-change:transform}
+#sm-fx svg.l{left:-14%;transform:translateX(-108%)}
+#sm-fx svg.r{right:-14%;transform:translateX(108%)}
+#sm-fx svg.r g{transform:scaleX(-1);transform-origin:210px 500px}
+.sm-paws{position:absolute;left:0;right:0;top:44%;display:flex;justify-content:center;gap:16px}
+.sm-paws i{width:38px;height:38px;opacity:0;will-change:transform,opacity}
+.sm-paws i:nth-child(odd){margin-top:18px}
+.sm-paws svg{width:100%;height:100%;fill:#f0a35c;transform:rotate(90deg)}
+#sm-fx.on .sm-paws i{animation:smStep 1.5s calc(.34s + var(--i)*.17s) cubic-bezier(.3,1.5,.5,1) infinite backwards}
+@keyframes smStep{0%{opacity:0;transform:translateY(-12px) scale(1.3)}14%,62%{opacity:1;transform:none}84%,100%{opacity:0;transform:none}}
+#sm-fx p{position:absolute;left:0;right:0;top:calc(44% + 78px);margin:0;text-align:center;color:#a8693a;font-size:16px;font-weight:700;letter-spacing:.06em;opacity:0}
+#sm-fx.on p{animation:smSay .3s 2.6s both}
+@keyframes smSay{to{opacity:1}}
 /* ===== 登入頁（Apple／Google）：三種畫面輪流 ===== */
 #login-page{position:fixed;inset:0;z-index:220;display:none;overflow:hidden auto;color:#5a3015;
   overscroll-behavior:contain;-webkit-tap-highlight-color:transparent}
@@ -4156,7 +4172,7 @@ body.dk-on.scene-full #toast,body.qt-on.scene-full #toast{top:calc(12px + var(--
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.31-2</p>
+      <p class="app-ver">版本 2026.12.31-3</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -10423,6 +10439,163 @@ function podFigHtml(r, i, champ){
     '<div class="pod-shadow" aria-hidden="true"></div>' +
     '<span class="rk r' + (i + 1) + '">' + medal + "</span></div>";
 }
+/* ===== 開場更順（測試版）：頒獎台要看才畫、封面背後先準備、點封面後的轉場 ===== */
+/* 頒獎台：排行榜沒打開就先不畫，只在閒著時把前三名的模型檔準備好 */
+var smPodT = 0, smPodQ = Promise.resolve();
+function smPodLater(looks){
+  clearTimeout(smPodT);
+  var L = Object.keys(looks).map(function(k){ return looks[k]; }), again = function(){ smPodT = setTimeout(go, 2000); };
+  function go(){
+    if (!L.length) return;
+    if (document.hidden || $("view-board").classList.contains("on") || house3d.open || visitState.open || cat3L.busy || loginView.on || performance.now() - (loginView.left || 0) < 5000 || !lobby._ready3 || !lobby._ready3()) return again();
+    var look = L.shift(), cv = document.createElement("canvas"); cv.width = 320; cv.height = 400; /* 跟頒獎台的畫布一樣大，畫好存進 podFigCache */
+    smPodWait(smPodJob(look), 1e9).then(function(ok){ return ok[0] > 0 && ok[1] > 0 ? smPodMake(look).then(function(made){ if (made && !smPodLive(made)) podFigFree(made); else if (made) podFigDraw(cv, look, true, made); }) : 0; }).then(again, again);
+  }
+  smPodT = setTimeout(go, 5000);
+}
+/* 開始抓這個造型的新寵物、新人物。結果 1＝好了，0＝抓不到，-1＝這次不算（換畫質之類）
+   抓不到兩次，整場就不會再試，所以在背後先抓的都不記次數，真的要看時才由 smPodOne 記一次 */
+function smPodJob(look){
+  var c = NEXT_TEST_ON ? px3Cfg(cat3Look(look, true)) : null, pL = p3On() ? p3Look(px3Cfg(look)) : null, j = { pet:1, man:1 };
+  if (c && cat3Out(c)) {
+    j.id = c.dog3 || c.pet.id;
+    j.pet = cat3Prep(j.id, 512, false).then(function(){ return 1; }, function(e){
+      if (/^(mode|blank|skip)$/.test(e && e.message)) return -1;
+      if (cat3Bad[j.id] > 0) cat3Bad[j.id]--; /* cat3Prep 剛記的那次先還回去 */
+      return 0;
+    });
+  }
+  if (pL && p3On(pL) && !p3Have(pL)) {
+    j.key = p3Key(pL);
+    j.man = p3Boot().then(function(){ return Promise.all(p3Files(pL).map(p3Get)); }).then(function(){ return 1; }, function(){ return 0; });
+  }
+  return j;
+}
+/* 記一次抓不到；兩位剛好一樣的，同一次斷網只算一次 */
+var smBadT = {};
+function smPodMiss(map, k){ var t = performance.now(); if (t - (smBadT[k] || -1e9) > 8000) { smBadT[k] = t; map[k] = (map[k] || 0) + 1; } }
+/* 都有結果才回來 [寵物, 人物]；等太久＝false */
+function smPodWait(j, max){
+  return Promise.race([Promise.all([j.pet, j.man]), new Promise(function(ok){ setTimeout(function(){ ok(false); }, max); })]);
+}
+/* 編好的畫面效果第一次用還要各等一下：在背後一支一支先用過，不要全擠在同一格 */
+function smTouch(R, alive){
+  return new Promise(function(done){
+    (function next(){
+      var p = null; if (!alive || alive()) (R.info.programs || []).some(function(q){ return !q.smUsed && q.isReady() && (p = q); });
+      if (!p) return done();
+      p.smUsed = 1; try { p.getUniforms(); p.getAttributes(); } catch(e){}
+      setTimeout(next, 24);
+    })();
+  });
+}
+/* 等顯示卡真的做完，等的時候畫面照動 */
+function smFence(R, max){
+  return new Promise(function(done){
+    var gl = R.getContext(), t0 = performance.now(), y = gl.fenceSync && gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (!y) return done(); gl.flush();
+    (function look(){ if (performance.now() - t0 > max || gl.isContextLost() || gl.getSyncParameter(y, gl.SYNC_STATUS) === gl.SIGNALED) { gl.deleteSync(y); return done(); } setTimeout(look, 30); })();
+  });
+}
+/* 先試畫一次再等顯示卡做完：正式畫的那次要讀回圖片，沒先試畫會整個停住 */
+function smPodTry(made){
+  var R = pxPrev.renderer, S = pxPrev.scene; if (!R) return;
+  return smFence(R, 3000).then(function(){
+    if (pxPrev.renderer !== R || !smPodLive(made)) return; var cur = pxPrev.current;
+    try { if (cur) S.remove(cur); S.add(made.grp); R.render(S, pxPrev.camera); } finally { S.remove(made.grp); if (cur) S.add(cur); }
+    return smFence(R, 3000);
+  }).catch(function(){});
+}
+/* 先把人物寵物做好、畫面效果在背後編好，再拿去畫，打開排行榜才不會停住 */
+function smPodMake(look, noPet){
+  var made = null;
+  try {
+    var c = px3Cfg(cat3Look(look, true)), pL = p3On() ? p3Look(px3Cfg(look)) : null; if (noPet || !cat3Out(c)) c = null;
+    var p3Ok = !!pL && p3On(pL) && p3Have(pL);
+    if (!pxPrevInit() || podFigCache.has(podFigSig(look, c, p3Ok))) return Promise.resolve(null);
+    made = podFigMake(look, c, p3Ok); if (c) { made.key = cat3LiteKey(c.dog3 || c.pet.id, 512, false); made.lite = cat3Lites[made.key]; } if (made.wear3) made.wear3.show(true);
+  } catch(e){ return Promise.resolve(null); }
+  var R = pxPrev.renderer;
+  return Promise.race([R.compileAsync(made.grp, pxPrev.camera, pxPrev.scene).catch(function(){}), new Promise(function(ok){ setTimeout(ok, 4000); })]).then(function(){ wsPin(R); return smTouch(R); }).then(function(){ return smPodTry(made); }).then(function(){ return made; });
+}
+/* 做好的寵物還能用嗎：等的時候進小屋、去拜訪，會把模型收掉（收掉後又重做的也不是同一份） */
+function smPodLive(m){ return !m.key || !!m.lite && cat3Lites[m.key] === m.lite; }
+/* 輪到的時候才做；寵物、人物各看各的，一個抓不到，另一個還是用新的 */
+function smPodOne(canvas, look, j, again){
+  return smPodWait(j, 2500).then(function(ok){
+    if (!ok) return {};
+    if (ok[0] < 1) { canvas.smBad = 1; if (!ok[0]) smPodMiss(cat3Bad, j.id); }
+    if (ok[1] < 1) { canvas.p3try = 1; smPodMiss(p3Bad, j.key); } /* 已經知道抓不到：這張不要再抓一次 */
+    return smPodMake(look, ok[0] < 1).then(function(made){ return { ok:true, made:made }; });
+  }).then(function(q){
+    if (q.made && !smPodLive(q.made)) { podFigFree(q.made); if (!again) return smPodOne(canvas, look, smPodJob(look), 1); q = {}; }
+    return new Promise(function(next){ setTimeout(function(){
+      try {
+        if (canvas.isConnected || q.made) podFigDraw(canvas, look, !!q.ok, q.made); /* 視窗關了也畫完，下次打開直接用 */
+      } finally { next(); }
+    }, 16); });
+  });
+}
+/* 以前每位會先畫方塊版、再畫一到兩次新的；現在等齊了只畫一次，而且一次只畫一位 */
+function smPodDraw(canvas, look){
+  if (canvas.smPod) return false; canvas.smPod = 1;
+  var c = px3Cfg(cat3Look(look, true)), pL = p3On() ? p3Look(px3Cfg(look)) : null; if (!cat3Out(c)) c = null;
+  if (podFigCache.has(podFigSig(look, c, !!pL && p3On(pL) && p3Have(pL)))) { podFigDraw(canvas, look, !!c); return true; }
+  var j = smPodJob(look); /* 三位的檔案一起先抓 */
+  smPodQ = smPodQ.then(function(){ return smPodOne(canvas, look, j, 0); }).catch(function(){});
+  return true;
+}
+
+/* 點封面之後的轉場：雲朵從兩邊飄進來，大廳好了再散開。只動 transform 和 opacity，3D 在準備時也不會卡住 */
+var smFx = null, SM_PAW = '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="43" rx="14" ry="12"/><ellipse cx="11" cy="29" rx="6" ry="8"/><ellipse cx="24" cy="15" rx="6.5" ry="9"/><ellipse cx="40" cy="15" rx="6.5" ry="9"/><ellipse cx="53" cy="29" rx="6" ry="8"/></svg>';
+function smCloud(side, color, seed, reach){
+  var c = "", y = -40, r, i = 0; /* 一整面雲：靠中間那邊是圓圓的雲朵邊 */
+  while (y < 1000) { r = 62 + (seed * (i + 3) * 37) % 46; c += '<circle cx="' + (300 + (seed * (i + 1) * 23) % 34) + '" cy="' + (y + r) + '" r="' + r + '"/>'; y += r * 1.25; i++; }
+  return '<svg class="' + side + '" style="--r:' + reach + '" viewBox="0 0 420 1000" preserveAspectRatio="none"><g fill="' + color + '"><rect x="-10" y="-10" width="320" height="1020"/>' + c + "</g></svg>";
+}
+function smFxMake(){
+  var d = document.createElement("div"), paws = "";
+  for (var i = 0; i < 4; i++) paws += '<i style="--i:' + i + '">' + SM_PAW + "</i>";
+  d.id = "sm-fx"; d.setAttribute("aria-hidden", "true");
+  d.innerHTML = smCloud("l", "#f6c9a4", 5, 1) + smCloud("r", "#f6c9a4", 7, 1) + smCloud("l", "#ffe7cd", 7, 2) + smCloud("r", "#ffe7cd", 5, 2) + smCloud("l", "#fffaf0", 11, 3) + smCloud("r", "#fffaf0", 13, 3) +
+    '<div class="sm-paws">' + paws + "</div><p>準備中…</p>";
+  document.body.appendChild(d); return d;
+}
+/* 封面打開時先擺好（看不見），點下去才不用現做 */
+function smFxReady(){ if (NEXT_TEST_ON && !lobby.reduced && !smFx && document.body.animate) smFx = smFxMake(); }
+function smFxRun(cover, cb){
+  var d = smFx, ms = cover ? 520 : 680, done = false, all = [], end = function(){ if (done) return; done = true; cb(); };
+  var ease = cover ? "cubic-bezier(.3,.7,.3,1)" : "cubic-bezier(.6,0,.8,.5)", go = function(el, a, b, o){ all[all.length] = el.animate(cover ? [a, b] : [b, a], Object.assign({ duration:ms, easing:ease, fill:"both" }, o)); };
+  d.classList.add("on"); d.style.pointerEvents = cover ? "" : "none"; /* 開始打開就能按後面的按鈕 */
+  d.querySelectorAll("svg.l,svg.r").forEach(function(el){ var s = el.classList.contains("l") ? -1 : 1, k = +el.style.getPropertyValue("--r"); go(el, { transform:"translateX(" + s * 108 + "%)" }, { transform:"translateX(" + s * (3 - k) * -5 + "%)" }, { delay:(cover ? k - 1 : 3 - k) * 70 }); });
+  ms += 140;
+  if (!cover) d.querySelectorAll(".sm-paws,p").forEach(function(el){ el.animate([{ opacity:getComputedStyle(el).opacity }, { opacity:0 }], { duration:180, fill:"both" }); });
+  setTimeout(function(){ Promise.all(all.map(function(a){ return a.finished; })).then(end, end); setTimeout(end, 700); }, ms + 40); /* 剛點下去若卡住，動畫會晚一點開始 */
+}
+/* 大廳好了沒：房子、寵物都換上新的，而且真的畫過兩格 */
+var smPetT = 0;
+function smLobbyReady(f0){
+  if (!lobby.ready || !lobby._ready3) return true; /* 這台畫不出 3D，不用等 */
+  if (!(lobby._drawn > f0 + 1) || !lobby._ready3()) return false;
+  var t = performance.now(); smPetT = smPetT || t;
+  return t - smPetT > 1500 || (!lobby.cat3 || lobby.wear3() || cat3Bad[lobby.cat3] > 0) && !(lobby._p3wait && lobby._p3wait()); /* 房子好了，人物寵物最多再等 1.5 秒 */
+}
+function smLeave(leave, done){
+  var t0 = performance.now(), shut = function(){ if (smFx) { smFx.remove(); smFx = null; } if (loginView.on) smFxReady(); }, fin = false, end = function(){ if (fin) return; fin = true; clearTimeout(last); shut(); if (done) done(); };
+  var last = setTimeout(end, 9000); /* 不管出什麼事，最多蓋 9 秒 */
+  smPetT = 0;
+  smFxRun(true, function(){
+    try { leave(); } catch(e) { setTimeout(function(){ throw e; }, 0); }
+    var f0 = lobby._drawn || 0, t1 = performance.now();
+    (function wait(){
+      var t = performance.now(), home = $("view-home").classList.contains("on");
+      if (!(home && !document.hidden) || loginView.on || smLobbyReady(f0) && t - t1 > 260 || t - t1 > 4000) return setTimeout(function(){
+        window.__smFxMs = Math.round(performance.now() - t0);
+        if (!fin) smFxRun(false, end);
+      }, 30);
+      setTimeout(wait, 40);
+    })();
+  });
+}
 var podFigCache = new Map();
 function podFig2D(canvas, look){
   /* WebGL 不可用／快照空白時的退路：同一套裝扮的 2D 像素圖 */
@@ -10432,31 +10605,9 @@ function podFig2D(canvas, look){
   drawPerson(g, 118, 392, 7.4, look);
   drawPet(g, 240, 392, 5.6, look.pet, look.petacc);
 }
-function podFigDraw(canvas, look, dressed){
-  var cfg3 = NEXT_TEST_ON ? px3Cfg(cat3Look(look, true)) : null;
-  if (cfg3 && !cat3Out(cfg3)) cfg3 = null;
-  if (cfg3 && !dressed && !podFigCache.has(JSON.stringify(look) + ":3" + cat3Mode)) {
-    /* 先畫原本的，新貓狗準備好再重畫一次 */
-    cat3Prep(cfg3.dog3 || cfg3.pet.id, 512, false).then(function(){ if (canvas.isConnected) podFigDraw(canvas, look, true); }).catch(function(){});
-    cfg3 = null;
-  }
-  var pL = p3On() ? p3Look(px3Cfg(look)) : null;
-  if (pL && p3On(pL) && !p3Have(pL) && !canvas.p3try) { /* 新人物還在下載：好了再畫 */
-    canvas.p3try = 1; var pAgain = function(){ if (canvas.isConnected) podFigDraw(canvas, look, dressed); };
-    p3Load(pL).then(pAgain, pAgain); return;
-  }
-  var p3Ok = !!pL && p3On(pL) && p3Have(pL);
-  var sig = JSON.stringify(look) + (cfg3 ? ":3" + cat3Mode : "") + (p3Ok ? ":p3" : "");
-  var hit = podFigCache.get(sig);
-  if (hit) {
-    var g0 = canvas.getContext("2d");
-    g0.setTransform(1, 0, 0, 1, 0, 0);
-    g0.clearRect(0, 0, canvas.width, canvas.height);
-    g0.drawImage(hit, 0, 0);
-    return;
-  }
-  try {
-    if (!pxPrevInit()) throw new Error("no webgl");
+function podFigSig(look, cfg3, p3Ok){ return JSON.stringify(look) + (cfg3 ? ":3" + cat3Mode : "") + (p3Ok ? ":p3" : ""); }
+/* 做好要畫的人物和寵物（還沒畫） */
+function podFigMake(look, cfg3, p3Ok){
     var podCfg = cfg3 ? cat3Cfg(cfg3) : px3Cfg(look); if (!p3Ok) podCfg.p3 = false;
     var models = px3BuildModels(podCfg, pxPrevBox);
     var wear3 = cfg3 && cat3Wear(models, cat3Cfg(cfg3), 512, false, true);
@@ -10467,6 +10618,46 @@ function podFigDraw(canvas, look, dressed){
     models.pet.position.set(0.52, 0, 0.22);
     models.pet.rotation.y = -0.24;
     grp.add(models.person); grp.add(models.pet);
+    return { sig:podFigSig(look, cfg3, p3Ok), models:models, wear3:wear3, grp:grp };
+}
+function podFigFree(m){
+  if (m.wear3) m.wear3.dispose();
+  m.grp.traverse(function(o){
+    if (o.geometry && o.geometry !== pxPrev.boxGeo) o.geometry.dispose();
+    if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose();
+  });
+}
+function podFigDraw(canvas, look, dressed, made){
+  if (NEXT_TEST_ON && !dressed && smPodDraw(canvas, look)) return;
+  var cfg3 = NEXT_TEST_ON ? px3Cfg(cat3Look(look, true)) : null;
+  if (cfg3 && (!cat3Out(cfg3) || canvas.smBad)) cfg3 = null;
+  if (cfg3 && !dressed && !podFigCache.has(JSON.stringify(look) + ":3" + cat3Mode)) {
+    /* 先畫原本的，新貓狗準備好再重畫一次 */
+    cat3Prep(cfg3.dog3 || cfg3.pet.id, 512, false).then(function(){ if (canvas.isConnected) podFigDraw(canvas, look, true); }).catch(function(){});
+    cfg3 = null;
+  }
+  var pL = p3On() ? p3Look(px3Cfg(look)) : null;
+  if (pL && p3On(pL) && !p3Have(pL) && !canvas.p3try) { /* 新人物還在下載：好了再畫 */
+    canvas.p3try = 1; var pAgain = function(){ if (canvas.isConnected) podFigDraw(canvas, look, dressed); };
+    if (made) podFigFree(made);
+    p3Load(pL).then(pAgain, pAgain); return;
+  }
+  var p3Ok = !!pL && p3On(pL) && p3Have(pL);
+  var sig = podFigSig(look, cfg3, p3Ok);
+  var hit = podFigCache.get(sig);
+  if (hit) {
+    if (made) podFigFree(made);
+    var g0 = canvas.getContext("2d");
+    g0.setTransform(1, 0, 0, 1, 0, 0);
+    g0.clearRect(0, 0, canvas.width, canvas.height);
+    g0.drawImage(hit, 0, 0);
+    return;
+  }
+  try {
+    if (!pxPrevInit()) throw new Error("no webgl");
+    if (made && made.sig !== sig) { podFigFree(made); made = null; } /* 等的時候畫質或模型變了：照現在的重做 */
+    made = made || podFigMake(look, cfg3, p3Ok);
+    var models = made.models, wear3 = made.wear3, grp = made.grp;
     var scene = pxPrev.scene;
     if (pxPrev.current) { scene.remove(pxPrev.current); pxPrev.current = null; }
     pxPrev.ground.visible = false;
@@ -10505,11 +10696,7 @@ function podFigDraw(canvas, look, dressed){
     if (any) g.drawImage(pxPrev.renderer.domElement, 0, 0);
     /* 還原商店預覽共用的 renderer 設定 */
     scene.remove(grp);
-    if (wear3) wear3.dispose();
-    grp.traverse(function(o){
-      if (o.geometry && o.geometry !== pxPrev.boxGeo) o.geometry.dispose();
-      if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose();
-    });
+    podFigFree(made);
     pxPrev.ground.visible = true;
     pxPrev.renderer.setSize(288, 216);
     pxPrev.camera.aspect = 288 / 216;
@@ -10518,6 +10705,7 @@ function podFigDraw(canvas, look, dressed){
     var snap = document.createElement("canvas");
     snap.width = canvas.width; snap.height = canvas.height;
     snap.getContext("2d").drawImage(canvas, 0, 0);
+    if (NEXT_TEST_ON && cfg3 && !wear3) return; /* 新寵物沒穿上：這張不要留著 */
     if (podFigCache.size > 24) podFigCache.delete(podFigCache.keys().next().value);
     podFigCache.set(sig, snap);
   } catch (e) {
@@ -10687,7 +10875,7 @@ function loadBoard(force){
         '</div><div class="u">步</div></div></div>';
     }).join("");
     box.innerHTML = podium + rest;
-    drawPodFigures(box, podLooks);
+    if (NEXT_TEST_ON && !$("view-board").classList.contains("on")) smPodLater(podLooks); else drawPodFigures(box, podLooks);
   }).catch(function(e){
     box.innerHTML = '<div class="empty">' + esc(e.message) + "</div>";
   });
@@ -30895,6 +31083,7 @@ function cat3ShMake(g, cell){
 })();
 
 function disposeHouseScene(release){
+  if (NEXT_TEST_ON) { if (lobby._pin) lobby._pin(); if (house3d.renderer && !release) wsPin(house3d.renderer); }
   if (house3d.scene) { house3d.scene.dispose(!!release); house3d.scene = null; }
   if (release) house3d.renderer = null;
   house3d.sig = "";
@@ -34779,6 +34968,7 @@ function buildVisitScene(mount, data, hooks){
       return true;
     },
     dispose:function(){
+      if (NEXT_TEST_ON) { wsPin(renderer); if (lobby._pin) lobby._pin(); }
       disposed = true;
       visitDead = true; visitH.forEach(function(S){ S.dispose(); }); visitH = []; visitIn = null;
       visitWear.forEach(function(w){ w.dispose(); });
@@ -36920,6 +37110,7 @@ function lobbyInit(){
     var id = lobby.place || houseEffectiveId();
     var skin3 = cat3HouseOn();
     if (id === extId && extHouse && skin3 === extSkin) return;
+    if (NEXT_TEST_ON) wsPin(renderer);
     crsClear(); extId = id; extSkin = skin3; dkClear(); dkPxFree(extHouse);
     if (extHouse) {
       if (extHouse.cat3) { extHouse.cat3.dispose(); extHouse.cat3 = null; lobby.house3 = null; }
@@ -36990,6 +37181,7 @@ function lobbyInit(){
   /* ── 人物與寵物（沿用屋內模型） ── */
   var models = null, lookSig = "";
   var lobbyWear = null, lobbyWore = false;
+  lobby._p3wait = function(){ return !!(models && models.p3wait); };
   lobby.wear3 = function(){ return !!(lobbyWear && lobbyWear.skin.visible); };
   var lobbyPetAnim = null, lobbyPetIn = px3PetAnimInput(), lobbyPetT = -1, lobbyStride = 0;
   var person = { obj:null, x:-1.55, z:3.35, yaw:0.3, tx:-1.55, tz:3.35,
@@ -40405,12 +40597,13 @@ var sg = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.40), new THREE.MeshLambe
   var slowAcc = 0, slowN = 0, prevRafT = 0;
   function lobbyActive(){
     return !document.hidden && viewHome.classList.contains("on") &&
-      !(typeof loginView !== "undefined" && loginView && loginView.on && loginView.look === 2) && /* 黑柴那頁不畫 3D，省電 */
+      !(typeof loginView !== "undefined" && loginView && loginView.on && loginView.look === 2 && !lobby._warm) && /* 黑柴那頁不畫 3D，省電；只在背後先準備幾格 */
       !houseOverlay.classList.contains("on");
   }
   /* 離屏完全停 RAF（切分頁/進小屋/切背景），回來時由 goto/closeHouse/
      visibilitychange kick，不空轉 */
   /* 大廳現在這個地方（自己家、農場、農舍）換成新模型了嗎；沒開或下載失敗就不等 */
+  lobby._pin = function(){ if (NEXT_TEST_ON) wsPin(renderer); };
   lobby._ready3 = function(){
     if (!cat3HouseOn() || !extHouse || extHouse.skip3) return true;
     return lobby.place ? !!(extHouse.farm3 && extHouse.farm3.on) : !!extHouse.cat3;
@@ -40575,9 +40768,24 @@ var sg = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.40), new THREE.MeshLambe
     applyCam();
     if (extHouse && (extHouse.cat3 || extHouse.farm3 && extHouse.farm3.on)) { renderer.shadowMap.autoUpdate = false; if ((lobby.shN = (lobby.shN || 0) + 1) % 2) renderer.shadowMap.needsUpdate = true; }
     else renderer.shadowMap.autoUpdate = true;
-    renderer.render(scene, camera);
+    renderer.render(scene, camera); lobby._drawn = (lobby._drawn || 0) + 1; if (lobby._warm) lobby._warm--;
   }
   lobby._kick();
+  if (NEXT_TEST_ON) (function(){
+    var t0 = performance.now(), done = 0;
+    (function look(){
+      var on = typeof loginView !== "undefined" && loginView && loginView.on, late = performance.now() - t0;
+      if (!on) { if (late < 3000) setTimeout(look, 200); return; }
+      if (loginView.look !== 2 || loginView.going) return; /* 另外兩種封面後面就是大廳，本來就在畫 */
+      var pet = !lobby.cat3 || lobby.wear3(), house = lobby._ready3();
+      if (document.hidden || !house && late < 6000) { setTimeout(look, 300); return; }
+      if (!done || pet && done < 2) { /* 房子好了畫一次，寵物換上新的再畫一次 */
+        done = pet ? 2 : 1;
+        renderer.compileAsync(scene, camera).then(function(){ return smTouch(renderer, function(){ return loginView.on && !loginView.going; }); }).then(function(){ if (loginView.on && !loginView.going) { lobby._warm = 4; lobby._kick(); } }).catch(function(){});
+      }
+      if (done < 2 && late < 15000) setTimeout(look, 300);
+    })();
+  })();
 }
 
 /* 走路時畫面慢慢跟著人轉（測試版，2026.12.28-12）：最快每秒約 40 度；手機開了「減少動態效果」就預設關 */
@@ -43575,17 +43783,22 @@ function loginOpen(keepLook){
     setSceneFull(true);
     if (lobby._login) lobby._login(true, loginView.look === 1);
     if (lobby._kick) lobby._kick();
+    smFxReady();
     [".wrap", ".tabbar"].forEach(function(s){ var el = document.querySelector(s); if (el) el.setAttribute("inert", ""); });
   }
 }
 function loginClose(done){
   if (!loginView.on) { if (done) done(); return; }
   var page = $("login-page");
+  if (loginView.going) return;
+  if (smFx) { loginView.going = true; smLeave(function(){ try { leave(); } finally { loginView.going = false; } }, after); return; }
   if (lobby._loginRush) lobby._loginRush();
   setTimeout(function(){
     page.classList.add("bye");
-    setTimeout(function(){
-      loginView.on = false; loginView.wait = false; loginView.token = ""; loginView.data = null;
+    setTimeout(function(){ leave(); after(); }, lobby.reduced ? 0 : 450);
+  }, done && !lobby.reduced && loginView.look !== 2 ? 1000 : 0);
+  function leave(){
+      loginView.on = false; loginView.left = performance.now(); loginView.wait = false; loginView.token = ""; loginView.data = null;
       pxDayForce = null;
       document.body.classList.remove("login-on", "login-boot");
       loginSky(false);
@@ -43594,11 +43807,12 @@ function loginClose(done){
       if (lobby._login) lobby._login(false);
       renderPlayer();
       if (lobby._kick) lobby._kick();
+  }
+  function after(){
       if (done) done();
       /* 首頁開著時先忍住的彈窗，進遊戲後再補 */
       setTimeout(function(){ winterMaybe(); annMaybe(); stepRemindCheck(); noticeLoad(); noticeMaybe(); }, 900);
-    }, lobby.reduced ? 0 : 450);
-  }, done && !lobby.reduced && loginView.look !== 2 ? 1000 : 0);
+  }
 }
 /* 我的頁的登入狀態；退出帳號後回到首頁 */
 function loginSync(){
@@ -43619,7 +43833,7 @@ function loginSync(){
 }
 /* 首頁點一下 */
 function loginTap(){
-  if (!loginView.on || loginView.wait || $("login-page").classList.contains("bye")) return;
+  if (!loginView.on || loginView.wait || loginView.going || $("login-page").classList.contains("bye")) return;
   if ((loginLinked() && !loginDead()) || loginLater() || !loginUsable() || (loginView.info && !loginReady())) { loginClose(); return; }
   if (loginView.info) { loginStep("start"); return; }
   /* 還不知道登入開了沒：等後端回答，最多 8 秒 */
