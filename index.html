@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.30-14 -->
+<!-- app-version: 2026.12.30-15 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -4156,7 +4156,7 @@ body.dk-on.scene-full #toast,body.qt-on.scene-full #toast{top:calc(12px + var(--
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.30-14</p>
+      <p class="app-ver">版本 2026.12.30-15</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -19228,7 +19228,7 @@ function closeWardrobe(){
   if (!wardrobeState.open) return;
   wardrobeState.open = false;
   wardShown = {}; /* 離開衣櫃，第一名自動穿回冠軍裝 */
-  wardResetQueue();
+  wardResetQueue(); wsA.key = ""; clearTimeout(wsIdle); if (window.__Cat3Lib && window.__Cat3Lib.nextDrop) window.__Cat3Lib.nextDrop();
   setWardPeek(false);
   $("house-overlay").classList.remove("wardrobe-open");
   houseBackLabel("返回");
@@ -19318,6 +19318,10 @@ function wardDoStep(group, dir){
   wardrobeState.group = group;
   wardBusy = true;
   var token = wardToken;
+  if (group === "pet") { wsLast = dir; return wsStep(item, dir, token, function(it, d){ wardGo(group, it, d, token); }); }
+  wardGo(group, item, dir, token);
+}
+function wardGo(group, item, dir, token){
   var reduced = wardReduced();
   if (!reduced) {
     var a = (typeof houseApi === "function") ? houseApi() : null;
@@ -19352,6 +19356,125 @@ function wardDoStep(group, dir){
       if (next && wardrobeState.open) wardDoStep(next.group, next.dir);
     }, reduced ? 0 : 300);
   }, reduced ? 0 : 135);
+}
+/* ===== 衣櫃換寵物不卡（網頁測試版，高、中畫質）=====
+   以前每按一次：整間小屋停住、解大圖、編顏色程式、再用新寵物把配件小圖全部重畫。
+   現在舊的寵物照常動，下一隻在背後一小段一小段準備好，才滑出去換上；配件小圖改用事先畫好的一整張。
+   任何一步失敗就走原本的流程。 */
+var wsA = { key:"", job:null, id:"" }, wsBmpT = null, wsPics = {}, WS_PV = "1";
+var WS_ACC = ["none", "bow", "scarf", "sunglasses", "cape", "sweater", "crown", "moon", "starcape", "champcape"];
+/* 這隻寵物換上後，小屋會用到什麼；不適用就回傳 null */
+function wsWhat(petKey){
+  try {
+    if (!cat3HouseOn()) return null;
+    var cfg = px3Cfg(cat3Look(Object.assign({}, pxEffectiveLook(), petKey ? { pet:petKey } : {})));
+    if (!cat3Wants(cfg)) return null;
+    return { id:cfg.dog3 || cfg.pet.id, need:cat3Need(CAT3_SMALL.test(cfg.pet.id) ? { fountain:cfg.furn && cfg.furn.fountain } : cfg.furn, cfg.dog3) };
+  } catch(e){ return null; }
+}
+/* 瀏覽器能不能在背後解圖、而且方向正確：用上紅下藍的小圖試一次 */
+function wsBmpOk(){
+  return wsBmpT || (wsBmpT = new Promise(function(ok){
+    if (typeof createImageBitmap !== "function") return ok(false);
+    var c = document.createElement("canvas"), g; c.width = c.height = 4; g = c.getContext("2d"); g.fillStyle = "#f00"; g.fillRect(0, 0, 4, 2); g.fillStyle = "#00f"; g.fillRect(0, 2, 4, 2);
+    c.toBlob(function(b){
+      wsBitmap(b).then(function(m){ g.clearRect(0, 0, 4, 4); g.drawImage(m, 0, 0); m.close(); var d = g.getImageData(1, 0, 1, 4).data; ok(d[2] > 200 && d[0] < 60 && d[12] > 200 && d[14] < 60); }).catch(function(){ ok(false); });
+    }, "image/png");
+    setTimeout(function(){ ok(false); }, 3000);
+  }).catch(function(){ return false; }));
+}
+function wsBitmap(b){ return createImageBitmap(b, { imageOrientation:"flipY", premultiplyAlpha:"none", colorSpaceConversion:"none" }); }
+function wsFrame(){ return new Promise(function(r){ var d = false, f = function(){ if (!d) { d = true; r(); } }; requestAnimationFrame(f); setTimeout(f, 120); }); }
+/* 一張圖：背後解好、送進顯示卡；之後只留壓縮檔，要重送時才再解 */
+function wsTex(url, srgb, R, alive){
+  var im = new Image(), t = null;
+  return new Promise(function(ok, no){ im.onload = ok; im.onerror = no; im.src = url; }).then(wsBmpOk).then(function(can){
+    return can ? fetch(url).then(function(r){ return r.blob(); }).then(wsBitmap) : im.decode ? im.decode().then(function(){ return im; }) : im;
+  }).then(function(m){
+    return wsFrame().then(function(){
+      var own = m !== im, c = document.createElement("canvas"), g, d, i, seen = false;
+      if (!alive()) { if (own) m.close(); throw new Error("old"); }
+      c.width = c.height = 8; g = c.getContext("2d"); g.drawImage(m, m.width >> 1, m.height >> 1, 8, 8, 0, 0, 8, 8); d = g.getImageData(0, 0, 8, 8).data; for (i = 3; i < 256; i += 4) if (d[i]) seen = true;
+      if (!seen) { if (own) m.close(); throw new Error("blank"); } /* 圖是空的（記憶體不夠）：交給原本的流程重抓 */
+      t = new THREE.Texture(m); t.flipY = !own; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
+      R.initTexture(t); t.userData.ws = 1;
+      if (own) { t.image = im; t.flipY = true; m.close(); }
+      return t;
+    });
+  });
+}
+/* 背後準備好這一隻；做完或失敗都會 resolve */
+function wsAhead(q){
+  var key = q.id + "|" + cat3Mode + "|" + q.need.join();
+  if (wsA.key === key && wsA.job) return wsA.job;
+  var R = house3d.renderer, mode = cat3Mode, alive = function(){ return wsA.key === key && mode === cat3Mode && house3d.open && house3d.renderer === R; };
+  wsA.key = key; wsA.ok = false;
+  return wsA.job = cat3Load(q.need, q.id).then(function(){
+    if (!alive() || !window.__Cat3Lib.next) return;
+    var N = window.__Cat3Lib.next(cat3L.data, q.id, q.need);
+    var at = performance.now(), most = 5; /* 每一格做多久：看這支手機一格原本要多久，最多多花一半 */
+    var geo = (function go(){ var t = performance.now(); while (performance.now() - t < most) if (N.step()) return Promise.resolve(); var used = performance.now() - t; at = t; return wsFrame().then(function(){ most = Math.min(30, Math.max(5, (performance.now() - at - used) / 2)); if (alive()) return go(); }); })();
+    return geo.then(function(){
+      if (!alive() || N.hasTex()) return;
+      return wsTex(N.urls[0], true, R, alive).then(function(m){
+        return wsTex(N.urls[1], false, R, alive).then(function(h){ if (alive()) N.tex(m, h); else { m.dispose(); h.dispose(); } }, function(e){ m.dispose(); throw e; });
+      });
+    }).then(function(){ if (alive()) wsA.ok = N.done(); });
+  }).catch(function(e){ window.__wsErr = String((e && e.stack) || e); }).then(function(){ if (wsA.key === key && !wsA.ok) wsA.key = ""; });
+}
+/* 衣櫃按箭頭：還沒準備好就先等，舊的照常動。等的時候又按了幾下，直接準備最後那一隻 */
+function wsStep(item, dir, token, go){
+  var t0 = performance.now(), done = false, q = wsWhat(item.key);
+  if (!q || !house3d.scene || !house3d.renderer) return go(item, dir);
+  $("ward-pet-label").textContent = item.name; /* 先回應：名字馬上換 */
+  var end = function(){ if (done) return; done = true; clearTimeout(late); if (token === wardToken && wardrobeState.open) go(item, dir); }, late = setTimeout(end, 9000);
+  (function wait(){
+    wsAhead(q).then(function(){
+      if (done || token !== wardToken) return;
+      var n = 0, items = pxItemsDedup(pxSection("pet")), i;
+      while (wardQueue.length && wardQueue[0].group === "pet") { dir = wardQueue.shift().dir; n += dir; }
+      if (!n) return end();
+      for (i = 0; i < items.length && items[i].key !== item.key; i++);
+      item = items[(((i + n) % items.length) + items.length) % items.length]; $("ward-pet-label").textContent = item.name;
+      q = wsWhat(item.key); if (!q) return end(); wait();
+    });
+  })();
+}
+/* 換好、閒下來以後：先把下一隻的檔案抓好（不解圖，不佔顯示卡） */
+var wsLast = 1, wsIdle = 0;
+function wsPeek(){
+  clearTimeout(wsIdle);
+  wsIdle = setTimeout(function(){
+    if (!wardrobeState.open || wardrobeState.cat !== "pet") return;
+    if (wardBusy || cat3Veil || cat3L.busy) return wsPeek();
+    var it = wardNextItem("pet", wsLast), q = it && wsWhat(it.key), c = navigator.connection; if (!q || (c && c.saveData)) return;
+    cat3Load(q.need, q.id).then(function(){ wsPic(q.id); }, function(){});
+  }, 900);
+}
+/* 編好的顏色程式留著，重建小屋時直接拿來用（同一個畫布最多記 160 個）。數字開頭的每次編號都不同，留著也用不到 */
+function wsPin(R){
+  try { (R && R.info.programs || []).slice(0, 160).forEach(function(p){ if (!p.wsPin && !/^\d/.test(p.cacheKey)) { p.wsPin = 1; p.usedTimes++; } }); } catch(e){}
+}
+/* 配件小圖：每隻一張，5 欄 2 列 */
+function wsPic(id){
+  var n = "w_" + (cat3Mode === "flat" ? "f_" : "") + id;
+  if (!wsPics[n]) {
+    wsPics[n] = cat3Fetch("cat3/" + n + ".webp?v=" + WS_PV).then(function(r){ return r.blob(); }).then(function(b){
+      var u = URL.createObjectURL(b), im = new Image(); return new Promise(function(ok, no){ im.onload = function(){ ok(im); }; im.onerror = no; im.src = u; });
+    }).then(function(im){ return im.decode ? im.decode().then(function(){ return im; }, function(){ return im; }) : im; });
+    wsPics[n].catch(function(){ delete wsPics[n]; });
+  }
+  return wsPics[n];
+}
+/* 回傳 true＝這一排由事先畫好的圖處理；抓不到圖就叫 old 用原本的方式畫 */
+function wsCards(btns, g, alive, old){
+  if (g !== "petacc" || !btns.every(function(b){ return WS_ACC.indexOf(b.getAttribute("data-ward-thumb").replace("petacc_", "")) >= 0; })) return false;
+  var q = wsWhat(wardrobeState.tryGroup === "pet" && wardrobeState.tryKey); if (!q) return false;
+  wsPic(q.id).then(function(im){
+    if (!alive()) return; var w = im.naturalWidth / 5, h = im.naturalHeight / 2;
+    btns.forEach(function(b){ var c = b.firstElementChild, i = WS_ACC.indexOf(b.getAttribute("data-ward-thumb").replace("petacc_", "")); c.getContext("2d").drawImage(im, (i % 5) * w, (i / 5 | 0) * h, w, h, 0, 0, c.width, c.height); });
+  }).catch(function(){ if (alive()) old(); });
+  return true;
 }
 function wardStep(group, dir){
   if (!wardrobeState.open) return;
@@ -22791,7 +22914,7 @@ function px3BuildFurniture(key, box){
 /* ===== 新寵物與家具（網頁測試版）：六隻新貓、六隻新小狗、兔子、垂耳兔、倉鼠、熊貓 =====
    模型不塞在這個檔案裡：放在網頁旁邊的 cat3/，測試版進小屋時才下載那一隻。
    下載失敗或手機建不起來就照舊用原本的模型。原始碼在 步步小窩_建模研究/src/.build/gamecat.ts。 */
-var CAT3_VER = "3", CAT3_CODE = "22", CAT3_BIN = "5"; /* CAT3_BIN：.bin 模型檔的版本，換了模型一定要加，不然手機會一直用存著的舊檔 */
+var CAT3_VER = "3", CAT3_CODE = "23", CAT3_BIN = "5"; /* CAT3_BIN：.bin 模型檔的版本，換了模型一定要加，不然手機會一直用存著的舊檔 */
 /* 三種畫質：hair＝高（真的有毛）、flat＝中（毛畫成平面紋路）、pixel＝像素版（完全照遊戲原本的模型、家具和玩法）。
    只換外觀，互動和拜訪的流程都不變；選擇記在這支手機 */
 var CAT3_MODE_KEY = "aerobic_cat3_mode_v1", CAT3_MODES = [["hair", "高"], ["flat", "中"], ["pixel", "像素版"]];
@@ -26148,6 +26271,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
         const T = window.__Cat3Lib.textures(), F = cat3Files(cfg.dog3 || PET.id);
         for (let k = 0; k < T.length; k++) {
           const x = T[k];
+          if (x.userData.ws && x.image && x.image.width) { if (!k) seen3 = true; renderer.initTexture(x); continue; } /* 衣櫃已經先準備好、檢查過 */
           for (let i = 0; cat3Hold && i < 200 && !(x.image && x.image.complete && x.image.width); i++) await frame();
           if (x.image && x.image.decode) await x.image.decode().catch(() => {});
           /* 圖讀不到就重抓：顏色圖沒好之前不換上，不然整隻會變黑（先留著原本的樣子） */
@@ -30580,7 +30704,7 @@ function cat3Then(cb, ms){
 function cat3Reveal(){
   if (!cat3Veil) return;
   var S = house3d.scene;
-  cat3Then(function(){ if (house3d.scene === S) cat3Uncover(); }, 5000);
+  cat3Then(function(){ if (house3d.scene === S) { cat3Uncover(); if (wardrobeState.open && wardrobeState.cat === "pet") wsPeek(); } }, 5000);
 }
 /* 進屋、去農場、看房屋：黑幕等模型換好才打開（最多 ms 毫秒） */
 function cat3Iris(ready, ms, cb){
@@ -30659,6 +30783,7 @@ function syncHouseLook(){
   }
   if (cat3Later(sig)) return; /* 檔案還在下載：舊的先照常動 */
   cat3Cover();
+  if (wardrobeState.open && cat3HouseOn()) wsPin(house3d.renderer);
   disposeHouseScene(false); /* 換裝重用 renderer，只換場景模型 */
   try {
     house3d.scene = buildPixelHouseScene($("house-stage"), px3Cfg(house3d.look),
@@ -40750,14 +40875,17 @@ function uWardDraw3D(cv, g, key){
 }
 function uWardDrawQueue(btns, g){
   var gen = uWardDrawGen = (uWardDrawGen || 0) + 1, i = 0;
-  (function step(){
+  if (wsCards(btns, g, function(){ return gen === uWardDrawGen; }, step)) return;
+  step();
+  function step(){
     if (gen !== uWardDrawGen) return;                 /* 已經換分頁或重排了，舊的不用畫完 */
+    if (NEXT_TEST_ON && house3d.open && (cat3Veil || wardBusy)) return setTimeout(step, 60); /* 正在換的時候先不畫 */
     for (var n = 0; n < 2 && i < btns.length; n++, i++) {
       var cv = btns[i].firstElementChild, key = btns[i].getAttribute("data-ward-thumb");
       p3Card(cv, g, key, function(){ return gen === uWardDrawGen; }, function(cv, key){ if (!uWardDraw3D(cv, g, key)) { try { pxPreviewDraw(cv, g, key); } catch(e) {} } });
     }
     if (i < btns.length) requestAnimationFrame(step);
-  })();
+  }
 }
 function uWardChip(sd, group, item){
   if (!item) return { text: "", paid: false };
