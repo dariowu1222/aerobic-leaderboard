@@ -38,11 +38,12 @@
 <div class="card">
 <ul>
   <li><b>暱稱</b>：你自己取的名字。請不要用真名。</li>
-  <li><b>每天的步數和步行距離</b>：我們只保存每天的總數，不含時間、位置或路線。iPhone 讀取「Apple 健康」的當天總數，包含 Apple Watch、手動輸入等來源；Android 讀取「Health Connect」，只算手機本身量到的；為了分辨來源，App 會在手機上看每筆紀錄的時間和來源，這些不會上傳。App 也會讀取 2026 年 12 月 13 日以後每天的總數，用來補上漏傳的步數。你允許背景讀取的話，沒開 App 時也會更新。用網頁版的人，是用自己設定的 iPhone 捷徑上傳。</li>
+  <li><b>每天的步數和步行距離</b>：我們只保存每天的總數，不含時間、位置或路線。iPhone 讀取「Apple 健康」的當天總數，包含 Apple Watch、手動輸入等來源；Android 讀取「Health Connect」，只算手機本身量到的；為了分辨來源，App 會在手機上看每筆紀錄的時間、來源、裝置種類和是不是手動輸入，這些不會上傳。App 也會讀取 2026 年 12 月 13 日以後每天的總數，用來補上漏傳的步數。iPhone 允許讀步數後，沒開 App 時也會更新；Android 要另外允許背景讀取才會。用網頁版的人，是用自己設定的 iPhone 捷徑上傳。</li>
   <li><b>登入資料</b>（用 Apple 或 Google 登入的人才有）：帳號識別碼、email，以及 Apple 或 Google 提供的名稱與大頭貼網址。用 Apple 登入時可以選擇隱藏 email。</li>
   <li><b>上傳用的 token</b>：用來確認上傳的人是你。伺服器保存雜湊值；有登入的人另外保存一份加密過的，換手機時才能接回。</li>
-  <li><b>遊戲紀錄</b>：金幣、物品、角色和寵物的裝扮、小屋與農場（包含你幫動物取的名字）、信箱獎勵、看過的活動消息，以及上傳和登入的時間。</li>
+  <li><b>遊戲紀錄</b>：金幣、物品、角色和寵物的裝扮、小屋與農場（包含你幫動物取的名字）、信箱獎勵、看過的活動消息、手機種類（iPhone 或 Android）、步數更正或補上前的原本數字，以及上傳和登入的時間。</li>
   <li><b>連線紀錄</b>：你連上遊戲時，下面列出的服務商可能會自動記錄 IP 位址和時間，用來維持服務和安全。</li>
+  <li><b>你寄來的信</b>：用來處理你的要求。處理完最久留 1 年，方便之後有疑問時查證，到期就刪掉。家長同意的紀錄會留到孩子的帳號刪除。</li>
 </ul>
 </div>
 <p>我們<b>不會</b>收集電話、位置、聯絡人、照片或廣告識別碼。遊戲裡沒有廣告，也沒有第三方的分析或追蹤工具。步數和農場的通知是手機自己發出的，不會經過我們的伺服器。</p>
@@ -59,7 +60,7 @@
 <h2>誰看得到</h2>
 <div class="card">
 <ul>
-  <li><b>任何知道網址的人</b>：不用登入或加入，就看得到排行榜上的暱稱、今天和這一週的步數、步行距離、走路的天數、排名、稱號、角色和寵物的造型、住的房屋，以及你買過的家具和小屋擺設。看不到過去每一天各走多少。</li>
+  <li><b>任何知道網址的人</b>：不用登入或加入，就看得到排行榜上的暱稱、今天和這一週的步數、步行距離、走路的天數、排名、稱號、頭像框、角色和寵物的造型（包含你選的角色性別）、住的房屋，以及你買過的家具和小屋擺設。看不到過去每一天各走多少。</li>
   <li><b>其他玩家</b>：可以拜訪你的小屋，也讀得到小屋和農場的佈置。</li>
   <li><b>管理員</b>：看得到你的暱稱、最近每天的步數、金幣和登入資料，也可以更正步數、暱稱和金幣，只在處理問題、更正資料或你提出要求時使用。</li>
 </ul>
@@ -72,6 +73,7 @@
   <li><b>Supabase</b>：受我們委託，保存帳號、步數和遊戲紀錄，也會留下含 IP 的系統紀錄。</li>
   <li><b>Apple、Google</b>：你選擇用它們登入時，由它們確認身分。</li>
   <li><b>GitHub</b>：放遊戲網頁和這份政策。</li>
+  <li><b>Gmail</b>：收你寄到客服信箱的信。信件可能存在台灣以外的地方。</li>
   <li><b>Google Fonts</b>：打開網頁版時下載字型，Google 會收到你的 IP 位址。App 已經內建字型，不會連線。</li>
 </ul>
 <p>我們只使用會提供同等保護的服務商。除了上面寫的，以及法律要求的情況，我們不會把資料給別人。手機上也會留一份遊戲進度，刪除 App 就會一起刪掉；iPhone 的鑰匙圈可能還留著暱稱和 token，重裝 App 時用來接回小窩。用網頁版的話，這些存在瀏覽器裡，清除瀏覽資料就會不見。</p>
@@ -81,6 +83,7 @@
   <li>帳號還在的時候會一直保存，直到你刪除帳號，或遊戲停止營運。</li>
   <li>我們可能會另外留備份，避免資料不見。你刪除帳號後，備份裡的資料最久 3 個月內會清掉，這段時間不會拿來做別的用途。</li>
   <li>管理員更正資料時會留下修改紀錄，裡面有當時的暱稱和修改內容。刪除帳號時，這份紀錄不會馬上一起刪，我們會在 30 天內另外清掉，你不用再寫信。</li>
+  <li>你寄來的信：處理完最久留 1 年。</li>
 </ul>
 
 <h2 id="rights">你可以要求我們做的事</h2>
@@ -106,12 +109,13 @@
 <p>要不要提供由你決定。</p>
 <ul>
   <li>不讓 App 讀步數：還是可以逛小屋和農場，但不會有步數、排名和走路得到的金幣，農場也不會長。</li>
-  <li>不用 Apple 或 Google 登入：App 裡不能開新帳號，換手機時也可能找不回原本的小窩。</li>
+  <li>不用 Apple 或 Google 登入：不能開新帳號，換手機時也可能找不回原本的小窩。</li>
 </ul>
 <p>想關掉步數讀取：</p>
 <ul>
   <li>iPhone：「設定」→「健康」→「資料取用權限與裝置」→「步步小窩」。</li>
   <li>Android：打開 Health Connect →「App 權限」→「步步小窩」。</li>
+  <li>用 iPhone 捷徑上傳的人，或以前用過捷徑的人：打開「捷徑」→「自動化」，關掉上傳步數的那一個。</li>
 </ul>
 <p>關掉之後不會再讀取或上傳步數，已經上傳的會保留，要刪除請照上面的方法。</p>
 
@@ -138,11 +142,12 @@
 <div class="card">
 <ul>
   <li><b>Nickname</b> you choose. Please do not use your real name.</li>
-  <li><b>Daily step count and walking distance</b>: we store daily totals only, with no time of day, location or route. On iPhone they are the daily totals shown in Apple Health, including Apple Watch, manual entries and other sources. On Android they are read from Health Connect and count only steps measured by the phone itself; to tell sources apart, the app looks at the time and source of each record on your phone, and does not upload them. The app also reads daily totals since December 13, 2026 to fill in days that were not uploaded. If you allow background access, steps are updated even when the app is closed. Web players upload through an iPhone shortcut they set up themselves.</li>
+  <li><b>Daily step count and walking distance</b>: we store daily totals only, with no time of day, location or route. On iPhone they are the daily totals shown in Apple Health, including Apple Watch, manual entries and other sources. On Android they are read from Health Connect and count only steps measured by the phone itself; to tell sources apart, the app looks at the time, source, device type and whether each record was entered by hand on your phone, and does not upload them. The app also reads daily totals since December 13, 2026 to fill in days that were not uploaded. On iPhone, steps are also updated while the app is closed once you allow access; on Android this happens only if you also allow background access. Web players upload through an iPhone shortcut they set up themselves.</li>
   <li><b>Sign-in data</b> (only if you sign in with Apple or Google): account identifier, email address, and the name and profile picture address they provide. With Apple you can hide your email.</li>
   <li><b>Upload token</b> used to identify your uploads. The server stores a hash and, if you sign in, an encrypted copy so your account can be restored on a new phone.</li>
-  <li><b>Game records</b>: coins, items, character and pet outfits, house and farm (including names you give your animals), mailbox rewards, notices you have seen, and upload and sign-in times.</li>
+  <li><b>Game records</b>: coins, items, character and pet outfits, house and farm (including names you give your animals), mailbox rewards, notices you have seen, phone type (iPhone or Android), the original number when steps are corrected or filled in, and upload and sign-in times.</li>
   <li><b>Connection logs</b>: the service providers listed below may automatically record your IP address and the time you connect, to run and secure the service.</li>
+  <li><b>Emails you send us</b>: used to handle your request, and kept for up to 1 year afterwards in case questions come up later, then deleted. Records of parental consent are kept until the child's account is deleted.</li>
 </ul>
 </div>
 <p>We do not collect phone numbers, location, contacts, photos or advertising identifiers. The game has no ads and no third-party analytics or tracking. Step and farm notifications are created on your phone and do not pass through our server.</p>
@@ -159,7 +164,7 @@
 <h2>Who can see it</h2>
 <div class="card">
 <ul>
-  <li><b>Anyone who knows the web address</b>, without signing in or joining: nickname, steps and walking distance for today and this week, number of active days, rank, title, character and pet look, the house you live in, furniture you own and your house layout. They cannot see how much you walked on each past day.</li>
+  <li><b>Anyone who knows the web address</b>, without signing in or joining: nickname, steps and walking distance for today and this week, number of active days, rank, title, avatar frame, character and pet look (including the character gender you chose), the house you live in, furniture you own and your house layout. They cannot see how much you walked on each past day.</li>
   <li><b>Other players</b> can visit your house, and can read how your house and farm are decorated.</li>
   <li><b>The administrator</b> can see your nickname, recent daily steps, coins and sign-in data, and can correct your steps, nickname and coins. This is done only to fix problems, correct data or answer your requests.</li>
 </ul>
@@ -172,6 +177,7 @@
   <li>Supabase: stores accounts, steps and game records on our behalf, and keeps system logs that include IP addresses.</li>
   <li>Apple and Google: confirm your identity if you choose to sign in with them.</li>
   <li>GitHub: hosts the game web page and this policy.</li>
+  <li>Gmail: receives email sent to our support address. Emails may be stored outside Taiwan.</li>
   <li>Google Fonts: provides the font for the web version and receives your IP address. The apps include the font and do not connect to it.</li>
 </ul>
 <p>We use only providers that give your data equal protection. Apart from the above and where the law requires it, we do not give your data to anyone else. A copy of your game progress is also kept on your phone and is removed when you delete the app; on iPhone, your nickname and token may stay in the keychain so your house can be restored if you reinstall. On the web version, this is kept in your browser until you clear its data.</p>
@@ -181,6 +187,7 @@
   <li>While your account exists, until you delete it or the game shuts down.</li>
   <li>We may keep separate backups to prevent data loss. After you delete your account, your data is removed from backups within 3 months and is not used for anything else in the meantime.</li>
   <li>When the administrator corrects data, a change record is kept with the nickname at that time and the change. It is not removed at the same moment as your account; we delete it separately within 30 days, and you do not need to email us.</li>
+  <li>Emails you send us: up to 1 year after your request is handled.</li>
 </ul>
 
 <h2>Your rights</h2>
@@ -189,16 +196,17 @@
 <h2 id="delete-en">Deleting your account</h2>
 <ul>
   <li>In the game: 我的 (Me) → 刪除帳號 (Delete account), then enter your nickname. This is permanent.</li>
-  <li>Without the app: email <a href="mailto:bubu.nest.support@gmail.com?subject=Delete%20account">bubu.nest.support@gmail.com</a> with the subject “Delete account” from the email address you use to sign in, with your nickname if you have one. We will first confirm it is you as described above.</li>
+  <li>If you do not have the app or cannot open it: email <a href="mailto:bubu.nest.support@gmail.com?subject=Delete%20account">bubu.nest.support@gmail.com</a> with the subject “Delete account” from the email address you use to sign in, with your nickname if you have one. We will first confirm it is you as described above.</li>
 </ul>
 <p>This deletes your sign-in data, steps, coins, items, house and farm. Backups and change records are handled as described above. Removing the app alone does not delete your account.</p>
 
 <h2>If you choose not to provide data</h2>
+<p>Providing data is your choice.</p>
 <ul>
   <li>Without step access you can still enjoy your house and farm, but you will have no steps, rank or coins from walking, and the farm will not grow.</li>
-  <li>Without Apple or Google sign-in you cannot create a new account in the app, and you may not be able to restore your house on a new phone.</li>
+  <li>Without Apple or Google sign-in you cannot create a new account, and you may not be able to restore your house on a new phone.</li>
 </ul>
-<p>To turn off step access: on iPhone, Settings → Health → Data Access &amp; Devices → 步步小窩; on Android, Health Connect → App permissions → 步步小窩. We then stop reading and uploading steps. Steps already uploaded are kept until you ask us to delete them.</p>
+<p>To turn off step access: on iPhone, Settings → Health → Data Access &amp; Devices → 步步小窩; on Android, Health Connect → App permissions → 步步小窩. If you use or used the iPhone shortcut, also open Shortcuts → Automation and turn off the step upload automation. We then stop reading and uploading steps. Steps already uploaded are kept until you delete your account or ask us to delete them.</p>
 
 <h2>Minors</h2>
 <p>If you are under 18, show this policy to your parent or guardian and use the game only after they agree. For children under 7, a parent or guardian must agree and act for them. Parents and guardians can email us at any time to view, correct or delete their child's data. If a child is using the game without consent, tell us and we will delete the data.</p>
