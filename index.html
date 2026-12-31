@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.31-1 -->
+<!-- app-version: 2026.12.31-2 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -4156,7 +4156,7 @@ body.dk-on.scene-full #toast,body.qt-on.scene-full #toast{top:calc(12px + var(--
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.31-1</p>
+      <p class="app-ver">版本 2026.12.31-2</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -17699,10 +17699,10 @@ function pxPrevModel(group, key){
         look.glasses].join(":") + (p3On() ? ":p3" : "");
   var hit = pxPrev.cache.get(sig);
   if (hit) return hit;
-  var cfgP = on3 ? cat3Cfg(cfg3) : px3Cfg(look); if (isPet) cfgP.p3 = false;
+  var cfgP = on3 ? cat3Cfg(cfg3) : px3Cfg(look); if (isPet) cfgP.p3 = false; else if (NEXT_TEST_ON && p3On()) cfgP.noPet = 1;
   var models = px3BuildModels(cfgP, pxPrevBox);
   var obj = isPet ? models.pet : models.person;
-  var bb = px3Bounds(obj);
+  var bb = !isPet && models.p3 ? wcBounds(obj, upper) : px3Bounds(obj);
   var size = new THREE.Vector3(), center = new THREE.Vector3();
   bb.getSize(size); bb.getCenter(center);
   var cy, fitH, groundR;
@@ -19228,7 +19228,7 @@ function closeWardrobe(){
   if (!wardrobeState.open) return;
   wardrobeState.open = false;
   wardShown = {}; /* 離開衣櫃，第一名自動穿回冠軍裝 */
-  wardResetQueue(); wsA.key = ""; clearTimeout(wsIdle); if (window.__Cat3Lib && window.__Cat3Lib.nextDrop) window.__Cat3Lib.nextDrop();
+  wardResetQueue(); wsA.key = ""; clearTimeout(wsIdle); clearTimeout(wcIdle); wcPics.clear(); if (window.__Cat3Lib && window.__Cat3Lib.nextDrop) window.__Cat3Lib.nextDrop();
   setWardPeek(false);
   $("house-overlay").classList.remove("wardrobe-open");
   houseBackLabel("返回");
@@ -19319,6 +19319,7 @@ function wardDoStep(group, dir){
   wardBusy = true;
   var token = wardToken;
   if (group === "pet") { wsLast = dir; return wsStep(item, dir, token, function(it, d){ wardGo(group, it, d, token); }); }
+  if (group !== "petacc") return wcStep(group, item, dir, token, function(it, d){ wardGo(group, it, d, token); wcPeek(group, d); });
   wardGo(group, item, dir, token);
 }
 function wardGo(group, item, dir, token){
@@ -19476,6 +19477,118 @@ function wsCards(btns, g, alive, old){
   }).catch(function(){ if (alive()) old(); });
   return true;
 }
+/* ===== 衣櫃換衣服、頭髮、配件、整套不卡（網頁測試版，高、中畫質）=====
+   以前換一件衣服，整間小屋連寵物都拆掉重建。現在房間和寵物都不動，只把人物身上的模型換掉。
+   新衣服先在背後抓好，抓的時候舊的照常動。條件不合或任何一步失敗，就走原本整間重建的流程。 */
+var WC_PART = /^(hair|haircolor|hairdo|face|outfit|hat|glasses|set)$/, wcPics = new Map(), wcT = 0, wcTc = 0, wcStat = { swap:0, build:0, hit:0, draw:0 };
+/* 除了人物造型以外的東西：一樣才可以只換人物 */
+function wcBase(sig){
+  var o = {}, L = house3d.look; Object.keys(L).sort().forEach(function(k){ if (!WC_PART.test(k)) o[k] = L[k]; });
+  return JSON.stringify(o) + sig.slice(JSON.stringify(L).length);
+}
+function wcWear(sig){
+  var a = houseApi(), base = wcBase(sig), ok = false;
+  try { ok = !!(house3d.scene && house3d.base === base && cat3HouseOn() && !cat3Veil && a && a.wear && a.wear(px3Cfg(house3d.look))); } catch(e){ window.__p3Err = String((e && e.stack) || e); }
+  wcT = performance.now(); if (ok) wcStat.swap++; else { wcStat.build++; house3d.base = base; }
+  return ok;
+}
+/* 按箭頭：衣服檔先抓好再換；等的時候又按了幾下，直接換到最後那一件 */
+function wcStep(group, item, dir, token, go){
+  var done = false, late = 0;
+  var end = function(){ if (done) return; done = true; clearTimeout(late); if (token === wardToken && wardrobeState.open) go(item, dir); };
+  var look = function(){
+    var free = wardrobeState.tryGroup === "set" && /^(hairdo|outfit|glasses)$/.test(group), l = Object.assign({}, !free && pxPreviewLook || pxWardrobeLook());
+    pxSetLookPart(l, group, item.key); return p3Look(px3Cfg(l));
+  };
+  var L; try { L = p3On() ? look() : null; } catch(e){ L = null; }
+  if (!L || !p3On(L) || p3Have(L)) return go(item, dir);
+  wardSetName(group, item.key, dir); late = setTimeout(end, 8000);
+  (function wait(){
+    p3Load(look()).then(function(){
+      if (done || token !== wardToken) return;
+      var n = 0, items = pxItemsDedup(pxSection(group)), i;
+      while (wardQueue.length && wardQueue[0].group === group) { dir = wardQueue.shift().dir; n += dir; }
+      if (!n) return end();
+      for (i = 0; i < items.length && items[i].key !== item.key; i++);
+      item = items[(((i + n) % items.length) + items.length) % items.length]; wardSetName(group, item.key, dir); wait();
+    }).catch(end);
+  })();
+}
+/* 換好、閒下來以後：先抓下一件的檔案 */
+var wcIdle = 0;
+function wcPeek(group, dir){
+  clearTimeout(wcIdle); if (!dir || group === "pet" || group === "petacc") return;
+  wcIdle = setTimeout(function(){
+    if (!wardrobeState.open || wardrobeState.cat !== "human") return; if (wardBusy || cat3Veil) return wcPeek(group, dir);
+    var c = navigator.connection, it = wardNextItem(group, dir); if (!it || (c && c.saveData)) return;
+    try { var l = Object.assign({}, pxPreviewLook || pxWardrobeLook()); pxSetLookPart(l, group, it.key); var L = p3Look(px3Cfg(l)); if (p3On(L) && !p3Have(L)) p3Load(L).catch(function(){}); } catch(e){}
+  }, 500);
+}
+/* 小圖卡：同一個造型畫過就直接貼上，不再重做一個人來畫 */
+function wcKey(g, key){
+  if (g === "pet" || g === "petacc" || !p3On()) return "";
+  var l = pxEffectiveLook(); pxSetLookPart(l, g, key); var L = p3Look(px3Cfg(l)); if (!p3On(L) || !p3Have(L)) return "";
+  return [/^(person|outfit|set)$/.test(g) ? "full" : "upper", cat3Mode, l.person, l.hair, l.haircolor, l.face, l.outfit, l.hat, l.glasses].join(":");
+}
+function wcCard(cv, g, key, draw){
+  var k = wcKey(g, key), old = k && wcPics.get(k);
+  if (old && old.width === cv.width && old.height === cv.height) { wcStat.hit++; cv.getContext("2d").drawImage(old, 0, 0); wcPics.delete(k); wcPics.set(k, cv); return true; }
+  wcStat.draw++; if (!wcDraw(cv, g, key)) draw(cv, key); wcTc = performance.now(); k = wcKey(g, key);
+  if (k && !pxPrev.failed) { wcPics.set(k, cv); if (wcPics.size > 70) wcPics.delete(wcPics.keys().next().value); }
+  return false;
+}
+/* 一排小圖卡：有畫過的馬上貼；其他的一次一張、看得到的先畫，正在換衣服時先停 */
+function wcCards(btns, g, alive, old){
+  if (!NEXT_TEST_ON || !house3d.open || g === "pet" || g === "petacc" || !p3On()) return false;
+  var todo = btns.filter(function(b){ var k = wcKey(g, b.getAttribute("data-ward-thumb")); return !(k && wcPics.has(k) && wcCard(b.firstElementChild, g, b.getAttribute("data-ward-thumb"), function(){})); });
+  var next = function(ms){ setTimeout(function(){ requestAnimationFrame(step); }, ms); };
+  function step(){
+    if (!alive() || !todo.length) return;
+    if (cat3Veil || wardBusy || performance.now() - wcT < 450) return next(60);
+    var box = $("ward-thumbs"), mid = box.scrollLeft + box.clientWidth / 2, best = 0, far = 1e9;
+    todo.forEach(function(b, i){ var d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid); if (d < far) { far = d; best = i; } });
+    var b = todo[best], cv = b.firstElementChild, key = b.getAttribute("data-ward-thumb"), look = pxEffectiveLook(), t = performance.now(); pxSetLookPart(look, g, key);
+    var L = p3Look(px3Cfg(look));
+    if (p3On(L) && !p3Have(L)) return p3Load(L).then(function(){ next(0); }, function(){ p3Bad[p3Key(L)] = 9; next(0); });
+    todo.splice(best, 1); wcCard(cv, g, key, old);
+    next(far < box.clientWidth / 2 + 60 ? 0 : Math.min(250, (performance.now() - t) * 2)); /* 看不到的慢慢畫 */
+  }
+  step(); return true;
+}
+/* 小圖要把人物放多大：上半身是固定的；全身每五個點量一個就夠準 */
+function wcBounds(obj, upper){
+  var bb = new THREE.Box3(), v = new THREE.Vector3(); if (upper) return bb.set(v, new THREE.Vector3(1, 1, 1));
+  obj.updateMatrixWorld(true);
+  obj.traverse(function(o){
+    if (!o.isMesh || !o.geometry.attributes.position) return; for (var a = o; a; a = a.parent) if (!a.visible) return;
+    var n = o.geometry.attributes.position.count, k = o.isSkinnedMesh && n > 1500 ? 5 : 1;
+    for (var i = 0; i < n; i += k) bb.expandByPoint(o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld));
+  });
+  return bb;
+}
+/* 小圖共用一個人偶：骨架只做一次，每張換上不同的造型來畫 */
+var wcHost = {};
+function wcDraw(cv, g, key){
+  if (!pxPrevInit() || pxPrev.failed) return false;
+  var look = pxEffectiveLook(); pxSetLookPart(look, g, key); var L = p3Look(px3Cfg(look)), P = null, m = wcHost[L.who], sig = "";
+  if (!p3On(L) || !p3Have(L)) return false;
+  try {
+    if (!m) { var c = px3Cfg(look); c.noPet = 1; m = px3BuildModels(c, pxPrevBox); if (!m.p3) return false; m.person.remove(m.p3.root); m.p3.dispose(); wcHost[L.who] = m; }
+    P = m.p3 = p3Lib.attach(m, L, p3D); P.S.mo = p3D["motion_" + L.who].mo;
+    var upper = !/^(person|outfit|set)$/.test(g), obj = m.person, e;
+    sig = "human:" + (upper ? "upper:" : "full:") + [look.person, look.hair, look.haircolor, look.face, look.outfit, look.hat, look.glasses].join(":") + ":p3";
+    if (pxPrev.cache.has(sig)) sig = "";
+    else {
+      if (upper) { e = { obj:obj, cy:1.45, fitH:1.35, groundR:0.8, upper:true }; if (WC_TALL.test(look.hat)) { e.cy = 1.74; e.fitH = 2.05; } }
+      else { var bb = wcBounds(obj), z = bb.getSize(new THREE.Vector3()), w = Math.hypot(z.x, z.z); e = { obj:obj, cy:(bb.min.y + bb.max.y) / 2, fitH:Math.max(z.y, w / (288 / 216)) * 1.05 + 0.03, groundR:Math.max(0.55, w / 2 * 0.95), upper:false }; }
+      pxPrev.cache.set(sig, e);
+    }
+    pxPrevDraw({ canvas:cv, ctx:cv.getContext("2d"), group:g, key:key, start:1 }, 1);
+    return !pxPrev.failed;
+  } catch(x) { window.__p3Err = String((x && x.stack) || x); return false; }
+  finally { if (sig) pxPrev.cache.delete(sig); if (P) { m.person.remove(P.root); wsPin(pxPrev.renderer); P.dispose(); } }
+}
+var WC_TALL = /^set_(gentle|napo|armor|noble|wizard|pharaoh|santa)_head$/;
 function wardStep(group, dir){
   if (!wardrobeState.open) return;
   if (wardBusy) {
@@ -20961,7 +21074,7 @@ function px3BuildModels(cfg, box){
   const bodyY = PET.legLen + PET.bodyH / 2 - 0.06;
   /* 新版骨架（六種貓、柴犬、柯基、兔子、垂耳兔、倉鼠、熊貓）：建得起來就整隻換成單一蒙皮網格，否則走下面的舊模型 */
   let petRig = null;
-  if (PX_PET_V2_ON && PetV2) {
+  if (PX_PET_V2_ON && PetV2 && !cfg.noPet) {
     try {
       if (/^(ragdoll|orange|black|tuxedo|calico|siamese)$/.test(PET.id)) petRig = PetV2.buildCatV2(PET);
       else if (PET.id === "shiba" || PET.id === "corgi" || PET.id === "blackshiba") petRig = PetV2.buildDogV2(PET);
@@ -24570,7 +24683,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       ghostParts.push({ mesh: o, kind: kind, solid: o.material, ghost: ghost });
     });
   }
-  let ghostOn = false, p3NoHand = false;
+  let ghostOn = false, p3NoHand = false, wearN = 0, wearing = false; const wearOld = [];
   const setGhost = (on) => {
     if (on === ghostOn) return;
     ghostOn = on;
@@ -25676,6 +25789,24 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
       tweenCam(to, 0.95);
     },
     /* 衣櫃箭頭切換：舊款先滑出轉身，換好後新場景接切入動畫 */
+    wear: (c) => {
+      const L = p3Look(c); if (disposed || !_m.p3 || !p3On(L) || !p3Have(L)) return false;
+      const si = posStore.swapIn, my = ++wearN; posStore.swapIn = null; wearing = true;
+      requestAnimationFrame(() => { /* 分成幾格做：先做好新的藏著，顏色程式在背後編好，再露出來、收掉舊的 */
+        if (disposed || my !== wearN) return;
+        let P2 = null, shown = false; const was = _m.p3;
+        try { wsPin(renderer); P2 = p3Lib.attach(_m, L, p3D); } catch (e) { window.__p3Err = String((e && e.stack) || e); p3Bad[p3Key(L)] = 9; wearing = false; house3d.base = house3d.sig = ""; syncHouseLook(); return; }
+        Object.assign(P2.S, was.S); P2.S.mo = p3D["motion_" + L.who].mo; _m.p3 = P2; wearOld.push(was); if (ghostOn) P2.ghost(true); P2.root.visible = false;
+        const show = () => {
+          if (shown || disposed || my !== wearN) return; shown = true; wearing = false; wcT = performance.now(); P2.root.visible = true;
+          const old = wearOld.splice(0); old.forEach((o) => person.remove(o.root)); requestAnimationFrame(() => requestAnimationFrame(() => old.forEach((o) => o.dispose())));
+          if (si) { swapAnim = { who: si.who, dir: si.dir, t: 0, phase: "in" }; spawnHearts(new THREE.Vector3(person.position.x, 1.8, person.position.z), 3); }
+        };
+        setTimeout(show, 2500);
+        try { renderer.compileAsync(P2.root, camera, scene).then(() => requestAnimationFrame(show), show); } catch (e) { show(); }
+      });
+      return true;
+    },
     swapFx: (who, dir, phase) => {
       swapAnim = { who: who, dir: dir, t: 0, phase: phase || "out" };
     },
@@ -26583,7 +26714,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     const rawDt = clock.getDelta();
     const dt = Math.min(rawDt, 0.05);
     /* 持續低於約 38fps 就降一階解析度（只降不升），舊手機不卡 */
-    if (rawDt < 0.25) { slowAcc += rawDt; slowN++; }
+    if (rawDt < 0.25 && !(wardrobeState.open && performance.now() - Math.max(wcT, wcTc) < 500)) { slowAcc += rawDt; slowN++; }
     if (slowN >= 90) {
       if (cat3P && cat3P.hold()) {
         /* 下載中、測速中：不自動降 */
@@ -28389,7 +28520,7 @@ function buildPixelHouseScene(mount, cfg, posStore, hooks){
     }
   };
   /* 房間和寵物都換成新模型了嗎；失敗的不等 */
-  const ready3 = () => (!cat3HouseOn() || TH.night || !!cat3H || cat3HF3) && (!cat3Attach || (cat3 ? !cat3Hold : !!cat3L.err)) && !_m.p3wait;
+  const ready3 = () => (!cat3HouseOn() || TH.night || !!cat3H || cat3HF3) && (!cat3Attach || (cat3 ? !cat3Hold : !!cat3L.err)) && !_m.p3wait && !wearing;
   const snap = (c) => { renderer.render(scene, camera); const d = renderer.domElement; c.width = d.width; c.height = d.height; c.getContext("2d").drawImage(d, 0, 0); };
   return { api: api, dispose: dispose, renderer: renderer, ready3: ready3, snap: snap };
 }
@@ -30782,6 +30913,7 @@ function syncHouseLook(){
     return;
   }
   if (cat3Later(sig)) return; /* 檔案還在下載：舊的先照常動 */
+  if (wcWear(sig)) { house3d.sig = sig; return; } /* 只換人物身上的，房間和寵物不動 */
   cat3Cover();
   if (wardrobeState.open && cat3HouseOn()) wsPin(house3d.renderer);
   disposeHouseScene(false); /* 換裝重用 renderer，只換場景模型 */
@@ -40876,6 +41008,7 @@ function uWardDraw3D(cv, g, key){
 function uWardDrawQueue(btns, g){
   var gen = uWardDrawGen = (uWardDrawGen || 0) + 1, i = 0;
   if (wsCards(btns, g, function(){ return gen === uWardDrawGen; }, step)) return;
+  if (wcCards(btns, g, function(){ return gen === uWardDrawGen; }, function(cv, key){ if (!uWardDraw3D(cv, g, key)) { try { pxPreviewDraw(cv, g, key); } catch(e) {} } })) return;
   step();
   function step(){
     if (gen !== uWardDrawGen) return;                 /* 已經換分頁或重排了，舊的不用畫完 */
@@ -40921,7 +41054,7 @@ function uWardRender(sd){
   /* 縮圖只在款式清單或擁有狀態變了才重畫（每張是一個 2D 預覽 canvas） */
   var lk = pxEffectiveLook();
   if (NEXT_TEST_ON && cat === "pet" && wardrobeState.tryGroup === "pet" && wardrobeState.tryKey) lk = Object.assign({}, lk, { pet:wardrobeState.tryKey }); /* 試穿別隻時，配件圖跟著換 */
-  var lkSig = Object.keys(lk).filter(function(k){ return k !== g && (cat === "pet") === (k === "pet"); })
+  var lkSig = Object.keys(lk).filter(function(k){ return k !== g && !(NEXT_TEST_ON && (g === "set" && /^(hair|hairdo|hat|outfit|glasses)$/.test(k) || g === "hairdo" && /^(hair|hat|set)$/.test(k) || g !== "set" && k === "set")) && (cat === "pet") === (k === "pet"); })
     .map(function(k){ return lk[k]; }).join(":");   /* 圖是「目前造型換上這一件」的樣子，其他部位換了就要重畫 */
   var sig = cat + "|" + g + "|" + lkSig + "|" + items.map(function(it){
     return it.key + (pxItemOwned(sd, g, it) || it.tier === "basic" ? "" : "$");
