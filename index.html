@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.31-6 -->
+<!-- app-version: 2026.12.31-7 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -3680,7 +3680,7 @@ body.dk-on.scene-full #toast,body.qt-on.scene-full #toast{top:calc(12px + var(--
 .fc-live,.fc-on .fc-trial{display:none}.fc-on .fc-live{display:inline}
 /* ---------- 月目標・牆上的月曆（測試版／App；網頁正式版不變） ---------- */
 :root{--mk:1px;--mc:1px}
-body:not(.next-test) #mc-card,body:not(.next-test) #mc-note,body.next-test .u-month,body.next-test #mc-card+.u-note{display:none!important}
+body:not(.next-test) #mc-card,body.next-test .u-month,body.next-test #mc-card+.u-note{display:none!important}
 /* 金幣換成貓掌 */
 body.next-test svg.coin-ic>*,body.next-test svg.paw-coin>*{display:none}
 body.next-test .coin-ic,body.next-test .paw-coin,body.next-test .fm-coin,.mc-coin{background:url(data:image/webp;base64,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) center/contain no-repeat;box-shadow:none}
@@ -3722,6 +3722,7 @@ body.next-test #view-tasks .u-task.done:nth-child(2n) .u-task-ic{transform:rotat
 .mc-next-t{flex:1;min-width:0;display:flex;flex-direction:column}
 .mc-next-t b{font-size:16px;font-weight:900;line-height:1.4}
 .mc-next-t small{font-size:15px;font-weight:900;color:#c2513a}
+.mc-next-t small.mc-made{font-size:14px;line-height:1.35;color:#3a7a68}
 #mc-open{flex:none;height:44px;padding:0 16px;border:0;border-radius:22px;background:#3f8f76;color:#fff;font-size:15px;font-weight:900;font-family:inherit;cursor:pointer}
 /* 整頁月曆：位置都是 390 寬畫面的點，乘 --mc */
 #month-cal{position:fixed;inset:0;z-index:101;display:none;overflow:hidden auto;overscroll-behavior:contain;color:#4a3426;
@@ -3974,7 +3975,6 @@ body.next-test #view-tasks .u-task.done:nth-child(2n) .u-task-ic{transform:rotat
       </section>
       <section id="mc-card" aria-label="月目標"></section>
       <p class="u-note">進度以今日上傳的步數為準，達成後金幣自動入帳，不用按領取。月目標每個月重新開始，獎勵大家都一樣；已經有的時裝會自動換成金幣。</p>
-      <p class="u-note" id="mc-note">一天走滿 2,000 步算走到。多走的步數存起來，滿 1,000 步自動補一天</p>
       <p id="task-sub" hidden></p>
     </div>
   </section>
@@ -4292,7 +4292,7 @@ body.next-test #view-tasks .u-task.done:nth-child(2n) .u-task-ic{transform:rotat
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.31-6</p>
+      <p class="app-ver">版本 2026.12.31-7</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -20692,6 +20692,7 @@ function fitPrice(sd, item){
   });
   return backend ? Number(backend.price) : item.price;
 }
+function fitCoin(h){ return NEXT_TEST_ON ? h.replace(/🪙 ?/, '<i class="mc-coin" aria-hidden="true" style="display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.2em"></i>') : h; }
 function fitPriceText(sd, item, owned){
   if (item.tier === "basic") return "基本免費";
   if (item.tier === "weekly")
@@ -20973,7 +20974,7 @@ function fitRender(){
     '<span class="fit-rar ' + rar.cls + '">' + rar.name + "</span>" +
     (item.isNew ? '<span class="fit-new">NEW 新款</span>' : "") +
     '<span class="fit-price' + (lack ? " lack" : "") + '">' +
-    esc(fitPriceText(sd, item, owned)) + "</span>";
+    fitCoin(esc(fitPriceText(sd, item, owned))) + "</span>";
   $("fit-desc").textContent = item.desc +
     (item.group === "set" ? "（整套穿：頭飾＋身體＋配件一起）" : "");
   var isPet = fitState.cat === "pet";
@@ -21022,7 +21023,7 @@ function fitRender(){
     return '<button type="button" class="fit-card' + (sel ? " sel" : "") +
       '" data-fit-card="' + it.group + ":" + it.key + '" aria-pressed="' + sel +
       '" aria-label="預覽' + esc(it.name) + "，" + r2.name + "，" +
-      esc(fitPriceText(sd, it, o)) +
+      esc(fitPriceText(sd, it, o)).replace(NEXT_TEST_ON ? /🪙 ?/ : "", "") +
       (w ? (isPet ? "，目前戴著中" : "，目前穿著中") : "") + '">' +
       (cachedThumb
         ? '<img src="' + cachedThumb + '" alt="' + esc(it.name) +
@@ -21038,7 +21039,7 @@ function fitRender(){
       esc(it.name) + '</span><span class="fit-card-sub">' +
       '<span class="fit-rar ' + r2.cls + '">' + r2.name + "</span>" +
       '<span class="fit-card-price' + (lk ? " lack" : "") + '">' +
-      esc(fitPriceShort(sd, it, o)) + "</span></span></span></button>";
+      fitCoin(esc(fitPriceShort(sd, it, o))) + "</span></span></span></button>";
   }).join("");
   var autoBtn = $("fit-auto");
   autoBtn.classList.toggle("on", fitState.auto);
@@ -42141,12 +42142,14 @@ function mcRender(){
         (x ? x.d : new Date(Date.UTC(Number(pr.ym.slice(0, 4)), mon - 1, wk + i)).getUTCDate()) + "</b>" + (x ? mcStamp(x.st, x.d) : "") + "</span>";
     }
     var next = mcPrizes(pr).filter(function(r){ return r.node > pr.got; })[0], s = next && mcShow(pr.ym, next);
+    /* 走路補到的日子：三天以內全列，太多就列最近兩天 */
+    var made = c.list.filter(function(x){ return x.st === "a"; }).map(function(x){ return x.d + " 號"; });
+    made = !made.length ? "" : made.length < 4 ? made.join("、") + "已補簽" : made.slice(-2).join("、") + "等 " + made.length + " 天已補簽";
     var html = '<div class="mc-c-head"><h2>' + mon + ' 月目標</h2><span>走到 ' + pr.count + ' 天</span></div><div class="mc-week">' + h + "</div>" +
       '<div class="mc-next">' + (s ? '<span class="mc-thumb">' + mcPic(s) + '</span><span class="mc-next-t"><b>' + esc(s.name) +
-        "</b><small>再 " + (next.node - pr.got) + " 天</small></span>" : '<span class="mc-next-t"><b>' + mon + " 月獎品都拿到了</b></span>") +
+        "</b><small>再 " + (next.node - pr.got) + " 天</small>" + (made ? '<small class="mc-made">' + made + "</small>" : "") + "</span>" : '<span class="mc-next-t"><b>' + (made || mon + " 月獎品都拿到了") + "</b></span>") +
       '<button type="button" id="mc-open">看月曆</button></div>';
     try { if (localStorage.getItem(LS_MC_NOTE)) { localStorage.removeItem(LS_MC_NOTE); $("toast").classList.add("mc-two"); setTimeout(function(){ $("toast").classList.remove("mc-two"); }, 3900); toast("12 月獎品都送你了" + (MC_GIFT.coins ? "，\n再送 " + MC_GIFT.coins.toLocaleString() + " 金幣" : ""), 3500); } } catch(e) {}
-    $("mc-note").textContent = "一天走滿 2,000 步算走到。" + (pr.ym >= MC_AUTO_FROM ? "多走的步數存起來，滿 1,000 步自動補一天" : Number(MC_AUTO_FROM.slice(5)) + " 月開始，多走 1,000 步會自動補一天");
     if (html !== mcSig) { mcSig = html; $("mc-card").innerHTML = html; }
   }
   if (open) mcPage(pr, today, mon);
@@ -42394,22 +42397,24 @@ function uMeRender(){
    「我的→設定→看這次更新了什麼」可以隨時再看。
    下次改版要再跳一次：換掉 NEWS_ID、NEWS_PAGES 和 NEWS_IMG（圖是內嵌的 JPEG）。 */
 var LS_NEWS_SEEN = "aerobic_news_seen_v1";
-var NEWS_ID = "2026.12.31-6", NEWS_SAME = "" /* 只改字的時候，填看過就不再跳的那一版 */, NEWS_LAST = ["2026.12.30-4", "2026.12.30-3"], NEWS_OLD = ["2026.12.29-6"]; /* NEWS_LAST＝App 上一次跳的那一版，NEWS_OLD＝再上一次 */
+var NEWS_ID = "2026.12.31-7", NEWS_SAME = "" /* 只改字的時候，填看過就不再跳的那一版 */, NEWS_LAST = ["2026.12.30-4", "2026.12.30-3"], NEWS_OLD = ["2026.12.29-6"]; /* NEWS_LAST＝App 上一次跳的那一版，NEWS_OLD＝再上一次 */
 /* 圖片和影片放在 news/ 資料夾，翻到那一頁才下載，不會拖慢開遊戲。
    figs：[檔名, 圖說, 給讀屏的說明]，檔名結尾 .mp4 的是影片，封面用同名的 .jpg。
    只寫玩得到、看得到的新東西（使用者 2026-12-29）：不寫技術改善、登入、步數，也不提測試版。
    只有 App 會自己跳出來；網頁測試版從「我的→看這次更新了什麼」看，網頁正式版沒有這些內容，不放入口。
    farm:1＝農場後台有開放才介紹。
    old:1＝上一次介紹過的、old:2＝再上一次的：App 自己跳出來、而且那次沒看過的人才會看到。app:1＝只有 App 有的。 */
-var NEWS_DIR = "news/", NEWS_VER = "?v=4", NEWS_IMG = {};
+var NEWS_DIR = "news/", NEWS_VER = "?v=5", NEWS_IMG = {};
 var NEWS_APP = document.documentElement.classList.contains("native-app");
 var NEWS_ALL = [
     { title:"12 月的月目標獎品送給大家", figs:[["dec.jpg", "", "木架上擺著星星眼鏡、月亮吊牌、月光健走裝、星月臉、星空披風和月光套裝"]],
       text:"月目標 12 月中才開始，沒有人來得及走滿，所以六樣獎品都送你，每個人再補送 2,000 金幣。拿過的不會重複給，到「衣櫃」就能換上" },
     { title:"月目標換成牆上的月曆", figs:[["cal.jpg", "", "1 月的月曆，走到的日子蓋貓掌，走路補的日子蓋腳印"]],
-      text:"到「任務」點「看月曆」，一天走滿 2,000 步就蓋一個貓掌。漏掉也沒關係，多走的步數每滿 1,000 步，會自動補上漏掉的一天" },
+      text:"到「任務」點「看月曆」，一天走滿 2,000 步就蓋一個貓掌。漏掉也沒關係，多走的步數每滿 1,000 步，會自動補上漏掉的一天，2 月開始也能花 30 金幣補" },
     { title:"1 月的獎品是 2027 大衣和洋裝", figs:[["jan.jpg", "", "四個人穿著 2027 大衣和洋裝，木架上擺著眼鏡、領結、針織衣、眼下珍珠和銀鏈"]],
       text:"走到第 5、10、15、20、25 天各拿一樣，走到 30 天，兩套 2027 衣服都是你的，男生女生都有。從 1 月 1 日算起，晚幾天更新也不會少算" },
+    { title:"金幣換成貓掌", figs:[["coin.jpg", "", "印著貓掌的新金幣"]],
+      text:"整個遊戲的金幣都換成新樣子，只是換圖案，你存的金幣一個都沒少" },
     { title:"寵物會笑了", figs:[["smile.mp4", "", "布偶貓和柴犬被摸得瞇起眼睛笑，接著布偶貓和柯基睜大眼睛"]],
       text:"在小屋裡摸摸牠、餵牠吃飯，牠會瞇起眼睛笑，看到玩具和飯，眼睛會變得又圓又亮。16 隻寵物都有" },
     { title:"傍晚有夕陽，晚上有燈", figs:[["light.mp4", "", "同一間小屋從早上、傍晚到晚上，路燈和窗戶慢慢亮起來"]],
@@ -42418,6 +42423,8 @@ var NEWS_ALL = [
       text:"30 套衣服的布料、扣子和花紋都重新做過，進小屋點「衣櫃」換上看看" },
     { app:1, title:"音樂換成真的樂器", figs:[["music.jpg", "", "晚上的小屋，窗戶和路燈亮著"]],
       text:"小屋的 15 首歌都換了，早上、中午、晚上聽起來不一樣。不想聽的話，按畫面上的喇叭就能關掉" },
+    { title:"市民廣場建置中", figs:[["plaza.jpg", "", "有鐘樓和噴水池的廣場，下面是市集街、湖邊公園和玫瑰花園"]],
+      text:"以後大家可以同時上線，帶著寵物在廣場碰面、一起玩，預計下一版更新推出。想到有趣的共同玩法，歡迎告訴我們" },
     { old:2, farm:1, title:"有自己的農場了", figs:[["farm.mp4", "", "帶著柯基走在風車農場的小路上，旁邊是菜田和牛羊"]],
       text:"點大廳的「去農場」，可以種 10 種作物、養 5 種動物。每走一步，它們都會長大，收成賣給商人就能賺金幣。" },
     { old:1, farm:1, title:"走路就有金色種子", figs:[["gold.mp4", "", "帶著柯基走在風車農場，田裡種滿金色的番茄和南瓜"]],
@@ -42445,9 +42452,7 @@ var NEWS_ALL = [
     { old:2, title:"到朋友家一起吃飯", figs:[["dine.mp4", "", "兩個人坐在木屋的餐桌前吃飯，柯基在後面"]],
       text:"拜訪朋友時點「一起吃飯」，兩個人會坐下來慢慢吃。房間、餐點和餐具都換成新的樣子了。" },
     { old:2, title:"早中晚的音樂不一樣", figs:[["t_morning.jpg", "早上", "早上的小屋外觀"], ["t_noon.jpg", "中午", "中午的小屋外觀"], ["t_evening.jpg", "晚上", "晚上的小屋外觀，窗戶亮著暖黃燈"]],
-      text:"背景音樂全部重新做過，早上、中午、晚上會換不同的曲子，貓咪和小狗也會叫了。想安靜一點，按畫面上的喇叭就能關掉。" },
-    { old:2, title:"市民小鎮製作中", figs:[["town.jpg", "", "黃昏的小鎮剪影：城堡和房子前面，大家帶著寵物排成一排"]],
-      text:"以後大家可以同時上線，帶著寵物在小鎮碰面、一起玩遊戲。現在還在蓋，蓋好再邀請你來。" }
+      text:"背景音樂全部重新做過，早上、中午、晚上會換不同的曲子，貓咪和小狗也會叫了。想安靜一點，按畫面上的喇叭就能關掉。" }
 ], NEWS_PAGES = NEWS_ALL;
 if (!NEWS_APP && !NEXT_TEST_ON && $("me-news-open")) $("me-news-open").style.display = "none";
 var newsIdx = 0, newsBack = null;
