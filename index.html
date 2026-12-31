@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.31-7 -->
+<!-- app-version: 2026.12.31-8 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -3800,6 +3800,7 @@ html.mc-lock,html.mc-lock body{overflow:hidden!important}#month-cal,html.mc-lock
 @media (prefers-reduced-motion:reduce){#month-cal.on{animation:none}.mc-bar i{transition:none}}
 #month-cal:focus,#mc-pop:focus{outline:0}
 #toast.mc-two{box-sizing:border-box;width:max-content;max-width:calc(100% - 32px);white-space:pre-line;text-align:center}
+@media (max-width:350px){ #mail-list .mail-item .env { display:none; } #mail-claim { font-size:17px; } }
 </style>
 </head>
 <body class="lobby-on not-joined test-version ui2">
@@ -4295,7 +4296,7 @@ html.mc-lock,html.mc-lock body{overflow:hidden!important}#month-cal,html.mc-lock
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.31-7</p>
+      <p class="app-ver">版本 2026.12.31-8</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -11196,7 +11197,8 @@ function syncTaskCoins(){
         localStorage.setItem(LS_CREDITED,
           String(Math.max(taskCredited(), credited)));
       } catch(e) {}
-      if (credited > total) taskReconcile(credited);
+      if (mcSeen(credited)) taskClaimQueued = true; /* 別支手機在信箱領過了 */
+      else if (credited > total) taskReconcile(credited);
       var coins = Number(data.coins);
       if (isFinite(coins)) {
         if (typeof shopState !== "undefined" && shopState)
@@ -11424,7 +11426,7 @@ function autoRewards(){
    金幣沿用「累計總額、後台只補差額」，後台不用改。 */
 var MC_AUTO_FROM = "2027-01";          /* 走路自動補從這個月開始 */
 var MC_AUTO_STEPS = 1000;
-/* 這個月的六樣獎品送大家（2026-12-31 使用者定）：在 until 以前打開新版的人都給，領過的不重複給。
+/* 這個月的六樣獎品送大家（2026-12-31 使用者定）：放在信箱，until 以前自己按領取才給（mcClaim），領過的不重複給。
    金幣不送，照自己走到的格子發。coins＝另外每人固定送多少（使用者 2026-12-31 定），只發一次，0＝不送；要是 5 的倍數，而且上線後不能再改（會算錯） */
 var MC_GIFT = { ym:"2026-12", until:"2027-01-31", coins:2000 };
 /* 從這個月起，獎品表沒寫的月份顯示「神秘禮物」，不用回原本六樣：12 月已經全部送過，
@@ -11437,9 +11439,9 @@ var MC_PRIZES = {
     img:{ outfit_knit27:["outfit_knit27", "outfit_knit27_f"], set_midnight:["set_midnight_m", "set_midnight_f"], set_glow:["set_glow_m", "set_glow_f"] }
   }
 };
-var LS_MC_RULE = "aerobic_month_rule_v2", LS_MC_DAYS = "aerobic_month_days_v1", LS_MC_NOTE = "aerobic_month_gift_note_v1";
+var LS_MC_RULE = "aerobic_month_rule_v2", LS_MC_DAYS = "aerobic_month_days_v1";
 var mcHist = (function(){ try { var o = JSON.parse(localStorage.getItem(LS_MC_DAYS) || "null"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch(e) { return {}; } })();
-/* 記號：所有步數獎勵都是 5 的倍數，換成新規則後總額固定多 1（沒送 12 月）或多 2（有送 12 月）。
+/* 記號：所有步數獎勵都是 5 的倍數，換成新規則後總額固定多 1（12 月的還沒領）或多 2（12 月的領了）。
    別支手機看到「已入帳 ÷ 5」有餘數，就知道這個帳號已經照新規則發過，不會再發一次。0＝這支手機還沒換 */
 /* 網頁切回正式版時，記號也要留在總額裡：少了它，後台的數字會被蓋成 5 的倍數，之後換手機會再發一次 */
 function mcMark(){ try { return Number(localStorage.getItem(LS_MC_RULE)) || 0; } catch(e) { return 0; } }
@@ -11528,7 +11530,6 @@ function mcState(){
   });
   return st;
 }
-var mcGifted = false; /* 這次有送出 12 月的獎品 */
 /* 照新規則把該發的發完，有發東西才回 true。gift＝送 12 月 */
 function mcRun(gift){
   /* 今天走的步數先存下來：App 沒關就過了一晚，隔天才不會忘記昨天後來走的 */
@@ -11542,7 +11543,7 @@ function mcRun(gift){
   Object.keys(yms).sort().forEach(function(ym){
     var rec = st.months[ym], c = mcCells(ym, rec), free = gift && ym === MC_GIFT.ym, count = c.count, i;
     /* 送的那個月：六樣獎品全部給，只給造型；金幣照走到的格子往下發 */
-    if (free) for (i = 1; i <= c.total; i++) if (give(mcReward(ym, i, c.total))) mcGifted = true;
+    if (free) for (i = 1; i <= c.total; i++) give(mcReward(ym, i, c.total));
     if (!rec) { if (!count) return; rec = st.months[ym] = { days:{}, granted:0 }; }
     if (!rec.days) rec.days = {};
     c.list.forEach(function(x){ if (x.st === "w") rec.days[x.date] = 1; });
@@ -11623,14 +11624,13 @@ function mcUpgrade(){
       return mcSendOld(p, cr).then(function(sent){
       now = getPlayer(); if (!now || now.token !== p.token) return;
       if (sent) { again = true; return; } /* 帳有變，重問一次再換 */
-      var used = cr % 5, mark = used || (todayTaipei() <= MC_GIFT.until ? 2 : 1), other = Math.max(taskHidden(), cr - taskState().bonus - mcOldBonus());
+      var used = cr % 5, mark = used || 1 /* 12 月的在信箱，按領取才變 2 */, other = Math.max(taskHidden(), cr - taskState().bonus - mcOldBonus());
       mcRun(mark === 2);
       if (used) other = cr - used - (used === 2 ? MC_GIFT.coins : 0) - taskState().bonus - monthBonus(); /* 別支手機已經照新規則發過 */
       try {
         if (native) localStorage.setItem(LS_HIDDEN, String(Math.max(0, other)));
         localStorage.setItem(LS_CREDITED, String(cr));
         localStorage.setItem(LS_MC_RULE, String(mark));
-        if (mark === 2 && !used && (mcGifted || MC_GIFT.coins)) localStorage.setItem(LS_MC_NOTE, "1"); /* 信箱放一封通知 */
       } catch(e) {}
       if (typeof shopState !== "undefined" && shopState) setCoins(shopState.coins);
       if (typeof renderPxCatalog === "function") renderPxCatalog();
@@ -11645,6 +11645,41 @@ function mcProgress(){
   /* got＝獎品拿到第幾格：送的那個月六樣都拿到了，不看走了幾天 */
   return { ym:ym, total:c.total, count:c.count, got:mcMark() === 2 && ym === MC_GIFT.ym ? c.total : Math.max(c.count, (rec && rec.granted) || 0),
            todayDone:mcStepsOf(todayTaipei()) >= MONTH_GOAL_STEPS, cells:c };
+}
+/* 別支手機已經在信箱領過（後台餘數是 2）：這支跟著改成領過，不能再領一次 */
+function mcSeen(cr){ if (mcMark() === 1 && cr % 5 === 2) { try { localStorage.setItem(LS_MC_RULE, "2"); } catch(e) {} mcRun(true); renderMailbox(); return true; } return false; }
+/* 信箱裡還有 12 月的沒領 */
+function mcGiftOpen(){ var p = getPlayer(); return NEXT_TEST_ON && !!(p && p.token) && mcMark() === 1 && todayTaipei() <= MC_GIFT.until; }
+/* 在信箱按領取：先問後台已入帳多少，領過就不再送；沒領過才把 2,000 和記號一次送出去。
+   後台收到了才改這支手機的記號。送到一半斷線，再按一次會先問到「領過了」，不會多送 */
+function mcClaim(){
+  var p = getPlayer();
+  if (!mcGiftOpen()) return Promise.resolve(0);
+  if (taskClaimBusy) return Promise.reject(new Error("金幣還在入帳，等一下再按"));
+  taskClaimBusy = true;
+  var ask = function(total){
+    return api("/shop", { method:"POST", token:p.token, body:{ action:"task_claim", total:total } }).then(function(d){
+      var n = Number(d && d.claimed_total); if (!d || !d.ok || d.claimed_total == null || !isFinite(n)) throw new Error("領取失敗，等一下再試一次"); return { n:n, coins:Number(d.coins) };
+    });
+  };
+  var done = function(r, got){
+    var now = getPlayer(); if (!now || now.token !== p.token) return 0;
+    try { localStorage.setItem(LS_CREDITED, String(Math.max(taskCredited(), r.n))); } catch(e) {}
+    if (!mcSeen(r.n)) throw new Error("領取失敗，等一下再試一次");
+    if (isFinite(r.coins)) { if (shopState) shopState.coins = r.coins; setCoins(r.coins); }
+    if (typeof renderPxCatalog === "function") renderPxCatalog();
+    renderTasks(); renderMonth(); return got;
+  };
+  return ask(1).then(function(r){
+    if (r.n % 5 === 2) return done(r, -1); /* 別支手機領過了 */
+    var send = function(at){ /* 還沒入帳的太多時，先照平常分次送完，再送 2,000 */
+      var base = Math.max(taskBonus(), at);
+      if (base - at > 2500) return ask(mcStep(base, at)).then(function(x){ if (x.n <= at) throw new Error("領取失敗，等一下再試一次"); return send(x.n); });
+      if (base > taskBonus() && document.documentElement.classList.contains("native-app")) { try { localStorage.setItem(LS_HIDDEN, String(Math.max(taskHidden(), collBonus() + winterBonus()) + base - taskBonus())); } catch(e) {} }
+      return ask(base + MC_GIFT.coins + (7 - base % 5) % 5).then(function(x){ return done(x, MC_GIFT.coins); });
+    };
+    return send(r.n);
+  }).then(function(v){ taskClaimBusy = false; syncTaskCoins(); return v; }, function(e){ taskClaimBusy = false; throw e; });
 }
 /* ---------- 回補自動領取 ----------
    23:59 捷徑上傳後沒開遊戲，那天達標也不會追認。開遊戲時用
@@ -42149,7 +42184,7 @@ function mcRender(){
     var made = c.list.filter(function(x){ return x.st === "a"; }).map(function(x){ return x.d + " 號"; });
     made = !made.length ? "" : made.length < 4 ? made.join("、") + "已補簽" : made.slice(-2).join("、") + "等 " + made.length + " 天已補簽";
     var html = '<div class="mc-c-head"><h2>' + mon + ' 月目標</h2><span>走到 ' + pr.count + ' 天</span></div><div class="mc-week">' + h + "</div>" +
-      '<div class="mc-next">' + (s ? '<span class="mc-thumb">' + mcPic(s) + '</span><span class="mc-next-t"><b>' + esc(s.name) +
+      '<div class="mc-next">' + (mcGiftOpen() && pr.ym === MC_GIFT.ym ? '<span class="mc-next-t"><b>12 月獎品在信箱</b></span>' : s ? '<span class="mc-thumb">' + mcPic(s) + '</span><span class="mc-next-t"><b>' + esc(s.name) +
         "</b><small>再 " + (next.node - pr.got) + " 天</small>" + (made ? '<small class="mc-made">' + made + "</small>" : "") + "</span>" : '<span class="mc-next-t"><b>' + (made || mon + " 月獎品都拿到了") + "</b></span>") +
       '<button type="button" id="mc-open">看月曆</button></div>';
     if (html !== mcSig) { mcSig = html; $("mc-card").innerHTML = html; }
@@ -42222,27 +42257,31 @@ function mcPop(node){
   document.addEventListener("keydown", function(ev){ if (ev.key === "Escape" && mcOpenOn) { if ($("mc-pop").classList.contains("on")) mcPop(0); else mcClose(); } });
   window.addEventListener("resize", function(){ if (mcOpenOn || $("view-tasks").classList.contains("on")) mcRender(); });
 })();
-/* 送 12 月獎品的消息放信箱：金幣已經自動入帳，這封只是通知，不用領。LS_MC_NOTE：1＝還沒看、2＝看過 */
-function mcMail(){
-  var v = "", p = getPlayer(); try { v = localStorage.getItem(LS_MC_NOTE) || ""; } catch(e) {}
-  return NEXT_TEST_ON && p && p.token && (v === "1" || v === "2") && todayTaipei() <= MC_GIFT.until ? v : "";
-}
-function mcMailNew(){ return mcMail() === "1" ? 1 : 0; }
+/* 12 月的六樣獎品和 2,000 金幣放信箱，按領取才拿到（使用者 2026-12-31：放在信箱的就要從信箱領） */
+function mcMailNew(){ return mcGiftOpen() ? 1 : 0; }
 (function(){
   if (!NEXT_TEST_ON) return;
-  var old = renderMailbox;
+  var old = renderMailbox, oldClaim = claimMailbox, busy = false;
   renderMailbox = function(){
-    old(); var v = mcMail(), entry = $("mail-entry"), list = $("mail-list"); if (!v || !entry || !list) return;
-    var open = $("mail-modal").classList.contains("on"), items = mailItems().length;
-    if (open && v === "1") { try { localStorage.setItem(LS_MC_NOTE, "2"); } catch(e) {} v = "2"; }
-    var n = items + (v === "1" ? 1 : 0);
-    $("mail-badge").textContent = n > 99 ? "99+" : String(n); entry.classList.toggle("has-mail", n > 0);
-    if (n) entry.setAttribute("aria-label", "信箱，有 " + n + " 封新信，點開看");
-    var h = '<div class="mail-item"><span class="env" aria-hidden="true">' + MAIL_ENV_SVG + '</span><div class="mail-info"><div class="mail-title">12 月獎品送你了</div><div class="mail-when">金幣已經入帳，獎品在「衣櫃」</div></div>' +
-      (MC_GIFT.coins ? '<div class="mail-amt">' + COIN_SVG + " +" + MC_GIFT.coins.toLocaleString() + "</div>" : "") + "</div>";
-    list.innerHTML = items ? h + list.innerHTML : h;
-    if (!items) $("mail-claim").textContent = "已經領好了";
+    old(); var entry = $("mail-entry"), list = $("mail-list"); if (!mcGiftOpen() || !entry || !list) return;
+    var items = mailItems(), n = items.length + 1, sum = items.reduce(function(s, m){ return s + (Number(m.amount) || 0); }, MC_GIFT.coins);
+    $("mail-badge").textContent = n > 99 ? "99+" : String(n); entry.classList.add("has-mail");
+    entry.setAttribute("aria-label", "信箱，有 " + n + " 封未領獎勵，點開領取");
+    var h = '<div class="mail-item"><span class="env" aria-hidden="true">' + MAIL_ENV_SVG + '</span><div class="mail-info"><div class="mail-title">12 月獎品送你</div><div class="mail-when">六樣獎品加金幣<br>1 月 31 日前領</div></div>' +
+      '<div class="mail-amt">' + COIN_SVG + " +" + MC_GIFT.coins.toLocaleString() + "</div></div>";
+    list.innerHTML = items.length ? h + list.innerHTML : h;
+    $("mail-total").textContent = "共 " + n + " 封・合計 " + sum.toLocaleString() + " 金幣";
+    $("mail-claim").disabled = busy || mailBusy; $("mail-claim").textContent = busy || mailBusy ? "領取中…" : "一鍵領取（共 " + sum.toLocaleString() + " 金幣）";
   };
+  /* 先領 12 月的，再領其他信。原本的按鈕事件綁在舊函式上，這裡攔下來 */
+  $("mail-modal").addEventListener("click", function(ev){
+    if (!ev.target.closest || !ev.target.closest("#mail-claim")) return;
+    if (busy) { ev.stopPropagation(); return; }
+    if (!mcGiftOpen()) return;
+    ev.stopPropagation(); busy = true; renderMailbox();
+    mcClaim().then(function(v){ busy = false; renderMailbox(); toast(v > 0 ? "領到 " + v.toLocaleString() + " 金幣，獎品在「衣櫃」" : "12 月的已經領過了"); if (mailItems().length) oldClaim(); },
+      function(e){ busy = false; renderMailbox(); toast(/領|按/.test(e && e.message || "") ? e.message : "連不上網路，等一下再試一次"); });
+  }, true);
 })();
 /* ---------- 衣櫃：部位分頁、款式小卡 ----------
    部位（頭髮／臉／配件／衣服／套裝）用分頁選；該部位所有款式排成一列小卡（真的模型＋名稱＋價錢或狀態），點了就穿上
@@ -42421,7 +42460,7 @@ function uMeRender(){
    「我的→設定→看這次更新了什麼」可以隨時再看。
    下次改版要再跳一次：換掉 NEWS_ID、NEWS_PAGES 和 NEWS_IMG（圖是內嵌的 JPEG）。 */
 var LS_NEWS_SEEN = "aerobic_news_seen_v1";
-var NEWS_ID = "2026.12.31-7", NEWS_SAME = "" /* 只改字的時候，填看過就不再跳的那一版 */, NEWS_LAST = ["2026.12.30-4", "2026.12.30-3"], NEWS_OLD = ["2026.12.29-6"]; /* NEWS_LAST＝App 上一次跳的那一版，NEWS_OLD＝再上一次 */
+var NEWS_ID = "2026.12.31-8", NEWS_SAME = "2026.12.31-7" /* 只改字的時候，填看過就不再跳的那一版 */, NEWS_LAST = ["2026.12.30-4", "2026.12.30-3"], NEWS_OLD = ["2026.12.29-6"]; /* NEWS_LAST＝App 上一次跳的那一版，NEWS_OLD＝再上一次 */
 /* 圖片和影片放在 news/ 資料夾，翻到那一頁才下載，不會拖慢開遊戲。
    figs：[檔名, 圖說, 給讀屏的說明]，檔名結尾 .mp4 的是影片，封面用同名的 .jpg。
    只寫玩得到、看得到的新東西（使用者 2026-12-29）：不寫技術改善、登入、步數，也不提測試版。
@@ -42432,7 +42471,7 @@ var NEWS_DIR = "news/", NEWS_VER = "?v=5", NEWS_IMG = {};
 var NEWS_APP = document.documentElement.classList.contains("native-app");
 var NEWS_ALL = [
     { title:"12 月的月目標獎品送給大家", figs:[["dec.jpg", "", "木架上擺著星星眼鏡、月亮吊牌、月光健走裝、星月臉、星空披風和月光套裝"]],
-      text:"月目標 12 月中才開始，沒有人來得及走滿，所以六樣獎品都送你，每個人再補送 2,000 金幣。拿過的不會重複給，到「衣櫃」就能換上" },
+      text:"月目標 12 月中才開始，沒有人來得及走滿，所以六樣獎品都送你，每個人再補送 2,000 金幣。到大廳右上角的信箱按領取，領完到「衣櫃」就能換上，1 月 31 日前都能領" },
     { title:"月目標換成牆上的月曆", figs:[["cal.jpg", "", "1 月的月曆，走到的日子蓋貓掌，走路補的日子蓋腳印"]],
       text:"到「任務」點「看月曆」，一天走滿 2,000 步就蓋一個貓掌。漏掉也沒關係，多走的步數每滿 1,000 步，會自動補上漏掉的一天，2 月開始也能花 30 金幣補" },
     { title:"1 月的獎品是 2027 大衣和洋裝", figs:[["jan.jpg", "", "四個人穿著 2027 大衣和洋裝，木架上擺著眼鏡、領結、針織衣、眼下珍珠和銀鏈"]],
