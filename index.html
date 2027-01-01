@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.31-14 -->
+<!-- app-version: 2026.12.31-15 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -3653,15 +3653,14 @@ body.next-test.scene-full:not(.at-room):not(.house-preview):not(.farm-pre):not(.
 body.qt-on.scene-full #qt-back:not([hidden]){display:flex}
 #qt-back.off{opacity:0;pointer-events:none}
 body.qt-on.scene-full #lobby-scene>*:not(#lobby-stage):not(#qt-back){display:none!important}
-/* 隱藏按鈕（農場）：只留搖桿和這顆。預覽農場、佈置時照常顯示，不然會沒有確定鍵 */
+/* 隱藏按鈕（農場、院子）：只留搖桿和這顆。預覽、佈置時照常顯示，不然會沒有確定鍵 */
 #um-btn{position:absolute;z-index:4;left:12px;bottom:calc(206px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:none;align-items:center;gap:7px;min-height:46px;padding:0 15px 0 12px;border:0;border-radius:23px;background:var(--u-cream);color:var(--u-ink);font-family:inherit;font-size:15px;font-weight:900;white-space:nowrap;box-shadow:0 3px 10px rgba(61,42,24,.22);cursor:pointer}
 #um-btn svg{width:22px;height:22px;color:#a0622a}
 #um-btn:focus-visible{outline:3px solid #12805c;outline-offset:2px}
-body.next-test.scene-full.at-farm:not(.farm-pre):not(.dk-on):not(.fm-on):not(.qt-on) #um-btn{display:flex}
-body.um-on.scene-full.at-farm #toast{white-space:pre-line;text-align:center;max-width:min(320px,calc(100% - 24px))}
-body.um-on.at-farm #um-btn{width:46px;padding:0;justify-content:center;opacity:.8}
-body.um-on.at-farm #um-btn span,body.um-on #um-btn .um-no,body:not(.um-on) #um-btn .um-yes{display:none}
-body.um-on.scene-full.at-farm:not(.farm-pre):not(.dk-on) #lobby-scene>*:not(#lobby-stage):not(#lobby-joy):not(#um-btn):not(#fm-ui),body.um-on.scene-full.at-farm:not(.farm-pre):not(.dk-on) #fm-ui>*:not(#fm-sheet){display:none!important}
+body.next-test.scene-full:not(.at-room):not(.house-preview):not(.farm-pre):not(.dk-on):not(.fm-on):not(.qt-on) #um-btn{display:flex}
+body.um-on #sb-box{display:none} /* 管理員的測試鈕也收起來 */
+body.um-on #um-btn .um-no,body:not(.um-on) #um-btn .um-yes{display:none}
+body.um-on.scene-full:not(.farm-pre):not(.house-preview):not(.dk-on) #lobby-scene>*:not(#lobby-stage):not(#lobby-joy):not(#um-btn):not(#fm-ui),body.um-on.scene-full:not(.farm-pre):not(.house-preview):not(.dk-on) #fm-ui>*:not(#fm-sheet){display:none!important}
 #dk-sheet[hidden],#dk-tags[hidden],#dk-tags [hidden]{display:none!important}
 #dk-sheet{position:absolute;left:0;right:0;bottom:0;z-index:7;max-width:480px;margin:0 auto;max-height:min(54%,470px);display:flex;flex-direction:column;box-sizing:border-box;padding:12px 16px calc(10px + var(--u-safe-b));border-radius:24px 24px 0 0;background:var(--u-cream);color:var(--u-ink);font-size:15px;box-shadow:0 -8px 28px rgba(61,42,24,.28);animation:fm-up .22s ease-out}
 #dk-sheet:focus{outline:none}
@@ -3977,9 +3976,42 @@ body.next-test #view-coll .plate.coll-title{background:linear-gradient(#ffe39a,#
 #fit-room.fr #fit-mount>canvas[role]{object-fit:contain!important}
 @media (min-width:760px) and (max-width:1000px){#fit-room.fr .fit-grid{grid-template-columns:repeat(3,1fr)}}
 #fit-room.fr .fit-card .fit-badge.wear{position:static;padding:1px 7px;box-shadow:none;white-space:nowrap}
+/* 試衣間：全部｜已擁有｜未擁有｜單件｜套裝 */
+#fit-room.fr .fit-tabs{align-items:center;gap:2px}
+#fit-room.fr .fit-tabs button{flex:1 1 auto;padding:0 6px;white-space:nowrap}
+#fit-room.fr .fit-tabs b{font-weight:inherit;font-variant-numeric:tabular-nums}
+#fit-room.fr .fit-tabs i{flex:none;width:2px;height:22px;border-radius:1px;background:var(--u-line,#e6d8be)}
+#fit-none{margin:0;padding:44px 16px;text-align:center;font-size:16px;font-weight:700;color:var(--u-ink2,#7a6650)}
+#fit-none[hidden],#fit-note[hidden]{display:none}
+@media (max-width:359px){#fit-room.fr .fit-tabs{margin-left:10px;margin-right:10px;gap:0}#fit-room.fr .fit-tabs button{padding:0 4px;font-size:14px}}
+body.lg-wait,body.lg-wait *{visibility:hidden!important}
 </style>
 </head>
 <body class="lobby-on not-joined test-version ui2">
+<script>/* 首頁封面的顏色（下面大廳後面那段會用到）；頁面還沒讀完就先蓋住，不讓大廳先露出來 */
+window.__lg0 = function(){
+  var stay = 0, n = 2;
+  try {
+    stay = Number(sessionStorage.getItem("aerobic_login_stay")) || 0;
+    sessionStorage.removeItem("aerobic_login_stay");
+  } catch(e) {}
+  if (Date.now() - stay < 30000) { window.__lgStay = true; return -1; }
+  try {
+    var v = localStorage.getItem("aerobic_login_look_v1");
+    if (/^[012]$/.test(v || "")) n = Number(v);
+    /* 從 Apple／Google 回來維持同一種 */
+    if (!(localStorage.getItem("aerobic_login_flow_v1") && /[?&](code|error)=/.test(location.search))) n = (n + 1) % 3;
+    localStorage.setItem("aerobic_login_look_v1", String(n));
+  } catch(e) { n = 0; }
+  window.__lgLook = n;
+  var sky = ["#e9d7cb", "#232c4e", "#f79a52"][n], root = document.documentElement.style;
+  root.setProperty("--lg-sky", sky);
+  root.setProperty("--lg-land", ["#2d4120", "#121d27", "#e0603a"][n]);
+  var m = document.createElement("meta"); m.name = "theme-color"; m.content = sky; document.head.appendChild(m);
+  return n;
+};
+if ((function(){try{return localStorage.getItem("aerobic_version_mode_v2")==="test"}catch(e){return false}})()) { window.__lg1 = window.__lg0(); if (window.__lg1 >= 0) document.body.classList.add("login-on", "login-boot", "lg-wait"); }
+</script>
 <div class="wrap">
 
   <!-- ===== 大廳（明亮遊戲大廳＋像素木屋外觀） ===== -->
@@ -4087,7 +4119,7 @@ body.next-test #view-coll .plate.coll-title{background:linear-gradient(#ffe39a,#
           <div id="fm-sheet" tabindex="-1" role="dialog" aria-labelledby="fm-title" hidden></div>
         </div>
         <button type="button" id="dk-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.500 8.500 0 1 0 0 17c1.600 0 2.200-1.100 1.700-2.300-.6-1.500.3-2.700 1.800-2.700h2.300c1.700 0 2.700-1.200 2.700-3.200C20.500 7.200 16.700 3.500 12 3.500Z"/><path d="M8 11.500h.01M10.500 7.700h.01M15 8.300h.01"/></svg>佈置</button>
-        <button type="button" id="um-btn"><svg class="um-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 20 20 4"/></svg><svg class="um-yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg><span>隱藏按鈕</span></button>
+        <button type="button" id="um-btn"><svg class="um-no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 20 20 4"/></svg><svg class="um-yes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg><span id="um-t">隱藏按鈕</span></button>
         <button type="button" id="qt-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="2.800"/></svg>看全景</button>
         <button type="button" id="qt-back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>顯示按鈕</button>
         <div id="dk-tags" hidden></div>
@@ -4417,8 +4449,8 @@ body.next-test #view-coll .plate.coll-title{background:linear-gradient(#ffe39a,#
         </div>
         <p class="u-li-desc" id="u-ver-desc" hidden>預設是正式版。上一輪測試版的新功能（院子散步、小屋自由走動和三種視角、撒嬌、早中晚時間變化、新的小屋操作畫面…）已經全部放進正式版。測試版可以自己佈置每一間房屋和農場：放大畫面後點「佈置」，屋頂、牆壁、圍籬都能換顏色，也能換季節、換島外的風景、買配件擺在空地上；<span class="fc-trial">金幣先照畫面上的餘額計算，不會真的扣掉，佈置也只有這支手機看得到。</span><span class="fc-live">買東西會用到你真的金幣，朋友來拜訪也看得到你的佈置。</span>想好好看風景，點「看全景」會把畫面上的按鈕都藏起來。測試版也換上新的人物，商店裡的髮型、衣服、配件和每一種動作都重新做過；還有新貓、新小狗、兔子、垂耳兔、倉鼠、熊貓和家具：進小屋點左上角的標籤，每一種寵物都可以試用，也能換跳台大小、測手機順不順；畫質可以選高（有毛）、中（手繪紋路）、像素版（原本的樣子）。也可以試「農場」：每個人都有一座小小農場，可以在田裡種蘿蔔、番茄、南瓜，也可以跟商人買小雞和其他動物。走的每一步都會讓作物和動物長大，收成再拿去賣。想換大一點的農場，到「商店」的「房屋」裡看「農舍」，可以先進去逛再決定。<span class="fc-trial">農場還在試玩，照你現有的金幣計算，不會真的扣掉；資料只存在這支手機，之後正式開放會重新開始。</span><span class="fc-live">農場已經正式開始，買賣都用真的金幣，換手機登入也還在。</span>農場的木箱、推車、水桶和裡面的蔬果改自 <a href="https://huggingface.co/datasets/nvidia/simready-assets" target="_blank" rel="noopener noreferrer">NVIDIA SimReady Assets</a>，授權 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>，有修改。測試版的背景音樂、貓狗叫聲和音效也是新的，點一下畫面就會開始播；按喇叭可以關掉，關了會記住。切換後畫面會重新載入一次。<br>音效來源：小豬叫聲「<a href="https://soundbible.com/1019-Snorting-Pig.html" target="_blank" rel="noopener noreferrer">Snorting Pig</a>」由 Caroline Ford 錄製，授權 <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>，已剪接修音。其他錄音來自 <a href="https://bigsoundbank.com/" target="_blank" rel="noopener noreferrer">BigSoundBank</a>（Joseph Sardin，CC0）。</p>
         <div class="u-li u-li-set" id="me-q3-row" hidden>
-          <span class="u-li-t2"><b>寵物畫質</b><small>只換樣子，玩法不變</small></span>
-          <div class="seg u-seg" id="me-q3" role="group" aria-label="寵物畫質">
+          <span class="u-li-t2"><b>畫質</b><small>覺得卡就選像素</small></span>
+          <div class="seg u-seg" id="me-q3" role="group" aria-label="畫質">
             <button type="button" data-q3="hair">高</button>
             <button type="button" data-q3="flat">中</button>
             <button type="button" data-q3="pixel">像素</button>
@@ -4482,7 +4514,7 @@ body.next-test #view-coll .plate.coll-title{background:linear-gradient(#ffe39a,#
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.31-14</p>
+      <p class="app-ver">版本 2026.12.31-15</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -5022,24 +5054,9 @@ body.next-test #view-coll .plate.coll-title{background:linear-gradient(#ffe39a,#
 <script>/* 首頁：在大廳出現前先蓋上，每次打開換下一種畫面。
    登入後自己重新載入的那一次（aerobic_login_stay）直接進遊戲 */
 (function(){
-  var stay = 0, n = 2, page = document.getElementById("login-page");
-  try {
-    stay = Number(sessionStorage.getItem("aerobic_login_stay")) || 0;
-    sessionStorage.removeItem("aerobic_login_stay");
-  } catch(e) {}
-  if (Date.now() - stay < 30000) { window.__lgStay = true; return; }
-  try {
-    var v = localStorage.getItem("aerobic_login_look_v1");
-    if (/^[012]$/.test(v || "")) n = Number(v);
-    /* 從 Apple／Google 回來維持同一種 */
-    if (!(localStorage.getItem("aerobic_login_flow_v1") && /[?&](code|error)=/.test(location.search))) n = (n + 1) % 3;
-    localStorage.setItem("aerobic_login_look_v1", String(n));
-  } catch(e) { n = 0; }
-  window.__lgLook = n;
-  var sky = ["#e9d7cb", "#232c4e", "#f79a52"][n], root = document.documentElement.style;
-  root.setProperty("--lg-sky", sky);
-  root.setProperty("--lg-land", ["#2d4120", "#121d27", "#e0603a"][n]);
-  var m = document.createElement("meta"); m.name = "theme-color"; m.content = sky; document.head.appendChild(m);
+  var page = document.getElementById("login-page"), n = window.__lg1 === undefined ? window.__lg0() : window.__lg1;
+  document.body.classList.remove("lg-wait");
+  if (n < 0) return;
   page.setAttribute("data-look", n);
   document.getElementById("login-tag").textContent = n === 2 ? "今天也一起走走吧" : "今天走的每一步，都帶你回家";
   document.body.classList.add("login-on", "login-boot");
@@ -10759,11 +10776,10 @@ function podLookOf(r, isMe, champ){
   }
   if (r.gender === "female") look.person = "person_female";
   else if (r.gender === "male") look.person = "person_male";
-  if (champ) {
-    if (NEXT_TEST_ON) pxSetOffOther(look);
-    look.outfit = "outfit_champion";
-    look.petacc = "petacc_champcape";
-  } else {
+  var cm = NEXT_TEST_ON && champ && champRead(px) || {};
+  if (champ && !cm.outfit) { if (NEXT_TEST_ON) pxSetOffOther(look); look.outfit = "outfit_champion"; }
+  if (champ && !cm.petacc) look.petacc = "petacc_champcape";
+  if (!champ) {
     if (look.outfit === "outfit_champion")
       look.outfit = PX_DEFAULT_LOOK.outfit;
     if (look.petacc === "petacc_champcape")
@@ -11111,9 +11127,61 @@ function isWeekLeader(){
   return !!(weekLeaderKnown && weekLeaderNick && p && p.token &&
             p.nickname === weekLeaderNick);
 }
+/* 第一名那週自己換過的衣服：{ week, id, nick, outfit:1, petacc:1, wait:1 }，1＝用自己選的；人物、寵物分開；wait＝還沒送到帳號 */
+var LS_CHAMP = "aerobic_champ_pick_v1", weekLeaderWk = "", champTry = "", champTimer = 0, champSentAt = 0;
+/* 一週＝台灣時間週一到週日 */
+function champWeek(){
+  var d = new Date(todayTaipei() + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10);
+}
+/* 這週當過第一名才有紀錄；換了人、換了週都不算 */
+function champNote(){
+  var p = getPlayer(), o = null; if (!NEXT_TEST_ON || !p) return null;
+  try { o = JSON.parse(localStorage.getItem(LS_CHAMP) || "null"); } catch(e) {}
+  return o && o.week === champWeek() && (o.id && p.player_id ? o.id === p.player_id : o.nick === p.nickname) ? o : null;
+}
+function champSave(o){ try { localStorage.setItem(LS_CHAMP, JSON.stringify(o)); } catch(e) {} }
+function champOn(g){ var o; return isWeekLeader() && !((o = champNote()) && o[g]); }
+/* own＝true 用自己選的，false 穿回冠軍裝；g 空的＝只記這週開始了 */
+function champPick(g, own){
+  var o = champNote(), p = getPlayer(); if (!NEXT_TEST_ON || !p || !o && !isWeekLeader()) return;
+  o = o || { week:champWeek() }; o.id = p.player_id; o.nick = p.nickname; if (own) o[g] = 1; else delete o[g];
+  if (g) o.wait = 1;
+  champSave(o); if (g) champSend();
+}
+/* 帳號上的記號："2026-12-28+outfit+petacc"＝這一週衣服、寵物配件都自己換過。格式不對、不是這一週就當作沒有 */
+function champMark(o){ return o.week + (o.outfit ? "+outfit" : "") + (o.petacc ? "+petacc" : ""); }
+function champRead(px){
+  var m = px && /^(\d{4}-\d\d-\d\d)(\+outfit)?(\+petacc)?$/.exec(px.champ_pick);
+  return m && m[1] === champWeek() ? { outfit:m[2] ? 1 : 0, petacc:m[3] ? 1 : 0 } : null;
+}
+/* 送記號：只有這週第一名會送；連點只送最後一次；後台不收就算了，下次開遊戲再試 */
+function champSend(){
+  clearTimeout(champTimer);
+  var p = getPlayer(), o = champNote(), m = o && champMark(o);
+  if (!o || !o.wait || !p.token || !shopState || !isWeekLeader() || champTry === m) return;
+  champTimer = setTimeout(function(){
+    var q = getPlayer(); if (!q || q.token !== p.token) return;
+    champTry = m;
+    shopPost({ action:"equip", kind:"champ_pick", item_key:m }).then(function(d){
+      if (!d || !d.ok) return;
+      champSentAt = Date.now(); if (shopState) (shopState.equipped_pixel = shopState.equipped_pixel || {}).champ_pick = m;
+      var n = champNote(); if (n && champMark(n) === m) { delete n.wait; champSave(n); }
+    }).catch(function(){ champTry = ""; });
+  }, 600);
+}
+/* 拿到帳號資料：這台沒有還沒送的，就照帳號上的（換手機） */
+function champSync(){
+  var p = getPlayer(), o = champNote(), s = shopState && champRead(shopState.equipped_pixel); if (!p) return;
+  if (s && !(o && o.wait) && Date.now() - champSentAt > 15000 && (!o || !o.outfit !== !s.outfit || !o.petacc !== !s.petacc)) {
+    o = { week:champWeek(), id:p.player_id, nick:p.nickname }; if (s.outfit) o.outfit = 1; if (s.petacc) o.petacc = 1;
+    champSave(o); if (isWeekLeader()) setTimeout(function(){ pxPreviewLook = null; renderShop(); }, 0);
+  }
+  champSend();
+}
 function setWeekLeader(nick){
-  var changed = !weekLeaderKnown || weekLeaderNick !== nick;
-  weekLeaderNick = nick; weekLeaderKnown = true; weekLeaderAt = Date.now();
+  var wk = NEXT_TEST_ON ? champWeek() : "", changed = !weekLeaderKnown || weekLeaderNick !== nick || weekLeaderWk !== wk;
+  weekLeaderNick = nick; weekLeaderKnown = true; weekLeaderAt = Date.now(); weekLeaderWk = wk;
+  if (NEXT_TEST_ON && isWeekLeader()) { if (!champNote()) champPick("", false); champSend(); } /* 這週第一次：記下來，先穿冠軍裝 */
   if (!changed) return;
   pxPreviewLook = null;
   if (typeof wardrobeState !== "undefined") {
@@ -12144,6 +12212,7 @@ function setShopState(data){
      別人點排行榜人物才看得到真正的男女/髮型/臉/寵物/衣服。
      只送跟後端 equipped_pixel 不一樣的，失敗不擋畫面、不重複打。 */
   if (typeof pxSyncAllLook === "function") pxSyncAllLook();
+  if (NEXT_TEST_ON) champSync();
   if (typeof layoutAdoptBackend === "function") layoutAdoptBackend(data);
   if (typeof house3d !== "undefined" && house3d.open &&
       typeof drawScenes === "function") drawScenes();
@@ -13590,6 +13659,7 @@ function pxSetOff(look){
 }
 function pxSetLookPart(look, group, key){
   if (NEXT_TEST_ON && !pxOthers && group === "outfit" && !pxIsSet(key)) pxSetOff(look);
+  if (look === pxLook && /^(outfit|set|petacc)$/.test(group)) champPick(group === "petacc" ? group : "outfit", true);
   look[group] = key;
   if (group === "set") {
     var sid3 = pxSetIdFromKey(key);
@@ -13639,8 +13709,13 @@ var pxPreviewLook = null, pxPreviewName = "";
 function pxEffectiveLook(){
   var look = {};
   Object.keys(pxLook).forEach(function(k){ look[k] = pxLook[k]; });
+  if (NEXT_TEST_ON) {
+    if (champOn("outfit")) { pxSetOff(look); look.outfit = "outfit_champion"; }
+    else if (look.outfit === "outfit_champion") look.outfit = PX_DEFAULT_LOOK.outfit;
+    if (champOn("petacc") || look.petacc === "petacc_champcape") look.petacc = champOn("petacc") ? "petacc_champcape" : PX_DEFAULT_LOOK.petacc;
+    return look;
+  }
   if (isWeekLeader()) {
-    if (NEXT_TEST_ON) pxSetOff(look);
     look.outfit = "outfit_champion";
     look.petacc = "petacc_champcape";
   } else {
@@ -13658,11 +13733,7 @@ function pxEffectiveLook(){
 var wardShown = {};
 function pxWardrobeLook(){
   var look = pxEffectiveLook();
-  if (NEXT_TEST_ON) {
-    if (wardShown.outfit && wardShown.outfit === pxLook.outfit) ["outfit", "hairdo", "hair", "hat", "glasses", "set"].forEach(function(g){ if (pxLook[g] === undefined) delete look[g]; else look[g] = pxLook[g]; });
-    if (wardShown.petacc && wardShown.petacc === pxLook.petacc) look.petacc = wardShown.petacc;
-    return look;
-  }
+  if (NEXT_TEST_ON) return look; /* 換了就是真的換了，衣櫃和外面一樣 */
   if (wardShown.outfit) look.outfit = wardShown.outfit;
   if (wardShown.petacc) look.petacc = wardShown.petacc;
   return look;
@@ -18958,11 +19029,11 @@ function pxItemHtml(sec, item, sd){
   }
   if (selected) {
     action = '<button class="btn btn-ghost" disabled>使用中 ✓</button>';
-  } else if (item.tier === "weekly") {
+  } else if (item.tier === "weekly" && !(NEXT_TEST_ON && isWeekLeader())) {
     action = '<button class="btn btn-ghost" disabled>當週第一名專屬</button>';
   } else if (item.tier === "month" && !owned) {
     action = '<button class="btn btn-ghost" disabled>月目標領取</button>';
-  } else if (item.tier === "basic" || owned) {
+  } else if (item.tier === "basic" || owned || item.tier === "weekly") {
     action = '<button class="btn btn-mint" data-px-select="' + sec.group + ":" + item.key + '">選用</button>';
   } else {
     action = '<button class="btn btn-amber" data-px-buy="' + sec.group + ":" + item.key + '">購買</button>';
@@ -19631,6 +19702,11 @@ function houseSyncEquip(){
 }
 function pxSelect(group, key){
   var item0 = pxItem(group, key);
+  if (NEXT_TEST_ON && item0 && item0.tier === "weekly" && isWeekLeader()) {
+    champPick(group, false); pxPreviewLook = null; renderPxCatalog(); drawScenes();
+    if (!house3d.open) toast("已換上「" + item0.name + "」，小屋裡看得到");
+    return;
+  }
   if (!item0 || item0.tier === "weekly") return; /* 冠軍裝自動穿，不用選 */
   if (!pxCanWear(shopData(), group, item0)) {
     /* 未擁有的付費款只能預覽，不能真的穿上 */
@@ -19649,7 +19725,7 @@ function pxSelect(group, key){
   pxPreviewLook = null;
   renderPxCatalog();
   drawScenes();
-  if (isWeekLeader() && (group === "outfit" || group === "petacc") &&
+  if (!NEXT_TEST_ON && isWeekLeader() && (group === "outfit" || group === "petacc") &&
       !(typeof wardrobeState !== "undefined" && wardrobeState.open))
     toast("你是當週第一名，冠軍裝先穿著；「" + (pxNameByKey(key) || "") +
           "」已記住，不在第一名時自動換回");
@@ -19697,7 +19773,7 @@ function pxShopClick(ev){
     return true;
   }
   /* 點卡片（或已停用的按鈕）＝試看，不會真的換上 */
-  if (group === "set" ? pxWornSetId(pxLook) === pxSetIdFromKey(key)
+  if (group === "set" ? pxWornSetId(pxLook) === pxSetIdFromKey(key) && !(NEXT_TEST_ON && champOn("outfit"))
                       : pxEffectiveLook()[group] === key) {
     pxPreviewLook = null; drawScenes(); return true;
   }
@@ -19783,7 +19859,7 @@ function requestBuy(o){
       o.key === "outfit_champion" || o.key === "petacc_champcape") {
     showPayInfo("當週第一名專屬",
       "「<b>" + esc(o.label) + "</b>」不用買也不用領，當週排行榜第一名會自動擁有。" +
-      (isWeekLeader() ? "<br>你現在就是第一名，已經戴上了。" : ""));
+      (isWeekLeader() ? (NEXT_TEST_ON && /^(outfit|petacc)_/.test(o.key) ? "<br>你現在就是第一名，衣櫃裡隨時可以換上" : "<br>你現在就是第一名，已經戴上了。") : ""));
     return;
   }
   var p = getPlayer();
@@ -20067,7 +20143,7 @@ function wardDisplayedKey(group){
     return wardrobeState.tryKey;
   if (group === "set") {
     var worn = pxWornSetId(pxLook);
-    if (worn && NEXT_TEST_ON && isWeekLeader() && pxWardrobeLook().outfit !== "set_" + worn + "_body") return null; /* 衣服被冠軍裝蓋住：不算穿著整套 */
+    if (worn && champOn("outfit") && NEXT_TEST_ON) return null; /* 衣服被冠軍裝蓋住：不算穿著整套 */
     return worn ? "set_" + worn : null;
   }
   if (isWeekLeader() && (group === "outfit" || group === "petacc"))
@@ -20178,7 +20254,7 @@ function renderWardrobe(enter){
       wardTryHtml(wardrobeState.tryGroup, tryItem, sd);
     $("ward-try-buy").style.display =
       tryItem.tier === "shop" ? "" : "none";
-  } else if (isWeekLeader() && (wardShown.outfit || wardShown.petacc)) {
+  } else if (!NEXT_TEST_ON && isWeekLeader() && (wardShown.outfit || wardShown.petacc)) {
     bar.classList.add("on");
     $("ws-state").innerHTML =
       '你是當週第一名，離開衣櫃會自動穿回<span class="pr">冠軍裝</span>，這件先記住';
@@ -20257,8 +20333,8 @@ function wardApply(group, item, dir){
     var sid6 = pxSetIdFromKey(item.key);
     if (sid6) wardShown.outfit = "set_" + sid6 + "_body";
   }
-  var champ = NEXT_TEST_ON && item.tier === "weekly" && isWeekLeader(); /* 第一名選冠軍裝：本來就穿著，不是試看 */
-  if (champ) delete wardShown[group];
+  var champ = NEXT_TEST_ON && item.tier === "weekly" && isWeekLeader(); /* 第一名選冠軍裝：穿回來，不是試看 */
+  if (champ) champPick(group, false);
   if (champ || item.tier !== "weekly" && (item.tier === "basic" || owned)) {
     if (wardrobeState.tryGroup === group) {
       wardrobeState.tryGroup = null; wardrobeState.tryKey = null;
@@ -20351,7 +20427,7 @@ function wardGo(group, item, dir, token){
    以前每按一次：整間小屋停住、解大圖、編顏色程式、再用新寵物把配件小圖全部重畫。
    現在舊的寵物照常動，下一隻在背後一小段一小段準備好，才滑出去換上；配件小圖改用事先畫好的一整張。
    任何一步失敗就走原本的流程。 */
-var wsA = { key:"", job:null, id:"" }, wsBmpT = null, wsPics = {}, WS_PV = "2";
+var wsA = { key:"", job:null, id:"" }, wsBmpT = null, wsPics = {}, WS_PV = "3";
 var WS_ACC = ["none", "bow", "scarf", "sunglasses", "cape", "sweater", "crown", "moon", "starcape", "champcape", "silk", "chain27"];
 /* 這隻寵物換上後，小屋會用到什麼；不適用就回傳 null */
 function wsWhat(petKey){
@@ -21047,6 +21123,7 @@ function fitOwned(sd, item){
   return pxItemOwned(sd, item.group, pxItem(item.group, item.key));
 }
 function fitWearing(item){
+  if (NEXT_TEST_ON) return item.group === "set" ? pxWornSetId(pxLook) === pxSetIdFromKey(item.key) && !champOn("outfit") : pxEffectiveLook()[item.group] === item.key;
   if (item.group === "petacc") {
     if (isWeekLeader()) return item.key === "petacc_champcape";
     return pxLook.petacc === item.key;
@@ -21383,12 +21460,12 @@ function fitRender(){
               ["set", "套裝 " + groups.set.length]];
   $("fit-tabs").style.display = isPet ? "none" : "";
   $("fit-grid").className = "fit-grid" + (isPet ? " pet" : "");
-  $("fit-tabs").innerHTML = tabs.map(function(t){
+  if (!NEXT_TEST_ON) $("fit-tabs").innerHTML = tabs.map(function(t){
     return '<button type="button" role="tab" data-fit-tab="' + t[0] +
       '" aria-selected="' + (fitState.tab === t[0]) + '"' +
       (fitState.tab === t[0] ? ' class="on"' : "") + ">" + t[1] + "</button>";
   }).join("");
-  if (NEXT_TEST_ON) return frGrid(groups[fitState.tab], item, sd, isPet);
+  if (NEXT_TEST_ON) return frGrid(foPick(groups, sd, isPet), item, sd, isPet);
   var items = groups[fitState.tab];
   $("fit-grid").innerHTML = items.map(function(it){
     var o = fitOwned(sd, it), w = fitWearing(it);
@@ -21435,11 +21512,11 @@ function fitRefresh(){
 function fitDefaultSel(cat){
   if (cat === "pet") {
     fitState.selGroup = "petacc";
-    fitState.selKey = isWeekLeader() ? "petacc_champcape" : pxLook.petacc;
+    fitState.selKey = champOn("petacc") ? "petacc_champcape" : pxLook.petacc;
     return;
   }
   var worn = pxWornSetId(pxLook);
-  if (isWeekLeader()) {
+  if (champOn("outfit")) {
     fitState.selGroup = "outfit"; fitState.selKey = "outfit_champion";
   } else if (worn) { fitState.selGroup = "set"; fitState.selKey = "set_" + worn; }
   else { fitState.selGroup = "outfit"; fitState.selKey = pxLook.outfit; }
@@ -21449,7 +21526,7 @@ function openFit(){
   fitState.cat = wardrobeState.cat === "pet" ? "pet" : "human";
   fitState.saved = {};
   fitDefaultSel(fitState.cat);
-  fitState.tab = "all";
+  fitState.tab = "all"; fitState.own = "";
   fitState.rotY = 0.32; fitState.target = null;
   fitState.zoom = 1; fitState.lastDrag = 0;
   fitState.auto = !fitState.reduced;
@@ -21566,11 +21643,11 @@ $("fit-action").addEventListener("click", function(){
     renderWardrobe();
     fitRender();
     if (fitState.cat === "pet") {
-      toast(isWeekLeader()
+      toast(!NEXT_TEST_ON && isWeekLeader()
         ? "你是當週第一名，寵物先披冠軍披風；「" + item.name + "」已記住"
         : "寵物已戴上「" + item.name + "」，回衣櫃就看得到");
     } else {
-      toast(isWeekLeader()
+      toast(!NEXT_TEST_ON && isWeekLeader()
         ? "你是當週第一名，冠軍裝先穿著；「" + item.name + "」已記住"
         : "已換上「" + item.name + "」，回衣櫃就看得到");
     }
@@ -24288,7 +24365,7 @@ function px3BuildFurniture(key, box){
 /* ===== 新寵物與家具（網頁測試版）：六隻新貓、六隻新小狗、兔子、垂耳兔、倉鼠、熊貓 =====
    模型不塞在這個檔案裡：放在網頁旁邊的 cat3/，測試版進小屋時才下載那一隻。
    下載失敗或手機建不起來就照舊用原本的模型。原始碼在 步步小窩_建模研究/src/.build/gamecat.ts。 */
-var CAT3_VER = "3", CAT3_CODE = "26", CAT3_BIN = "5"; /* CAT3_BIN：.bin 模型檔的版本，換了模型一定要加，不然手機會一直用存著的舊檔 */
+var CAT3_VER = "3", CAT3_CODE = "27", CAT3_BIN = "5"; /* CAT3_BIN：.bin 模型檔的版本，換了模型一定要加，不然手機會一直用存著的舊檔 */
 /* 三種畫質：hair＝高（真的有毛）、flat＝中（毛畫成平面紋路）、pixel＝像素版（完全照遊戲原本的模型、家具和玩法）。
    只換外觀，互動和拜訪的流程都不變；選擇記在這支手機 */
 var CAT3_MODE_KEY = "aerobic_cat3_mode_v1", CAT3_MODES = [["hair", "高"], ["flat", "中"], ["pixel", "像素版"]];
@@ -37575,14 +37652,13 @@ function dkPicSync(){
   $("fm-open-pic").src = FARM_IMG.chicken0; $("fm-field-pic").src = FARM_IMG.radish; $("fm-man-pic").src = FARM_IMG.man; $("fm-take-pic").src = FARM_IMG.egg;
   farmHudSig = ""; farmHud(); farmRender(); dkRender(); if ($("px-farm")) farmCatalog(); /* 商店「農舍」的五張縮圖 */
 }
-/* ---------- 農場：隱藏按鈕，只留搖桿 ---------- */
+/* ---------- 農場和院子：隱藏按鈕，只留搖桿 ---------- */
 var uiMin = false;
 function uiMinSet(on){
   if (on === uiMin || on && (lobby.entering || !sceneFullOn || !NEXT_TEST_ON)) return;
   if (on) farmClose();
   uiMin = on; document.body.classList.toggle("um-on", on);
-  if (on) { $("um-btn").setAttribute("aria-label", "顯示按鈕"); toast("可以用搖桿邊走邊看\n按左邊的眼睛，按鈕就會回來", 3200); }
-  else { $("um-btn").removeAttribute("aria-label"); $("toast").classList.remove("on"); }
+  $("um-t").textContent = on ? "顯示按鈕" : "隱藏按鈕";
 }
 /* ---------- 看全景：把畫面上的按鈕全部藏起來 ----------
    鏡頭退到看得到整個院子或農場，可以拖著轉、兩指縮放；點一下畫面，「顯示按鈕」就會出現 */
@@ -40923,7 +40999,7 @@ var sg = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.40), new THREE.MeshLambe
     var was = lobby.place; lobby.place = to || null;
     if (person.obj) person.obj.visible = pet.obj.visible = true;
     syncExterior(); houseSoundSync();
-    document.body.classList.toggle("at-farm", fyIn("farm")); if (!fyIn("farm")) uiMinSet(false); document.body.classList.toggle("at-room", fyIn("room"));
+    document.body.classList.toggle("at-farm", fyIn("farm")); uiMinSet(false); document.body.classList.toggle("at-room", fyIn("room"));
     if (!to) { cam.yaw = 0.36; cam.pitch = 0.3; cam.dist = fitDist(); focus.x = 0; focus.z = -0.7; lobby._resetYard(); farmHud(); return; }
     var M = FARM_MAP[fyLand()], x, z, yaw;
     if (fyIn("room")) { var R = FARM_ROOM[fyLand()]; x = -R.HW + 1.3; z = R.dz - 0.1; yaw = 1.9; if (was && was.charAt(0) === "f") fyKeepYaw = cam.yaw; cam.yaw = 0.6; cam.pitch = 0.5; }
@@ -41378,7 +41454,7 @@ var sg = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.40), new THREE.MeshLambe
   }
   function dkFrame(dt, t){
     if (!NEXT_TEST_ON) return;
-    if (dkQuiet && yardFx) yardFx.marks.forEach(function(m){ m.visible = false; });
+    if ((dkQuiet || uiMin) && yardFx) yardFx.marks.forEach(function(m){ m.visible = false; });
     if (!lobby.reduced) { dk.ticks.forEach(function(f){ f(t); }); if (dk.env) dk.env.tick(t); }
     if (!lobby.place && (dkUi.on || fy.shift > 0.002)) fyShift(dt); /* 在家時面板打開也把畫面往上推 */
     var far = cam.dist - 24; if (far > 0) { scene.fog.near += far; scene.fog.far += far; } /* 退得遠，霧也跟著退 */
@@ -41679,7 +41755,7 @@ var sg = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.40), new THREE.MeshLambe
     CR.wait = (CR.wait || 0) - dt; if (CR.wait <= 0 && !lobby.entering) { CR.wait = 0.35; crsSync(); }
     var P = CR.piece; if (!P) return;
     if (!(yact.id === "course" && yact.ph === "run")) P.tick(dt);
-    var m = CR.mark; m.visible = roaming && !lobby.entering && !yact.id && crsDist(person) < 9;
+    var m = CR.mark; m.visible = !uiMin && roaming && !lobby.entering && !yact.id && crsDist(person) < 9;
     if (m.visible) { m.position.set(CR.at.x + P.start[0], 1.15 + Math.sin(t * 2.2) * 0.07, CR.at.z - 3.5); m.rotation.y = t * 1.6; }
   }
 
@@ -42169,7 +42245,7 @@ function setSceneFull(on){
     var t = b.querySelector(".scene-expand-txt");
     if (t) t.textContent = on ? "縮小" : "全螢幕";
   }
-  document.body.classList.toggle("scene-full", on);
+  document.body.classList.toggle("scene-full", on); if (!on) uiMinSet(false);
   if (typeof lobby !== "undefined" && lobby._fit) lobby._fit(); /* 封面剛收、馬上又放大時，瀏覽器不會說「大小變了」，自己量一次，不然 3D 畫面只剩一小塊 */
   if (!on && typeof farmClose === "function") { farmClose(); if (lobby._place) lobby._place.leave(); }
   if (!on && TEST_VERSION_ON && typeof lobby !== "undefined" &&
@@ -46570,6 +46646,35 @@ function frGrid(items, item, sd, isPet){
   if (fitState.failed) fitDrawFallback(item);
   fr.on = true; frGo(0); fitKick();
 }
+/* ---------- 試衣間：已擁有、未擁有 ----------
+   「全部」是全部看；已擁有／未擁有、單件／套裝可以一起選（例如自己有的套裝），再按一次就取消。
+   免費的本來就能穿，算已擁有。 */
+var foHtml = "";
+function foPick(groups, sd, isPet){
+  var bar = $("fit-tabs"), own = fitState.own || "", tab = isPet ? "all" : fitState.tab, list = groups[tab], has = [], not = [];
+  list.forEach(function(it){ (fitOwned(sd, it) ? has : not).push(it); });
+  var n = function(a){ return shopState ? " <b>" + a.length + "</b>" : ""; }, btn = function(k, t, on){ return '<button type="button" data-fo="' + k + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : "") + ">" + t + "</button>"; };
+  var html = btn("", "全部", !own && tab === "all") + btn("has", "已擁有" + n(has), own === "has") + btn("not", "未擁有" + n(not), own === "not") +
+    (isPet ? "" : "<i></i>" + btn("single", "單件", tab === "single") + btn("set", "套裝", tab === "set"));
+  bar.style.display = ""; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "要看哪些");
+  if (foHtml !== html || !bar.firstElementChild) {
+    var at = bar.contains(document.activeElement) ? document.activeElement.getAttribute("data-fo") : null; foHtml = bar.innerHTML = html;
+    if (at !== null) bar.querySelector('[data-fo="' + at + '"]').focus({ preventScroll:true });
+  }
+  var out = own === "has" ? has : own === "not" ? not : list, none = $("fit-none");
+  if (!none) { none = document.createElement("p"); none.id = "fit-none"; $("fit-grid").before(none); }
+  none.hidden = out.length > 0; $("fit-note").hidden = !out.length;
+  none.textContent = out.length ? "" : own === "has" ? (isPet ? "還沒有寵物配件" : tab === "set" ? "還沒有套裝" : "還沒有衣服") : isPet ? "寵物配件都有了" : tab === "set" ? "套裝都有了" : "衣服都有了";
+  return out;
+}
+$("fit-tabs").addEventListener("click", function(ev){
+  var b = NEXT_TEST_ON && ev.target.closest ? ev.target.closest("[data-fo]") : null; if (!b) return;
+  var k = b.getAttribute("data-fo");
+  if (!k) { fitState.own = ""; fitState.tab = "all"; }
+  else if (k === "has" || k === "not") fitState.own = fitState.own === k ? "" : k;
+  else fitState.tab = fitState.tab === k ? "all" : k;
+  $("fit-scroll").scrollTop = 0; fitRender();
+});
 /* ---------- init ---------- */
 renderPlayer();
 loadBoard();
