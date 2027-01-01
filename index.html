@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.31-15 -->
+<!-- app-version: 2026.12.31-18 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -3038,6 +3038,11 @@ body.ui2 #wardrobe .ward-thumb .pr{font-size:12px;font-weight:900;line-height:1.
 body.ui2 #wardrobe .ward-thumb .pr.paid{color:var(--u-amber-tint-ink)}
 body.ui2 #wardrobe .ward-thumb[aria-pressed="true"]{box-shadow:0 0 0 3px #f5a623}
 body.ui2 #wardrobe .ward-thumb.try{box-shadow:0 0 0 3px var(--u-rose)}
+body.ui2 #wardrobe .ward-thumb.wait canvas{opacity:.55}
+body.ui2 #wardrobe .ward-thumb.wait::after{content:"";position:absolute;left:50%;top:42px;width:26px;height:26px;margin:-13px 0 0 -13px;box-sizing:border-box;border-radius:50%;border:4px solid #fff;border-top-color:#f5a623;box-shadow:0 1px 5px rgba(90,60,30,.28);pointer-events:none;animation:wsTurn .8s linear infinite,wsSeen .12s .08s both}
+@keyframes wsTurn{to{transform:rotate(360deg)}}
+@keyframes wsSeen{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){body.ui2 #wardrobe .ward-thumb.wait::after{animation:wsSeen .12s .08s both}}
 body.ui2 #wardrobe #ward-colors{margin:0;padding:0}
 body.ui2 #wardrobe #ward-colors.on{flex:none;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0;justify-items:center}
 body.ui2 #wardrobe .ward-swatch{width:34px;height:34px;margin:5px 0;border:0;box-shadow:inset 0 0 0 1px rgba(61,42,24,.18)}
@@ -3751,6 +3756,7 @@ body.next-test #view-tasks .u-task.done:nth-child(2n) .u-task-ic{transform:rotat
 .mc-st{display:block;width:22px;height:20px;background-position:center;background-size:contain;background-repeat:no-repeat}
 .mc-st.w,.mc-paw{background-image:url(cat3/month/stamp_paw.webp?v=1)}
 .mc-st.a,.mc-shoe{background-image:url(cat3/month/stamp_shoe.webp?v=1)}
+.mc-st.b{background-image:url(cat3/month/stamp_coin.webp?v=1)}
 .mc-st.m{width:18px;height:18px;margin:1px 2px;box-sizing:border-box;border:2px dashed #dcb98c;border-radius:50%}
 .mc-next{display:flex;align-items:center;gap:12px;border-top:1px solid #ecd9c0;padding-top:12px;min-height:58px;cursor:pointer}
 .mc-thumb{position:relative;flex:none;width:64px;height:58px;border-radius:12px;overflow:hidden;background:linear-gradient(#fbe8cc 78%,#dba56c 78%)}
@@ -3789,8 +3795,8 @@ html.mc-lock,html.mc-lock body{overflow:hidden!important}#month-cal,html.mc-lock
 .mc-shelf.s1{top:calc(var(--mc)*427.67);height:calc(var(--mc)*58.33);background-image:url(cat3/month/shelf_top.webp?v=1)!important}
 .mc-shelf.s2{top:calc(var(--mc)*556);height:calc(var(--mc)*63.33);background-image:url(cat3/month/shelf_bottom.webp?v=1)!important}
 #mc-mon{margin:0;left:calc(var(--mc)*43);top:calc(var(--mc)*42);font-size:calc(var(--mc)*27);font-weight:900;line-height:calc(var(--mc)*38);color:#4a3426}
-.mc-leg{right:calc(var(--mc)*36);top:calc(var(--mc)*48);display:flex;gap:calc(var(--mc)*14);font-size:max(13px,calc(var(--mc)*14.5));font-weight:700;line-height:calc(var(--mc)*28);color:#7d5f47}
-.mc-leg span{display:flex;align-items:center;gap:5px}.mc-leg span[hidden]{display:none}
+.mc-leg{right:calc(var(--mc)*36);top:calc(var(--mc)*48);display:flex;gap:calc(var(--mc)*9);white-space:nowrap;font-size:max(13px,calc(var(--mc)*14.5));font-weight:700;line-height:calc(var(--mc)*28);color:#7d5f47}
+.mc-leg span{display:flex;align-items:center;gap:4px}.mc-leg .mc-coin{width:17px;height:17px}.mc-leg span[hidden]{display:none}
 .mc-paw,.mc-shoe{display:inline-block;width:18px;height:16px;background-position:center;background-size:contain;background-repeat:no-repeat}
 .mc-wd{left:calc(var(--mc)*27);top:calc(var(--mc)*78);width:calc(var(--mc)*336.7);display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:max(13px,calc(var(--mc)*14));font-weight:700;line-height:calc(var(--mc)*20)}
 .mc-wd span:first-child{color:#c2513a}
@@ -3801,7 +3807,25 @@ html.mc-lock,html.mc-lock body{overflow:hidden!important}#month-cal,html.mc-lock
 .mc-d .mc-st.m{left:calc(var(--mc)*23);width:calc(var(--mc)*20);height:calc(var(--mc)*20);margin:0}
 .mc-d svg{position:absolute;left:calc(var(--mc)*-3);top:calc(var(--mc)*-3);width:calc(var(--mc)*54);height:calc(var(--mc)*46);fill:none;stroke:#efa93f;stroke-width:2.4;stroke-linecap:round;pointer-events:none}
 #month-cal .mc-d.sel{background:rgba(239,169,63,.2)}
-#mc-hint{margin:0;right:calc(var(--mc)*38);top:calc(var(--mc)*311);max-width:calc(var(--mc)*210);font-size:max(13px,calc(var(--mc)*14));font-weight:700;line-height:calc(var(--mc)*24);color:#8a6a50;text-align:right;white-space:nowrap}
+#mc-hint{margin:0;right:calc(var(--mc)*38);top:calc(var(--mc)*311);pointer-events:none;font-size:max(13px,calc(var(--mc)*14));font-weight:700;line-height:calc(var(--mc)*24);color:#8a6a50;text-align:right;white-space:nowrap}
+#mc-hint .mc-coin{width:20px;height:20px;margin-right:4px;vertical-align:-5px}
+/* 看得到「看 ○ 月」時，圖例少放「走到」，才不會疊在一起 */
+.mc-wall.two .mc-leg span:first-child{display:none}
+#month-cal #mc-other{top:calc(var(--mc)*36);height:44px;padding:0 6px;border:0;background:none;font-size:14px;font-weight:900;color:#2c7a63;text-decoration:underline;text-underline-offset:3px}#month-cal #mc-other[hidden]{display:none}
+#mc-buy{position:fixed;inset:0;z-index:3;display:none;background:rgba(92,62,40,.42);outline:0;touch-action:none}
+#mc-buy.on{display:block}
+#mc-buy-day{position:fixed;border-radius:12px;background:#fff9ee;box-shadow:0 0 0 5px #fff9ee,0 0 14px 6px rgba(255,249,238,.7)}
+#mc-buy-day b{position:absolute;left:0;top:0;width:calc(var(--mc)*24);text-align:right;font-size:max(13px,calc(var(--mc)*15));font-weight:700;line-height:calc(var(--mc)*20)}
+#mc-buy-day .mc-st.m{position:absolute;top:calc(var(--mc)*15);left:calc(var(--mc)*23);width:calc(var(--mc)*20);height:calc(var(--mc)*20);margin:0}
+#mc-buy-box{position:fixed;left:50%;width:min(316px,calc(100% - 32px));transform:translateX(-50%);box-sizing:border-box;padding:22px 16px 20px;border-radius:26px;background:#fdf3e3;text-align:center;box-shadow:0 3px 0 #cdb89c,0 12px 30px rgba(74,52,38,.35)}
+#mc-buy-t{display:block;font-size:25px;font-weight:900;line-height:1.35}
+#mc-buy-box p{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 6px;font-size:23px;font-weight:900}
+#mc-buy-box p i{width:58px;height:58px;background:url(cat3/month/coin_256.webp?v=1) center/contain no-repeat}
+#mc-buy-h{display:block;min-height:24px;font-size:16px;font-weight:700;line-height:24px;color:#7d5f47}#mc-buy-h.no{color:#b8432c;font-weight:900}
+#mc-buy-box div{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+#month-cal #mc-buy-box button{height:56px;border:0;border-radius:28px;background:#f9e2b8;box-shadow:0 3px 0 #dcbf8c;font-size:18px;font-weight:900}
+#month-cal #mc-buy-box #mc-buy-ok{background:#3f8f76;box-shadow:0 3px 0 #2c6c58;color:#fff}
+#month-cal #mc-buy-box #mc-buy-ok:disabled{background:#efe6d0;box-shadow:0 3px 0 #d8ccb0;color:#857a68;cursor:default}
 #mc-goods{left:0;top:0;width:100%;height:0}
 #month-cal .mc-g{position:absolute;width:calc(var(--mc)*119);height:calc(var(--mc)*126);padding:0;border:0;background:none}
 .p2.a{transform:translateX(-13%)}.p2.b{transform:translateX(13%)}.mc-thumb .p2.b{position:absolute;left:0;top:0}
@@ -3828,7 +3852,7 @@ html.mc-lock,html.mc-lock body{overflow:hidden!important}#month-cal,html.mc-lock
 #mc-pop.on{display:flex}
 .mc-pop-box{width:min(300px,100%);padding:14px 20px 18px;box-sizing:border-box;border-radius:24px;background:#fdf3e3;text-align:center;box-shadow:0 10px 30px rgba(74,52,38,.35)}
 .mc-pop-box img,.mc-pop-box .mc-box{display:block;width:219px;height:186px;margin:-14px auto 0}
-#mc-pop-list.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 -10px}#mc-pop-list.two img{width:146px;height:124px;margin:0 -6px}#mc-pop-list.two b{font-size:16px}
+#mc-pop-list.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 -10px}#mc-pop-list.two img,#mc-pop-list.two .mc-box{width:146px;height:124px;margin:0 -6px}#mc-pop-list.two b{font-size:16px}
 .mc-pop-box b{display:block;font-size:20px;font-weight:900;line-height:1.4}
 .mc-pop-box p{margin:4px 0;font-size:15px;font-weight:700;line-height:1.6;color:#7d5f47}
 #mc-pop-w{display:block;font-size:16px;font-weight:900;color:#b8432c}
@@ -3837,6 +3861,18 @@ html.mc-lock,html.mc-lock body{overflow:hidden!important}#month-cal,html.mc-lock
 #month-cal:focus,#mc-pop:focus{outline:0}
 #toast.mc-two{box-sizing:border-box;width:max-content;max-width:calc(100% - 32px);white-space:pre-line;text-align:center}
 @media (max-width:350px){ #mail-list .mail-item .env { display:none; } #mail-claim { font-size:17px; } }
+#mc-ask{position:fixed;inset:0;z-index:9000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(92,62,40,.46);outline:0;color:#4a3426}
+#mc-ask.on{display:flex}
+.mc-ask-box{width:min(324px,100%);box-sizing:border-box;padding:24px 16px 20px;border-radius:26px;background:#fdf3e3;text-align:center;box-shadow:0 3px 0 #cdb89c,0 12px 30px rgba(74,52,38,.35)}
+.mc-ask-box>b{display:block;font-size:23px;font-weight:900;line-height:1.35}
+.mc-ask-box>span{display:block;margin-top:6px;font-size:18px;font-weight:700;line-height:1.45}
+.mc-ask-box p{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 6px;font-size:23px;font-weight:900}
+.mc-ask-box p i{width:58px;height:58px;background:url(cat3/month/coin_256.webp?v=1) center/contain no-repeat}
+#mc-ask-h{display:block;min-height:24px;font-size:16px;font-weight:700;line-height:24px;color:#7d5f47}#mc-ask-h.no{color:#b8432c;font-weight:900}
+.mc-ask-box div{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.mc-ask-box button{height:56px;border:0;border-radius:28px;background:#f9e2b8;box-shadow:0 3px 0 #dcbf8c;font:inherit;font-size:18px;font-weight:900;color:#4a3426;cursor:pointer}
+.mc-ask-box #mc-ask-ok{background:#3f8f76;box-shadow:0 3px 0 #2c6c58;color:#fff}.mc-ask-box #mc-ask-ok:disabled{background:#efe6d0;box-shadow:0 3px 0 #d8ccb0;color:#857a68;cursor:default}
+#mc-ask-open{display:block;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:24px;background:#f9e2b8;box-shadow:0 2px 0 #dcbf8c;font:inherit;font-size:16px;font-weight:900;color:#4a3426;cursor:pointer}
 /* ---------- 蒐藏圖鑑・木頭展示櫃（只在測試版和 App） ---------- */
 body.next-test #view-coll{margin:0;padding:0;border:0;background:none;box-shadow:none;border-radius:0;transform:none;animation:none;overflow:visible;color:#4c382d}
 body.next-test #view-coll::after{display:none}
@@ -3985,6 +4021,29 @@ body.next-test #view-coll .plate.coll-title{background:linear-gradient(#ffe39a,#
 #fit-none[hidden],#fit-note[hidden]{display:none}
 @media (max-width:359px){#fit-room.fr .fit-tabs{margin-left:10px;margin-right:10px;gap:0}#fit-room.fr .fit-tabs button{padding:0 4px;font-size:14px}}
 body.lg-wait,body.lg-wait *{visibility:hidden!important}
+/* 玩家卡片背景（只在測試版和 App，正式版沒有 .cb） */
+.pf-hero.cb-img{background-position:center 62%;background-size:cover}
+.pf-hero.cb-img .pf-rays{display:none}
+.pf-hero.cb .pf-fig canvas{aspect-ratio:4/5;filter:drop-shadow(0 3px 5px rgba(30,20,20,.3))}
+.pf-hero.cb .pf-ground{bottom:auto;width:160%;height:40px;border-radius:0;background:none}
+/* 原本的背景：補一片草地，人才有地方站 */
+.pf-hero.cb:not(.cb-img)::before{content:"";position:absolute;z-index:1;left:-18%;right:-18%;top:70%;height:90%;border-radius:50%;background:linear-gradient(180deg,#9bd67f,#7fc46a 40%)}
+#cb-modal{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(20,40,50,.55)}
+#cb-modal.on{display:flex}
+#cb-modal .cb-foot{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 18px 4px}
+#cb-modal .cb-foot .pr{display:flex;white-space:nowrap;align-items:center;gap:6px;color:#8a5200;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}
+#cb-modal .cb-foot .pr.free{color:#1f6b4c}
+#cb-modal .cb-foot .pr.lack{color:#b3261e}
+#cb-modal .cb-foot .coin-ic{width:24px;height:24px}
+#cb-modal .cb-foot .btn{min-width:min(140px,40vw);min-height:52px;border-radius:26px;font-size:18px;font-weight:900}
+#cb-tab[hidden]{display:none!important}
+.cb-item .prev{position:relative;overflow:hidden;padding:0;cursor:pointer;
+  background:radial-gradient(70px 22px at 20% 24%,rgba(255,255,255,.85),transparent 70%),radial-gradient(80px 24px at 82% 34%,rgba(255,255,255,.75),transparent 70%),radial-gradient(130% 70% at 50% 128%,#84c86f 0 99%,transparent 100%),linear-gradient(180deg,#8fd4f2 0%,#cdeebd 78%)!important}
+.cb-item .prev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 66%;display:block}
+.cb-item .prev span{position:absolute;right:7px;bottom:7px;padding:4px 11px;border-radius:13px;background:rgba(255,252,244,.94);color:#43301e;font-size:13px;font-weight:900;line-height:1.3}
+body.ui2 #view-shop .cb-item .prev{height:132px}
+body.ui2 #view-shop .cb-item .pr.free{color:var(--u-mint-ink)}
+#shop-cardbg .cb-h{grid-column:1/-1;margin:6px 2px -2px;color:#fff6e2;font-size:17px;font-weight:900;line-height:1.3;text-shadow:0 1px 3px rgba(30,20,40,.55)}
 </style>
 </head>
 <body class="lobby-on not-joined test-version ui2">
@@ -4514,7 +4573,7 @@ if ((function(){try{return localStorage.getItem("aerobic_version_mode_v2")==="te
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.31-15</p>
+      <p class="app-ver">版本 2026.12.31-18</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -4776,13 +4835,14 @@ if ((function(){try{return localStorage.getItem("aerobic_version_mode_v2")==="te
     <div class="mc-top">
       <button type="button" id="mc-back" aria-label="返回任務"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></button>
       <span><small>今天走了</small><b id="mc-steps"></b></span>
-      <span class="mid"><small>這個月走到</small><b id="mc-days"></b></span>
+      <span class="mid"><small id="mc-days-t">這個月走到</small><b id="mc-days"></b></span>
       <span class="end"><small>我的金幣</small><b><i class="mc-coin" aria-hidden="true"></i><em id="mc-coins"></em></b></span>
     </div>
     <div class="mc-wall">
       <i class="mc-paper" aria-hidden="true"></i><i class="mc-rod" aria-hidden="true"></i>
       <h2 id="mc-mon"></h2>
-      <div class="mc-leg"><span><i class="mc-paw"></i>走到</span><span id="mc-leg-a"><i class="mc-shoe"></i>走路補</span></div>
+      <div class="mc-leg"><span><i class="mc-paw"></i>走到</span><span id="mc-leg-a"><i class="mc-shoe"></i>走路補</span><span id="mc-leg-b"><i class="mc-coin"></i>金幣補</span></div>
+      <button type="button" id="mc-other" hidden></button>
       <div class="mc-wd" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
       <div id="mc-grid"></div>
       <p id="mc-hint" aria-live="polite"></p>
@@ -4797,8 +4857,17 @@ if ((function(){try{return localStorage.getItem("aerobic_version_mode_v2")==="te
     </div>
   </div>
   <div id="mc-pop" tabindex="-1"><div class="mc-pop-box"><div id="mc-pop-list"></div><span id="mc-pop-w"></span><button type="button" id="mc-pop-ok">知道了</button></div></div>
+  <div id="mc-buy" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="mc-buy-t">
+    <div id="mc-buy-day" aria-hidden="true"></div>
+    <div id="mc-buy-box"><b id="mc-buy-t"></b><p><i aria-hidden="true"></i><span id="mc-buy-n"></span></p><small id="mc-buy-h"></small>
+      <div><button type="button" id="mc-buy-no">先不要</button><button type="button" id="mc-buy-ok">補這天</button></div></div>
+  </div>
 </div>
-
+<!-- 換月後只差最後一天，問要不要補 -->
+<div id="mc-ask" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="mc-ask-t">
+  <div class="mc-ask-box"><b id="mc-ask-t"></b><span id="mc-ask-w"></span><p><i aria-hidden="true"></i><span id="mc-ask-n"></span></p><small id="mc-ask-h"></small>
+    <div><button type="button" id="mc-ask-no">不用</button><button type="button" id="mc-ask-ok">去補</button></div></div>
+</div>
 <!-- 購買確認／金幣不足通知 -->
 <div id="pay-modal" role="alertdialog" aria-modal="true" aria-labelledby="pay-title">
   <div class="pay-card">
@@ -9840,8 +9909,9 @@ var SB = (function(){
   o.setSteps = function(n){ state().add = Math.max(0, Math.min(9000000, Math.floor(n))); save(); apiCacheClear(); };
   /* 寫入：只有 /shop 會改到遊戲進度，全部在這裡回答 */
   o.post = function(path, opts){
-    if (path !== "/shop" || opts.method !== "POST") return null;
+    if ((path !== "/shop" && path !== "/month") || opts.method !== "POST") return null;
     var b = opts.body || {}, s = state(), r = { ok:true, coins:COINS };
+    if (path === "/month") { r = mcSandbox(b, s, COINS); save(); return Promise.resolve(r); }
     if (b.action === "buy") {
       if (s.own.indexOf(b.item_key) < 0) s.own.push(b.item_key);
       (shopState && shopState.items && shopState.items.length ? shopState.items : FALLBACK_ITEMS).forEach(function(it){ if (it.item_key === b.item_key && (it.kind === "frame" || it.kind === "title")) s.eq[it.kind] = b.item_key; });
@@ -10396,6 +10466,7 @@ initInfoPops();
 /* 底部列（介面改版 2026.12.21-2）：大廳/排行榜/任務/商店/我的；蒐藏、捷徑從「我的」進去，仍是 view，分頁亮「我的」 */
 var TABS = ["home","tasks","coll","board","shop","shortcut","me"];
 function goto(tab){
+  if (typeof cbSeeKey === "string") cbClose();
   if (NEXT_TEST_ON) { mcClose(); ckLeave(tab); }
   /* 房屋預覽中切到大廳以外＝結束預覽（返回商店/回大廳都先清掉
      預覽狀態才 goto，不會走到這裡；這是防鍵盤切分頁的保險） */
@@ -10964,9 +11035,9 @@ function podFig2D(canvas, look){
   /* WebGL 不可用／快照空白時的退路：同一套裝扮的 2D 像素圖 */
   var g = canvas.getContext("2d");
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.clearRect(0, 0, canvas.width, canvas.height);
+  g.clearRect(0, 0, canvas.width, canvas.height); if (canvas.cb) g.scale(1.5, 1.5);
   drawPerson(g, 118, 392, 7.4, look);
-  drawPet(g, 240, 392, 5.6, look.pet, look.petacc);
+  drawPet(g, 240, 392, 5.6, look.pet, look.petacc); cbStand(canvas);
 }
 function podFigSig(look, cfg3, p3Ok){ return JSON.stringify(look) + (cfg3 ? ":3" + cat3Mode : "") + (p3Ok ? ":p3" : ""); }
 /* 做好要畫的人物和寵物（還沒畫） */
@@ -11013,7 +11084,7 @@ function podFigDraw(canvas, look, dressed, made){
     var g0 = canvas.getContext("2d");
     g0.setTransform(1, 0, 0, 1, 0, 0);
     g0.clearRect(0, 0, canvas.width, canvas.height);
-    g0.drawImage(hit, 0, 0);
+    g0.drawImage(hit, 0, 0); cbStand(canvas);
     return;
   }
   try {
@@ -11056,7 +11127,7 @@ function podFigDraw(canvas, look, dressed, made){
     var g = canvas.getContext("2d");
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, canvas.width, canvas.height);
-    if (any) g.drawImage(pxPrev.renderer.domElement, 0, 0);
+    if (any) { g.drawImage(pxPrev.renderer.domElement, 0, 0); cbStand(canvas); }
     /* 還原商店預覽共用的 renderer 設定 */
     scene.remove(grp);
     podFigFree(made);
@@ -11380,7 +11451,7 @@ function taskSave(st){
 }
 /* 步數換來的（每日任務＋月目標）可以由歷史步數重算；其他獎勵（蒐藏、活動）
    在新裝置上看不到，後端比本機多的部分記成 hidden，取兩者較高，不會重複領。 */
-var LS_HIDDEN = "aerobic_task_hidden_v1";
+var LS_HIDDEN = NEXT_TEST_ON ? "aerobic_month_hidden_v1" : "aerobic_task_hidden_v1";
 function taskHidden(){
   if (!document.documentElement.classList.contains("native-app")) return 0; /* 只有 App 版採用，網頁版入帳方式不變 */
   try { return Math.max(0, Number(localStorage.getItem(LS_HIDDEN)) || 0); }
@@ -11424,17 +11495,18 @@ function taskReconcile(credited){
    開遊戲／領任務後自動 POST shop task_claim 送累計總額，後端只補
    差額（冪等）。後端還沒部署或連不上就安靜失敗：待入帳標示保留、
    不跳錯誤、金幣不丟，下次開遊戲或再領到新金幣時自動再送。 */
-var LS_CREDITED = "aerobic_task_credited_v1";
+var LS_CREDITED = NEXT_TEST_ON ? "aerobic_month_credited_v1" : "aerobic_task_credited_v1";
 function taskCredited(){
   try { return Math.max(0, Number(localStorage.getItem(LS_CREDITED)) || 0); }
   catch(e) { return 0; }
 }
-function pendingCoins(){ return Math.max(0, taskBonus() - taskCredited()); }
+function pendingCoins(){ return NEXT_TEST_ON && mcOn() && !mcCame() ? 0 : Math.max(0, taskBonus() - taskCredited()); }
 var taskClaimBusy = false, taskClaimQueued = false, taskClaimTried = -1;
 function syncTaskCoins(){
   var p = getPlayer();
   if (!p || !p.token) return Promise.resolve();
   if (NEXT_TEST_ON && !mcOn()) { mcUpgrade(); return Promise.resolve(); } /* 先換好月目標新規則再送，順序見 mcUpgrade */
+  if (NEXT_TEST_ON && !mcCame()) { mcArrive(); return Promise.resolve(); } /* 剛從舊版換過來：先跟後台對帳 */
   if (NEXT_TEST_ON) mcFixHidden();
   var total = taskBonus();
   if (total < taskCredited()) taskReconcile(taskCredited());
@@ -11444,8 +11516,7 @@ function syncTaskCoins(){
   if (send === taskClaimTried) return Promise.resolve(); /* 同一總額失敗過，本次開啟不重打 */
   taskClaimBusy = true;
   taskClaimTried = send;
-  return api("/shop", { method:"POST", token:p.token,
-      body:{ action:"task_claim", total:send } })
+  return mcSend(p, send)
     .then(function(data){
       if (!data || !data.ok) return; /* 後端未部署/拒絕：安靜保留待入帳 */
       var credited = Number(data.claimed_total);
@@ -11581,6 +11652,7 @@ function monthState(){
       st.bonus = Number(saved.bonus) || 0;
       if (Array.isArray(saved.owned)) st.owned = saved.owned;
       if (saved.months) st.months = saved.months;
+      if (saved.cut) st.cut = Number(saved.cut) || 0; /* 正式版清掉的月目標，見 monthSave */
     }
   } catch(e) {}
   return st;
@@ -11588,11 +11660,15 @@ function monthState(){
 function monthSave(st){
   /* 留 4 個月：回補查 62 天最多跨 4 個月份，少留會重複發獎 */
   var keys = Object.keys(st.months).sort();
-  while (keys.length > (NEXT_TEST_ON || mcMark() ? 12 : 4)) delete st.months[keys.shift()];
+  while (keys.length > (NEXT_TEST_ON || mcMark() ? 12 : 4)) {
+    /* 後台發的月份清掉時，本機累計也要一起扣，不然總額會突然變多 */
+    if (keys[0] >= mcFrom()) { var gone = mcOutOf(keys[0], st.months[keys[0]]); if (NEXT_TEST_ON) st.bonus -= gone; else st.cut = (Number(st.cut) || 0) + gone; }
+    delete st.months[keys.shift()];
+  }
   try { localStorage.setItem(LS_MONTH, JSON.stringify(st)); } catch(e) {}
 }
-function monthBonus(){ return monthState().bonus; }
-function monthOwnedKeys(){ return monthState().owned; }
+function monthBonus(){ var st = monthState(); return st.bonus - (NEXT_TEST_ON ? mcOut(st) : 0); }
+function monthOwnedKeys(){ var own = monthState().owned; return NEXT_TEST_ON && !mcNoSrv ? own.concat(mcSrv().items.filter(function(k){ return own.indexOf(k) < 0; })) : own; }
 function monthTotalOf(ym){
   var y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7));
   var days = new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -11646,7 +11722,7 @@ function monthGrant(node, total, st){
 function monthCheck(){
   var p = getPlayer();
   if (!p || !p.token) return null;
-  if (NEXT_TEST_ON) return mcOn() && mcRun() ? [1] : null; /* 只看有沒有發東西 */
+  if (NEXT_TEST_ON) { var got = mcOn() && mcRun(); mcPull(); return got ? [1] : null; } /* 只看有沒有發東西 */
   if (todayRow.steps < MONTH_GOAL_STEPS) return null;
   var today = todayTaipei(), ym = today.slice(0, 7);
   var st = monthState();
@@ -11681,7 +11757,7 @@ function autoRewards(){
    只在測試版／App 開（NEXT_TEST_ON）；網頁正式版照舊。
    每天走滿 2,000 步算走到。超過的步數存起來，每 1,000 步自動補最早漏掉的一天，只算這個月、月底歸零。
    天數每次都用後台的逐日步數重算，granted（已發到第幾格）只增不減，換手機、重開都不會重複發。
-   金幣沿用「累計總額、後台只補差額」，後台不用改。 */
+   金幣沿用「累計總額、後台只補差額」。2027-02 起的月目標改由後台發，見 後台.js；這裡只管更早的月份。 */
 var MC_AUTO_FROM = "2027-01";          /* 走路自動補從這個月開始 */
 var MC_AUTO_STEPS = 1000;
 /* 這個月的六樣獎品送大家（2026-12-31 使用者定）：放在信箱，until 以前自己按領取才給（mcClaim），領過的不重複給。
@@ -11695,6 +11771,12 @@ var MC_PRIZES = {
     5:{ group:"glasses", key:"glasses_slim" }, 10:{ group:"petacc", key:"petacc_silk" }, 15:{ group:"outfit", key:"outfit_knit27" },
     20:{ group:"face", key:"face_pearl" }, 25:{ group:"petacc", key:"petacc_chain27" }, set:[["midnight"], ["glow"]], setName:"跨年套裝 2 組",
     img:{ outfit_knit27:["outfit_knit27", "outfit_knit27_f"], set_midnight:["set_midnight_m", "set_midnight_f"], set_glow:["set_glow_m", "set_glow_f"] }
+  },
+  "2027-02":{
+    5:{ group:"glasses", key:"glasses_lantern" }, 10:{ group:"petacc", key:"petacc_lionhat" }, 15:{ group:"outfit", key:"outfit_lionknit" },
+    20:{ group:"face", key:"face_plum" }, 25:{ group:"petacc", key:"petacc_silkball" }, set:[["lion"]], setName:"舞獅迎新年套裝",
+    plus:[{ group:"petacc", key:"petacc_lionsuit" }], plusName:"人和寵物舞獅套裝", plusImg:["set_lion_pet_m", "set_lion_pet_f"],
+    img:{ outfit_lionknit:["outfit_lionknit", "outfit_lionknit_f"], set_lion:["set_lion_m", "set_lion_f"] }
   }
 };
 var LS_MC_RULE = "aerobic_month_rule_v2", LS_MC_DAYS = "aerobic_month_days_v1";
@@ -11716,14 +11798,22 @@ function mcStepsOf(date){
   var s = mcHist[date] || 0;
   return date === todayTaipei() && (!todayRow.day || todayRow.day === date) ? Math.max(s, Number(todayRow.steps) || 0) : s;
 }
-/* 一個月每一天的樣子。w＝走到、a＝走路補、m＝漏掉、空白＝今天還沒走到或還沒到 */
+/* 一個月每一天的樣子。w＝走到、b＝金幣補、a＝走路補、m＝漏掉、空白＝今天還沒走到或還沒到。
+   後台的月份（2027-02 起）過去的日子以後台為準，今天取較高的；後台還沒回就先用手機有的 */
 function mcCells(ym, rec){
+  var srv = ym >= mcFrom() ? mcSrvMonth(ym) : null, old = (ym < mcFrom() && rec && rec.days) || {}, today = todayTaipei();
+  return mcWalk(ym, function(date, d){
+    var v = srv && srv.days[d - 1], s = mcStepsOf(date);
+    return v ? (date < today ? v[1] : Math.max(s, v[1])) : s;
+  }, function(date, d){ return old[date] ? "w" : srv && srv.days[d - 1] && srv.days[d - 1][2] === "b" ? "b" : ""; });
+}
+function mcWalk(ym, stepsOf, had){
   var n = new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0)).getUTCDate(), today = todayTaipei();
-  var old = (rec && rec.days) || {}, c = { ym:ym, n:n, total:Math.min(30, n), list:[], walked:0, missed:0, extra:0, auto:0 };
+  var c = { ym:ym, n:n, total:Math.min(30, n), list:[], walked:0, bought:0, missed:0, extra:0, auto:0 };
   for (var i = 1; i <= n; i++) {
-    var date = ym + "-" + (i < 10 ? "0" : "") + i, s = date <= today ? mcStepsOf(date) : 0;
-    var st = s >= MONTH_GOAL_STEPS || old[date] ? "w" : date < today ? "m" : "";
-    if (st === "w") c.walked++; else if (st) c.missed++;
+    var date = ym + "-" + (i < 10 ? "0" : "") + i, s = date <= today ? stepsOf(date, i) : 0;
+    var st = s >= MONTH_GOAL_STEPS ? "w" : had(date, i) || (date < today ? "m" : "");
+    if (st === "w") c.walked++; else if (st === "b") c.bought++; else if (st) c.missed++;
     c.extra += Math.max(0, s - MONTH_GOAL_STEPS);
     c.list.push({ date:date, d:i, steps:s, st:st });
   }
@@ -11732,7 +11822,7 @@ function mcCells(ym, rec){
   c.list.forEach(function(x){ if (left && x.st === "m") { x.st = "a"; left--; } });
   c.bank = c.extra - c.auto * MC_AUTO_STEPS;
   c.miss = c.missed - c.auto;
-  c.count = Math.min(c.total, c.walked + c.auto);
+  c.count = Math.min(c.total, c.walked + c.bought + c.auto);
   return c;
 }
 /* 第 node 格給什麼：每個月可以有自己的獎品，沒設定的月份用原本六樣。
@@ -11743,7 +11833,8 @@ function mcReward(ym, node, total){
   if (p.later && (node >= total || !MONTH_REWARDS[node - 1].coins)) return { node:node, later:true };
   if (node >= total) {
     var g = p.set || ["moon_m", "moon_f"]; g = Array.isArray(g[0]) ? g : [g];
-    return p.set && !g.every(function(a){ return a.every(function(id){ return pxItem("set", "set_" + id); }); }) ? { node:node, later:true } : { node:node, sets:g };
+    return p.set && !g.every(function(a){ return a.every(function(id){ return pxItem("set", "set_" + id); }); }) ? { node:node, later:true }
+      : { node:node, sets:g, plus:(p.plus || []).filter(function(x){ return pxItem(x.group, x.key); }) }; /* plus：滿月除了套裝還多送的東西，例如寵物衣服；這一版沒有模型就先不顯示，後台照樣會記 */
   }
   var r = MONTH_REWARDS[node - 1];
   if (r.coins) return { node:node, coins:r.coins };
@@ -11758,11 +11849,13 @@ function mcRewardKeys(r){
   if (!r.sets) return r.keys || [];
   var out = [];
   r.sets.forEach(function(g){ g.forEach(function(id){ ["_head", "_body", "_acc"].forEach(function(x){ out.push("set_" + id + x); }); }); });
+  (r.plus || []).forEach(function(x){ out.push(x.key); });
   return out;
 }
 function mcMissing(r, st){
-  var own = shopData().owned;
-  return mcRewardKeys(r).filter(function(k){ return own.indexOf(k) < 0 && st.owned.indexOf(k) < 0; });
+  /* 後台已經給的獎品不算「重複」：換新手機重算 1 月時，不能把它換成金幣 */
+  var own = shopData().owned, srv = mcSrv().items;
+  return mcRewardKeys(r).filter(function(k){ return (own.indexOf(k) < 0 || srv.indexOf(k) >= 0) && st.owned.indexOf(k) < 0; });
 }
 function mcGrant(r, st, gift){
   if (r.later) return;
@@ -11797,7 +11890,7 @@ function mcRun(gift){
   function give(r){ var m = mcMissing(r, st); m.forEach(function(k){ st.owned.push(k); got = true; }); return m.length; }
   if (gift == null) gift = mcMark() === 2;
   Object.keys(st.months).concat(Object.keys(mcHist).map(function(d){ return d.slice(0, 7); }), gift ? [MC_GIFT.ym] : [], [cur])
-    .forEach(function(ym){ if (ym <= cur) yms[ym] = 1; });
+    .forEach(function(ym){ if (ym <= cur && ym < mcFrom()) yms[ym] = 1; }); /* 後台發的月份這裡不發 */
   Object.keys(yms).sort().forEach(function(ym){
     var rec = st.months[ym], c = mcCells(ym, rec), free = gift && ym === MC_GIFT.ym, count = c.count, i;
     /* 送的那個月：六樣獎品全部給，只給造型；金幣照走到的格子往下發 */
@@ -11813,19 +11906,23 @@ function mcRun(gift){
   return got;
 }
 /* 舊規則到現在應該發了多少（只算不存），換新規則時用來分出「其他獎勵」 */
-function mcOldBonus(){
+function mcOldCalc(){
   var st = mcState(), today = todayTaipei();
   Object.keys(mcHist).concat([today]).forEach(function(d){
-    if (d > today || mcStepsOf(d) < MONTH_GOAL_STEPS) return;
+    if (d > today || mcStepsOf(d) < MONTH_GOAL_STEPS || d.slice(0, 7) >= mcFrom()) return;
     var ym = d.slice(0, 7), rec = st.months[ym] || (st.months[ym] = { days:{}, granted:0 });
     rec.days[d] = 1;
   });
   Object.keys(st.months).sort().forEach(function(ym){
+    if (ym >= mcFrom()) return;
     var rec = st.months[ym], total = monthTotalOf(ym), count = Math.min(Object.keys(rec.days || {}).length, total);
     while ((rec.granted || 0) < count) { rec.granted = (rec.granted || 0) + 1; monthGrant(rec.granted, total, st); }
   });
-  return st.bonus;
+  return st.bonus - mcOut(st);
 }
+/* 試算舊版會發多少：舊版不知道後台給了哪些獎品，所以這時候先當作沒有，不然會多算「重複換金幣」 */
+var mcNoSrv = false;
+function mcOldBonus(){ mcNoSrv = true; try { return mcOldCalc(); } finally { mcNoSrv = false; } }
 /* 今天的步數取兩邊較高的：排行榜可能是幾秒前的舊資料 */
 function mcTodayFrom(p, rows, days){
   var today = todayTaipei();
@@ -11842,11 +11939,7 @@ function mcTodayFrom(p, rows, days){
 var mcUpBusy = false, mcUpAt = 0;
 /* App 裝回舊版再更新：舊版不認得記號，會把記號和送的金幣一起記進「其他獎勵」。餘數剛好等於記號就是這種，扣掉才不會再發一次 */
 function mcFixHidden(){
-  /* 31-7 的手機看過「另一支領過了」但不認得，把送的 2,000 記進了其他獎勵：改成領過，並把那 2,000 扣回來 */
-  if (mcMark() === 1 && taskCredited() % 5 === 2) {
-    var g = taskHidden(); if (g) { try { localStorage.setItem(LS_HIDDEN, String(Math.max(0, g - MC_GIFT.coins - g % 5))); } catch(e) {} }
-    mcSeen(taskCredited());
-  }
+  if (mcMark() === 1 && taskCredited() % 5 === 2) mcSeen(taskCredited());
   var h = taskHidden(), n = mcPlus();
   if (n && h % 5 === mcMark()) { try { localStorage.setItem(LS_HIDDEN, String(Math.max(0, h - n))); } catch(e) {} }
 }
@@ -11861,7 +11954,7 @@ function mcSendOld(p, cr){
   if (cr % 5 || want - cr <= 2000) return Promise.resolve(false);
   var next = function(at){
     if (at % 5 || at >= want) return true;
-    return api("/shop", { method:"POST", token:p.token, body:{ action:"task_claim", total:mcStep(want, at) } }).then(function(d){
+    return mcSend(p, mcStep(want, at)).then(function(d){
       var n = Number(d && d.claimed_total);
       if (!d || !d.ok || !isFinite(n) || n <= at) throw new Error("mc_send");
       return next(n);
@@ -11869,27 +11962,32 @@ function mcSendOld(p, cr){
   };
   return next(cr);
 }
+/* 重抓逐日步數和今天的步數 */
+function mcGetDays(p){
+  return Promise.all([api("/leaderboard?range=history", { token:p.token, force:true }), api("/leaderboard?range=today", { force:true })]).then(function(res){
+    var now = getPlayer(), rows = res[1] && res[1].rows, days = res[0] && res[0].days;
+    return now && now.token === p.token && Array.isArray(rows) && Array.isArray(days) ? { rows:rows, days:days } : null;
+  });
+}
+function mcUseDays(p, x){ mcTodayFrom(p, x.rows, x.days); applyBackfill(x.days); autoClaimTasks(); }
 function mcUpgrade(){
   var p = getPlayer();
   if (!NEXT_TEST_ON || mcOn() || !p || !p.token || mcUpBusy || Date.now() - mcUpAt < 15000) return;
   mcUpBusy = true; mcUpAt = Date.now();
   var again = false;
-  api("/shop", { method:"POST", token:p.token, body:{ action:"task_claim", total:1 } }).then(function(d){
-    /* 送 1 是為了問已入帳多少（後台不一定收 0）。全新帳號會先拿到 1，已經包含在記號裡，不會多給 */
-    var cr = Number(d && d.claimed_total); if (cr === 1) cr = 0;
-    if (!d || !d.ok || d.claimed_total == null || !isFinite(cr)) return;
-    return Promise.all([api("/leaderboard?range=history", { token:p.token, force:true }),
-                        api("/leaderboard?range=today", { force:true })]).then(function(res){
-      var now = getPlayer(), rows = res[1] && res[1].rows, days = res[0] && res[0].days, native = document.documentElement.classList.contains("native-app");
-      if (!now || now.token !== p.token || !Array.isArray(rows) || !Array.isArray(days)) return;
-      mcTodayFrom(p, rows, days);
-      applyBackfill(days); autoClaimTasks();
+  mcAsk(p, 1).then(function(v){
+    var cr = v.base;
+    return mcGetDays(p).then(function(x){
+      var now, native = document.documentElement.classList.contains("native-app");
+      if (!x) return;
+      mcCut(v); mcUseDays(p, x);
       return mcSendOld(p, cr).then(function(sent){
       now = getPlayer(); if (!now || now.token !== p.token) return;
       if (sent) { again = true; return; } /* 帳有變，重問一次再換 */
-      var used = cr % 5, mark = used || 1 /* 12 月的在信箱，按領取才變 2 */, other = Math.max(taskHidden(), cr - taskState().bonus - mcOldBonus());
+      var used = v.mark, mark = used || 1 /* 12 月的在信箱，按領取才變 2 */, other = Math.max(taskHidden(), cr - taskState().bonus - mcOldBonus());
       mcRun(mark === 2);
       if (used) other = cr - used - (used === 2 ? MC_GIFT.coins : 0) - taskState().bonus - monthBonus(); /* 別支手機已經照新規則發過 */
+      other = Math.max(0, other); other += (5 - other % 5) % 5; /* 一定要是 5 的倍數，餘數留給記號 */
       try {
         if (native) localStorage.setItem(LS_HIDDEN, String(Math.max(0, other)));
         localStorage.setItem(LS_CREDITED, String(cr));
@@ -11904,13 +12002,14 @@ function mcUpgrade(){
   }).catch(function(){}).then(function(){ mcUpBusy = false; if (again) { mcUpAt = 0; mcUpgrade(); } });
 }
 function mcProgress(){
-  var ym = todayTaipei().slice(0, 7), rec = mcState().months[ym], c = mcCells(ym, rec);
+  var ym = mcYm || todayTaipei().slice(0, 7), srv = ym >= mcFrom(), rec = srv ? null : mcState().months[ym], c = mcCells(ym, rec);
   /* got＝獎品拿到第幾格：送的那個月六樣都拿到了，不看走了幾天 */
-  return { ym:ym, total:c.total, count:c.count, got:mcMark() === 2 && ym === MC_GIFT.ym ? c.total : Math.max(c.count, (rec && rec.granted) || 0),
+  return { ym:ym, total:c.total, count:c.count, got:mcMark() === 2 && ym === MC_GIFT.ym ? c.total : Math.max(c.count, srv ? (mcSrvMonth(ym) || {}).cells || 0 : (rec && rec.granted) || 0),
            todayDone:mcStepsOf(todayTaipei()) >= MONTH_GOAL_STEPS, cells:c };
 }
 /* 別支手機已經在信箱領過（後台餘數是 2）：這支跟著改成領過，不能再領一次 */
-function mcSeen(cr){ if (mcMark() === 1 && cr % 5 === 2) { try { localStorage.setItem(LS_MC_RULE, "2"); } catch(e) {} mcRun(true); renderMailbox(); return true; } return false; }
+function mcSeen(cr){ if (mcMark() === 1 && cr % 5 === 2) {
+  try { localStorage.setItem(LS_MC_RULE, "2"); } catch(e) {} mcRun(true); renderMailbox(); return true; } return false; }
 /* 信箱裡還有 12 月的沒領 */
 function mcGiftOpen(){ var p = getPlayer(); return NEXT_TEST_ON && !!(p && p.token) && mcMark() === 1 && todayTaipei() <= MC_GIFT.until; }
 /* 在信箱按領取：先問後台已入帳多少，領過就不再送；沒領過才把 2,000 和記號一次送出去。
@@ -11918,23 +12017,25 @@ function mcGiftOpen(){ var p = getPlayer(); return NEXT_TEST_ON && !!(p && p.tok
 function mcClaim(){
   var p = getPlayer();
   if (!mcGiftOpen()) return Promise.resolve(0);
-  if (taskClaimBusy) return Promise.reject(new Error("金幣還在入帳，等一下再按"));
+  if (!mcCame()) mcArrive();
+  if (taskClaimBusy || !mcCame()) return Promise.reject(new Error("金幣還在入帳，等一下再按"));
   taskClaimBusy = true;
   var ask = function(total){
-    return api("/shop", { method:"POST", token:p.token, body:{ action:"task_claim", total:total } }).then(function(d){
+    return (total === 1 ? mcAsk(p).then(function(v){ return { ok:true, claimed_total:v.base, coins:v.coins }; }) : mcSend(p, total)).then(function(d){
       var n = Number(d && d.claimed_total); if (!d || !d.ok || d.claimed_total == null || !isFinite(n)) throw new Error("領取失敗，等一下再試一次"); return { n:n, coins:Number(d.coins) };
     });
   };
   var done = function(r, got){
     var now = getPlayer(); if (!now || now.token !== p.token) return 0;
     try { localStorage.setItem(LS_CREDITED, String(Math.max(taskCredited(), r.n))); } catch(e) {}
-    if (!mcSeen(r.n)) throw new Error("領取失敗，等一下再試一次");
+    mcSeen(r.n); /* 可能在收到回應時就改好了 */
+    if (mcMark() !== 2) throw new Error("領取失敗，等一下再試一次");
     if (isFinite(r.coins)) { if (shopState) shopState.coins = r.coins; setCoins(r.coins); }
     if (typeof renderPxCatalog === "function") renderPxCatalog();
     renderTasks(); renderMonth(); return got;
   };
   return ask(1).then(function(r){
-    if (r.n % 5 === 2) return done(r, -1); /* 別支手機領過了 */
+    if (r.n % 5 === 2 || mcMark() === 2) return done(r, -1); /* 別支手機領過了 */
     var send = function(at){ /* 還沒入帳的太多時，先照平常分次送完，再送 2,000 */
       var base = Math.max(taskBonus(), at);
       if (base - at > 2500) return ask(mcStep(base, at)).then(function(x){ if (x.n <= at) throw new Error("領取失敗，等一下再試一次"); return send(x.n); });
@@ -11943,8 +12044,155 @@ function mcClaim(){
       if (more && document.documentElement.classList.contains("native-app")) { try { localStorage.setItem(LS_HIDDEN, String(Math.max(taskHidden(), collBonus() + winterBonus()) + more)); } catch(e) {} }
       return ask(mine + more + MC_GIFT.coins + 1).then(function(x){ return done(x, MC_GIFT.coins); });
     };
-    return send(r.n);
+    if (r.n <= taskBonus()) return send(r.n);
+    /* 後台入帳的比較多：可能只是這支手機的步數還沒更新。先更新再算，不然會把別支手機領過的當成其他獎勵 */
+    return mcGetDays(p).then(function(x){ if (!x) throw new Error("days"); mcUseDays(p, x); mcRun(); return send(r.n); });
   }).then(function(v){ taskClaimBusy = false; syncTaskCoins(); return v; }, function(e){ taskClaimBusy = false; throw e; });
+}
+/* ---------- 後台發的月目標（2027-02 起）----------
+   只在測試版／App。這些月份的金幣和獎品由後台照每天步數發，手機只負責顯示和花金幣補。
+   手機送出的步數獎勵總額不含這些月份（base），後台自己加上去，所以新舊版、兩支手機混用也不會重複發。
+   規則在 後台/month.sql；問不到後台就不送，下次再送，金幣不會不見。 */
+var LS_MC_SRV = "aerobic_month_srv_v1", mcSrvMem = null, mcYm = ""; /* mcYm＝月曆正在看哪個月，空白＝這個月 */
+function mcWho(){
+  var p = getPlayer(), t = (p && p.token) || "", h = 5381;
+  for (var i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0;
+  return String(h);
+}
+/* 後台上次回的資料；換人登入就不算 */
+function mcSrv(){
+  if (!mcSrvMem) { try { mcSrvMem = JSON.parse(localStorage.getItem(LS_MC_SRV) || "null"); } catch(e) {} }
+  if (!mcSrvMem || typeof mcSrvMem !== "object" || mcSrvMem.who !== mcWho()) mcSrvMem = { who:mcWho(), items:[], months:{} };
+  return mcSrvMem;
+}
+function mcFrom(){ return mcSrv().from || "2027-02"; }
+function mcSrvMonth(ym){ return mcSrv().months[ym] || null; }
+var mcSeq = 0, mcPutSeq = 0;
+function mcSrvPut(p, d, seq){
+  var now = getPlayer(); if (!now || now.token !== p.token) return;
+  if (d.mark === 2 && mcCame()) mcSeen(2); /* 別支手機在信箱領過 12 月的了。剛從舊版換過來的由 mcCut 處理 */
+  /* 比較早送出、比較晚到的：不能蓋掉新的（剛補好又變回漏掉），再問一次 */
+  if (seq < mcPutSeq) { mcSrv().key = ""; setTimeout(function(){ mcPull(true); }, 0); return; }
+  mcPutSeq = seq;
+  var was = mcSrv().items.length, months = {};
+  (d.months || []).forEach(function(m){ months[m.ym] = { cells:m.cells, total:m.total, buy:m.buy || [], days:m.days || [] }; });
+  mcSrvMem = { who:mcWho(), at:Date.now(), today:d.today, from:d.from, price:d.price, items:d.items || [], ask:d.ask || null, months:months };
+  mcSrvMem.key = mcPullKey();
+  try { localStorage.setItem(LS_MC_SRV, JSON.stringify(mcSrvMem)); } catch(e) {}
+  mcSrvMem.coins = Number(d.coins); /* 商店還沒讀到時先用這個，只留在這次開啟 */
+  if (isFinite(Number(d.coins))) { if (typeof shopState !== "undefined" && shopState) shopState.coins = Number(d.coins); setCoins(Number(d.coins)); }
+  if (mcSrvMem.items.length !== was && typeof renderPxCatalog === "function") renderPxCatalog();
+}
+function mcCall(p, body){
+  var seq = ++mcSeq;
+  return api("/month", { method:"POST", token:p.token, body:body }).then(function(d){
+    if (!d || !Array.isArray(d.months) || !isFinite(Number(d.base))) throw new Error("month");
+    mcSrvPut(p, d, seq); return d;
+  });
+}
+function mcAsk(p, was){ was = was ? Number(mcOldCr()) || 0 : 0; return mcCall(p, was ? { action:"status", was:was } : { action:"status" }); }
+/* 送步數獎勵總額，回的樣子跟原本的 task_claim 一樣。網頁正式版照舊走原本那條 */
+function mcSend(p, total){
+  if (!NEXT_TEST_ON) return api("/shop", { method:"POST", token:p.token, body:{ action:"task_claim", total:total } });
+  return mcCall(p, { action:"claim", base:total }).then(function(d){ return { ok:d.ok, claimed_total:d.base, coins:d.coins }; });
+}
+/* 1 月版的手機會把這些月份也算進本機的累計：算出是多少，扣掉 */
+function mcOut(st){
+  var n = 0;
+  Object.keys(st.months || {}).forEach(function(ym){ if (ym >= mcFrom()) n += mcOutOf(ym, st.months[ym]); });
+  return n + (Number(st.cut) || 0); /* cut＝正式版清掉的舊月份，見 monthSave */
+}
+function mcOutOf(ym, rec){
+  var n = 0, g = Math.min(Number(rec && rec.granted) || 0, monthTotalOf(ym) - 1);
+  for (var i = 0; i < g; i++) n += MONTH_REWARDS[i].coins || 0;
+  return n;
+}
+/* 從舊版換過來（包含裝回舊版又更新）的第一次：先問後台，對好帳才送金幣。
+   舊版只看得到 62 天，看不到的月目標會被它記進「其他獎勵」，後台又會再加一次，所以要扣掉。
+   扣多少：舊版最後記得的總額裡屬於月目標的部分（後台有記，was_w），減掉舊版自己認得的 */
+var LS_MC_OLD = "aerobic_task_credited_v1", LS_MC_CAME = "aerobic_month_came_v1", LS_MC_OLD_HIDDEN = "aerobic_task_hidden_v1", mcCameBusy = false, mcCameAt = 0;
+function mcOldCr(){ try { return localStorage.getItem(LS_MC_OLD) || "0"; } catch(e) { return "0"; } }
+/* 新版的已入帳和其他獎勵都另外存，所以舊的這兩個數字一變，就是又開過舊版 */
+function mcCameKey(){ return mcOldCr() + "|" + (localStorage.getItem(LS_MC_OLD_HIDDEN) || "0"); }
+function mcCame(){ try { return localStorage.getItem(LS_MC_CAME) === mcCameKey(); } catch(e) { return true; } }
+/* 每次都從舊版留下的數字重算，做到一半關掉再來一次也不會多扣 */
+function mcCut(d){
+  if (mcCame()) return;
+  var h = 0; try { h = Math.max(0, Number(localStorage.getItem(LS_MC_OLD_HIDDEN)) || 0); } catch(e) {}
+  var n = mcPlus(), late = mcMark() === 1 && d.mark === 2;
+  /* 舊版還沒對過帳（總額還比後台少），「其他獎勵」裡就沒有重複的 */
+  var all = h + taskState().bonus + monthState().bonus + n >= (Number(mcOldCr()) || 0);
+  if (n && h % 5 === mcMark()) h = Math.max(0, h - n); /* 見 mcFixHidden */
+  /* 31-7 的手機看過「另一支領過了」但不認得，把送的 2,000 記進了其他獎勵 */
+  if (late && d.was_gift && h) {
+    h = Math.max(0, h - MC_GIFT.coins - h % 5);
+    try { localStorage.setItem(LS_MC_OLD_HIDDEN, String(h)); } catch(e) {} /* 記號新舊版共用、馬上會變成領過，舊的也要一起扣，不然裝回舊版會再送一次 */
+  }
+  if (all) h = Math.max(0, h - Math.max(0, (Number(d.was_w) || 0) - mcOut(mcState())));
+  /* 31-5 只留 4 個月的紀錄，更早的清掉了但累計金幣還在：記成「清掉的舊月份」，不然會再算一次 */
+  var s1 = mcState(), k1 = Object.keys(s1.months).sort(), ov;
+  if (all && k1.length === 4 && k1[0] > mcFrom()) {
+    ov = h + taskState().bonus + s1.bonus - mcOut(s1) + n - ((Number(mcOldCr()) || 0) - (Number(d.was_w) || 0));
+    if (ov > 0) { s1.cut = (Number(s1.cut) || 0) + ov; monthSave(s1); }
+  }
+  try { localStorage.setItem(LS_HIDDEN, String(h)); localStorage.setItem(LS_MC_CAME, mcCameKey()); } catch(e) {}
+  if (late) mcSeen(2);
+}
+function mcArrive(){
+  var p = getPlayer(); if (!p || !p.token || mcCameBusy || Date.now() - mcCameAt < 15000) return;
+  mcCameBusy = true; mcCameAt = Date.now(); var ok = false;
+  mcAsk(p, 1).then(function(d){
+    var now = getPlayer(); if (!now || now.token !== p.token || !mcOn() || mcCame()) return;
+    mcCut(d);
+    try {
+      localStorage.setItem(LS_CREDITED, String(d.base));
+    } catch(e) {}
+    taskClaimTried = taskFixAt = -1; ok = true;
+  }).catch(function(){}).then(function(){ mcCameBusy = false; if (ok) { if (typeof shopState !== "undefined" && shopState) setCoins(shopState.coins); syncTaskCoins(); } });
+}
+/* 什麼時候要再問後台：換天了、走到的天數變了，或超過 10 分鐘。失敗就等 30 秒 */
+function mcPullKey(){
+  var today = todayTaipei(), ym = today.slice(0, 7), c = ym >= mcFrom() ? mcCells(ym) : null;
+  var late = c && c.list.some(function(x){ return x.st !== "w" && mcStepsOf(x.date) >= MONTH_GOAL_STEPS; });
+  return today + (c ? "|" + c.walked + "|" + c.count + (late ? "|late" : "") : "");
+}
+var mcPullBusy = false, mcPullAt = 0, mcPullTry = "";
+function mcPull(force){
+  var p = getPlayer(), s = mcSrv(), t = Date.now();
+  if (!NEXT_TEST_ON || !p || !p.token || !mcOn() || mcPullBusy) return;
+  var key = mcPullKey();
+  if (!force && ((s.at && s.at <= t && t - s.at < 600000 && s.key === key) || (mcPullTry === key && Math.abs(t - mcPullAt) < 30000))) return;
+  mcPullBusy = true; mcPullAt = t; mcPullTry = key;
+  mcAsk(p).catch(function(){}).then(function(){ mcPullBusy = false; renderMonth(); mcFresh(); mcAskMaybe(); });
+}
+/* 花金幣補一天。重送不會再扣：後台同一天只收一次 */
+var mcBuyBusy = false;
+function mcBuy(date){
+  var p = getPlayer(); if (!p || !p.token || mcBuyBusy) return Promise.reject(new Error("等一下再按"));
+  /* 先標成過期：送到一半斷線或 App 被關掉，下次一定會再問一次。成功時會寫回新的 */
+  mcBuyBusy = true; mcSrv().key = ""; try { localStorage.setItem(LS_MC_SRV, JSON.stringify(mcSrvMem)); } catch(e) {}
+  return mcCall(p, { action:"buy", date:date }).then(function(d){ mcBuyBusy = false; return d; }, function(e){
+    /* 後台可能其實收到了，只是回應掉在路上：馬上再問一次，問不到就下次打開再問 */
+    mcBuyBusy = false;
+    setTimeout(function(){ mcPull(true); mcPullTry = ""; }, 0); throw e;
+  });
+}
+/* 管理員測試沙盒：不送出去，在這台照同樣的規則算。2 月以前打開，就拿這個月當例子試 */
+function mcSandbox(b, s, coins){
+  var today = todayTaipei(), ym = today.slice(0, 7), from = ym < "2027-02" ? ym : "2027-02", buys = s.mb || (s.mb = {}), items = {}, r = { ok:true };
+  var calc = function(){ return mcWalk(ym, mcStepsOf, function(d){ return buys[d] ? "b" : ""; }); }, c = calc();
+  if (b.action === "buy") {
+    var x = c.list[Number(b.date.slice(8)) - 1];
+    if (b.date.slice(0, 7) !== ym || !x || (x.st !== "m" && x.st !== "b") || (x.st === "m" && c.count >= c.total)) r = { ok:false, error:"have_it" };
+    else { r.bought = !buys[b.date]; buys[b.date] = 1; c = calc(); }
+  }
+  if (b.action === "claim") s.mbase = Math.max(s.mbase || 0, b.base);
+  s.mcell = s.mcell || {}; s.mcell[ym] = Math.max(s.mcell[ym] || 0, c.count);
+  Object.keys(s.mcell).forEach(function(m){ for (var i = 1; i <= s.mcell[m]; i++) mcRewardKeys(mcReward(m, i, monthTotalOf(m))).forEach(function(k){ items[k] = 1; }); });
+  r.today = today; r.from = from; r.price = 30; r.coins = coins; r.mark = 1; r.base = s.mbase || 0; r.items = Object.keys(items);
+  r.ask = null;
+  r.months = [{ ym:ym, total:c.total, cells:s.mcell[ym], buy:c.count < c.total ? c.list.filter(function(y){ return y.st === "m"; }).map(function(y){ return y.date; }) : [], days:c.list.filter(function(y){ return y.date <= today; }).map(function(y){ return [y.d, y.steps, y.st]; }) }];
+  return r;
 }
 /* ---------- 回補自動領取 ----------
    23:59 捷徑上傳後沒開遊戲，那天達標也不會追認。開遊戲時用
@@ -11972,7 +12220,7 @@ function backfillRewards(){
       syncTaskCoins(); /* 補領到的也自動送後端入帳 */
       /* 補領也不跳訊息，領取照常 */
     }
-    if (NEXT_TEST_ON && !mcOn()) mcUpgrade();
+    if (NEXT_TEST_ON) { if (mcOn()) mcPull(); else mcUpgrade(); } /* 今天還沒有步數也要問後台 */
     renderTasks();
     renderMonth();
   }).catch(function(){ backfillState.running = false; });
@@ -12243,6 +12491,7 @@ function setCoins(n){
   var v = Number(n);
   var text = isFinite(v) ? v.toLocaleString() : "--";
   $("home-coins").textContent = text;
+  if (NEXT_TEST_ON) mcFresh();
   $("shop-coins").textContent = text;
   var wc = $("ward-coins"); if (wc) wc.textContent = text;
   var fc = $("fit-coins"); if (fc) fc.textContent = text;
@@ -12281,6 +12530,7 @@ function reasonZh(reason){
     var k = reason.slice(4);
     return "購買「" + (ITEM_LABEL[k] || pxNameByKey(k) || k) + "」";
   }
+  if (reason && reason.indexOf("refund:cardbg_") === 0) return "「" + (ITEM_LABEL[reason.slice(7)] || "卡片背景") + "」退回金幣";
   return reason || "金幣變動";
 }
 function shopItemHtml(item){
@@ -12342,6 +12592,7 @@ function renderShop(){
   });
   $("shop-frames").innerHTML = frames.map(shopItemHtml).join("");
   $("shop-titles").innerHTML = titles.map(shopItemHtml).join("");
+  if (NEXT_TEST_ON) cbShop();
   renderPxCatalog();
   renderFurnCatalog();
   renderHouseCatalog();
@@ -12987,6 +13238,15 @@ PX_SPEC.glow = { set:true, top:"#b4c5d8", topDark:"#9db1c7", bottom:"#fbf3e4", s
     belt:"#e3eaf2", motifs:[{ kind:"shoulderBow", color:"#fbf3e4" }], acc:[{ kind:"tag27", x:0.16, y:0.94 }], head:{ kind:"pillbox", color:"#f6eede", color2:"#e3eaf2" } } };
 PX_SPEC.knit27 = { top:"#f6eede", topDark:"#e6dcc8", bottom:"#4b4a54", shoes:"#fbf3e4", sleeve:"long", cuff:"#e6dcc8", collar:"#f6eede",
   motifs:[{ kind:"year27", color:"#4b4a54" }], female:{ skirt:true, hem:"#3a3942", shoes:"#4b4a54", motifs:[{ kind:"year27", color:"#4b4a54", color2:"f" }] } };
+/* 2 月獎品的像素版 */
+PX_SPEC.lion = { set:true, top:"#e5564c", topDark:"#c8453d", bottom:"#e5564c", shoes:"#f3b84e", sleeve:"long", cuff:"#fffaf0", collar:"#f9cf6c", hands:"#f9cf6c",
+  motifs:[{ kind:"lionFur", color:"#f9cf6c", color2:"#fffaf0" }], acc:[{ kind:"silkball", color:"#e5564c", color2:"#f9cf6c", bow:"#8fd0b8" }],
+  head:{ kind:"lion", color:"#e5564c", color2:"#f9cf6c", brow:"#fffaf0" }, back:{ kind:"lionTail", color:"#e5564c", color2:"#f9cf6c" },
+  female:{ top:"#f2958a", topDark:"#dd7d72", bottom:"#fff6ea", shoes:"#e5564c", cuff:"#fffaf2", collar:"#fffaf2", skirt:true, hem:"#f2958a",
+    motifs:[{ kind:"lionFur", color:"#fffaf2", color2:"#f9d27a" }], acc:[{ kind:"silkball", color:"#f9cf6c", color2:"#fffaf0", bow:"#e5564c" }],
+    head:{ kind:"lion", color:"#f2958a", color2:"#fffaf2", brow:"#f9d27a" }, back:{ kind:"lionTail", color:"#f2958a", color2:"#f9d27a" } } };
+PX_SPEC.lionknit = { top:"#ec6a5e", topDark:"#d4564b", bottom:"#6b5140", shoes:"#fff6ea", sleeve:"long", cuff:"#fffaf0", collar:"#fffaf0",
+  motifs:[{ kind:"lionFace", color:"#f9cf6c", color2:"#fffaf0" }], female:{ bottom:"#fff3dd", skirt:true, hem:"#f9cf6c", shoes:"#e5564c" } };
 /* 27：每個字 3×5 格 */
 function pxYear(box, par, text, x, y, z, u, col, d){
   var F = { "2":["111","001","111","100","111"], "0":["111","101","101","101","111"], "7":["111","001","001","010","010"] };
@@ -13050,6 +13310,15 @@ function pxDrawMotifs(box, pBody, spec) {
         const ring = box(pBody, 0.34, 0.05, 0.03, c2, -0.12, 0.98, F);
         ring.rotation.z = -0.35;
         star(0.16, 0.88, c2, 0.65);
+        break;
+      case "lionFur": // 一圈圈獅毛和小金扣
+        box(pBody, 0.56, 0.08, 0.4, c, 0, 0.9, 0); box(pBody, 0.55, 0.05, 0.39, c2, 0, 0.835, 0); box(pBody, 0.58, 0.08, 0.42, c, 0, 0.7, 0);
+        for (const x of [-0.17, 0, 0.17]) box(pBody, 0.055, 0.055, 0.04, "#fbe0a0", x, 0.775, F + 0.01);
+        break;
+      case "lionFace": // 胸前的小獅子臉
+        box(pBody, 0.3, 0.2, 0.03, c2, 0, 0.94, F); box(pBody, 0.2, 0.3, 0.03, c2, 0, 0.94, F); box(pBody, 0.25, 0.25, 0.032, c2, 0, 0.94, F); box(pBody, 0.18, 0.18, 0.045, c, 0, 0.94, F);
+        for (const sx of [-1, 1]) { box(pBody, 0.035, 0.045, 0.052, "#3a2c2a", 0.045 * sx, 0.96, F); box(pBody, 0.07, 0.07, 0.03, "#f09a90", 0.11 * sx, 1.08, F); }
+        box(pBody, 0.04, 0.03, 0.054, "#8fd0b8", 0, 0.915, F); box(pBody, 0.07, 0.018, 0.052, "#3a2c2a", 0, 0.88, F);
         break;
       case "lapel": { // 長大衣的大翻領，中間露出高領
         box(pBody, 0.13, 0.36, 0.035, c2, 0, 1.0, F);
@@ -13169,6 +13438,19 @@ function pxDrawHeadwear(box, pHead, head) {
   const g = new THREE.Group();
   pHead.add(g);
   switch (head.kind) {
+    case "lion": { // 獅頭帽：後面整顆包住，臉旁一圈獅毛，上面一對獅眼
+      const bw = head.brow || c2;
+      box(g, 0.78, 0.16, 0.7, c, 0, 0.67, -0.04); box(g, 0.78, 0.8, 0.14, c, 0, 0.3, -0.35);
+      for (const sx of [-1, 1]) {
+        box(g, 0.1, 0.8, 0.6, c, 0.38 * sx, 0.3, -0.06); box(g, 0.13, 0.74, 0.13, c2, 0.385 * sx, 0.28, 0.27);
+        box(g, 0.17, 0.17, 0.12, "#ffffff", 0.14 * sx, 0.79, 0.24); box(g, 0.09, 0.1, 0.04, "#3a2c2a", 0.13 * sx, 0.78, 0.31); box(g, 0.035, 0.035, 0.02, "#ffffff", 0.13 * sx - 0.02, 0.805, 0.335);
+        box(g, 0.21, 0.07, 0.16, bw, 0.15 * sx, 0.9, 0.23); box(g, 0.15, 0.2, 0.09, c, 0.36 * sx, 0.84, -0.02); box(g, 0.08, 0.11, 0.03, "#f7c653", 0.36 * sx, 0.83, 0.035); box(g, 0.09, 0.09, 0.09, bw, 0.38 * sx, 0.97, -0.02);
+      }
+      box(g, 0.8, 0.13, 0.14, c2, 0, 0.64, 0.27); box(g, 0.66, 0.1, 0.14, c2, 0, -0.06, 0.24);
+      box(g, 0.13, 0.09, 0.08, "#8fd0b8", 0, 0.73, 0.35); box(g, 0.17, 0.15, 0.17, "#f7c653", 0, 0.83, -0.02);
+      [0.6, 0.38, 0.16].forEach((y, i) => box(g, 0.13, 0.13, 0.08, i % 2 ? bw : c2, 0, y, -0.45));
+      break;
+    }
     case "silkBand": // 緞面髮箍
       box(g, 0.76, 0.09, 0.17, c, 0, 0.71, 0.1); box(g, 0.5, 0.06, 0.15, c2, 0, 0.77, 0.1);
       for (const sx of [-1, 1]) box(g, 0.07, 0.3, 0.15, c, 0.385 * sx, 0.55, 0.1);
@@ -13360,6 +13642,10 @@ function pxDrawAccessories(box, pBody, pHead, accs) {
     const c = a.color;
     const c2 = a.color2 ?? "#f2c94c";
     switch (a.kind) {
+      case "silkball": // 胸前繡球和蝴蝶結
+        for (const sx of [-1, 1]) { box(pBody, 0.11, 0.12, 0.05, a.bow, 0.1 * sx, 1.02, 0.2); box(pBody, 0.03, 0.1, 0.03, c2, 0.03 * sx, 0.9, 0.215); box(pBody, 0.04, 0.05, 0.035, a.bow, 0.03 * sx, 0.84, 0.215); }
+        box(pBody, 0.12, 0.12, 0.1, c, 0, 1.01, 0.22); box(pBody, 0.03, 0.125, 0.105, c2, 0, 1.01, 0.22); box(pBody, 0.125, 0.03, 0.105, c2, 0, 1.01, 0.22);
+        break;
       case "tag27": { // 27 小銀牌
         const ax = a.x, ay = a.y;
         if (a.chain) for (const sx of [-1, 1]) { const q = box(pBody, 0.025, 0.24, 0.03, "#cfd5df", 0.05 * sx, ay + 0.15, 0.2); q.rotation.z = -0.4 * sx; }
@@ -13433,6 +13719,9 @@ function pxDrawBack(box, pBody, back) {
   const c = back.color;
   const c2 = back.color2 ?? "#f2c94c";
   switch (back.kind) {
+    case "lionTail": // 翹起來的小尾巴
+      box(pBody, 0.1, 0.1, 0.16, c, 0, 0.66, -0.26); box(pBody, 0.1, 0.22, 0.1, c, 0, 0.77, -0.34); box(pBody, 0.19, 0.17, 0.17, c2, 0, 0.93, -0.34);
+      break;
     case "silkBow": // 緞面蝴蝶結，兩條短垂帶往外斜
       for (const sx of [-1, 1]) {
         box(pBody, 0.2, 0.17, 0.09, c, 0.15 * sx, 0.84, -0.27).rotation.z = 0.18 * sx;
@@ -13548,6 +13837,27 @@ if (NEXT_TEST_ON) (function(){
       desc:"跨年限定。男生是燕麥色長大衣配炭灰高領，女生是象牙白緞面澎裙配背後大緞結，胸前別著 27 小銀牌。" },
     { id:"glow", name:"零點微光套裝", total:3000, month:true, c1:"#8fa9c4", c2:"#4c647f",
       desc:"跨年限定。男生是霧藍長大衣配銀鏈，女生是霧藍緞面傘狀洋裝配肩上緞結，背後都有 2027。" });
+})();
+/* 2027 年 2 月的月目標獎品 */
+if (NEXT_TEST_ON) (function(){
+  var add = function(group, list, before){
+    PX_SECTIONS.forEach(function(sec){
+      if (sec.group !== group) return;
+      var at = sec.items.length;
+      if (before) sec.items.some(function(it, i){ if (it.key === before){ at = i; return true; } return false; });
+      list.forEach(function(it, i){ sec.items.splice(at + i, 0, it); });
+    });
+  }, k = "set_lion", t = "舞獅迎新年套裝", head = { key:k + "_head", name:t + "-頭", tier:"month", setOnly:true, price:800, hat:k + "_head" };
+  Object.defineProperty(head, "hair", { enumerable:true, get:function(){ return pxLook && pxLook.person === "person_female" ? "hair_bob" : "hair_short"; } }); /* 套裝的髮型男女不同 */
+  add("hairdo", [head]);
+  add("hat", [{ key:k + "_head", name:t + "-頭", tier:"month", price:800 }]);
+  add("glasses", [{ key:k + "_acc", name:t + "-配件", tier:"month", setOnly:true, price:800 }, { key:"glasses_lantern", name:"小燈籠髮箍", tier:"month", price:300 }]);
+  add("outfit", [{ key:k + "_body", name:t + "-身體", tier:"month", setOnly:true, price:1400 }, { key:"outfit_lionknit", name:"小獅子毛衣", tier:"month", price:900 }]);
+  add("set", [{ key:k, name:t, tier:"month", price:3000 }]);
+  add("face", [{ key:"face_plum", name:"臉頰小紅梅", tier:"month", price:300 }]);
+  add("petacc", [{ key:"petacc_lionhat", name:"小獅帽", tier:"month", price:600 }, { key:"petacc_silkball", name:"繡球項圈", tier:"month", price:600 }, { key:"petacc_lionsuit", name:"小舞獅套裝", tier:"month", price:1200 }], "petacc_champcape");
+  PX_SETS.push({ id:"lion", name:t, total:3000, month:true, c1:"#e5564c", c2:"#b23a33",
+    desc:"新年限定。男生是紅金小獅，女生是珊瑚小獅配毛邊蓬裙，都有獅頭帽、胸前繡球和背後的小尾巴。" });
 })();
 var PX_DEFAULT_LOOK = {
   person:"person_male", hairdo:"hairdo_short",
@@ -17257,6 +17567,8 @@ function drawPerson(g, cx, gy, u, look){
     set_ninja_body:   { main:"#2e3a5a", pants:"#2e3a5a", shoes:"#1c2438", sleeve:"#2e3a5a" },
     set_wizard_body:  { main:"#5a3a8a", pants:null, shoes:"#2e1e48", sleeve:"#5a3a8a" },
     set_pharaoh_body: { main:"#f7f2e4", pants:null, shoes:"#c9962e", sleeve:null },
+    outfit_lionknit:  { main:"#ec6a5e", pants:fem27 ? "#fff3dd" : "#6b5140", shoes:fem27 ? "#e5564c" : "#fff6ea", sleeve:"#ec6a5e" },
+    set_lion_body:    fem27 ? { main:"#f2958a", pants:null, shoes:"#e5564c", sleeve:"#f2958a" } : { main:"#e5564c", pants:"#e5564c", shoes:"#f3b84e", sleeve:"#e5564c" },
     outfit_knit27:    { main:"#f6eede", pants:"#4b4a54", shoes:"#fbf3e4", sleeve:"#f6eede" },
     set_midnight_body: fem27 ? { main:"#fbf3e4", pants:null, shoes:"#4b4a54", sleeve:"#4b4a54" } : { main:"#e6d6b8", pants:"#4b4a54", shoes:"#fbf3e4", sleeve:"#e6d6b8" },
     set_glow_body:    fem27 ? { main:"#b4c5d8", pants:null, shoes:"#ffffff", sleeve:"#fbf3e4" } : { main:"#b4c5d8", pants:"#fbf3e4", shoes:"#ffffff", sleeve:"#b4c5d8" },
@@ -17287,7 +17599,7 @@ function drawPerson(g, cx, gy, u, look){
       outfit === "set_lady_body" || outfit === "set_moon_f_body" ||
       outfit === "outfit_kimono" || outfit === "set_royal_body" ||
       outfit === "set_elf_body" || outfit === "set_wizard_body" ||
-      outfit === "set_pharaoh_body" || (fem27 && (outfit === "set_midnight_body" || outfit === "set_glow_body"))) { /* 裙裝 */
+      outfit === "set_pharaoh_body" || (fem27 && (outfit === "set_midnight_body" || outfit === "set_glow_body" || outfit === "set_lion_body"))) { /* 裙裝 */
     r(-4, 29, 3, 5, skin); r(1, 29, 3, 5, skin);
     r(-6, 16, 12, 5, O.main); r(-7, 21, 14, 4, O.main); r(-8, 25, 16, 5, O.main);
     if (outfit === "outfit_dress") {
@@ -17312,6 +17624,8 @@ function drawPerson(g, cx, gy, u, look){
       r(-5, 24, 1.5, 1.5, "#ffd34d"); r(-1, 26, 1.5, 1.5, "#fff3d6");
       r(3.4, 24.4, 1.5, 1.5, "#ffd34d"); r(1.4, 28, 1.5, 1.5, "#ffd34d");
       r(-8, 28.8, 16, 1.2, "#d9a92e");
+    } else if (outfit === "set_lion_body") { /* 珊瑚小獅：白毛邊、蓬裙 */
+      r(-3.8, 15, 7.6, 1.6, "#fffaf2"); r(-6.4, 19.6, 12.8, 1.6, "#fffaf2"); r(-6.6, 22.6, 13.2, 1.4, "#fffaf2"); r(-7, 24, 14, 2.4, "#fff6ea"); r(-7.2, 26.2, 14.4, 1.3, "#f2958a");
     } else if (outfit === "set_midnight_body" || outfit === "set_glow_body") { /* 跨年洋裝：立領、腰帶；微光是肩上長緞結 */
       var mid = outfit === "set_midnight_body"; r(-3.6, 15.2, 7.2, 1.6, mid ? "#e9dfcc" : "#e3eaf2");
       if (mid) r(-6.4, 20.6, 12.8, 1.7, "#4b4a54"); else { r(-6.4, 19.6, 12.8, 1.2, "#e3eaf2"); r(-5, 16.6, 2.2, 2, "#fbf3e4"); r(-2.2, 16.6, 2.2, 2, "#fbf3e4"); r(-4, 18.2, 1.2, 5, "#fbf3e4"); r(-2.4, 18.2, 1.2, 5, "#fbf3e4"); }
@@ -17330,6 +17644,8 @@ function drawPerson(g, cx, gy, u, look){
       var mm = outfit === "set_midnight_body"; r(-1.4, 16, 2.8, mm ? 6 : 10, mm ? "#4b4a54" : "#fbf3e4"); r(-3.2, 16, 1.8, 5, mm ? "#fbf3e4" : "#c3d1e1"); r(1.4, 16, 1.8, 5, mm ? "#fbf3e4" : "#c3d1e1");
       r(-6.4, 26, 4.4, 5, O.main); r(2, 26, 4.4, 5, O.main); if (mm) { r(-2, 23, 1, 1, "#4b4a54"); r(1, 23, 1, 1, "#4b4a54"); }
     }
+    if (outfit === "set_lion_body") { r(-3.8, 15, 7.6, 1.6, "#f9cf6c"); r(-6.4, 19.4, 12.8, 1.7, "#f9cf6c"); r(-6.4, 21, 12.8, 0.9, "#fffaf0"); r(-6.4, 24.2, 12.8, 1.7, "#f9cf6c"); r(-4.2, 22.4, 1.2, 1.2, "#fbe0a0"); r(-0.6, 22.4, 1.2, 1.2, "#fbe0a0"); r(3, 22.4, 1.2, 1.2, "#fbe0a0"); }
+    if (outfit === "outfit_lionknit") { r(-3.4, 15, 6.8, 1.4, "#fffaf0"); r(-3, 18, 6, 4.6, "#fffaf0"); r(-2, 17.4, 4, 5.8, "#fffaf0"); r(-2, 18.6, 4, 3.4, "#f9cf6c"); r(-1.3, 19.3, 0.9, 1.1, "#3a2c2a"); r(0.4, 19.3, 0.9, 1.1, "#3a2c2a"); r(-0.5, 20.6, 1, 0.7, "#8fd0b8"); }
     if (outfit === "outfit_knit27") { r(-3.2, 18, 2.4, 2.6, "#4b4a54"); r(0.8, 18, 2.4, 2.6, "#4b4a54"); r(-3.2, 21.6, 2.4, 2.6, "#4b4a54"); r(0.8, 21.6, 2.4, 2.6, "#4b4a54"); r(1.6, 18.8, 0.8, 1, O.main); r(0.8, 22.4, 1.4, 1.8, O.main); r(-3.2, 18.7, 1.4, 0.5, O.main); r(-3.2, 22.3, 1.4, 0.5, O.main); r(-2, 19.6, 1.2, 0.4, O.main); r(-2, 23.2, 1.2, 0.4, O.main); }
     if (outfit === "outfit_sport") { r(-6, 23.4, 12, 1.6, "#0b3d2c"); r(-1, 16, 2, 7.4, "#ffffff"); }
     if (outfit === "outfit_pajama") {
@@ -17516,6 +17832,7 @@ function drawPerson(g, cx, gy, u, look){
       r(-5.6, 10.1, 2.2, 1.2, "rgba(242,139,180,.75)");
       r(3.4, 10.1, 2.2, 1.2, "rgba(242,139,180,.75)");
     }
+    if (face === "face_plum") [-1, 1].forEach(function(e){ [[0, -0.8], [-0.75, -0.2], [0.75, -0.2], [-0.5, 0.65], [0.5, 0.65]].forEach(function(q){ r(e * 4 + q[0] - 0.4, 10.6 + q[1], 0.8, 0.8, "#dc3f38"); }); r(e * 4 - 0.35, 10.6, 0.7, 0.7, "#ffc857"); r(e * 5.3 - 0.4, 9, 0.8, 0.8, "#f7a59b"); });
     if (face === "face_pearl") [-1, 1].forEach(function(e){ [[2.6, 10.6], [3.8, 10.2], [4.8, 9.6]].forEach(function(q){ r(e * q[0] - 0.45, q[1], 0.9, 0.9, "#fffaf2"); }); });
     if (face === "face_freckles") {
       [[-4.6,9.9],[-3.4,10.4],[-2.2,9.9],[1.4,9.9],[2.6,10.4],[3.8,9.9]].forEach(function(p){
@@ -17547,6 +17864,10 @@ function drawPerson(g, cx, gy, u, look){
       r(p[0] + 0.4, 8.8, 3.6, 1.4, "#f26d9d"); r(p[0] + 1.4, 10, 1.6, 1.2, "#f26d9d");
     });
     r(-1, 8, 2, 0.7, "#f26d9d");
+  }
+  if (look.glasses === "glasses_lantern" && (!look.hat || look.hat === "hat_none" || look.hat === "none")) { /* 小燈籠髮箍 */
+    r(-6.4, -1.3, 12.8, 1, "#e5564c");
+    [-1, 1].forEach(function(e){ r(e * 4 - 0.25, -3.2, 0.5, 2.2, "#f3bd57"); r(e * 4 - 1.9, -6.6, 3.8, 2.6, "#ec5f52"); r(e * 4 - 1.4, -7, 2.8, 3.4, "#ec5f52"); r(e * 4 - 1.1, -7.5, 2.2, 0.6, "#f9cf6c"); r(e * 4 - 1.1, -3.7, 2.2, 0.6, "#f9cf6c"); r(e * 4 - 0.6, -5.9, 1.2, 1.2, "#f9cf6c"); });
   }
   if (look.glasses === "glasses_slim") {
     g.strokeStyle = "#aeb6c4"; g.lineWidth = Math.max(1.2, u * 0.4);
@@ -17613,8 +17934,16 @@ function drawPerson(g, cx, gy, u, look){
     var gm = /^set_([a-z_]+)_acc$/.exec(look.glasses || "");
     var gsp = gm && PX_SPEC[gm[1]] && PX_SPEC[gm[1]].set
       ? PX_SPEC[gm[1]] : (sp && !sp.set ? sp : null);
-    var of27 = function(q){ return q && (q === PX_SPEC.midnight || q === PX_SPEC.glow) ? Object.assign({}, q, fem27 ? q.female : null) : q; };
+    var of27 = function(q){ return q && (q === PX_SPEC.midnight || q === PX_SPEC.glow || q === PX_SPEC.lion) ? Object.assign({}, q, fem27 ? q.female : null) : q; };
     sp = of27(sp); hsp = of27(hsp); gsp = of27(gsp);
+    if (gsp && gsp.acc && gsp.acc[0] && gsp.acc[0].kind === "silkball") {
+      r(-3.2, 15.6, 2.4, 2.2, gsp.acc[0].bow); r(0.8, 15.6, 2.4, 2.2, gsp.acc[0].bow); r(-1.3, 15.4, 2.6, 2.6, gsp.acc[0].color); r(-0.35, 15.4, 0.7, 2.6, gsp.acc[0].color2); r(-1.1, 18, 0.7, 2, gsp.acc[0].color2); r(0.4, 18, 0.7, 2, gsp.acc[0].color2); gsp = null;
+    }
+    if (hsp && hsp.head && hsp.head.kind === "lion") { /* 獅頭帽 */
+      var L2 = hsp.head; r(-7.8, -1.4, 15.6, 3.4, L2.color); r(-8, 1.6, 1.8, 11, L2.color2); r(6.2, 1.6, 1.8, 11, L2.color2); r(-7, 1.4, 14, 1.7, L2.color2); r(-6, 12.2, 12, 1.5, L2.color2);
+      [-1, 1].forEach(function(e){ r(e * 6.6 - 1.4, -4.2, 2.8, 3.2, L2.color); r(e * 6.6 - 0.7, -3.4, 1.4, 1.8, "#f7c653"); r(e * 2.9 - 1.7, -2.4, 3.4, 3.2, "#ffffff"); r(e * 2.7 - 0.9, -1.8, 1.8, 2, "#3a2c2a"); r(e * 3 - 2, -3.5, 4, 1.3, L2.brow); });
+      r(-1.1, 0, 2.2, 1.5, "#8fd0b8"); r(-1.3, -4.6, 2.6, 2.2, "#f7c653"); hsp = null;
+    }
     if (gsp && gsp.acc && gsp.acc[0] && gsp.acc[0].kind === "tag27") {
       r(gsp.acc[0].x * 22 - 1.9, 17, 3.8, 2.4, "#cfd5df"); r(gsp.acc[0].x * 22 - 1.2, 17.6, 0.9, 1.2, "#4b4a54"); r(gsp.acc[0].x * 22 + 0.4, 17.6, 0.9, 1.2, "#4b4a54"); gsp = null;
     }
@@ -17758,8 +18087,26 @@ var PET_STYLE_V2 = {
                   earType:"round", panda:true, eye:"#2e2e36", nose:"#2e2e36",
                   paw:"#2e2e36", tail:"nub", tailColor:"#fdfdf8", wide:true }
 };
+/* 小舞獅套裝的配色：b 底色、f1 f2 毛邊、o 靴子、l 背上花紋、w 眉毛、n 獅鼻、p 頭頂絨球、k 靴子前的小球 */
+var PX_LIONSUIT = {
+  cat:{ b:"#ee8d84", f1:"#fff6ea", f2:"#f3c65c", o:"#e5483f", l:"#fff1dc", w:"#f3c65c", n:"#8fd0b8", p:"#e5483f", k:"#f3c65c" },
+  dog:{ b:"#e2463c", f1:"#f5bd4a", f2:"#fff6ea", o:"#f5bd4a", l:"#ffd57a", w:"#fff6ea", n:"#8fd0b8", p:"#f5bd4a", k:"#e5483f" },
+  rabbit:{ b:"#f6b9c0", f1:"#fff8f0", f2:"#f3c65c", o:"#e5483f", l:"#fff3ea", w:"#f3c65c", n:"#8fd0b8", p:"#e5483f", k:"#f3c65c" },
+  lop:{ b:"#cdb0e0", f1:"#fff8f0", f2:"#f3c65c", o:"#e5483f", l:"#fff3ea", w:"#f3c65c", n:"#8fd0b8", p:"#e5483f", k:"#f3c65c" },
+  hamster:{ b:"#ffd774", f1:"#fff8ea", f2:"#e5483f", o:"#e5483f", l:"#fff6dc", w:"#e5483f", n:"#8fd0b8", p:"#e5483f", k:"#f3c65c" },
+  panda:{ b:"#98d6ba", f1:"#fff8f0", f2:"#f3c65c", o:"#e5483f", l:"#f4fff6", w:"#f3c65c", n:"#e5483f", p:"#e5483f", k:"#f3c65c" }
+};
+function pxLionsuit(id){ id = String(id || "").replace("pet_", ""); return PX_LIONSUIT[id] || PX_LIONSUIT[/shiba|corgi/.test(id) ? "dog" : "cat"]; }
+/* 平面圖：尾巴、耳朵、腳掌先換成衣服的顏色（兔子的耳朵露在外面，不換） */
+function pxLionStyle(S, L){
+  var o = Object.assign({}, S, { paw:L.o, tailColor:L.b, stripe:S.stripe });
+  if (typeof S.tail === "string" && S.tail.charAt(0) === "#") o.tail = L.b;
+  if (S.earType !== "rabbit" && S.earType !== "lop") { o.ear = L.b; o.inner = L.f1; }
+  return o;
+}
 function drawPetV2(g, cx, gy, u, petKey, accKey){
-  var S = PET_STYLE_V2[petKey] || PET_STYLE_V2.pet_ragdoll;
+  var S = PET_STYLE_V2[petKey] || PET_STYLE_V2.pet_ragdoll, LS = accKey === "petacc_lionsuit" ? pxLionsuit(petKey) : null;
+  if (LS) S = pxLionStyle(S, LS);
   u = u * (S.size || 1);
   var top = gy - 18 * u;
   function X(dx){ return cx + dx * u; }
@@ -17858,6 +18205,11 @@ function drawPetV2(g, cx, gy, u, petKey, accKey){
   if (S.panda) {
     ell(-6.1, 13.9, 1.55, 2.7, S.dark, 0.32);
     ell(6.1, 13.9, 1.55, 2.7, S.dark, -0.32);
+  }
+  if (LS) { /* 小舞獅：衣身、裙邊毛、尾巴的毛球 */
+    if (S.tail) ell(S.tail === "round" || S.tail === "nub" ? 6.4 : 8.6, S.tail === "round" || S.tail === "nub" ? 15.4 : S.tail === "curl" ? 8.9 : 7, 1.75, 1.7, LS.f1);
+    ell(0, 14.7, bw + 0.3, 3.5, LS.b); rr(-bw - 0.3, 11, (bw + 0.3) * 2, 5.8, 3, LS.b); if (S.panda) { ell(-6.1, 13.9, 1.75, 2.9, LS.b, 0.32); ell(6.1, 13.9, 1.75, 2.9, LS.b, -0.32); }
+    for (var lf = -4; lf <= 4; lf++) ell(lf * 1.4, 15.5 - lf * lf * 0.045, 0.95, 0.75, LS.f1);
   }
   /* 前腳掌 */
   ell(-2.65, 17.25, 1.95, 0.95, S.paw);
@@ -18007,6 +18359,21 @@ function drawPetV2(g, cx, gy, u, petKey, accKey){
     g.arc(X(0.35), Y(14.6), 1.35 * u, 0, Math.PI * 2);
     g.arc(X(0.95), Y(14.25), 1.12 * u, 0, Math.PI * 2, true);
     g.fill("evenodd");
+  } else if (accKey === "petacc_lionsuit") {
+    /* 頭套：中間留一個臉洞，外圈獅毛 */
+    g.fillStyle = LS.b; g.beginPath(); g.ellipse(X(0), Y(7.7), 7 * u, 6.2 * u, 0, 0, Math.PI * 2); g.ellipse(X(0), Y(8.5), 5.1 * u, 4.5 * u, 0, 0, Math.PI * 2, true); g.fill("evenodd");
+    [[6.1, 5.4, 1.15, LS.f1], [5.15, 4.55, 0.55, LS.f2]].forEach(function(q){ for (var a = 0; a < 26; a++) { var t = a / 26 * Math.PI * 2; ell(Math.cos(t) * q[0], 8.5 + Math.sin(t) * q[1], q[2], q[2], q[3]); } });
+    if (S.earType === "lop") { ell(-6.9, 8.6, 1.9, 4.5, S.ear, 0.3); ell(6.9, 8.6, 1.9, 4.5, S.ear, -0.3); }
+    [-1, 1].forEach(function(e){ ell(e * 2.6, 1.9, 1.35, 1.35, "#fffdf8"); ell(e * 2.5, 2.1, 0.75, 0.85, "#3a2c2a"); ell(e * 2.5 - 0.25, 1.8, 0.25, 0.25, "#ffffff"); ell(e * 2.8, 0.5, 1.5, 0.55, LS.w, e * 0.18); ell(e * 2.65, 16.75, 0.5, 0.5, LS.k); });
+    ell(0, 2.3, 0.75, 0.55, LS.n); ell(0, 0.4, 0.95, 0.95, LS.p); ell(0, 14.2, 0.85, 0.85, "#f7c95f"); ell(0, 14.5, 0.25, 0.25, "#8a5a20");
+  } else if (accKey === "petacc_lionhat") {
+    for (var lh = -3; lh <= 3; lh++) ell(lh * 1.35, 1.5 + lh * lh * 0.2, 0.95, 0.9, lh % 2 ? "#fffaf0" : "#f9cf6c");
+    [-1, 1].forEach(function(e){ ell(e * 1.25, 0.3, 0.95, 0.95, "#fffaf0"); ell(e * 1.15, 0.4, 0.55, 0.6, "#3a2c2a"); ell(e * 1.35, -0.75, 1.05, 0.45, "#f9cf6c"); });
+    ell(0, 1, 0.6, 0.45, "#8fd0b8"); ell(0, -1.5, 1.15, 1.05, "#e5564c"); ell(0, -2.7, 0.4, 0.4, "#8fd0b8");
+  } else if (accKey === "petacc_silkball") {
+    rr(-5.7, 11.45, 11.4, 1.6, 0.75, "#e5564c"); for (var sb = -4; sb <= 4; sb++) if (sb) ell(sb * 1.25, 12.25, 0.32, 0.32, "#fbdd92");
+    ell(0, 14.4, 1.65, 1.65, "#e5564c"); stroke([[0, 12.8], [0, 16]], 0.4, "#f7c95f"); stroke([[-1.5, 13.9], [1.5, 14.9]], 0.4, "#f7c95f"); stroke([[-1.5, 14.9], [1.5, 13.9]], 0.4, "#f7c95f"); ell(0, 14.4, 0.5, 0.5, "#fbdd92");
+    stroke([[-0.5, 16], [-0.8, 18]], 0.8, "#f7c95f"); stroke([[0.5, 16], [0.8, 18]], 0.8, "#f7c95f");
   } else if (accKey === "petacc_crown") {
     poly([[-2.85, 3.1], [-2.85, 0.6], [-1.45, 1.9], [0, -0.35],
           [1.45, 1.9], [2.85, 0.6], [2.85, 3.1]], "#ffd34d");
@@ -18058,7 +18425,8 @@ var PET_STYLE_V1 = {
                   panda:true, eye:"#26262b", nose:"#26262b", paw:"#26262b", tail:null }
 };
 function drawPetV1(g, cx, gy, u, petKey, accKey){
-  var S = PET_STYLE_V1[petKey] || PET_STYLE_V1.pet_ragdoll;
+  var S = PET_STYLE_V1[petKey] || PET_STYLE_V1.pet_ragdoll, LS = accKey === "petacc_lionsuit" ? pxLionsuit(petKey) : null;
+  if (LS) S = pxLionStyle(S, LS);
   u = u * (S.size || 1);
   var top = gy - 18 * u;
   function r(dx, dy, w, h, c){
@@ -18086,6 +18454,7 @@ function drawPetV1(g, cx, gy, u, petKey, accKey){
   if (accKey === "petacc_sweater") {
     r(-6.6, 10.8, 13.2, 6.4, "#3aa7a3"); r(-6.6, 13.6, 13.2, 1.4, "#ffd34d");
   }
+  if (LS) { r(-7.4, 11.2, 14.8, 5.6, LS.b); r(-7, 14.6, 14, 1.3, LS.f1); if (S.tail) r(6.4, 7.2, 2.8, 2.6, LS.f1); }
   r(-5, 16.4, 3.8, 1.8, S.paw); r(1.2, 16.4, 3.8, 1.8, S.paw);
   /* 耳朵 */
   if (S.earType === "rabbit") {
@@ -18152,6 +18521,19 @@ function drawPetV1(g, cx, gy, u, petKey, accKey){
     r(-6.2, 11.4, 12.4, 2.2, "#2c3868"); r(-6.2, 11.4, 12.4, 0.8, "#ffd34d");
     r(-1.4, 13.4, 1.1, 3.6, "#ffd34d");
     r(-1.4, 13.4, 2.8, 1.1, "#ffd34d"); r(-1.4, 15.9, 2.8, 1.1, "#ffd34d");
+  } else if (accKey === "petacc_lionsuit") {
+    r(-7, 2.4, 14, 1.9, LS.b); r(-7, 4.2, 1.7, 8.6, LS.b); r(5.3, 4.2, 1.7, 8.6, LS.b);
+    r(-5.4, 4, 10.8, 1.1, LS.f1); r(-5.4, 4, 1.1, 8.8, LS.f1); r(4.3, 4, 1.1, 8.8, LS.f1); r(-5.4, 12, 10.8, 1.2, LS.f1); r(-4.3, 5, 8.6, 0.6, LS.f2);
+    if (S.earType === "lop") { r(-8.4, 4.4, 2.2, 8.2, S.ear); r(6.2, 4.4, 2.2, 8.2, S.ear); }
+    [-1, 1].forEach(function(e){ r(e * 2.5 - 1.1, 0.9, 2.2, 2.2, "#ffffff"); r(e * 2.4 - 0.6, 1.5, 1.2, 1.4, "#3a2c2a"); r(e * 2.7 - 1.3, 0.1, 2.6, 0.9, LS.w); });
+    r(-0.7, 2.6, 1.4, 1, LS.n); r(-0.9, -0.2, 1.8, 1.8, LS.p); r(-0.8, 13.2, 1.6, 1.5, "#f7c95f");
+  } else if (accKey === "petacc_lionhat") {
+    for (var lk = -3; lk <= 3; lk++) r(lk * 1.5 - 0.9, 1 + Math.abs(lk) * 0.5, 1.8, 1.7, lk % 2 ? "#fffaf0" : "#f9cf6c");
+    [-1, 1].forEach(function(e){ r(e * 1.5 - 0.9, -0.8, 1.8, 1.9, "#ffffff"); r(e * 1.4 - 0.5, -0.3, 1, 1.2, "#3a2c2a"); r(e * 1.6 - 1.1, -1.6, 2.2, 0.8, "#f9cf6c"); });
+    r(-0.6, 0.5, 1.2, 0.9, "#8fd0b8"); r(-1.2, -3.4, 2.4, 2, "#e5564c"); r(-0.4, -4.2, 0.8, 0.8, "#8fd0b8");
+  } else if (accKey === "petacc_silkball") {
+    r(-6.2, 11.4, 12.4, 1.6, "#e5564c"); for (var sk = -4; sk <= 4; sk++) r(sk * 1.4 - 0.3, 11.9, 0.6, 0.6, "#fbdd92");
+    r(-1.8, 13.4, 3.6, 2.6, "#e5564c"); r(-1.3, 12.9, 2.6, 3.6, "#e5564c"); r(-0.3, 12.9, 0.6, 3.6, "#f7c95f"); r(-1.8, 14.4, 3.6, 0.6, "#f7c95f"); r(-1.2, 16.5, 0.9, 2, "#f7c95f"); r(0.3, 16.5, 0.9, 2, "#f7c95f");
   } else if (accKey === "petacc_crown") {
     r(-2.7, 0.7, 5.4, 2.7, "#ffd34d");
     r(-2.7, -1, 1.5, 1.8, "#ffd34d"); r(-0.75, -1.5, 1.5, 2.3, "#ffd34d"); r(1.2, -1, 1.5, 1.8, "#ffd34d");
@@ -18762,7 +19144,7 @@ function pxPrevModel(group, key){
     /* 高帽類（禮帽/雙角帽/盔甲羽飾/貴族小冠）拉遠取景，帽頂不被裁掉 */
     if (["set_gentle_head", "set_napo_head", "set_armor_head",
          "set_noble_head", "set_wizard_head", "set_pharaoh_head",
-         "set_santa_head"].indexOf(look.hat) >= 0) {
+         "set_santa_head", "set_lion_head"].indexOf(look.hat) >= 0) {
       cy = 1.74; fitH = 2.05;
     }
   } else {
@@ -19142,7 +19524,7 @@ function renderPxCatalog(){
 });
 /* 子分類 tab 切換（頭像框/稱號是靜態面板，其餘重畫該分類） */
 function applyFrameSubtab(){
-  ["frame", "title"].forEach(function(id){
+  ["frame", "title"].concat($("subpanel-cardbg") ? ["cardbg"] : []).forEach(function(id){
     $("subpanel-" + id).classList.toggle("on", shopSub.frame === id);
   });
   document.querySelectorAll("#panel-frame [data-subtab]").forEach(function(b){
@@ -19159,7 +19541,7 @@ $("shop-body").addEventListener("click", function(ev){
   if (shopSub[cat] === id) return;
   shopSub[cat] = id;
   if (cat === "furn") renderFurnCatalog();
-  else if (cat === "frame") applyFrameSubtab();
+  else if (cat === "frame") { applyFrameSubtab(); if (NEXT_TEST_ON) cbShop(); }
   else renderPxCatalog();
   setTimeout(function(){ pxPrevRegisterAll(true); }, 60);
 });
@@ -19965,7 +20347,8 @@ function doBuy(o){
         }
         if (typeof fitRefresh === "function") fitRefresh();
         loadShop();
-      } else {
+      } else if (o.kind === "cardbg") cbBought(o);
+      else {
         afterShopChange("買好了，已經自動裝上！去排行榜看看");
       }
     } else {
@@ -20290,6 +20673,7 @@ function closeWardrobe(){
   wardrobeState.open = false;
   wardShown = {}; /* 離開衣櫃，第一名自動穿回冠軍裝 */
   wardResetQueue(); wsA.key = ""; clearTimeout(wsIdle); wpClear(); clearTimeout(wcIdle); wcPics.clear(); wsWorkerEnd(); if (window.__Cat3Lib && window.__Cat3Lib.nextDrop) window.__Cat3Lib.nextDrop();
+  wsFitOn = 0; wsWait(); var h9 = houseApi(); if (h9 && h9.prefit) h9.prefit("");
   setWardPeek(false);
   $("house-overlay").classList.remove("wardrobe-open");
   houseBackLabel("返回");
@@ -20427,8 +20811,8 @@ function wardGo(group, item, dir, token){
    以前每按一次：整間小屋停住、解大圖、編顏色程式、再用新寵物把配件小圖全部重畫。
    現在舊的寵物照常動，下一隻在背後一小段一小段準備好，才滑出去換上；配件小圖改用事先畫好的一整張。
    任何一步失敗就走原本的流程。 */
-var wsA = { key:"", job:null, id:"" }, wsBmpT = null, wsPics = {}, WS_PV = "3";
-var WS_ACC = ["none", "bow", "scarf", "sunglasses", "cape", "sweater", "crown", "moon", "starcape", "champcape", "silk", "chain27"];
+var wsA = { key:"", job:null, id:"" }, wsBmpT = null, wsPics = {}, WS_PV = "5";
+var WS_ACC = ["none", "bow", "scarf", "sunglasses", "cape", "sweater", "crown", "moon", "starcape", "champcape", "silk", "chain27", "lionhat", "silkball", "lionsuit"];
 /* 這隻寵物換上後，小屋會用到什麼；不適用就回傳 null */
 function wsWhat(petKey){
   try {
@@ -20582,12 +20966,20 @@ function wsPeek(ms){
     if (!wardrobeState.open || wardrobeState.cat !== "pet" || !house3d.open || !cat3HouseOn() || document.hidden) return;
     if (wardBusy || cat3Veil || cat3L.busy || wpJob || !wpCan()) return wsPeek();
     var it = wardNextItem("pet", wsLast), q = it && wsWhat(it.key), c = navigator.connection; if (!q || (c && c.saveData)) return;
+    var h9 = houseApi(), p9 = h9 && h9.prefit && document.querySelector('#ward-thumbs [data-ward-thumb="petacc_lionsuit"]') ? h9.prefit("lionsuit") : null; if (p9) return p9.then(function(){ wsPeek(60); });
     wsPic(q.id); wpAhead();
   }, ms || 500);
 }
 /* 編好的顏色程式留著，重建小屋時直接拿來用（同一個畫布最多記 160 個）。數字開頭的每次編號都不同，留著也用不到 */
 function wsPin(R){
   try { (R && R.info.programs || []).slice(0, 160).forEach(function(p){ if (!p.wsPin && !/^\d/.test(p.cacheKey)) { p.wsPin = 1; p.usedTimes++; } }); } catch(e){}
+}
+var wsFitOn = 0; function wsFitBusy(){ return wsFitOn > 0 && performance.now() - wsFitOn < 6000; }
+/* 每次換裝一個號碼：自己那次結束（換好、失敗、小屋被收掉）才收轉圈，不會收到別次的 */
+var wsTurn = 0; function wsBegin(acc){ wsWait(acc); wsFitOn = performance.now(); return ++wsTurn; } function wsEnd(n){ if (n && n === wsTurn) { wsFitOn = 0; wsWait(); } }
+/* 正在換這件配件：那張小圖轉圈。不給名稱＝換好了 */
+function wsWait(acc){
+  [].forEach.call(document.querySelectorAll("#ward-thumbs .ward-thumb"), function(b){ var on = !!acc && b.getAttribute("data-ward-thumb") === "petacc_" + acc; b.classList.toggle("wait", on); if (on) b.setAttribute("aria-busy", "true"); else b.removeAttribute("aria-busy"); });
 }
 /* 配件小圖：每隻一張，5 欄 2 列 */
 function wsPic(id){
@@ -20756,7 +21148,7 @@ function wcDraw(cv, g, key){
   } catch(x) { window.__p3Err = String((x && x.stack) || x); return false; }
   finally { if (sig) pxPrev.cache.delete(sig); if (P) { m.person.remove(P.root); wsPin(pxPrev.renderer); P.dispose(); } }
 }
-var WC_TALL = /^set_(gentle|napo|armor|noble|wizard|pharaoh|santa)_head$/;
+var WC_TALL = /^set_(gentle|napo|armor|noble|wizard|pharaoh|santa|lion)_head$/;
 /* ===== 換寵物不卡、不用等（網頁測試版，高、中畫質）=====
    舊的寵物照常動，新的一間在背後一小段一小段搭好，模型和圖都送進顯示卡、姿勢也擺好了，才一次換過去。
    在衣櫃看寵物時，下一隻趁閒著先搭好；剛看過的那一隻也先留著。所以按箭頭通常馬上就換，不用再等。
@@ -20812,7 +21204,7 @@ function wpPrep(L, fast){
     var r, t, n, S, need = cat3Need(CAT3_SMALL.test(cfg.pet.id) ? { fountain:cfg.furn && cfg.furn.fountain } : cfg.furn, cfg.dog3);
     /* 模型和圖一邊準備，房間一邊搭；圖好了才讓新寵物站進去 */
     j.it = pxHouseSteps($("house-stage"), cfg, pos, Object.assign({}, house3d.hooks, { renderer:house3d.renderer, bg:1, gate:wsAhead({ id:j.id, need:need }) }));
-    for (;;) { await tick(); t = performance.now(); wpAs(look, function(){ do r = j.it.next(); while (!r.done && performance.now() - t < (j.fast ? 9 : 4)); }); if (r.done) break; }
+    for (;;) { await tick(); if (!j.fast && wsFitBusy()) continue; t = performance.now(); wpAs(look, function(){ do r = j.it.next(); while (!r.done && performance.now() - t < (j.fast ? 9 : 4)); }); if (r.done) break; }
     S = j.S = r.value; S.look = look; S.pos = pos;
     while (!S.ready3()) { if (S.bg.err()) throw S.bg.err(); await tick(); }
     if (cat3L.err) throw new Error(cat3L.err);
@@ -21053,6 +21445,8 @@ var FIT_DESC = {
   outfit_athlete: "紅白田徑背心大號碼、運動短褲配金牌，頭上勝利髮帶，走路也要拿第一。",
   outfit_tang: "紅唐裝金滾邊配盤扣，胸前金色福字紋，過年穿最喜氣。女生款是粉紅旗袍裙。",
   outfit_champion: "週第一名限定：金裝、紅披風與胸前金牌，不販售。",
+  outfit_lionknit: "月目標限定：珊瑚紅毛衣，胸前一隻圓圓的小獅子，領口和袖口是米白羅紋。",
+  glasses_lantern: "月目標限定：髮箍上兩顆小紅燈籠，走路也跟著過年，戴帽子時會收起來。",
   outfit_knit27: "月目標限定：象牙白寬版針織，胸前上下兩排大大的 2027，袖子長長的。",
   outfit_moonwalk: "月目標限定：深藍星空健走裝配月亮徽章，達標自動領。"
 };
@@ -21065,6 +21459,9 @@ var FIT_PET_DESC = {
   petacc_sweater: "湖水綠毛衣包住身體，米白與粉紅條紋，前腳還有袖口。",
   petacc_crown: "金色小皇冠戴在頭上，前面一顆粉紅寶石。",
   petacc_moon: "深藍項圈配金色月亮吊牌，寵物專屬。",
+  petacc_lionsuit: "整隻變成小舞獅，頭套、獅尾和小靴子都有。每種寵物穿起來顏色不一樣。",
+  petacc_lionhat: "金白獅毛配一顆大紅絨球，戴上就是小小舞獅。",
+  petacc_silkball: "紅緞項圈掛著六瓣繡球，還有兩束金流蘇。",
   petacc_silk: "炭灰緞面領結，象牙白細邊，跨年出門剛剛好。",
   petacc_chain27: "一節一節的銀鏈，掛著 27 小銀牌。",
   petacc_starcape: "深藍星空披風滾金邊，寵物走路都帶風。",
@@ -21855,7 +22252,7 @@ function px3Cfg(look){
     haircolor_purple:"purple", haircolor_gold:"blonde", haircolor_silver:"grey" };
   var faceMap = { face_smile:"smile", face_happy:"happy", face_blush:"blush",
     face_freckles:"freckles", face_cat:"catmouth", face_wink:"wink",
-    face_star:"star", face_sleepy:"sleepy", face_moon:"moonface", face_pearl:"pearl" };
+    face_star:"star", face_sleepy:"sleepy", face_moon:"moonface", face_pearl:"pearl", face_plum:"plum" };
   var outfitMap = { outfit_casual:"daily", outfit_sport:"sport",
     outfit_pajama:"pajama", outfit_dress:"dress", outfit_suit:"suit",
     outfit_cathoodie:"cat", outfit_christmas:"christmas",
@@ -21871,7 +22268,7 @@ function px3Cfg(look){
     outfit_tang:"tang",
     set_royal_body:"royal", set_elf_body:"elf", set_ninja_body:"ninja",
     set_wizard_body:"wizard", set_pharaoh_body:"pharaoh",
-    set_santa_body:"santa", outfit_knit27:"knit27", set_midnight_body:"midnight", set_glow_body:"glow" };
+    set_santa_body:"santa", outfit_knit27:"knit27", set_midnight_body:"midnight", set_glow_body:"glow", outfit_lionknit:"lionknit", set_lion_body:"lion" };
   function strip(k){ return String(k||"").replace(/^(hat|glasses|petacc)_/, ""); }
   return {
     dog3: look.dog3 || "", /* 測試版的新小狗 */
@@ -21903,6 +22300,10 @@ function px3PetAccV2(c){
   pet.updateMatrixWorld(true);
   const mat = px3PetAccMat || (px3PetAccMat = new T.MeshLambertMaterial({ vertexColors: true }));
   const hang = (geo, boneKey) => {
+    if (boneKey === "skin") { /* 小舞獅：用寵物自己的骨架 */
+      let s0 = null; pet.traverse((o) => { if (o.isSkinnedMesh && !o.userData.acc3) s0 = o; });
+      const m = new T.SkinnedMesh(geo, mat); m.userData.acc3 = 1; m.frustumCulled = false; pet.add(m); pet.updateMatrixWorld(true); m.bind(s0.skeleton, s0.bindMatrix); return m;
+    }
     const mesh = new T.Mesh(geo, mat);
     mesh.userData.acc3 = 1;
     pet.add(mesh); pet.updateMatrixWorld(true); (rig[boneKey] || rig.chest).attach(mesh);   /* 以寵物座標建好，再掛到骨頭上（位置不變） */
@@ -21910,7 +22311,7 @@ function px3PetAccV2(c){
   };
   const cacheKey = c.id ? c.id + "|" + acc : "", made = [];
   if (cacheKey && px3PetAccCache[cacheKey]) { px3PetAccCache[cacheKey].forEach((m) => hang(m.geo, m.bone)); return true; }
-  let sk = null; pet.traverse((o) => { if (o.isSkinnedMesh) sk = o; });
+  let sk = null; pet.traverse((o) => { if (o.isSkinnedMesh && !o.userData.acc3) sk = o; });
   if (!sk) return false;
   const bones = sk.skeleton.bones, inv = sk.skeleton.boneInverses;
   const petInv = new T.Matrix4().copy(pet.matrixWorld).invert();
@@ -21932,7 +22333,7 @@ function px3PetAccV2(c){
     const ctr = avg(0, 24), ax = [avg(0, 4), avg(8, 4), avg(16, 4)].map((f) => [f[0] - ctr[0], f[1] - ctr[1], f[2] - ctr[2]]);
     const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
     for (const p of P) for (let j = 0; j < 3; j++) { mn[j] = Math.min(mn[j], p[j]); mx[j] = Math.max(mx[j], p[j]); }
-    boxes.push({ k: k, c: ctr, ax: ax, mn: mn, mx: mx, eye: under(bones[bi], rig.petEyeL) || under(bones[bi], rig.petEyeR) });
+    boxes.push({ k: k, b: bi, n: b, m: m4.clone(), c: ctr, ax: ax, mn: mn, mx: mx, eye: under(bones[bi], rig.petEyeL) || under(bones[bi], rig.petEyeR) });
     const pp = part[k] || (part[k] = { mn: [1e9, 1e9, 1e9], mx: [-1e9, -1e9, -1e9] });
     for (let j = 0; j < 3; j++) { pp.mn[j] = Math.min(pp.mn[j], mn[j]); pp.mx[j] = Math.max(pp.mx[j], mx[j]); }
   }
@@ -21946,7 +22347,7 @@ function px3PetAccV2(c){
   const N = [0, 1, 2].map((j) => Math.ceil((all.mx[j] - o0[j]) / g) + PAD);
   const idx = (x, y, z) => (z * N[1] + y) * N[0] + x;
   const inb = (x, y, z) => x >= 0 && y >= 0 && z >= 0 && x < N[0] && y < N[1] && z < N[2];
-  const occ = new Uint8Array(N[0] * N[1] * N[2]);
+  const occ = new Uint8Array(N[0] * N[1] * N[2]), own = new Int16Array(occ.length).fill(-1); /* own：這一格是哪個方塊的，小舞獅要跟著同一根骨頭動 */
   const cx = (i) => o0[0] + (i + 0.5) * g, cy = (i) => o0[1] + (i + 0.5) * g, cz = (i) => o0[2] + (i + 0.5) * g;
   const gi = (j, w) => Math.floor((w - o0[j]) / g);
   for (const bx of boxes) {
@@ -21955,8 +22356,8 @@ function px3PetAccV2(c){
     for (let z = lo[2]; z <= hi[2]; z++) for (let y = lo[1]; y <= hi[1]; y++) for (let x = lo[0]; x <= hi[0]; x++) {
       const d = [cx(x) - bx.c[0], cy(y) - bx.c[1], cz(z) - bx.c[2]];
       let inside = true;
-      for (let a = 0; a < 3 && inside; a++) if (Math.abs(d[0] * U[a][0] + d[1] * U[a][1] + d[2] * U[a][2]) > L[a] + g * 0.2) inside = false;
-      if (inside) occ[idx(x, y, z)] |= bx.k;
+      for (let a = 0; a < 3 && inside; a++) if (Math.abs(d[0] * U[a][0] + d[1] * U[a][1] + d[2] * U[a][2]) > L[a] + g * (acc === "lionsuit" ? 0.5 : 0.2)) inside = false;
+      if (inside) { occ[idx(x, y, z)] |= bx.k; if (!bx.eye) own[idx(x, y, z)] = bx.n; }
     }
   }
   const N26 = [], N6 = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
@@ -22065,6 +22466,89 @@ function px3PetAccV2(c){
       for (let d = 1; d <= 3; d++) out.push([kx + a, ky + b, z + d, (d === 3 && a === 0) ? RED2 : RED]);
     }
     put(out, "neck");
+    return done();
+  }
+  if (acc === "silkball") {
+    const nb = neckBand(g * 1.6, 1);
+    for (const q of nb.cells) out.push([q[0], q[1], q[2], (q[0] + q[2]) % 3 ? "#e5564c" : "#fbdd92"]);
+    const yT = gi(1, nb.yF) - 1;
+    for (const d of [0, 1]) stamp(d ? [".....", ".RGR.", ".GGG.", ".RGR."] : ["..G..", ".RGR.", "RRGRR", "GGGGG", "RRGRR", ".RGR.", ".G.G.", ".G.G."], { R:"#e5564c", G:"#f7c95f" }, X0, yT, TORSO | NECK | LEGF).forEach((q) => out.push([q[0], q[1], q[2] + d, q[3]]));
+    put(out, "neck");
+    return done();
+  }
+  if (acc === "lionsuit") {
+    const P = pxLionsuit(c.id), ears = /rabbit|lop/.test(c.id), LEG = LEGF | LEGB | LEGLO, suit = TORSO | NECK | HEAD | LEG | TAIL | (ears ? 0 : EAR);
+    /* 臉洞：眼睛周圍到下巴 */
+    const eL = eyeOf(rig.petEyeL), eR = eyeOf(rig.petEyeR), ex = Math.max(Math.abs(eL.x), Math.abs(eR.x)), ey = (eL.y + eR.y) / 2, hH = head.mx[1] - head.mn[1], hw = head.mx[0];
+    const fx = Math.min(hw - g * 1.2, ex + g * 3.2), y1 = Math.min(head.mx[1] - g * 2.5, ey + g * 3.4), y0 = head.mn[1] + g * 1.2, zF = (head.mn[2] + head.mx[2]) / 2 + g;
+    const fr = (x, y) => Math.max(Math.abs(x) / fx, Math.abs(y - (y0 + y1) / 2) / ((y1 - y0) / 2)) + (Math.abs(x) > fx - g * 1.5 && (y > y1 - g * 1.5 || y < y0 + g * 1.5) ? .25 : 0);
+    const H = torso.mx[1] - torso.mn[1], hem = gi(1, torso.mn[1] + H * 0.34), yCuff = Math.max(g * 3.2, torso.mn[1] * 0.42), yc = gi(1, yCuff), yBack = gi(1, torso.mx[1] - g * 2);
+    const segs = rig.tailSegs || [], tipB = segs[segs.length - 1], long = segs.length > 2 && part[TAIL] && Math.hypot(part[TAIL].mx[1] - part[TAIL].mn[1], part[TAIL].mx[2] - part[TAIL].mn[2]) > g * 8;
+    const got = new Map(), add = (X, Y, Z, col, n) => { if (inb(X, Y, Z) && (!occ[idx(X, Y, Z)] || occ[idx(X, Y, Z)] === TAIL && n >= 0 && boxes[n].k === TORSO) && cy(Y) > -g * 2.2 && n >= 0) got.set(idx(X, Y, Z), [X, Y, Z, col, n]); };
+    for (let z = 1; z < N[2] - 1; z++) for (let y = 1; y < N[1] - 1; y++) for (let x = 1; x < N[0] - 1; x++) {
+      const i0 = idx(x, y, z); if (!(occ[i0] & suit) || own[i0] < 0) continue;
+      const k = boxes[own[i0]].k;
+      for (const [a, b, d] of N26) {
+        const X = x + a, Y = y + b, Z = z + d, i = idx(X, Y, Z), ot = (k & TORSO) && occ[i] === TAIL; if (occ[i] && !ot) continue;
+        const wx = cx(X), wy = cy(Y), wz = cz(Z); let col = P.b, thick = 0;
+        if (k & HEAD) {
+          if (wz > zF) { const q = fr(wx, wy); if (q < 1) continue; if (q < 1.22) { col = P.f2; } else if (q < 1.55) { col = P.f1; thick = 1; } }
+        } else if (k & LEG) { if (Y <= yc) col = P.o; else if (Y <= yc + 1) { col = P.f1; thick = 1; } }
+        else if (k & TAIL) { const tip = !long || under(bones[boxes[own[i0]].b], tipB); col = tip ? P.f1 : (Z + Y) % 5 < 2 ? P.f2 : P.b; thick = tip && long ? 1 : 0; }
+        else if (k & EAR) { if (d > 0 && wz > ear.mx[2] - g && Math.abs(Math.abs(wx) - (Math.abs(ear.mn[0]) + 0) * 0.72) < g * 1.1 && wy < ear.mx[1] - g * 1.5) col = P.f1; }
+        else { if (Y === hem || Y === hem + 1) { col = P.f1; thick = Y === hem ? 1 : 0; } else if (Y > yBack && b > 0 && wz < head.mn[2]) col = (Z & 3) === 0 && ((X + (Z >> 2 & 1) * 2) & 3) !== 0 || (Z & 3) === 1 && ((X + (Z >> 2 & 1) * 2) & 3) === 0 ? P.l : P.b; }
+        const old = got.get(i); if (old && old[3] !== P.b && col === P.b) continue;
+        add(X, Y, Z, col, own[i0]); if (thick && (a === 0 || d === 0)) add(X + a, Y, Z + d, col, own[i0]);
+      }
+    }
+    /* 靴筒往上多長一截，跟著腳掌走，腿彎的時候才不會露出縫 */
+    const vol = (b) => (b.mx[0] - b.mn[0]) * (b.mx[2] - b.mn[2]), paws = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map((w) => boxes.filter((b) => b.k === LEGLO && b.c[0] * w[0] > 0 && b.c[2] * w[1] > 0).reduce((m, b) => !m || b.c[1] < m.c[1] - g * 0.9 && vol(b) > vol(m) * 0.7 ? b : m, null));
+    for (const q of [...got.values()]) { if (!(boxes[q[4]].k & LEG) || q[1] < yc - 3 || q[1] > yc + 2) continue; const w = paws[(cx(q[0]) > 0 ? 1 : 0) + (cz(q[2]) > 0 ? 2 : 0)]; if (w && w.b !== boxes[q[4]].b) got.set(-1e7 - idx(q[0], q[1], q[2]), [q[0], q[1], q[2], q[1] > yc ? P.f1 : P.o, w.n]); }
+    /* 脖子一圈毛、金鈴鐺 */
+    const near = (X, Y, Z) => { let n = -1, best = 1e9; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) for (let d = -3; d <= 3; d++) { const q = a * a + b * b + d * d; if (q >= best || !inb(X + a, Y + b, Z + d)) continue; const m = own[idx(X + a, Y + b, Z + d)]; if (m >= 0 && (boxes[m].k & (TORSO | NECK))) { best = q; n = m; } } return n; };
+    /* 後頸多墊幾層，低頭時才不會露出毛 */
+    for (const q of neckBand(g * 7, 3).cells) if (cz(q[2]) < head.mn[2] + g * 6 && cy(q[1]) > torso.mx[1] - g * 4) add(q[0], q[1], q[2], P.f1, near(q[0], q[1], q[2]));
+    const nb = neckBand(g * 2.4, 2); for (const q of nb.cells) add(q[0], q[1], q[2], q[3] === 2 && (q[0] + q[2]) % 4 === 0 ? P.f2 : P.f1, near(q[0], q[1], q[2]));
+    stamp(["GG", "GK"], { G:"#f7c95f", K:"#8a5a20" }, X0, gi(1, nb.yF) - 1, TORSO | NECK | LEGF).forEach((q) => { for (let d = 1; d < 3; d++) { const n = near(q[0], q[1], q[2] - 1); if (n >= 0) got.set(idx(q[0], q[1], q[2] + d), [q[0], q[1], q[2] + d, q[3], n]); } });
+    /* 頭套後面往下多一片，平常藏在身體裡，低頭時蓋住後頸 */
+    const zr = gi(2, head.mn[2]) - 1, yr = gi(1, head.mn[1]);
+    for (let X = gi(0, -hw + g * 2); X <= gi(0, hw - g * 2); X++) for (let b = -6; b < Math.max(1, gi(1, torso.mx[1]) - yr + 4); b++) for (let d = 0; d < 1; d++) { const i = idx(X, yr + b, zr + d); if (inb(X, yr + b, zr + d)) got.set(got.has(i) ? -i : i, [X, yr + b, zr + d, P.f1, -1]); }
+    /* 頭頂：獅眼、眉毛、獅鼻、絨球 */
+    const zc = gi(2, zF) + 2, hb = (() => { for (const bx of boxes) if (bx.k === HEAD && !bx.eye) return boxes.indexOf(bx); return 0; })();
+    let base = -1; for (let a = -4; a < 4; a++) base = Math.max(base, topY(X0 + a, zc, HEAD));
+    const top = (X, Y, Z, col) => { if (inb(X, Y, Z)) got.set(idx(X, Y, Z), [X, Y, Z, col, hb]); }, xe = ears && c.id === "rabbit" ? 4 : 2;
+    for (const e of [-1, 1]) for (let a = 0; a < 3; a++) { const X = X0 + (e > 0 ? xe - 1 + a : -xe - a); for (let y = 2; y < 5; y++) for (let d = 0; d < 2; d++) top(X, base + y, zc + d, "#fffdf8"); for (let d = 0; d < 2; d++) top(X, base + 5, zc + d, P.w); if (a < 2) for (let y = 2; y < 4; y++) top(X, base + y, zc + 2, "#3a2c2a"); }
+    for (let a = -1; a < 1; a++) { top(X0 + a, base + 2, zc + 1, P.n); top(X0 + a, base + 2, zc + 2, P.n); for (let y = 2; y < 5; y++) for (let d = -3; d < -1; d++) top(X0 + a, base + y, zc + d, P.p); }
+    for (const q of got.values()) if (q[4] < 0) q[4] = hb;
+    /* 方塊 → 網格：頂點換回骨架原本的姿勢 */
+    const inv4 = {}, Pn = [], Nn = [], C = [], I = [], SI = [], SW = [], nm = new T.Vector3();
+    /* 同方向、同一平面、同顏色、同骨頭的面併成大長方形，面數少很多 */
+    const pl = new Map();
+    for (const q of got.values()) { const b = boxes[q[4]].b; for (let j = 0; j < 3; j++) for (const e of [-1, 1]) {
+      const n = [q[0], q[1], q[2]]; n[j] += e; const i = idx(n[0], n[1], n[2]), f = inb(n[0], n[1], n[2]) && got.get(i); if (f && boxes[f[4]].b === b) continue;
+      if (inb(n[0], n[1], n[2]) && occ[i] && own[i] >= 0 && boxes[own[i]].b === b) continue; /* 貼著身體那一面看不到 */
+      const key = j + "|" + e + "|" + q[j] + "|" + b + "|" + q[3]; let o = pl.get(key); if (!o) pl.set(key, o = { j: j, e: e, w: q[j] + (e > 0 ? 1 : 0), n: q[4], col: q[3], s: new Set() }); o.s.add(q[(j + 1) % 3] * 4096 + q[(j + 2) % 3]);
+    } }
+    for (const o of pl.values()) {
+      const bx = boxes[o.n], im = inv4[bx.b] || (inv4[bx.b] = bx.m.clone().invert()), col = colCache[o.col] || (colCache[o.col] = new T.Color(o.col)), cs = [...o.s].sort((a, b) => a - b), d = [0, 0, 0]; d[o.j] = o.e; nm.set(d[0], d[1], d[2]).transformDirection(im);
+      for (const c0 of cs) { if (!o.s.has(c0)) continue; let h = 1, w = 1; while (o.s.has(c0 + h)) h++; grow: for (;;) { for (let a = 0; a < h; a++) if (!o.s.has(c0 + w * 4096 + a)) break grow; w++; }
+        for (let a = 0; a < w; a++) for (let b = 0; b < h; b++) o.s.delete(c0 + a * 4096 + b);
+        const u = Math.floor(c0 / 4096), t = c0 % 4096, s0 = Pn.length / 3, Q = [[u, t], [u + w, t], [u + w, t + h], [u, t + h]]; if (o.e < 0) Q.reverse();
+        for (const z of Q) { const k = [0, 0, 0]; k[o.j] = o.w; k[(o.j + 1) % 3] = z[0]; k[(o.j + 2) % 3] = z[1]; v.set(o0[0] + k[0] * g, o0[1] + k[1] * g, o0[2] + k[2] * g).applyMatrix4(im); Pn.push(v.x, v.y, v.z); Nn.push(nm.x, nm.y, nm.z); C.push(col.r, col.g, col.b); SI.push(bx.b, 0, 0, 0); SW.push(1, 0, 0, 0); }
+        I.push(s0, s0 + 1, s0 + 2, s0, s0 + 2, s0 + 3); }
+    }
+    const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.Float32BufferAttribute(Pn, 3)); geo.setAttribute("normal", new T.Float32BufferAttribute(Nn, 3)); geo.setAttribute("color", new T.Float32BufferAttribute(C, 3));
+    geo.setAttribute("skinIndex", new T.Uint16BufferAttribute(SI, 4)); geo.setAttribute("skinWeight", new T.Float32BufferAttribute(SW, 4)); geo.setIndex(I);
+    made.push({ geo: geo, bone: "skin" }); hang(geo, "skin");
+    return done();
+  }
+  if (acc === "lionhat") { /* 小獅帽：頭頂前緣一排金白毛球、一對獅眼、紅絨球 */
+    let zc = gi(2, (head.mn[2] + head.mx[2]) / 2); if (ear.mn[1] > head.mx[1] - g * 4) zc = gi(2, ear.mx[2] + g * 1.6);
+    let base = -1; for (let a = -3; a < 3; a++) base = Math.max(base, topY(X0 + a, zc, HEAD));
+    for (let a = -6; a < 6; a++) for (let d = 0; d < 2; d++) { const X = X0 + a, t = topY(X, zc + d, HEAD); if (t < 0 || base - t > 5) continue; const c = (Math.floor((a + 6) / 2) % 2) ? "#fffaf0" : "#f9cf6c"; out.push([X, t + 1, zc + d, c]); out.push([X, t + 2, zc + d, c]); }
+    for (const e of [-1, 1]) for (let a = 0; a < 2; a++) { const X = X0 + (e > 0 ? 1 + a : -3 + a); for (let y = 3; y < 5; y++) out.push([X, base + y, zc + 1, "#ffffff"]); out.push([X, base + 5, zc + 1, "#f9cf6c"]); if (a === (e > 0 ? 0 : 1)) out.push([X, base + 3, zc + 2, "#3a2c2a"]); }
+    for (let a = -1; a < 1; a++) { out.push([X0 + a, base + 3, zc + 1, "#8fd0b8"]); for (let y = 3; y < 6; y++) for (let d = -2; d < 0; d++) out.push([X0 + a, base + y, zc + d, "#e5564c"]); out.push([X0 + a, base + 6, zc - 1, "#8fd0b8"]); }
+    put(out, "petHead");
     return done();
   }
   if (acc === "silk" || acc === "chain27") {
@@ -22232,7 +22716,7 @@ function px3PetAccV2(c){
 /* ===== 新人物（網頁測試版）：圓潤的人物、髮型、帽子、眼鏡和衣服，加上重新做過的動作 =====
    原本的方塊人物留著當骨架（看不到），走路、陪寵物、院子活動的時間和位置全照原本的程式，只換外觀和手腳的擺法。
    模型一件一個小檔放在 cat3/，只下載身上穿的那幾件；像素版、省流量或下載失敗時照舊用原本的人物。原始碼在 遊戲模組/人物模型/。 */
-var P3_VER = "1", P3_HAIRV = "2", P3_OUTV = "2", P3_CODE = "6", p3D = {}, p3B = {}, p3Bad = {}, p3Lib = null, p3Cur = null;
+var P3_VER = "1", P3_HAIRV = "2", P3_OUTV = "2", P3_CODE = "7", p3D = {}, p3B = {}, p3Bad = {}, p3Lib = null, p3Cur = null;
 var P3_HAIR = { twintail:"twin", spiky:"buzz" }, P3_OUT = { daily:"casual", cat:"cathoodie", moonm:"moon_m", moonf:"moon_f" };
 /* 遊戲的髮色 → 新頭髮的顏色（髮絲會有明暗，要先調過才像） */
 var P3_COLOR = { "#2e2a33":"#2b2118", "#6b3f2a":"#7a4a21", "#4a3428":"#402818", "#e88ca0":"#f28bb4", "#5d8ac9":"#4a90d9", "#9b7ec9":"#9b6dd6", "#f2c94c":"#e8b93c", "#d9d9de":"#d9dee6" };
@@ -22710,6 +23194,18 @@ function px3BuildModels(cfg, box){
     const b2 = box(bow, 0.16, 0.12, 0.06, "#e2728a", 0.1, 0, 0);
     b2.rotation.z = -0.4;
     box(bow, 0.09, 0.09, 0.08, "#f2c94c", 0, 0, 0.01);
+  } else if (petAcc === "lionsuit") {
+    { const P = pxLionsuit(PET.id), G = new THREE.Group(), B = new THREE.Group(); G.position.set(0, 0.08, 0); petHead.add(G); accBody.add(B); B.position.set(0, bodyY, 0);
+      box(B, PET.bodyW + 0.1, PET.bodyH + 0.06, PET.bodyL + 0.05, P.b, 0, 0.02, 0); box(B, PET.bodyW + 0.16, 0.08, PET.bodyL + 0.11, P.f1, 0, -PET.bodyH * 0.3, 0); box(B, PET.bodyW + 0.15, 0.1, 0.3, P.f1, 0, PET.bodyH / 2 - 0.1, PET.bodyL / 2 - 0.03); box(B, 0.1, 0.1, 0.08, "#f7c95f", 0, PET.bodyH / 2 - 0.18, PET.bodyL / 2 + 0.15);
+      for (const z of [-0.3, -0.12, 0.06]) box(B, PET.bodyW * 0.6, 0.02, 0.05, P.l, 0, PET.bodyH / 2 + 0.055, z * PET.bodyL);
+      box(G, HS + 0.12, 0.1, HS * 0.86, P.b, 0, HS / 2 + 0.02, -0.03); box(G, HS + 0.12, HS, 0.07, P.b, 0, 0, -HS / 2 - 0.02); box(G, HS * 0.94, 0.08, 0.1, P.f1, 0, HS / 2 - 0.02, HS / 2 + 0.01); box(G, HS * 0.94, 0.07, 0.1, P.f1, 0, -HS / 2, HS / 2 - 0.02);
+      for (const e of [-1, 1]) { box(G, 0.07, HS, HS * 0.8, P.b, e * (HS / 2 + 0.035), 0, -0.04); box(G, 0.09, HS, 0.1, P.f1, e * (HS / 2 + 0.025), 0, HS / 2 - 0.05); box(G, 0.13, 0.13, 0.09, "#ffffff", e * 0.11, HS / 2 + 0.13, HS * 0.3); box(G, 0.07, 0.08, 0.03, "#3a2c2a", e * 0.1, HS / 2 + 0.12, HS * 0.3 + 0.055); box(G, 0.15, 0.05, 0.11, P.w, e * 0.115, HS / 2 + 0.215, HS * 0.3); }
+      box(G, 0.08, 0.06, 0.07, P.n, 0, HS / 2 + 0.09, HS * 0.38); box(G, 0.12, 0.12, 0.12, P.p, 0, HS / 2 + 0.12, 0); }
+  } else if (petAcc === "lionhat") {
+    const hat2 = new THREE.Group(); hat2.position.set(0, 0.08 + HS * 0.5, 0.08); petHead.add(hat2);
+    for (let i = -3; i <= 3; i++) box(hat2, 0.085, 0.085, 0.085, i % 2 ? "#fffaf0" : "#f9cf6c", i * 0.068, -Math.abs(i) * 0.018, 0);
+    for (const e of [-1, 1]) { box(hat2, 0.085, 0.085, 0.06, "#ffffff", 0.07 * e, 0.075, 0.02); box(hat2, 0.045, 0.05, 0.02, "#3a2c2a", 0.065 * e, 0.07, 0.055); box(hat2, 0.1, 0.035, 0.075, "#f9cf6c", 0.075 * e, 0.13, 0.015); }
+    box(hat2, 0.055, 0.045, 0.04, "#8fd0b8", 0, 0.05, 0.05); box(hat2, 0.11, 0.1, 0.11, "#e5564c", 0, 0.14, -0.06); box(hat2, 0.04, 0.04, 0.04, "#8fd0b8", 0, 0.21, -0.06);
   } else if (petAcc === "crown") {
     const crown = new THREE.Group();
     crown.position.set(0, 0.08 + HS * 0.52, -0.02);
@@ -22788,6 +23284,12 @@ function px3BuildModels(cfg, box){
       box(g, 0.04, 0.04, HS * 0.6, "#22222a", HS * 0.52 * sx, HS * 0.08, -HS * 0.28);
     }
     box(g, HS * 0.24, 0.05, 0.04, "#22222a", 0, HS * 0.08, 0);
+  } else if (petAcc === "silkball") {
+    const collar = new THREE.Group(); collar.position.set(0, PET.legLen + PET.bodyH - 0.12, PET.bodyL / 2 - 0.04); accBody.add(collar);
+    box(collar, PET.bodyW + 0.1, 0.09, 0.28, "#e5564c", 0, 0, 0);
+    for (const x of [-0.14, 0.14]) box(collar, 0.045, 0.045, 0.03, "#fbdd92", x, 0, 0.15);
+    box(collar, 0.17, 0.13, 0.13, "#e5564c", 0, -0.14, 0.18); box(collar, 0.13, 0.17, 0.13, "#e5564c", 0, -0.14, 0.18); box(collar, 0.035, 0.175, 0.14, "#f7c95f", 0, -0.14, 0.18); box(collar, 0.175, 0.035, 0.14, "#f7c95f", 0, -0.14, 0.18);
+    for (const x of [-0.035, 0.035]) box(collar, 0.04, 0.12, 0.04, "#f7c95f", x, -0.28, 0.18);
   } else if (petAcc === "silk" || petAcc === "chain27") {
     const collar = new THREE.Group(); collar.position.set(0, PET.legLen + PET.bodyH - 0.12, PET.bodyL / 2 - 0.04); accBody.add(collar);
     box(collar, PET.bodyW + 0.1, 0.09, 0.28, petAcc === "silk" ? "#54535e" : "#aeb6c4", 0, 0, 0);
@@ -23483,6 +23985,10 @@ function px3BuildModels(cfg, box){
     box(pHead, 0.08, 0.04, 0.025, "#ffd34d", 0.24, 0.21, 0.272);
     box(pHead, 0.08, 0.04, 0.025, "#ffd34d", 0.24, 0.09, 0.272);
   }
+  if (FACE === "plum") for (const sx of [-1, 1]) { // 臉頰小紅梅
+    for (const q of [[0, 0.04], [-0.038, 0.012], [0.038, 0.012], [-0.024, -0.032], [0.024, -0.032]]) box(pHead, 0.036, 0.036, 0.03, "#dc3f38", 0.2 * sx + q[0], 0.14 + q[1], 0.28);
+    box(pHead, 0.03, 0.03, 0.036, "#ffc857", 0.2 * sx, 0.142, 0.28); box(pHead, 0.04, 0.04, 0.03, "#f7a59b", 0.265 * sx, 0.215, 0.28);
+  }
   if (FACE === "pearl") for (const sx of [-1, 1]) for (const q of [[0.15, 0.15, 0.045], [0.21, 0.175, 0.038], [0.26, 0.21, 0.032]]) box(pHead, q[2], q[2], 0.03, "#fff8f0", q[0] * sx, q[1], 0.28); // 眼下珍珠
   if (FACE === "freckles") {
     for (const [fx, fy] of [
@@ -23837,6 +24343,18 @@ function px3BuildModels(cfg, box){
     box(g, 0.07, 0.1, 0.05, "#d9a92e", 0, -0.4, 0.04);
     for (const sx of [-1, 1])
       box(g, 0.08, 0.08, 0.05, "#ffd34d", 0.2 * sx, -0.06, 0.04);
+  } else if (glasses === "lantern") {
+    // 小燈籠髮箍：戴帽子時不顯示
+    if (!hat || hat === "none") {
+      const g = new THREE.Group(); g.position.set(0, 0, 0); pHead.add(g);
+      box(g, 0.72, 0.05, 0.08, "#e5564c", 0, 0.62, 0.02);
+      for (const sx of [-1, 1]) {
+        box(g, 0.05, 0.34, 0.08, "#e5564c", 0.36 * sx, 0.46, 0.02); box(g, 0.025, 0.14, 0.025, "#f3bd57", 0.2 * sx, 0.7, 0.02);
+        box(g, 0.19, 0.11, 0.19, "#ec5f52", 0.2 * sx, 0.845, 0.02); box(g, 0.14, 0.15, 0.14, "#ec5f52", 0.2 * sx, 0.845, 0.02);
+        for (const e of [-1, 1]) box(g, 0.11, 0.025, 0.11, "#f9cf6c", 0.2 * sx, 0.845 + 0.085 * e, 0.02);
+        box(g, 0.07, 0.07, 0.2, "#f9cf6c", 0.2 * sx, 0.845, 0.02).rotation.z = Math.PI / 4; box(g, 0.05, 0.05, 0.05, "#f3bd57", 0.2 * sx, 0.735, 0.02);
+      }
+    }
   } else if (glasses === "slim") {
     // 窄框透色眼鏡：細銀框、淡藍鏡片
     const g = new THREE.Group(); g.position.set(0, 0.27, 0.3); pHead.add(g);
@@ -24365,7 +24883,7 @@ function px3BuildFurniture(key, box){
 /* ===== 新寵物與家具（網頁測試版）：六隻新貓、六隻新小狗、兔子、垂耳兔、倉鼠、熊貓 =====
    模型不塞在這個檔案裡：放在網頁旁邊的 cat3/，測試版進小屋時才下載那一隻。
    下載失敗或手機建不起來就照舊用原本的模型。原始碼在 步步小窩_建模研究/src/.build/gamecat.ts。 */
-var CAT3_VER = "3", CAT3_CODE = "27", CAT3_BIN = "5"; /* CAT3_BIN：.bin 模型檔的版本，換了模型一定要加，不然手機會一直用存著的舊檔 */
+var CAT3_VER = "3", CAT3_CODE = "29", CAT3_BIN = "5"; /* CAT3_BIN：.bin 模型檔的版本，換了模型一定要加，不然手機會一直用存著的舊檔 */
 /* 三種畫質：hair＝高（真的有毛）、flat＝中（毛畫成平面紋路）、pixel＝像素版（完全照遊戲原本的模型、家具和玩法）。
    只換外觀，互動和拜訪的流程都不變；選擇記在這支手機 */
 var CAT3_MODE_KEY = "aerobic_cat3_mode_v1", CAT3_MODES = [["hair", "高"], ["flat", "中"], ["pixel", "像素版"]];
@@ -24415,6 +24933,8 @@ function cat3Files(id){
   if (set === "short" && id !== "orange") n.push("look_" + id);
   return n;
 }
+/* 單獨換過的圖：只有這幾張要重新下載 */
+function cat3PicVer(n){ return CAT3_VER + (/^f?color_(mame|golden)$/.test(n) ? "b" : ""); }
 /* 存在手機裡：同一版只下載一次，換版時把舊的清掉 */
 var cat3Box = null;
 function cat3Store(){
@@ -24423,7 +24943,8 @@ function cat3Store(){
   cat3Box = !window.caches ? Promise.resolve(null) : caches.keys().then(function(ks){
     ks.forEach(function(k){ if (k.indexOf("aerobic-cat3-") === 0 && k !== me) caches.delete(k); });
     return caches.open(me).then(function(box){ box.keys().then(function(ks){ ks.forEach(function(q){
-      var m = /\/([^\/]+)\.(js|bin)\?v=(\w+)$/.exec(q.url), n = m && m[1];
+      var m = /\/([^\/]+)\.(js|bin)\?v=(\w+)$/.exec(q.url), n = m && m[1], c = /\/(f?color_(?:mame|golden))\.webp\?v=(\w+)$/.exec(q.url);
+      if (c && c[2] !== cat3PicVer(c[1])) box.delete(q);
       if (n && (n === "cat3" ? m[3] !== CAT3_CODE : n === "person" ? typeof P3_CODE === "string" && m[3] !== P3_CODE : m[2] === "bin" && !/^(p|look)_/.test(n) && m[3] !== (/^h_/.test(n) ? CAT3_HB : CAT3_BIN))) box.delete(q);
     }); }).catch(function(){}); return box; }); /* 舊檔不用留 */
   }).catch(function(){ return null; });
@@ -24444,7 +24965,7 @@ function cat3Fetch(url){
 function cat3Get(name){
   var f = /^f?(color|height)_/.test(name) ? name + ".webp" : name === "code" ? "cat3.js" : name + ".bin";
   if (cat3L.data[name]) return Promise.resolve();
-  return cat3Fetch("cat3/" + f + "?v=" + (name === "code" ? CAT3_CODE : /\.bin$/.test(f) && !/^look_/.test(name) ? CAT3_BIN : CAT3_VER)).then(function(r){
+  return cat3Fetch("cat3/" + f + "?v=" + (name === "code" ? CAT3_CODE : /\.bin$/.test(f) && !/^look_/.test(name) ? CAT3_BIN : cat3PicVer(name))).then(function(r){
     return /webp$/.test(f) ? r.blob() : name === "code" ? r.text() : r.arrayBuffer();
   }).then(function(b){
     cat3L.data[name] = b instanceof Blob ? URL.createObjectURL(b) : b;
@@ -24685,7 +25206,7 @@ function cat3Solid(L, k, id){
     if (++tries > 3) { if (url) URL.revokeObjectURL(url); throw new Error("blank"); }
 
     return new Promise(function(r){ setTimeout(r, 300 * tries * tries); }).then(function(){
-      return cat3Fetch("cat3/" + name + ".webp?v=" + CAT3_VER).then(function(r){ return r.arrayBuffer(); });
+      return cat3Fetch("cat3/" + name + ".webp?v=" + cat3PicVer(name)).then(function(r){ return r.arrayBuffer(); });
     }).then(function(b){ if (url) URL.revokeObjectURL(url); return draw(url = URL.createObjectURL(new Blob([b], { type:"image/webp" }))); }, function(){}).then(go);
   })();
 }
@@ -24698,7 +25219,7 @@ function cat3ImgOk(im){
 }
 /* 重抓一次檔案、重新解圖，放回同一張貼圖；k＝1 顏色、2 毛流起伏 */
 function cat3Reread(x, name){
-  return cat3Fetch("cat3/" + name + ".webp?v=" + CAT3_VER).then(function(r){ return r.arrayBuffer(); }).then(function(b){
+  return cat3Fetch("cat3/" + name + ".webp?v=" + cat3PicVer(name)).then(function(r){ return r.arrayBuffer(); }).then(function(b){
     var url = URL.createObjectURL(new Blob([b], { type:"image/webp" })), im = new Image();
     return new Promise(function(ok){ im.onload = im.onerror = ok; im.src = url; }).then(function(){ return im.decode && im.decode().catch(function(){}); }).then(function(){
       if (!cat3ImgOk(im)) { URL.revokeObjectURL(url); return false; }
@@ -26072,7 +26593,7 @@ function* pxHouseSteps(mount, cfg, posStore, hooks){
     });
   }
   yield;
-  let ghostOn = false, p3NoHand = false, wearN = 0, wearing = false, fitN = 0, fitting = false; const wearOld = [];
+  let ghostOn = false, p3NoHand = false, wearN = 0, wearing = false, fitN = 0, fitting = false, preRun = null, preOn = null, preAcc = "", preN = -1; const wearOld = [];
   const setGhost = (on) => {
     if (on === ghostOn) return;
     ghostOn = on;
@@ -27244,27 +27765,38 @@ function* pxHouseSteps(mount, cfg, posStore, hooks){
       });
       return true;
     },
+    /* 先把這件配件做好藏著；已經好了、正在換、做不到就回傳 null */
+    prefit: (acc) => {
+      if (!acc) { if (!disposed && cat3 && cat3.prefit && !fitting) { preOn = null; fitN++; cat3.prefit(""); } return null; } /* 關衣櫃：留著的那件丟掉 */
+      if (disposed || standby || !cat3 || cat3Hold || !cat3.prefit || fitting || pet.userData.acc3 === acc) return null;
+      if (preRun) return preRun; if (preOn === cat3 && preAcc === acc && preN === fitN) return null;
+      const C = cat3, n = fitN, step = C.prefit(acc), live = () => !disposed && cat3 === C && n === fitN, frame = () => new Promise((r) => requestAnimationFrame(r)); preOn = C; preAcc = acc; preN = n;
+      return preRun = (async () => {
+        let M = null; while (!M) { await frame(); if (!live()) return; if (document.hidden) continue; const t = performance.now(); do M = step(); while (!M && performance.now() - t < 4); wcT = performance.now(); }
+        for (const m of M) { await frame(); if (!live()) return; renderer.compileAsync(m, camera, scene).then(() => { if (live()) wsPin(renderer); }, () => {}); }
+      })().catch((e) => { window.__cat3Err = "先做配件 " + String(e); }).then(() => { preRun = null; });
+    },
     /* 寵物配件：寵物不動，只換身上那件。新的分段做好、顏色程式在背後編好，再露出來 */
     fit: (acc) => {
       if (disposed || !cat3 || cat3Hold || !cat3.refit) return false;
-      const si = posStore.swapIn && posStore.swapIn.who === "pet" ? posStore.swapIn : null, my = ++fitN; if (si) posStore.swapIn = null; fitting = true;
+      const si = posStore.swapIn && posStore.swapIn.who === "pet" ? posStore.swapIn : null, my = ++fitN; if (si) posStore.swapIn = null; fitting = true; const turn = standby ? 0 : wsBegin(acc || "none");
       const live = () => !disposed && my === fitN, frame = () => new Promise((r) => requestAnimationFrame(r));
       (async () => {
-        const it = cat3.refit(acc); let N = null, r = null;
+        const it = cat3.refit(acc); let N = null, r = null, most = standby ? 5 : 11, was = performance.now(), used = 0; /* most：每一格做多久。自己按的做快一點，慢的手機再放寬，畫面還是會動 */
         try {
-          for (;;) { await frame(); if (!live()) { it.return(); return; } const t = performance.now(); do r = it.next(); while (!r.done && performance.now() - t < 5); if (r.done) break; }
+          for (;;) { await frame(); if (!live()) { it.return(); return; } if (standby && wsFitBusy()) continue; const t = performance.now(); if (!standby && used) most = Math.min(22, Math.max(11, (t - was - used) * 0.7)); was = t; do r = it.next(); while (!r.done && performance.now() - t < most); used = performance.now() - t; if (r.done) break; }
           N = r.value;
           for (const m of N.made) for (const x of [m.material.map, m.material.bumpMap]) if (x && live()) { await frame(); renderer.initTexture(x); }
           await Promise.race([Promise.all(N.made.map((m) => renderer.compileAsync(m, camera, scene))), new Promise((k) => setTimeout(k, 2500))]);
           await frame(); if (!live()) { N.drop(); return; }
-          wsPin(renderer); N.show(); fitting = false; wcT = performance.now();
+          wsPin(renderer); N.show(); fitting = false; if (!standby) { wsEnd(turn); wsPeek(900); } wcT = performance.now();
           if (si) { swapAnim = { who: "pet", dir: si.dir, t: 0, phase: "in" }; spawnHearts(petHead.getWorldPosition(new THREE.Vector3()), 3); }
         } catch (e) {
           window.__cat3Err = "換配件 " + String((e && e.stack) || e); try { if (N) N.drop(); } catch (e2) {}
           if (live() && standby) { standbyErr = e; return; } /* 收起來的那間：丟掉就好 */
-          if (live()) { fitting = false; house3d.base = house3d.sig = ""; syncHouseLook(); } /* 做不出來：整間重建 */
+          wsEnd(turn); if (live()) { fitting = false; house3d.base = house3d.sig = ""; syncHouseLook(); } /* 做不出來：整間重建 */
         }
-      })();
+      })().then(() => wsEnd(turn));
       return true;
     },
     swapFx: (who, dir, phase) => {
@@ -29984,6 +30516,7 @@ function* pxHouseSteps(mount, cfg, posStore, hooks){
       joyEl.setAttribute("aria-disabled", "false"); }
     _m.p3off = 1; if (_m.p3) _m.p3.dispose();
     if (petRig) { try { petRig.dispose(); } catch (e) {} } /* 蒙皮網格的骨架貼圖一起釋放 */
+    if (NEXT_TEST_ON) heartTex.dispose(); /* 飄完的愛心不在場景裡，下面掃不到 */
     cancelAnimationFrame(raf);
     document.removeEventListener("visibilitychange", onVis);
     ro.disconnect();
@@ -33040,7 +33573,7 @@ function renderProfile(){
 }
 function pfDrawFig(look){
   var cv = $("pf-canvas");
-  if (cv) { try { podFigDraw(cv, look); } catch(e){} }
+  if (cv) { try { if (NEXT_TEST_ON) cbHero($("profile-body"), cbMine(), look); else podFigDraw(cv, look); } catch(e){} }
 }
 function openProfile(){
   var p = getPlayer(), joined = !!(p && p.token);
@@ -33175,7 +33708,7 @@ function renderPlayerModal(){
   var visitBtn = $("player-visit");
   if (visitBtn) visitBtn.addEventListener("click", openVisit);
   var cv = $("player-canvas");
-  if (cv) { try { podFigDraw(cv, d.look); } catch(e){} }
+  if (cv) { try { if (NEXT_TEST_ON) cbHero(body, cbOfPlayer(d), d.look); else podFigDraw(cv, d.look); } catch(e){} }
 }
 function openPlayer(idx, el){
   var row = lbLastRows[idx];
@@ -33627,6 +34160,18 @@ function visitBuildPet(box, cfg, petAcc, ownerHead){
     box(bow, 0.16, 0.12, 0.06, "#e2728a", -0.1, 0, 0).rotation.z = 0.4;
     box(bow, 0.16, 0.12, 0.06, "#e2728a", 0.1, 0, 0).rotation.z = -0.4;
     box(bow, 0.09, 0.09, 0.08, "#f2c94c", 0, 0, 0.01);
+  } else if (petAcc === "lionsuit") {
+    { const P = pxLionsuit(cfg.id), G = new THREE.Group(), B = new THREE.Group(); G.position.set(0, 0, 0); head.add(G); body.add(B); B.position.set(0, 0, 0);
+      box(B, cfg.bodyW + 0.1, cfg.bodyH + 0.06, cfg.bodyL + 0.05, P.b, 0, 0.02, 0); box(B, cfg.bodyW + 0.16, 0.08, cfg.bodyL + 0.11, P.f1, 0, -cfg.bodyH * 0.3, 0); box(B, cfg.bodyW + 0.15, 0.1, 0.3, P.f1, 0, cfg.bodyH / 2 - 0.1, cfg.bodyL / 2 - 0.03); box(B, 0.1, 0.1, 0.08, "#f7c95f", 0, cfg.bodyH / 2 - 0.18, cfg.bodyL / 2 + 0.15);
+      for (const z of [-0.3, -0.12, 0.06]) box(B, cfg.bodyW * 0.6, 0.02, 0.05, P.l, 0, cfg.bodyH / 2 + 0.055, z * cfg.bodyL);
+      box(G, hs + 0.12, 0.1, hs * 0.86, P.b, 0, hs / 2 + 0.02, -0.03); box(G, hs + 0.12, hs, 0.07, P.b, 0, 0, -hs / 2 - 0.02); box(G, hs * 0.94, 0.08, 0.1, P.f1, 0, hs / 2 - 0.02, hs / 2 + 0.01); box(G, hs * 0.94, 0.07, 0.1, P.f1, 0, -hs / 2, hs / 2 - 0.02);
+      for (const e of [-1, 1]) { box(G, 0.07, hs, hs * 0.8, P.b, e * (hs / 2 + 0.035), 0, -0.04); box(G, 0.09, hs, 0.1, P.f1, e * (hs / 2 + 0.025), 0, hs / 2 - 0.05); box(G, 0.13, 0.13, 0.09, "#ffffff", e * 0.11, hs / 2 + 0.13, hs * 0.3); box(G, 0.07, 0.08, 0.03, "#3a2c2a", e * 0.1, hs / 2 + 0.12, hs * 0.3 + 0.055); box(G, 0.15, 0.05, 0.11, P.w, e * 0.115, hs / 2 + 0.215, hs * 0.3); }
+      box(G, 0.08, 0.06, 0.07, P.n, 0, hs / 2 + 0.09, hs * 0.38); box(G, 0.12, 0.12, 0.12, P.p, 0, hs / 2 + 0.12, 0); }
+  } else if (petAcc === "lionhat") {
+    var hat2 = new THREE.Group(); hat2.position.set(0, hs * 0.54, hs * 0.18); head.add(hat2);
+    for (let i = -3; i <= 3; i++) box(hat2, 0.085, 0.085, 0.085, i % 2 ? "#fffaf0" : "#f9cf6c", i * 0.068, -Math.abs(i) * 0.018, 0);
+    for (const e of [-1, 1]) { box(hat2, 0.085, 0.085, 0.06, "#ffffff", 0.07 * e, 0.075, 0.02); box(hat2, 0.045, 0.05, 0.02, "#3a2c2a", 0.065 * e, 0.07, 0.055); box(hat2, 0.1, 0.035, 0.075, "#f9cf6c", 0.075 * e, 0.13, 0.015); }
+    box(hat2, 0.055, 0.045, 0.04, "#8fd0b8", 0, 0.05, 0.05); box(hat2, 0.11, 0.1, 0.11, "#e5564c", 0, 0.14, -0.06); box(hat2, 0.04, 0.04, 0.04, "#8fd0b8", 0, 0.21, -0.06);
   } else if (petAcc === "crown") {
     var crown = new THREE.Group();
     crown.position.set(0, hs * 0.54, -0.02);
@@ -33688,6 +34233,12 @@ function visitBuildPet(box, cfg, petAcc, ownerHead){
     [-1, 1].forEach(function(sx){
       box(body, 0.17, 0.2, 0.18, "#4c9189", (cfg.bodyW / 2 - 0.08) * sx, 0.02 - cfg.bodyH / 2, cfg.bodyL / 2 - 0.14);
     });
+  } else if (petAcc === "silkball") {
+    var collar = new THREE.Group(); collar.position.set(0, cfg.bodyH / 2 - 0.12, cfg.bodyL / 2 - 0.04); body.add(collar);
+    box(collar, cfg.bodyW + 0.1, 0.09, 0.28, "#e5564c", 0, 0, 0);
+    for (const x of [-0.14, 0.14]) box(collar, 0.045, 0.045, 0.03, "#fbdd92", x, 0, 0.15);
+    box(collar, 0.17, 0.13, 0.13, "#e5564c", 0, -0.14, 0.18); box(collar, 0.13, 0.17, 0.13, "#e5564c", 0, -0.14, 0.18); box(collar, 0.035, 0.175, 0.14, "#f7c95f", 0, -0.14, 0.18); box(collar, 0.175, 0.035, 0.14, "#f7c95f", 0, -0.14, 0.18);
+    for (const x of [-0.035, 0.035]) box(collar, 0.04, 0.12, 0.04, "#f7c95f", x, -0.28, 0.18);
   } else if (petAcc === "silk" || petAcc === "chain27") {
     var collar = new THREE.Group(); collar.position.set(0, cfg.bodyH / 2 - 0.12, cfg.bodyL / 2 - 0.04); body.add(collar);
     box(collar, cfg.bodyW + 0.1, 0.09, 0.28, petAcc === "silk" ? "#54535e" : "#aeb6c4", 0, 0, 0);
@@ -42293,7 +42844,7 @@ function stepRemindDueAt(){
 function stepRemindBusy(){
   if (typeof loginView !== "undefined" && loginView && loginView.on) return true; /* 首頁開著先不跳 */
   /* 其他彈窗開著、或人在小屋裡，就先不跳，下一輪檢查再說 */
-  var ids = ["login-dead-modal","ann-modal","pay-modal","mail-modal","profile-modal","player-modal","house-overlay","visit-overlay","news-modal","winter-modal","notice-modal"];
+  var ids = ["login-dead-modal","ann-modal","pay-modal","mail-modal","profile-modal","player-modal","cb-modal","house-overlay","visit-overlay","news-modal","winter-modal","notice-modal","mc-ask","month-cal"];
   for (var i = 0; i < ids.length; i++) {
     var el = $(ids[i]);
     if (el && el.classList.contains("on")) return true;
@@ -42562,22 +43113,30 @@ function mcImg(n){ return MC_DIR + n + ".webp" + MC_VER; }
 var MC_GIFTBOX = '<svg class="mc-box" viewBox="0 0 146 124" aria-hidden="true"><ellipse cx="73" cy="102" rx="37" ry="7" fill="#c99b66"/><ellipse cx="73" cy="99" rx="37" ry="7" fill="#e3b98a"/><rect x="47" y="58" width="52" height="39" rx="5" fill="#f3a08c"/><rect x="43" y="48" width="60" height="15" rx="5" fill="#f7b5a3"/><rect x="67" y="48" width="12" height="49" fill="#fff3dc"/><path d="M73 48c-6-15-25-14-22-5 2 6 14 6 22 5 8 1 20 1 22-5 3-9-16-10-22 5z" fill="#fff3dc" stroke="#ecd3a6" stroke-width="2"/></svg>';
 function mcPic(s){
   if (s.later) return MC_GIFTBOX;
-  return s.imgs.map(function(n, i){ return "<img" + (s.imgs[1] ? ' class="p2 ' + (i ? "b" : "a") + '"' : "") + ' alt="" src="' + mcImg(n) + '">'; }).join("");
+  return s.imgs.map(function(n, i){ return "<img" + (s.imgs[1] ? ' class="p2 ' + (i ? "b" : "a") + '"' : "") + (s.alt ? ' data-alt="' + s.alt + '"' : "") + ' alt="" src="' + mcImg(n) + '">'; }).join("");
 }
+/* 圖抓不到：有備用的就換備用；說明視窗沒有就放禮物盒，其他地方藏起來，不要出現破圖 */
+document.addEventListener("error", function(ev){
+  var e = ev.target, n = e && e.tagName === "IMG" && e.src.indexOf(MC_DIR + "prize_") >= 0 ? e.getAttribute("data-alt") : null;
+  if (n == null) return;
+  if (n) { e.setAttribute("data-alt", ""); e.src = mcImg(n); } else if (e.closest("#mc-pop-list")) e.outerHTML = MC_GIFTBOX; else e.style.visibility = "hidden";
+}, true);
 /* 圖檔名：男女共用一個 key、圖不一樣的，在獎品表的 img 寫 [男生圖, 女生圖] */
 function mcPicName(ym, s){ var m = ((MC_PRIZES[ym] || {}).img || {})[s.key]; return "prize_" + (m ? m[mcFemale() ? 1 : 0] : s.key); }
 function mcFemale(){ return pxLook.person === "person_female"; }
 /* 這一格要顯示的東西：男女兩款照自己的人物。套裝可能一次好幾組 */
 function mcShows(r){
   var w = function(a){ return a[mcFemale() && a[1] ? 1 : 0]; };
-  return r.sets ? r.sets.map(function(g){ return { group:"set", key:"set_" + w(g) }; }) : [{ group:r.group, key:w(r.keys) }];
+  return r.sets ? r.sets.map(function(g){ return { group:"set", key:"set_" + w(g) }; }).concat(r.plus || []) : [{ group:r.group, key:w(r.keys) }];
 }
-/* 一次送兩組時並排放，名字可以在獎品表用 setName 指定 */
+/* 滿月那格的名字：獎品表的 setName；人物和寵物一起送時用 plusName（寵物的模型有放進來才算） */
+function mcSetName(ym, r){ var p = MC_PRIZES[ym] || {}; r = r || mcReward(ym, 31, 28); return r.plus && r.plus[0] && p.plusName || p.setName || ""; }
+/* 一次送兩組時並排放。人物和寵物一起送時用一張合照 plusImg [男, 女]，沒有那張就先放人物的 */
 function mcShow(ym, r){
   if (r.later) return { later:true, name:"神秘禮物" };
-  var s = mcShows(r), p = MC_PRIZES[ym] || {};
-  return { group:s[0].group, key:s[0].key, name:(r.sets && p.setName) || mcName(s[0]) + (s[1] ? " " + s.length + " 組" : ""),
-           imgs:s.slice(0, 2).map(function(x){ return mcPicName(ym, x); }) };
+  var s = mcShows(r), p = MC_PRIZES[ym] || {}, both = r.plus && r.plus[0] && p.plusImg;
+  return { group:s[0].group, key:s[0].key, name:(r.sets && mcSetName(ym, r)) || mcName(s[0]) + (r.sets && r.sets[1] ? " " + r.sets.length + " 組" : "") + (r.plus && r.plus[0] ? "和" + mcName(r.plus[0]) : ""),
+           imgs:both ? ["prize_" + both[mcFemale() && both[1] ? 1 : 0]] : s.slice(0, 2).map(function(x){ return mcPicName(ym, x); }), alt:both ? mcPicName(ym, s[0]) : "" };
 }
 function mcName(s){ var it = pxItem(s.group, s.key); return it ? it.name : s.key; }
 function mcDesc(ym, s){
@@ -42596,16 +43155,38 @@ function mcScale(){
   document.documentElement.style.setProperty("--mc", (Math.min(innerWidth, 480) / 390).toFixed(4) + "px");
 }
 function mcStamp(st, d){
-  if (st !== "w" && st !== "a") return st === "m" ? '<i class="mc-st m"></i>' : "";
+  if (st !== "w" && st !== "a" && st !== "b") return st === "m" ? '<i class="mc-st m"></i>' : "";
   return '<i class="mc-st ' + st + '" style="transform:rotate(' + ((d * 7) % 25 - 12) + 'deg)"></i>';
 }
-function mcStText(x){ return x.st === "w" ? "走到了" : x.st === "a" ? "走路補上了" : x.st === "m" ? "沒走到" : ""; }
+function mcStText(x){ return x.st === "w" ? "走到了" : x.st === "a" ? "走路補上了" : x.st === "b" ? "金幣補上了" : x.st === "m" ? "沒走到" : ""; }
+/* 這一天可不可以花金幣補 */
+function mcCanBuy(pr, x){ var m = mcSrvMonth(pr.ym); return !!(x && x.st === "m" && m && m.buy.indexOf(x.date) >= 0); } /* 能不能補由後台決定 */
+function mcCoins(){ var n = typeof shopState !== "undefined" && shopState ? shopState.coins : mcSrv().coins; return n == null ? NaN : Number(n); }
+/* 送出去沒收到回應的那天：之後發現其實補好了，就照補好了顯示 */
+var mcLost = "";
+function mcBought(date){
+  var ym = date.slice(0, 7);
+  if ($("mc-ask").classList.contains("on")) { mcAskClose(ym); renderMonth(); goto("tasks"); mcOpen(ym); } /* 讓他看到蓋好的章和拿到的整套 */
+  else { mcBuyPop(0); mcSel = 0; mcRender(); }
+  toast(mcDay(date) + "補好了");
+}
+/* 金幣或月曆更新後，開著的視窗跟著換；那天已經補好就收起來 */
+function mcFresh(){
+  if (!NEXT_TEST_ON || !$("mc-card") || mcBuyBusy) return;
+  if (mcOpenOn) { var n = mcCoins(); $("mc-coins").textContent = isFinite(n) ? n.toLocaleString() : "--"; }
+  if (mcOpenOn && mcBuyX) { var pr = mcProgress(), x = pr.cells.list[mcBuyX.d - 1]; mcBuyPop(x && x.date === mcBuyX.date && mcCanBuy(pr, x) ? x : 0); }
+  if (mcLost) { var l = mcLost, m = mcSrvMonth(l.slice(0, 7)), y = m && m.days[Number(l.slice(8)) - 1]; if (y && y[2] === "b") { mcLost = ""; mcBought(l); return; } }
+  if ($("mc-ask").classList.contains("on")) { if (mcAskOn()) mcAskShow(); else mcAskClose(); }
+}
 function mcRender(){
   if (!$("mc-card")) return;
   var open = mcOpenOn, on = $("view-tasks").classList.contains("on");
   if (!open && !on) return;
   mcScale();
+  /* 卡片一定是這個月；月曆可以看上個月（後台有開放補上個月才會有） */
+  var look = mcYm; mcYm = "";
   var pr = mcProgress(), c = pr.cells, today = Number(todayTaipei().slice(8, 10)), mon = Number(pr.ym.slice(5, 7));
+  if (look && look < pr.ym && mcSrvMonth(look)) mcYm = look;
   if (on) {
     var first = new Date(Date.UTC(Number(pr.ym.slice(0, 4)), mon - 1, 1)).getUTCDay();
     var wk = today - (first + today - 1) % 7, h = "";
@@ -42615,20 +43196,20 @@ function mcRender(){
         (x ? x.d : new Date(Date.UTC(Number(pr.ym.slice(0, 4)), mon - 1, wk + i)).getUTCDate()) + "</b>" + (x ? mcStamp(x.st, x.d) : "") + "</span>";
     }
     var next = mcPrizes(pr).filter(function(r){ return r.node > pr.got; })[0], s = next && mcShow(pr.ym, next);
-    /* 走路補到的日子：三天以內全列，太多就列最近兩天 */
-    var made = c.list.filter(function(x){ return x.st === "a"; }).map(function(x){ return x.d + " 號"; });
+    /* 補到的日子（走路補和金幣補）：三天以內全列，太多就列最近兩天 */
+    var made = c.list.filter(function(x){ return x.st === "a" || x.st === "b"; }).map(function(x){ return x.d + " 號"; });
     made = !made.length ? "" : made.length < 4 ? made.join("、") + "已補簽" : made.slice(-2).join("、") + "等 " + made.length + " 天已補簽";
     var html = '<div class="mc-c-head"><h2>' + mon + ' 月目標</h2><span>走到 ' + pr.count + ' 天</span></div><div class="mc-week">' + h + "</div>" +
       '<div class="mc-next">' + (mcGiftOpen() && pr.ym === MC_GIFT.ym ? '<span class="mc-next-t"><b>12 月獎品在信箱</b></span>' : s ? '<span class="mc-thumb">' + mcPic(s) + '</span><span class="mc-next-t"><b>' + esc(s.name) +
         "</b><small>再 " + (next.node - pr.got) + " 天</small>" + (made ? '<small class="mc-made">' + made + "</small>" : "") + "</span>" : '<span class="mc-next-t"><b>' + (made || mon + " 月獎品都拿到了") + "</b></span>") +
-      '<button type="button" id="mc-open">看月曆</button></div>';
+      '<button type="button" id="mc-open">看月曆</button></div>' + (mcAskOn() ? '<button type="button" id="mc-ask-open">補 ' + mcDay(mcSrv().ask.date) + "・" + Number(mcSrv().ask.until.slice(8)) + " 號前</button>" : "");
     if (html !== mcSig) { mcSig = html; $("mc-card").innerHTML = html; }
   }
-  if (open) mcPage(pr, today, mon);
+  if (open) { if (mcYm) { pr = mcProgress(); mcPage(pr, 0, Number(mcYm.slice(5, 7))); } else mcPage(pr, today, mon); }
 }
 function mcPage(pr, today, mon){
   var c = pr.cells, first = new Date(Date.UTC(Number(pr.ym.slice(0, 4)), mon - 1, 1)).getUTCDay(), cells = "", goods = "", next = 0;
-  var joined = !!(getPlayer() && getPlayer().token), coins = typeof shopState !== "undefined" && shopState ? Number(shopState.coins) : NaN;
+  var joined = !!(getPlayer() && getPlayer().token), coins = mcCoins(), price = mcSrv().price || 30, other = mcAskOn() ? mcSrv().ask.date.slice(0, 7) : mcYm;
   c.list.forEach(function(x){
     var p = first + x.d - 1;
     cells += '<button type="button" class="mc-d' + (x.d === today ? " now" : "") + (x.d === mcSel ? " sel" : "") + '" data-d="' + x.d + '" style="--c:' + p % 7 + ";--r:" + Math.floor(p / 7) +
@@ -42641,26 +43222,30 @@ function mcPage(pr, today, mon){
       (got ? (s.later ? "走到了" : "拿到了") : "再 " + (r.node - pr.got) + " 天") + '">' + mcPic(s) + '<span class="mc-tag"><b' + (s.name.length > 6 ? ' class="long"' : "") + ">" + esc(s.name) + "</b><small>" +
       (got ? '<i class="mc-paw"></i>' + r.node + " 天" : isNext ? "再 " + (r.node - pr.got) + " 天" : r.node + " 天") + "</small></span></button>";
   });
-  var sel = mcSel ? c.list[mcSel - 1] : null, hint = !joined ? "加入後開始記錄" : sel ? sel.d + " 日" + (sel.steps ? "走了 " + sel.steps.toLocaleString() + " 步" : sel.date > todayTaipei() ? "還沒到" : "沒有步數") : "點日子看走了幾步";
+  var sel = mcSel ? c.list[mcSel - 1] : null, hint = !joined ? "加入後開始記錄" : sel ? sel.d + " 日" + (sel.steps ? "走了 " + sel.steps.toLocaleString() + " 步" : sel.date > todayTaipei() ? "還沒到" : "沒有步數") : "";
+  if (!hint) hint = c.list.some(function(x){ return mcCanBuy(pr, x); }) ? '<i class="mc-coin" aria-hidden="true"></i>點漏掉的日子・' + price + " 金幣補 1 天" : "點日子看走了幾步";
   var none = c.miss === 0, full = none && c.bank >= MC_AUTO_STEPS, auto = pr.ym >= MC_AUTO_FROM;
   var done = pr.count >= pr.total;
   $("mc-steps").textContent = mcStepsOf(todayTaipei()).toLocaleString() + " 步";
   $("mc-days").textContent = pr.count + " 天";
   $("mc-coins").textContent = isFinite(coins) ? coins.toLocaleString() : "--";
   $("mc-mon").textContent = mon + " 月";
-  $("mc-leg-a").hidden = !auto;
-  $("mc-grid").innerHTML = cells; $("mc-goods").innerHTML = goods; $("mc-hint").textContent = hint;
-  $("mc-save").hidden = !auto;
+  $("mc-leg-a").hidden = !auto; $("mc-leg-b").hidden = pr.ym < mcFrom();
+  $("mc-other").hidden = !other; $("mc-other").textContent = "看 " + (mcYm ? Number(todayTaipei().slice(5, 7)) : Number((other || "").slice(5, 7))) + " 月";
+  $("mc-other").parentNode.classList.toggle("two", !!other); $("mc-other").style.left = "calc(var(--mc)*" + (mon > 9 ? 112 : 95) + ")"; /* 接在月份後面 */
+  $("mc-grid").innerHTML = cells; $("mc-goods").innerHTML = goods; $("mc-hint").innerHTML = hint;
+  $("mc-save").hidden = !auto || !!mcYm; /* 這個月多走的不補上個月，看上個月時不要寫 */
+  $("mc-days-t").textContent = mcYm ? mon + " 月走到" : "這個月走到";
   $("mc-save-t").textContent = done ? "這個月都走到了" : none ? "到今天都走到了" : "多走 1,000 步・自動補 1 天";
   $("mc-save-i").style.width = (full ? 100 : c.bank / MC_AUTO_STEPS * 100) + "%";
   $("mc-save-l").textContent = none ? "存了 " + c.bank.toLocaleString() + " 步" : c.bank.toLocaleString() + " / 1,000 步";
   $("mc-save-r").textContent = done ? "" : none ? "漏掉時拿來補" : "再 " + (MC_AUTO_STEPS - c.bank).toLocaleString() + " 步";
 }
 /* 圖都好了再打開，最多等 0.4 秒 */
-function mcOpen(){
+function mcOpen(ym){
   if (mcOpenOn) return;
-  mcOpenOn = true; mcSel = 0;
-  if (!mcImgs) mcImgs = ["paper", "rod", "shelf_top", "shelf_bottom", "stamp_paw", "stamp_shoe"].map(function(n){ var im = new Image(); im.src = mcImg(n); return im.decode ? im.decode().catch(function(){}) : null; });
+  mcOpenOn = true; mcSel = 0; mcYm = ym || ""; mcPull(!isFinite(mcCoins()));
+  if (!mcImgs) mcImgs = ["paper", "rod", "shelf_top", "shelf_bottom", "stamp_paw", "stamp_shoe", "stamp_coin", "coin_256"].map(function(n){ var im = new Image(); im.src = mcImg(n); return im.decode ? im.decode().catch(function(){}) : null; });
   var go = false, show = function(){
     if (go || !mcOpenOn) return; go = true;
     mcRender(); $("month-cal").classList.add("on"); document.documentElement.classList.add("mc-lock"); $("month-cal").scrollTop = 0; $("month-cal").focus({ preventScroll:true });
@@ -42669,7 +43254,7 @@ function mcOpen(){
 }
 function mcClose(){
   if (!mcOpenOn) return;
-  mcOpenOn = false; mcPop(0); $("month-cal").classList.remove("on"); document.documentElement.classList.remove("mc-lock"); mcRender();
+  mcOpenOn = false; mcYm = ""; mcPop(0); mcBuyPop(0); $("month-cal").classList.remove("on"); document.documentElement.classList.remove("mc-lock"); mcRender();
   var b = $("mc-open"); if (b && mcKey) b.focus({ preventScroll:true });
 }
 function mcPop(node){
@@ -42677,20 +43262,91 @@ function mcPop(node){
   if (!node) return;
   var pr = mcProgress(), r = mcReward(pr.ym, node, pr.total), all = r.later ? [] : mcShows(r), left = node - pr.got;
   $("mc-pop-list").innerHTML = r.later ? "<div>" + MC_GIFTBOX + "<b>神秘禮物</b></div>" : all.map(function(s){
-    return '<div><img alt="" src="' + mcImg(mcPicName(pr.ym, s)) + '"><b>' + esc(mcName(s)) + "</b>" + (mcDesc(pr.ym, s) ? "<p>" + esc(mcDesc(pr.ym, s)) + "</p>" : "") + "</div>"; }).join("");
+    return '<div><img alt="" data-alt="" src="' + mcImg(mcPicName(pr.ym, s)) + '"><b>' + esc(mcName(s)) + "</b>" + (mcDesc(pr.ym, s) ? "<p>" + esc(mcDesc(pr.ym, s)) + "</p>" : "") + "</div>"; }).join("");
   $("mc-pop-list").className = all.length > 1 ? "two" : "";
   $("mc-pop-w").textContent = left > 0 ? "再走到 " + left + " 天就拿到" : r.later ? "你走到了，準備好就送你" : "拿到了";
   (mcKey ? $("mc-pop-ok") : box).focus({ preventScroll:true });
 }
+/* 花金幣補一天的小視窗：背景變暗，點到的那天保持亮的 */
+var mcBuyX = null;
+function mcBuyPop(x){
+  var box = $("mc-buy"), was = mcBuyX; mcBuyX = x || null; box.classList.toggle("on", !!x);
+  if (!x) { $("mc-buy-day").innerHTML = ""; if (was && mcKey && mcOpenOn) { var b = $("mc-grid").querySelector('[data-d="' + was.d + '"]'); if (b) b.focus({ preventScroll:true }); } return; }
+  var coins = mcCoins(), price = mcSrv().price || 30, ok = coins >= price, cell = $("mc-grid").querySelector('[data-d="' + x.d + '"]'), day = $("mc-buy-day"), win = $("mc-buy-box");
+  $("mc-buy-t").textContent = "補 " + Number(x.date.slice(5, 7)) + " 月 " + x.d + " 日";
+  $("mc-buy-n").textContent = price + " 金幣";
+  $("mc-buy-h").textContent = !isFinite(coins) ? "金幣讀取中" : ok ? "你有 " + coins.toLocaleString() + " 金幣" : "你有 " + coins.toLocaleString() + " 金幣・還差 " + (price - coins).toLocaleString();
+  $("mc-buy-h").classList.toggle("no", isFinite(coins) && !ok); $("mc-buy-ok").disabled = !ok || mcBuyBusy; $("mc-buy-ok").textContent = mcBuyBusy ? "補上中…" : "補這天";
+  /* 視窗放在那天的下面，放不下就放上面，都不行就放中間 */
+  var q = cell && cell.getBoundingClientRect(), h = win.offsetHeight, H = innerHeight, top = q && q.bottom + 18 + h < H - 12 ? q.bottom + 18 : q && q.top - 18 - h > 12 ? q.top - 18 - h : (H - h) / 2;
+  win.style.top = Math.round(top) + "px";
+  if (cell) { day.innerHTML = cell.innerHTML; day.style.cssText = "left:" + q.left + "px;top:" + q.top + "px;width:" + q.width + "px;height:" + q.height + "px"; }
+  if (!was) (mcKey ? (ok ? $("mc-buy-ok") : $("mc-buy-no")) : box).focus({ preventScroll:true });
+}
+/* 換月後只差最後一天：三天內問一次要不要補，按過就不再跳，月曆卡片上還是點得到 */
+var LS_MC_ASK = "aerobic_month_ask_v1", mcAskKey = null, mcAsked = "";
+function mcDay(d){ return Number(d.slice(5, 7)) + " 月 " + Number(d.slice(8)) + " 號"; }
+function mcAskOn(){ var a = mcSrv().ask, t = todayTaipei(); return !!(a && a.date && t <= a.until && a.date.slice(0, 7) < t.slice(0, 7)); }
+function mcAskMaybe(){
+  if (!NEXT_TEST_ON || !$("mc-ask") || !mcOn() || !mcAskOn() || $("mc-ask").classList.contains("on") || mcOpenOn || document.hidden || stepRemindBusy()) return;
+  if ($("step-remind-modal") && $("step-remind-modal").classList.contains("on")) return;
+  /* 正在走進小屋、在農場、在佈置：不要蓋上去，等一下再看 */
+  if (typeof sceneFullOn !== "undefined" && sceneFullOn || typeof lobby !== "undefined" && lobby && (lobby.place || lobby.entering) || typeof dkUi !== "undefined" && dkUi.on || $("fm-sheet") && !$("fm-sheet").hidden) return;
+  if (document.body.classList.contains("house-preview") || !["view-home", "view-board", "view-tasks"].some(function(v){ return $(v).classList.contains("on"); })) return;
+  if (mcAsked === mcSrv().ask.date.slice(0, 7)) return;
+  try { if (localStorage.getItem(LS_MC_ASK) === mcSrv().ask.date.slice(0, 7)) return; } catch(e) { return; }
+  mcAskShow();
+}
+function mcAskShow(){
+  if (!mcAskOn()) return;
+  var a = mcSrv().ask, ym = a.date.slice(0, 7), coins = mcCoins(), price = mcSrv().price || 30, ok = coins >= price, was = $("mc-ask").classList.contains("on");
+  if (!was) mcAskKey = document.activeElement;
+  $("mc-ask-t").textContent = Number(ym.slice(5)) + " 月只差 " + Number(a.date.slice(8)) + " 號這一天";
+  $("mc-ask-w").textContent = "補上就拿到" + (mcSetName(ym) || "整套獎品");
+  $("mc-ask-n").textContent = price + " 金幣";
+  $("mc-ask-h").textContent = !isFinite(coins) ? "金幣讀取中" : "你有 " + coins.toLocaleString() + " 金幣" + (ok ? "" : "・還差 " + (price - coins).toLocaleString());
+  $("mc-ask-h").classList.toggle("no", isFinite(coins) && !ok);
+  $("mc-ask-ok").disabled = !ok || mcBuyBusy; $("mc-ask-ok").textContent = mcBuyBusy ? "補上中…" : "去補";
+  $("mc-ask").classList.add("on"); if (!was) $("mc-ask").focus({ preventScroll:true });
+}
+function mcAskClose(ym){
+  if (ym) { mcAsked = ym; try { localStorage.setItem(LS_MC_ASK, ym); } catch(e) {} }
+  $("mc-ask").classList.remove("on"); if (mcAskKey && mcAskKey.focus) { try { mcAskKey.focus({ preventScroll:true }); } catch(e) {} } mcAskKey = null;
+}
+function mcAskGo(){
+  if (!mcAskOn()) { mcAskClose(); toast(MC_BUY_ERR.bad_date); return; }
+  if (mcBuyBusy) return;
+  var a = mcSrv().ask, run = mcBuy(a.date); mcLost = ""; mcAskShow();
+  run.then(function(d){
+    if (d.ok) { mcBought(a.date); return; }
+    mcAskClose(a.date.slice(0, 7)); renderMonth(); toast(MC_BUY_ERR[d.error] || "沒有補成，等一下再試");
+  }, function(){ mcLost = a.date; if ($("mc-ask").classList.contains("on")) mcAskShow(); toast("連不上網路，等一下再試一次"); });
+}
+var MC_BUY_ERR = { no_coins:"金幣不夠", have_it:"這天已經有了", done:"這天已經補好了", full:"這個月都走到了", bad_date:"這天不能補了", closed:"現在不能用金幣補", no_gain:"等步數更新後再補" };
+function mcBuyGo(){
+  var x = mcBuyX; if (!x || mcBuyBusy) return;
+  var run = mcBuy(x.date); mcLost = ""; mcBuyPop(x);
+  run.then(function(d){
+    if (d.ok) { mcBought(x.date); return; }
+    mcBuyPop(0); mcSel = 0; mcRender(); toast(MC_BUY_ERR[d.error] || "沒有補成，等一下再試");
+  }, function(){ mcLost = x.date; if (mcBuyX) mcBuyPop(x); toast("連不上網路，等一下再試一次"); });
+}
 (function(){
   if (!NEXT_TEST_ON || !$("mc-card")) return;
-  $("mc-card").addEventListener("click", function(ev){ if (ev.target.closest("#mc-open,.mc-next,.mc-week")) { mcKey = ev.detail === 0; mcOpen(); } });
+  $("mc-ask-ok").addEventListener("click", mcAskGo);
+  $("mc-ask-no").addEventListener("click", function(){ if (!mcBuyBusy) mcAskClose(mcSrv().ask ? mcSrv().ask.date.slice(0, 7) : ""); });
+  setInterval(mcAskMaybe, 5000);
+  $("mc-card").addEventListener("click", function(ev){ if (ev.target.closest("#mc-ask-open")) { if (mcAskOn()) mcAskShow(); else { toast(MC_BUY_ERR.bad_date); renderMonth(); } return; } if (ev.target.closest("#mc-open,.mc-next,.mc-week")) { mcKey = ev.detail === 0; mcOpen(); } });
   $("mc-back").addEventListener("click", mcClose);
-  $("mc-grid").addEventListener("click", function(ev){ var b = ev.target.closest("[data-d]"); if (b) { mcSel = Number(b.getAttribute("data-d")); mcRender(); } });
+  $("mc-grid").addEventListener("click", function(ev){ var b = ev.target.closest("[data-d]"); if (!b) return;
+    mcKey = ev.detail === 0; mcSel = Number(b.getAttribute("data-d")); mcRender();
+    var pr = mcProgress(), x = pr.cells.list[mcSel - 1]; if (mcCanBuy(pr, x)) { mcSel = 0; mcRender(); mcBuyPop(x); } });
+  $("mc-other").addEventListener("click", function(){ mcSel = 0; mcYm = mcYm || !mcAskOn() ? "" : mcSrv().ask.date.slice(0, 7); mcRender(); });
+  $("mc-buy").addEventListener("click", function(ev){ if (ev.target.closest("#mc-buy-ok")) mcBuyGo(); else if (!mcBuyBusy && (ev.target === this || ev.target.closest("#mc-buy-no"))) mcBuyPop(0); });
   $("mc-goods").addEventListener("click", function(ev){ var b = ev.target.closest("[data-node]"); if (b) mcPop(Number(b.getAttribute("data-node"))); });
   $("mc-pop").addEventListener("click", function(ev){ if (ev.target === this || ev.target.closest("#mc-pop-ok")) mcPop(0); });
-  document.addEventListener("keydown", function(ev){ if (ev.key === "Escape" && mcOpenOn) { if ($("mc-pop").classList.contains("on")) mcPop(0); else mcClose(); } });
-  window.addEventListener("resize", function(){ if (mcOpenOn || $("view-tasks").classList.contains("on")) mcRender(); });
+  document.addEventListener("keydown", function(ev){ if (ev.key === "Escape" && mcOpenOn) { if (mcBuyX) { if (!mcBuyBusy) mcBuyPop(0); } else if ($("mc-pop").classList.contains("on")) mcPop(0); else mcClose(); } });
+  window.addEventListener("resize", function(){ if (mcOpenOn || $("view-tasks").classList.contains("on")) mcRender(); if (mcBuyX) mcBuyPop(mcBuyX); });
 })();
 /* 12 月的六樣獎品和 2,000 金幣放信箱，按領取才拿到（使用者 2026-12-31：放在信箱的就要從信箱領） */
 function mcMailNew(){ return mcGiftOpen() ? 1 : 0; }
@@ -42895,61 +43551,69 @@ function uMeRender(){
    「我的→設定→看這次更新了什麼」可以隨時再看。
    下次改版要再跳一次：換掉 NEWS_ID、NEWS_PAGES 和 NEWS_IMG（圖是內嵌的 JPEG）。 */
 var LS_NEWS_SEEN = "aerobic_news_seen_v1";
-var NEWS_ID = "2026.12.31-8", NEWS_SAME = "2026.12.31-7" /* 只改字的時候，填看過就不再跳的那一版 */, NEWS_LAST = ["2026.12.30-4", "2026.12.30-3"], NEWS_OLD = ["2026.12.29-6"]; /* NEWS_LAST＝App 上一次跳的那一版，NEWS_OLD＝再上一次 */
+var NEWS_ID = "2026.12.31-16", NEWS_SAME = "" /* 只改字的時候，填看過就不再跳的那一版 */, NEWS_HIST = [["2026.12.31-8", "2026.12.31-7"], ["2026.12.30-4", "2026.12.30-3"], ["2026.12.29-6"]]; /* App 以前跳過的版本，新的在前面 */
 /* 圖片和影片放在 news/ 資料夾，翻到那一頁才下載，不會拖慢開遊戲。
    figs：[檔名, 圖說, 給讀屏的說明]，檔名結尾 .mp4 的是影片，封面用同名的 .jpg。
    只寫玩得到、看得到的新東西（使用者 2026-12-29）：不寫技術改善、登入、步數，也不提測試版。
    只有 App 會自己跳出來；網頁測試版從「我的→看這次更新了什麼」看，網頁正式版沒有這些內容，不放入口。
    farm:1＝農場後台有開放才介紹。
-   old:1＝上一次介紹過的、old:2＝再上一次的：App 自己跳出來、而且那次沒看過的人才會看到。app:1＝只有 App 有的。 */
+   old:1＝上一次介紹過的、old:2＝再上一次、old:3＝更早：App 自己跳出來、而且那次沒看過的人才會看到。app:1＝只有 App 有的。 */
 var NEWS_DIR = "news/", NEWS_VER = "?v=5", NEWS_IMG = {};
 var NEWS_APP = document.documentElement.classList.contains("native-app");
 var NEWS_ALL = [
-    { title:"12 月的月目標獎品送給大家", figs:[["dec.jpg", "", "木架上擺著星星眼鏡、月亮吊牌、月光健走裝、星月臉、星空披風和月光套裝"]],
+    { title:"蒐藏圖鑑變成木頭櫃子", figs:[["coll.jpg", "", "木頭櫃子上擺著收集到的衣服，還沒有的是空的人形"]],
+      text:"到「我的」點「蒐藏圖鑑」，收集到的衣服、寵物和家具都擺在櫃子上，還沒有的會寫去哪裡拿" },
+    { title:"試衣間更好找衣服", figs:[["fit.jpg", "", "試衣間按了已擁有，只剩自己有的衣服"]],
+      text:"按「已擁有」，就只看自己能換的衣服，一次也看得到更多件。進小屋點「衣櫃」，再點「試衣間」" },
+    { title:"按鈕可以藏起來了", figs:[["hide1.jpg", "平常", "院子的畫面，旁邊有很多按鈕"], ["hide2.jpg", "藏起來", "同一個院子，只剩搖桿和顯示按鈕"]],
+      text:"在農場，或把院子放大的時候，點「隱藏按鈕」就只剩搖桿，再點「顯示按鈕」就回來。農場按鈕的大小，到「我的」的「畫面和操作」可以選" },
+    { title:"第一名也能自己換衣服", figs:[["cape.jpg", "", "柯基披著金色的冠軍披風，領口和下襬是奶油色的毛邊"]],
+      text:"拿到第一名會先幫你穿上冠軍裝，想換別套，到「衣櫃」換就好。寵物的冠軍披風也換成奶油色的毛邊" },
+    { title:"市民廣場還在蓋", figs:[["plaza.jpg", "", "有鐘樓和噴水池的廣場，下面是市集街、湖邊公園和玫瑰花園"]],
+      text:"上次說這一版會推出，還要再等一下，蓋好馬上跟大家說。想到有趣的共同玩法，歡迎告訴我們" },
+    { old:1, title:"12 月的月目標獎品送給大家", figs:[["dec.jpg", "", "木架上擺著星星眼鏡、月亮吊牌、月光健走裝、星月臉、星空披風和月光套裝"]],
       text:"月目標 12 月中才開始，沒有人來得及走滿，所以六樣獎品都送你，每個人再補送 2,000 金幣。到大廳右上角的信箱按領取，領完到「衣櫃」就能換上，1 月 31 日前都能領" },
-    { title:"月目標換成牆上的月曆", figs:[["cal.jpg", "", "1 月的月曆，走到的日子蓋貓掌，走路補的日子蓋腳印"]],
+    { old:1, title:"月目標換成牆上的月曆", figs:[["cal.jpg", "", "1 月的月曆，走到的日子蓋貓掌，走路補的日子蓋腳印"]],
       text:"到「任務」點「看月曆」，一天走滿 2,000 步就蓋一個貓掌。漏掉也沒關係，多走的步數每滿 1,000 步，會自動補上漏掉的一天，2 月開始也能花 30 金幣補" },
-    { title:"1 月的獎品是 2027 大衣和洋裝", figs:[["jan.jpg", "", "四個人穿著 2027 大衣和洋裝，木架上擺著眼鏡、領結、針織衣、眼下珍珠和銀鏈"]],
+    { old:1, title:"1 月的獎品是 2027 大衣和洋裝", figs:[["jan.jpg", "", "四個人穿著 2027 大衣和洋裝，木架上擺著眼鏡、領結、針織衣、眼下珍珠和銀鏈"]],
       text:"走到第 5、10、15、20、25 天各拿一樣，走到 30 天，兩套 2027 衣服都是你的，男生女生都有。從 1 月 1 日算起，晚幾天更新也不會少算" },
-    { title:"金幣換成貓掌", figs:[["coin.jpg", "", "印著貓掌的新金幣"]],
+    { old:1, title:"金幣換成貓掌", figs:[["coin.jpg", "", "印著貓掌的新金幣"]],
       text:"整個遊戲的金幣都換成新樣子，只是換圖案，你存的金幣一個都沒少" },
-    { title:"寵物會笑了", figs:[["smile.mp4", "", "布偶貓和柴犬被摸得瞇起眼睛笑，接著布偶貓和柯基睜大眼睛"]],
+    { old:1, title:"寵物會笑了", figs:[["smile.mp4", "", "布偶貓和柴犬被摸得瞇起眼睛笑，接著布偶貓和柯基睜大眼睛"]],
       text:"在小屋裡摸摸牠、餵牠吃飯，牠會瞇起眼睛笑，看到玩具和飯，眼睛會變得又圓又亮。16 隻寵物都有" },
-    { title:"傍晚有夕陽，晚上有燈", figs:[["light.mp4", "", "同一間小屋從早上、傍晚到晚上，路燈和窗戶慢慢亮起來"]],
+    { old:1, title:"傍晚有夕陽，晚上有燈", figs:[["light.mp4", "", "同一間小屋從早上、傍晚到晚上，路燈和窗戶慢慢亮起來"]],
       text:"五間房屋的院子和五座農場都有，畫質選「中」或「高」才看得到。手機會卡的話，到「我的」把「光影和粒子效果」關掉就好" },
-    { title:"衣服做得更細了", figs:[["wear2.mp4", "", "人物輪流穿上唐裝、園丁裝、洋裝、廚師服、浴衣和西裝"]],
+    { old:1, title:"衣服做得更細了", figs:[["wear2.mp4", "", "人物輪流穿上唐裝、園丁裝、洋裝、廚師服、浴衣和西裝"]],
       text:"30 套衣服的布料、扣子和花紋都重新做過，進小屋點「衣櫃」換上看看" },
-    { app:1, title:"音樂換成真的樂器", figs:[["music.jpg", "", "晚上的小屋，窗戶和路燈亮著"]],
+    { old:1, app:1, title:"音樂換成真的樂器", figs:[["music.jpg", "", "晚上的小屋，窗戶和路燈亮著"]],
       text:"小屋的 15 首歌都換了，早上、中午、晚上聽起來不一樣。不想聽的話，按畫面上的喇叭就能關掉" },
-    { title:"市民廣場建置中", figs:[["plaza.jpg", "", "有鐘樓和噴水池的廣場，下面是市集街、湖邊公園和玫瑰花園"]],
-      text:"以後大家可以同時上線，帶著寵物在廣場碰面、一起玩，預計下一版更新推出。想到有趣的共同玩法，歡迎告訴我們" },
-    { old:2, farm:1, title:"有自己的農場了", figs:[["farm.mp4", "", "帶著柯基走在風車農場的小路上，旁邊是菜田和牛羊"]],
+    { old:3, farm:1, title:"有自己的農場了", figs:[["farm.mp4", "", "帶著柯基走在風車農場的小路上，旁邊是菜田和牛羊"]],
       text:"點大廳的「去農場」，可以種 10 種作物、養 5 種動物。每走一步，它們都會長大，收成賣給商人就能賺金幣。" },
-    { old:1, farm:1, title:"走路就有金色種子", figs:[["gold.mp4", "", "帶著柯基走在風車農場，田裡種滿金色的番茄和南瓜"]],
+    { old:2, farm:1, title:"走路就有金色種子", figs:[["gold.mp4", "", "帶著柯基走在風車農場，田裡種滿金色的番茄和南瓜"]],
       text:"走路累積滿 10,000 步，就會拿到 1 顆金色種子，分幾天走都算。種出來的金番茄一籃賣 43 金幣，平常的只有 18。原本一天走 8,000 步作物會變金色，現在改成這樣" },
-    { old:1, farm:1, title:"收成可以一次賣掉", figs:[["sell.jpg", "", "農場商人的賣收成畫面，最下面是全部賣掉的按鈕"]],
+    { old:2, farm:1, title:"收成可以一次賣掉", figs:[["sell.jpg", "", "農場商人的賣收成畫面，最下面是全部賣掉的按鈕"]],
       text:"找農場的商人點「賣收成」，再按「全部賣掉」就好，不用一樣一樣選" + (NEWS_APP ? "。作物熟了也可以通知你，種東西的時候會問要不要開，之後在「我的」也能改" : "") },
-    { old:1, farm:1, title:"小屋可以搬到大草原和雲海", figs:[["env.mp4", "", "同一間小屋，外面從海邊換成大草原，再換成雲海"]],
+    { old:2, farm:1, title:"小屋可以搬到大草原和雲海", figs:[["env.mp4", "", "同一間小屋，外面從海邊換成大草原，再換成雲海"]],
       text:"放大小屋後點「佈置」，再點「換環境」就能搬，不用花金幣，想換就換，農場也可以。畫質選像素版的人，現在也能佈置了" },
-    { old:2, title:"寵物全部換新", figs:[["pets.mp4", "", "柯基、兔子、布偶貓、柴犬、熊貓、三花貓、倉鼠、垂耳兔輪流出現"]],
+    { old:3, title:"寵物全部換新", figs:[["pets.mp4", "", "柯基、兔子、布偶貓、柴犬、熊貓、三花貓、倉鼠、垂耳兔輪流出現"]],
       text:"六種貓、三種小狗，還有兔子、垂耳兔、倉鼠和熊貓，樣子和動作都重新做過。牠們不再冒出文字，改用動作和愛心回應你。" },
-    { old:2, title:"狗狗賽道搬到院子", figs:[["course.mp4", "", "柯基在小屋的院子跳欄、繞桿、走翹翹板、跳圈"]],
+    { old:3, title:"狗狗賽道搬到院子", figs:[["course.mp4", "", "柯基在小屋的院子跳欄、繞桿、走翹翹板、跳圈"]],
       text:"在商店買賽道擺出來，院子就會出現。帶狗狗走過去點「跑賽道」，牠會跳欄、繞桿，一路跑到終點。還沒買也能先試跑。" },
-    { old:2, title:"人物和 30 套衣服也換新", figs:[["wear.mp4", "", "人物輪流穿上浴衣、廚師服、釣魚裝、太空裝、洋裝和西裝"]],
+    { old:3, title:"人物和 30 套衣服也換新", figs:[["wear.mp4", "", "人物輪流穿上浴衣、廚師服、釣魚裝、太空裝、洋裝和西裝"]],
       text:"臉、髮型和 30 套衣服都重新做過，走路、摸摸、坐下的動作也更自然。進小屋點「衣櫃」就能試穿。" },
-    { old:2, title:"畫質可以自己選", figs:[["quality.jpg", "", "同一個人和布偶貓，高、中、像素版三種畫質並排"]],
+    { old:3, title:"畫質可以自己選", figs:[["quality.jpg", "", "同一個人和布偶貓，高、中、像素版三種畫質並排"]],
       text:"到「我的」的設定就能換：「高」連毛都很細，「中」比較順，「像素版」是方塊樣子。手機比較舊、覺得卡，選像素版最順。" },
-    { old:2, farm:1, title:"小屋和農場自己佈置", figs:[["deco.mp4", "", "同一間小屋換上春天、夏天、秋天、冬天的樣子和不同顏色的屋頂"]],
+    { old:3, farm:1, title:"小屋和農場自己佈置", figs:[["deco.mp4", "", "同一間小屋換上春天、夏天、秋天、冬天的樣子和不同顏色的屋頂"]],
       text:"放大畫面後點「佈置」，屋頂、牆壁、圍籬都能換顏色，還能換季節、擺野餐墊和雪人。五間房屋、五座農場都可以；點「看全景」能把按鈕藏起來。" },
-    { old:2, title:"石頭屋：坐礦車、泡溫泉", figs:[["stone.mp4", "", "人物和柴犬坐著礦車繞過石頭屋"]],
+    { old:3, title:"石頭屋：坐礦車、泡溫泉", figs:[["stone.mp4", "", "人物和柴犬坐著礦車繞過石頭屋"]],
       text:"石頭屋的院子可以敲礦石、坐礦車、撿亮石、疊石頭、泡溫泉，還能對著山谷喊。找到的水晶會收進收集冊。" },
-    { old:2, title:"城堡：跟寵物跳支舞", figs:[["castle.mp4", "", "人物和布偶貓在城堡的紅地毯上跳舞"]],
+    { old:3, title:"城堡：跟寵物跳支舞", figs:[["castle.mp4", "", "人物和布偶貓在城堡的紅地毯上跳舞"]],
       text:"城堡的院子可以跳舞、喝下午茶、開寶箱、射箭、對著噴水池許願，還能採玫瑰。" },
-    { old:2, title:"現代豪宅：溜滑水道", figs:[["modern.mp4", "", "人物從粉紅色滑水道溜進泳池，柯基套著泳圈在旁邊"]],
+    { old:3, title:"現代豪宅：溜滑水道", figs:[["modern.mp4", "", "人物從粉紅色滑水道溜進泳池，柯基套著泳圈在旁邊"]],
       text:"豪宅外面就是泳池和沙灘，可以溜滑水道、衝浪、打排球、調果汁、爬燈塔、堆沙堡。沙灘上每天都有不同的貝殼可以撿。" },
-    { old:2, title:"到朋友家一起吃飯", figs:[["dine.mp4", "", "兩個人坐在木屋的餐桌前吃飯，柯基在後面"]],
+    { old:3, title:"到朋友家一起吃飯", figs:[["dine.mp4", "", "兩個人坐在木屋的餐桌前吃飯，柯基在後面"]],
       text:"拜訪朋友時點「一起吃飯」，兩個人會坐下來慢慢吃。房間、餐點和餐具都換成新的樣子了。" },
-    { old:2, title:"早中晚的音樂不一樣", figs:[["t_morning.jpg", "早上", "早上的小屋外觀"], ["t_noon.jpg", "中午", "中午的小屋外觀"], ["t_evening.jpg", "晚上", "晚上的小屋外觀，窗戶亮著暖黃燈"]],
+    { old:3, title:"早中晚的音樂不一樣", figs:[["t_morning.jpg", "早上", "早上的小屋外觀"], ["t_noon.jpg", "中午", "中午的小屋外觀"], ["t_evening.jpg", "晚上", "晚上的小屋外觀，窗戶亮著暖黃燈"]],
       text:"背景音樂全部重新做過，早上、中午、晚上會換不同的曲子，貓咪和小狗也會叫了。想安靜一點，按畫面上的喇叭就能關掉。" }
 ], NEWS_PAGES = NEWS_ALL;
 if (!NEWS_APP && !NEXT_TEST_ON && $("me-news-open")) $("me-news-open").style.display = "none";
@@ -43032,8 +43696,7 @@ function newsRender(){
 function newsOpen(auto){
   var m = $("news-modal");
   if (!m || m.classList.contains("on")) return;
-  var all = auto && !newsLast(); /* 上次那幾頁也沒看過 */
-  NEWS_PAGES = NEWS_ALL.filter(function(g){ return (!g.farm || !NEWS_APP || fc.on) && (!g.app || NEWS_APP) && (!g.old || all && (g.old < 2 || !newsHas(NEWS_OLD))); });
+  NEWS_PAGES = NEWS_ALL.filter(function(g){ return (!g.farm || !NEWS_APP || fc.on) && (!g.app || NEWS_APP) && (!g.old || auto && newsAge() > g.old); });
   if (!NEWS_PAGES.length) { if (auto) return; NEWS_PAGES = NEWS_ALL.filter(function(g){ return !g.farm; }); } /* 農場沒開：不要跳空的 */
   newsIdx = 0;
   newsRender();
@@ -43102,7 +43765,8 @@ document.addEventListener("keydown", function(ev){
 var newsWait = 0;
 var newsTry = 0;
 function newsHas(L){ try { return L.indexOf(localStorage.getItem(LS_NEWS_SEEN)) >= 0; } catch(e){ return true; } }
-function newsLast(){ return newsHas(NEWS_LAST.concat(NEWS_ID)); }
+/* 上次看的是幾版以前的消息：1＝上一版，很久沒更新＝99 */
+function newsAge(){ for (var i = 0; i < NEWS_HIST.length; i++) if (newsHas(NEWS_HIST[i])) return i + 1; return newsHas([NEWS_ID]) ? 0 : 99; }
 function newsMaybe(){
   if (!NEWS_APP || newsSeen()) return;
   if (!getPlayer()) { newsMarkSeen(); return; } /* 還沒加入：一進來就是新版，不用看更新消息 */
@@ -46675,6 +47339,156 @@ $("fit-tabs").addEventListener("click", function(ev){
   else fitState.tab = fitState.tab === k ? "all" : k;
   $("fit-scroll").scrollTop = 0; fitRender();
 });
+/* ---------- 玩家卡片背景（商店、排行榜人物卡、個人頁） ----------
+   要多一款：這裡加一行、圖檔/ 放一張 900×840 的 webp（檔名＝代號去掉 cardbg_），後台 shop_items 加一筆 kind='cardbg'。
+   換上的存在後台 players.equipped_pixel.cardbg，排行榜每列的 pixel 本來就會帶回來，別人也看得到。
+   圖裡的人腳站在高度 86% 左右的地方。不算進圖鑑件數。 */
+var CARD_BG = [
+  { key:"cardbg_castle", name:"城堡紅毯" },
+  { key:"cardbg_fireworks", name:"城堡煙火" },
+  { key:"cardbg_beach", name:"夕陽海灘" },
+  { key:"cardbg_sakura", name:"櫻花小屋" },
+  { key:"cardbg_snow", name:"雪夜木屋" },
+  { key:"cardbg_maple", name:"楓葉溫泉" },
+  { key:"cardbg_camp", name:"森林露營" },
+  { key:"cardbg_fuji", name:"富士山和櫻花", world:1 },
+  { key:"cardbg_paris", name:"巴黎鐵塔", world:1 },
+  { key:"cardbg_pyramid", name:"埃及金字塔", world:1 },
+  { key:"cardbg_windmill", name:"荷蘭風車", world:1 },
+  { key:"cardbg_bigben", name:"倫敦大笨鐘", world:1 },
+  { key:"cardbg_greece", name:"希臘藍白小鎮", world:1 },
+  { key:"cardbg_greatwall", name:"萬里長城", world:1 },
+  { key:"cardbg_jiufen", name:"九份紅燈籠", world:1 }
+];
+var cbSeeKey = null, cbBusy = false, cbGo = null, cbTk = null, cbNext = null, cbBack = null; /* cbGo：正在換的；cbTk：誰在換；cbNext：還沒換完又按的，換完接著送 */
+if (NEXT_TEST_ON) CARD_BG.forEach(function(b){ ITEM_LABEL[b.key] = b.name; });
+function cbFind(key){ for (var i = 0; i < CARD_BG.length; i++) if (CARD_BG[i].key === key) return CARD_BG[i]; return null; }
+/* 沒看過的代號（手機還沒更新）當成原本的背景 */
+function cbKey(px){ var k = px && px.cardbg; return typeof k === "string" && cbFind(k) ? k : ""; }
+function cbMine(){ return cbKey(shopData().equipped_pixel); }
+var CB_VER = "?v=1"; /* 換圖要加 1，不然手機會留著舊圖 */
+function cbSrc(key){ return "cat3/cardbg/" + key.slice(7) + ".webp" + CB_VER; }
+function cbOfPlayer(d){ var r = d.weekRow || d.todayRow; return d.isMe && shopState ? cbMine() : cbKey(r && (r.pixel || r.equipped_pixel)); }
+/* 卡片上半部：換背景、人和寵物放大站到地上 */
+function cbHero(box, key, look){
+  var h = box && box.querySelector(".pf-hero"), cv = h && h.querySelector("canvas"); if (!cv) return;
+  h.classList.add("cb"); h.classList.toggle("cb-img", !!key); h.style.backgroundImage = key ? 'url("' + cbSrc(key) + '"),linear-gradient(180deg,#8fd4f2 0%,#cdeebd 68%,#a8dd8f 100%)' : ""; /* 圖還沒到或抓不到時先看到天空草地 */
+  cv.width = 480; cv.height = 600; cv.cb = 1;
+  podFigDraw(cv, Object.assign({ cb:1 }, look)); /* cb：大張的另外存，不跟頒獎台的小張混用 */
+}
+/* 畫好之後量腳在哪裡，把腳對到地面。寵物、帽子大小不同，位置都不一樣，所以用量的 */
+function cbStand(cv){
+  if (!cv.cb) return; var h = cv.closest(".pf-hero"), W = h && h.clientWidth, H = h && h.clientHeight; if (!W || !cv.offsetHeight) return;
+  var top = .1, feet = .91, n = 300, m = 60, spot = []; /* spot：左邊的人、右邊的寵物，腳的中間、寬度、高度 */
+  try {
+    var t = document.createElement("canvas"); t.width = m; t.height = n; var g = t.getContext("2d"); g.drawImage(cv, 0, 0, m, n);
+    var a = g.getImageData(0, 0, m, n).data, y0 = -1, y1 = -1;
+    for (var i = 3; i < a.length; i += 4) if (a[i] > 90) { var y = (i - 3) / 4 / m | 0; if (y0 < 0) y0 = y; y1 = y; }
+    if (y0 < 0) return; top = y0 / n; feet = (y1 + 1) / n;
+    [[0, m / 2], [m / 2, m]].forEach(function(e){
+      var low = -1, l = m, q = -1, x, y;
+      for (y = y1; y > y1 - 30 && low < 0; y--) for (x = e[0]; x < e[1]; x++) if (a[(y * m + x) * 4 + 3] > 90) low = y;
+      if (low < 0) return;
+      for (y = low; y > low - 8; y--) for (x = e[0]; x < e[1]; x++) if (a[(y * m + x) * 4 + 3] > 90) { if (x < l) l = x; if (x > q) q = x; }
+      spot.push([(l + q + 1) / 2 / m, (q - l + 1) / m, (low + 1) / n]);
+    });
+  } catch (e) {}
+  var ih = Math.max(W * 840 / 900, H), gy = ih * .86 - (ih - H) * .62, f = cv.parentNode, ch = cv.offsetHeight; /* 跟 background: center 62%/cover 同一個算法 */
+  var s = Math.min(1.36, (gy - 6) / ((feet - top) * ch));
+  cv.style.transformOrigin = "50% " + (feet * 100).toFixed(2) + "%";
+  cv.style.transform = "translateY(" + (gy - f.offsetTop - feet * ch).toFixed(1) + "px) scale(" + s.toFixed(3) + ")";
+  var gd = f.querySelector(".pf-ground"), cw = cv.offsetWidth; gd.style.top = (gy - f.offsetTop - 20).toFixed(1) + "px";
+  gd.style.background = spot.map(function(o){ return "radial-gradient(" + (o[1] * cw * s * .5 + 11).toFixed(1) + "px 8px at " + (cw * .8 + (o[0] - .5) * cw * s).toFixed(1) + "px " + (20 + (o[2] - feet) * ch * s - 1).toFixed(1) + "px,rgba(30,25,25,.5),rgba(30,25,25,.28) 55%,transparent)"; }).join(",") || "none";
+}
+window.addEventListener("resize", function(){ document.querySelectorAll(".pf-hero.cb canvas").forEach(cbStand); });
+
+/* ---------- 商店 ---------- */
+/* 後台還沒放這些商品就不出現；沙盒和還沒加入的人看得到全部 */
+function cbList(){
+  var p = getPlayer(), all = SB.on || !(p && p.token), by = {};
+  (shopState && shopState.items || []).forEach(function(it){ if (it.kind === "cardbg") by[it.item_key] = it; });
+  return CARD_BG.filter(function(b){ return by[b.key] || all; }).map(function(b){ var it = by[b.key]; return { key:b.key, name:b.name, world:b.world, price:it ? Number(it.price) || 100 : 100 }; });
+}
+function cbAct(b){ /* 按鈕：使用中／換上／購買 */
+  var own = !b.key || shopData().owned.indexOf(b.key) >= 0;
+  return cbMine() === b.key ? '<button class="btn btn-ghost" type="button" disabled>使用中 ✓</button>'
+    : '<button class="btn ' + (own ? "btn-mint" : "btn-amber") + '" type="button" data-cb-' + (own ? "wear" : "buy") + '="' + b.key + '">' + (own ? "換上" : "購買") + "</button>";
+}
+function cbPrice(b){
+  var lack = b.key && shopData().owned.indexOf(b.key) < 0 && shopData().coins < b.price;
+  return b.key ? '<div class="pr' + (lack ? " lack" : "") + '">' + COIN_SVG + " " + b.price.toLocaleString() + '<span class="u-unit"> 金幣</span></div>' : '<div class="pr free">免費</div>';
+}
+function cbShop(){
+  if (cbSeeKey !== null) cbSeeAct();
+  var tabs = document.querySelector("#panel-frame .px-subtabs"), list = cbList(), btn = $("cb-tab"); if (!tabs) return;
+  if (!btn) {
+    tabs.insertAdjacentHTML("beforeend", '<button class="px-subtab" id="cb-tab" type="button" role="tab" aria-selected="false" data-subtab="frame:cardbg">卡片背景</button>');
+    $("panel-frame").insertAdjacentHTML("beforeend", '<div class="px-subpanel" id="subpanel-cardbg"><div class="shop-grid" id="shop-cardbg"></div></div>');
+    $("shop-cardbg").addEventListener("click", cbClick); btn = $("cb-tab");
+  }
+  btn.hidden = !list.length;
+  if (!list.length && shopSub.frame === "cardbg") { shopSub.frame = "frame"; applyFrameSubtab(); return; }
+  if (shopSub.frame !== "cardbg" || !list.length) return; /* 點到這一頁才放圖，平常不下載 */
+  var mine = cbMine(), was = null, html = [{ key:"", name:"原本的背景", price:0 }].concat(list).map(function(b){
+    var t = b.world ? "世界名景點" : "遊戲風景", hd = t === was ? "" : '<h4 class="cb-h">' + t + "</h4>"; was = t;
+    return hd + '<div class="shop-item cb-item' + (mine === b.key ? " equipped" : "") + '"><button class="prev" type="button" data-cb-see="' + b.key + '" aria-label="看' + esc(b.name) + '">' +
+      (b.key ? '<img src="' + cbSrc(b.key) + '" alt="" loading="lazy" decoding="async">' : "") + '<span>試看</span></button><div class="nm">' + esc(b.name) + "</div>" + cbPrice(b) + '<div class="act">' + cbAct(b) + "</div></div>";
+  }).join("");
+  if ($("shop-cardbg").cbHtml !== html) { $("shop-cardbg").innerHTML = html; $("shop-cardbg").cbHtml = html; }
+}
+function cbClick(ev){
+  var b = ev.target.closest ? ev.target.closest("button") : null; if (!b || b.disabled) return;
+  if (b.hasAttribute("data-cb-see")) { cbSee(b.getAttribute("data-cb-see"), b); return; }
+  var buy = b.getAttribute("data-cb-buy"), wear = b.getAttribute("data-cb-wear"), p = getPlayer();
+  if (buy) { var it = cbList().filter(function(x){ return x.key === buy; })[0]; if (it) requestBuy({ key:buy, label:it.name, price:it.price, group:null, kind:"cardbg", tk:p && p.token }); return; }
+  if (wear === null) return;
+  if (!p || !p.token) { toast("加入排行榜以後才能換背景"); return; }
+  cbWear(wear, "換好了，別人點你的名字也看得到");
+}
+function cbWear(key, text){
+  var tk = (getPlayer() || {}).token; if (!tk) return;
+  if (cbBusy) { cbNext = key === cbGo && tk === cbTk ? null : [key, text, tk]; return; }
+  cbBusy = true; cbTk = tk; cbGo = key; cbNext = null;
+  var same = function(){ var q = getPlayer(); return !!q && q.token === tk; };
+  /* 換完了：中途換了帳號就不管；還有下一個就接著換 */
+  var more = function(){ var n = cbNext; cbBusy = false; cbNext = null; if (n && n[2] === (getPlayer() || {}).token) { cbWear(n[0], n[1]); return true; } return !same(); };
+  shopPost({ action:"equip", kind:"cardbg", item_key:key || null }).then(function(d){
+    if (more()) return;
+    if (!d || !d.ok) { toast(ERR_ZH[d && d.error] || "沒有換成功，再按一次"); loadShop(true); return; }
+    if (shopState) { shopState.equipped_pixel = Object.assign({}, shopState.equipped_pixel); if (key) shopState.equipped_pixel.cardbg = key; else delete shopState.equipped_pixel.cardbg; }
+    cbFresh();
+    /* 更早送出、還在路上的商店資料是舊的，等它回來再重新讀一次，不然畫面會跳回舊背景 */
+    var old = apiInflight["/shop|" + tk], go = function(){ setTimeout(function(){ if (same()) loadShop(true); }, 0); };
+    if (old) { toast(text); old.then(go, go); } else afterShopChange(text);
+  }).catch(function(e){ if (more()) return; toast(e.message || "沒有換成功，再按一次"); loadShop(true); }); /* 可能其實換好了，讀一次就知道 */
+}
+/* 買好直接換上；萬一換上那一步斷線，東西還在，商店按「換上」就好 */
+function cbBought(o){
+  if (o.tk !== (getPlayer() || {}).token) { loadShop(); return; } /* 買的途中換了帳號：不要動到現在這個人 */
+  if (shopState) { shopState.owned = (shopState.owned || []).concat(o.key); shopState.coins = Math.max(0, (Number(shopState.coins) || 0) - o.price); setCoins(shopState.coins); }
+  cbFresh(); cbWear(o.key, "買好了，已經換上" + o.label);
+}
+function cbFresh(){ cbShop(); }
+
+/* 試看：自己的卡片換上這張背景 */
+function cbSee(key, el){
+  var m = $("cb-modal"), p = getPlayer(), b = cbFind(key) || { key:"", name:"原本的背景" };
+  if (!m) {
+    document.body.insertAdjacentHTML("beforeend", '<div id="cb-modal" role="dialog" aria-modal="true" aria-label="試看卡片背景"><div class="pf-card"><button class="pf-close" type="button" aria-label="關閉">✕</button><div id="cb-body"></div></div></div>');
+    m = $("cb-modal"); m.addEventListener("click", function(ev){ if (ev.target === m || ev.target.closest(".pf-close")) cbClose(); else cbClick(ev); });
+  }
+  cbSeeKey = b.key; cbBack = el || null;
+  $("cb-body").innerHTML = '<div class="pf-hero"><div class="pf-rays" aria-hidden="true"></div><div class="pf-fig"><canvas role="img" aria-label="你的人物和寵物"></canvas><div class="pf-ground" aria-hidden="true"></div></div></div>' +
+    '<div class="pf-id"><div class="pf-ava">' + avatarHtml(p ? p.nickname : "玩", isWeekLeader() ? "frame_crown" : shopData().equipped_frame, null) + '</div><h3 class="pf-name">' + esc(b.name) + '</h3></div><div class="cb-foot" id="cb-foot"></div>';
+  m.classList.add("on"); cbSeeAct(); cbHero($("cb-body"), b.key, pxEffectiveLook()); m.querySelector(".pf-close").focus();
+}
+function cbSeeAct(){
+  var b = cbSeeKey ? cbList().filter(function(x){ return x.key === cbSeeKey; })[0] : { key:"", price:0 }, f = $("cb-foot"), h = b ? cbPrice(b) + cbAct(b) : '<div class="pr">這款現在沒有賣</div>';
+  if (f && f.cbHtml !== h) { f.innerHTML = h; f.cbHtml = h; }
+}
+function cbClose(){ var m = $("cb-modal"); if (m) { m.classList.remove("on"); $("cb-body").innerHTML = ""; } cbSeeKey = null; if (cbBack && document.contains(cbBack)) cbBack.focus(); cbBack = null; }
+document.addEventListener("keydown", function(e){ if (e.key === "Escape" && cbSeeKey !== null && !$("pay-modal").classList.contains("on")) { e.stopImmediatePropagation(); cbClose(); } }, true);
+
 /* ---------- init ---------- */
 renderPlayer();
 loadBoard();
