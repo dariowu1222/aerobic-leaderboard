@@ -24,7 +24,7 @@ p{margin:0}.sub{color:var(--sub);font-size:14.5px}
 .btn.s{min-height:44px;padding:8px 14px;font-size:15px}
 label.f{display:block;margin:14px 0 5px;font-weight:800;font-size:15px}
 input[type=text],input[type=number],input[type=search],input[type=date],input[type=datetime-local],textarea{width:100%;min-width:0;min-height:50px;padding:10px 14px;border:1.5px solid #dcc8a8;border-radius:14px;background:#fff;font-size:17px;-webkit-appearance:none;appearance:none}
-textarea{min-height:110px;resize:vertical}input[type=file]{width:100%;padding:12px 0}
+textarea{min-height:110px;resize:vertical}.chk{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:12px 14px;border:1.5px solid #dcc8a8;border-radius:14px;background:#fff;cursor:pointer}.chk input{flex:none;width:24px;height:24px;margin:1px 0 0;accent-color:#12805c}.chk b{display:block;font-size:16px;line-height:1.5}.chk small{display:block;margin-top:2px;font-size:14px;line-height:1.5;color:#6b5a45}.chk.off{opacity:.6;cursor:default}input[type=file]{width:100%;padding:12px 0}
 .row{display:flex;gap:10px;align-items:center}.row>*{flex:1;min-width:0}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 12px}
 .list{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:12px 0}
 .li{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 16px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
@@ -55,7 +55,7 @@ progress{width:100%;height:12px;margin-top:10px;accent-color:var(--go)}
 <script>
 "use strict";
 // 這個網頁只是畫面。能不能看、能不能改，都由伺服器用登入帳號檢查（後端強化/後台/admin.sql）。
-const BASE = "https://bdhxxoefsscfngvozodl.supabase.co/functions/v1", APIKEY = "sb_publishable_KyAGYLk425xRirqrXdB44Q_rZAsL2xp", VER = "2026.12.31-5";
+const BASE = "https://bdhxxoefsscfngvozodl.supabase.co/functions/v1", APIKEY = "sb_publishable_KyAGYLk425xRirqrXdB44Q_rZAsL2xp", VER = "2026.12.31-14";
 const AUTH = BASE.replace(/\/functions\/v1$/, "") + "/auth/v1", FILES = BASE.replace(/\/functions\/v1$/, "") + "/storage/v1/object/public/notices/";
 const FLOW = "aerobic_admin_flow_v1", TOKEN = "aerobic_admin_token";
 const ERR = {
@@ -248,7 +248,7 @@ async function showNotices(){
   const d = await call("notices"); if (tab !== "notices") return;
   page(h("div", { className:"card" }, h("h2", {}, "活動消息"), h("p", { className:"sub", style:"margin-bottom:12px" }, "發布後，大家下次打開遊戲會跳出來一次，App 和網頁都一樣。"), btn("寫新的消息", () => editNotice({}), "w")),
     h("div", { className:"list" }, d.notices.length ? d.notices.map(n => { const [s, off] = state(n); return h("button", { type:"button", className:"li", onclick:() => editNotice(n) },
-      h("span", { className:"a" }, h("b", {}, n.title, h("span", { className:"tag" + (off ? " off" : "") }, s)), h("small", {}, when(n.starts_at) + " 到 " + when(n.ends_at) + (n.video_path ? "・有影片" : n.poster_path ? "・有圖片" : ""))),
+      h("span", { className:"a" }, h("b", {}, n.title, h("span", { className:"tag" + (off ? " off" : "") }, s)), h("small", {}, when(n.starts_at) + " 到 " + when(n.ends_at) + (n.video_path ? "・有影片" + (n.home ? "，首頁可以重看" : "") : n.poster_path ? "・有圖片" : ""))),
       h("span", { className:"n" }, n.seen + " 人看過", n.reward ? h("small", {}, "送 " + num(n.reward) + " 金幣") : null)); }) : h("p", { className:"li sub" }, "還沒有消息")));
 }
 /** 跟遊戲跳窗一樣：自動播放、沒有進度條和播放鍵，左下角切換聲音 */
@@ -284,8 +284,12 @@ function editNotice(n){
   const title = h("input", { type:"text", maxLength:40, value:n.title || "" }), body = h("textarea", { maxLength:600, value:n.body || "" }), reward = h("input", { type:"number", inputMode:"numeric", min:0, max:5000, value:n.reward || 0 });
   const from = h("input", { type:"datetime-local", value:local(start) }), to = h("input", { type:"datetime-local", value:local(end) });
   const file = h("input", { type:"file", accept:"video/mp4,video/quicktime,video/webm,image/jpeg,image/png,image/webp" }), prog = h("progress", { max:1, value:0, hidden:true, "aria-label":"上傳進度" }), note = h("p", { className:"warn", hidden:true }), media = h("div", { className:"media" });
+  /* 勾了，公告期間大廳就有重看影片的按鈕。標題 6 個字以內會直接寫在按鈕上（遊戲的 noticeHome 也是這個規則） */
+  const home = h("input", { type:"checkbox", checked:!!n.home }), homeSay = h("small"), homeRow = h("label", { className:"chk" }, home, h("span", {}, h("b", {}, "公告期間，在首頁放重看影片的按鈕"), homeSay));
+  const homeTell = () => { const t = title.value.trim(); home.disabled = !video; homeRow.classList.toggle("off", !video); homeSay.textContent = !video ? "放了影片才能勾" : "按鈕上會寫「" + (t && [...t].length <= 6 ? t : "看影片") + "」" + ([...t].length > 6 ? "，標題 6 個字以內才放得下" : "") + "。大家想看幾次都可以，金幣只送一次，時間到就收起來。"; };
+  title.addEventListener("input", homeTell);
   const say = t => { note.textContent = t; note.hidden = !t; }, err = h("p", { className:"err", role:"alert", hidden:true });
-  const show = () => { media.replaceChildren(...[video ? clip(video, poster, false) : poster ? h("img", { src:FILES + poster, alt:"" }) : null, video || poster ? btn("拿掉影片／圖片", () => { video = poster = ""; file.value = ""; show(); }, "soft s") : null].filter(Boolean)); if (media.lastChild && media.childNodes.length > 1) media.lastChild.style.marginTop = "10px"; };
+  const show = () => { homeTell(); media.replaceChildren(...[video ? clip(video, poster, false) : poster ? h("img", { src:FILES + poster, alt:"" }) : null, video || poster ? btn("拿掉影片／圖片", () => { video = poster = ""; file.value = ""; show(); }, "soft s") : null].filter(Boolean)); if (media.lastChild && media.childNodes.length > 1) media.lastChild.style.marginTop = "10px"; };
   show();
   file.onchange = async () => {
     const f = file.files[0]; if (!f) return; say("");
@@ -305,18 +309,18 @@ function editNotice(n){
     if (busy) throw new Error("檔案還在上傳，等一下再存。"); if (!title.value.trim()) throw new Fail("bad_title");
     if (!from.value || !to.value || from.value >= to.value) throw new Error("結束時間要晚於開始時間。");
     const r = Number(reward.value || 0); if (!Number.isInteger(r) || r < 0 || r > 5000) throw new Error("金幣要在 0 到 5,000 之間。");
-    return { id:n.id || null, title:title.value.trim(), body:body.value.trim(), video_path:video, poster_path:poster, reward:r, starts_at:new Date(from.value).toISOString(), ends_at:new Date(to.value).toISOString(), published };
+    return { id:n.id || null, title:title.value.trim(), body:body.value.trim(), video_path:video, poster_path:poster, home:!!video && home.checked, reward:r, starts_at:new Date(from.value).toISOString(), ends_at:new Date(to.value).toISOString(), published };
   };
   const save = (published, e) => (async () => {
     err.hidden = true; e.target.disabled = true;
     try {
       const a = read(published);
-      if (published && !await ask(n.published ? "確定要更新嗎？" : "確定要發布嗎？", ["「" + a.title + "」會在 " + when(a.starts_at) + " 到 " + when(a.ends_at) + " 之間跳給大家看，每人一次。", a.reward ? "看完的人每人送 " + num(a.reward) + " 金幣，寄到信箱。" : "這則不送金幣。"], n.published ? "更新" : "發布")) return;
+      if (published && !await ask(n.published ? "確定要更新嗎？" : "確定要發布嗎？", ["「" + a.title + "」會在 " + when(a.starts_at) + " 到 " + when(a.ends_at) + " 之間跳給大家看，每人一次。", a.reward ? "看完的人每人送 " + num(a.reward) + " 金幣，寄到信箱。" : "這則不送金幣。", ...(a.home ? ["這段時間首頁會有重看影片的按鈕。"] : [])], n.published ? "更新" : "發布")) return;
       await call("notice_save", a); toast(published ? "發布了" : "存成草稿了，大家看不到"); go("notices");
     } catch (er) { err.textContent = er.message; err.hidden = false; } finally { e.target.disabled = false; }
   })();
   page(btn("← 回活動消息", () => go("notices"), "soft s"), h("div", { className:"card", style:"margin-top:12px" }, h("h2", {}, isNew ? "寫新的消息" : "修改消息"),
-    field("標題", title), field("內容（可以不寫）", body), field("影片或圖片（可以不放，最大 50 MB）", file), prog, note, media, field("看完送幾枚金幣（0 就是不送）", reward),
+    field("標題", title), field("內容（可以不寫）", body), field("影片或圖片（可以不放，最大 50 MB）", file), prog, note, media, homeRow, field("看完送幾枚金幣（0 就是不送）", reward),
     h("div", { className:"g2" }, field("開始", from), field("結束", to)), n.reward && n.seen ? h("p", { className:"warn" }, n.seen + " 個人已經看過，改金額只影響還沒看的人。") : null, err,
     h("div", { style:"margin-top:18px;display:grid;gap:10px" }, btn("先看看樣子", () => { try { const m = media.querySelector("video"); if (m) m.pause(); preview(read(false)); err.hidden = true; } catch (e) { err.textContent = e.message; err.hidden = false; } }, "soft w"), btn(n.published ? "更新" : "發布", e => save(true, e), "w"),
       btn(n.published ? "收起來，改回草稿" : "存成草稿", e => save(false, e), "soft w"),
