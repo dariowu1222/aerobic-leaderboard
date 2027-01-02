@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<!-- app-version: 2026.12.31-18 -->
+<!-- app-version: 2026.12.31-20 -->
 <script>(function(){try{var a=JSON.parse(localStorage.getItem("aerobic_admin_flow_v1")||"null"),g=JSON.parse(localStorage.getItem("aerobic_login_flow_v1")||"null");
 if(a&&Date.now()-a.at<9e5&&!(g&&g.at>a.at)&&/[?&](code|error)=/.test(location.search))location.replace("admin.html"+location.search);}catch(e){}})();</script>
 <script>/* 自動更新檢查：主畫面圖示（PWA）容易吃舊快取，開遊戲／回到前景時
@@ -4573,7 +4573,7 @@ if ((function(){try{return localStorage.getItem("aerobic_version_mode_v2")==="te
           </div>
         </details>
       </div>
-      <p class="app-ver">版本 2026.12.31-18</p>
+      <p class="app-ver">版本 2026.12.31-20</p>
       <p id="me-sc-status" hidden></p>
       <button id="me-sc-setup" type="button" hidden></button>
     </div>
@@ -10394,6 +10394,14 @@ function api(path, opts){
 }
 
 
+/* 測試版和 App：沒有「進階上傳資料」，說明也不提 token；名次金幣是寄到信箱，要自己領 */
+if (NEXT_TEST_ON) (function(){
+  function say(sel, a, b){ document.querySelectorAll(sel).forEach(function(e){ if (e.textContent.indexOf(a) >= 0) e.textContent = e.textContent.replace(a, b); }); }
+  say("#me-leave-card small", "token 失效或想換暱稱時使用", "想換暱稱時使用");
+  say("#me-leave-card .note", "token 失效或想換暱稱時", "想換暱稱時");
+  say(".info-src", "每日前五名、每週前五名自動發金幣，不用按領取，隔天打開排行榜就入帳。", "每日前五名、每週前五名的金幣，隔天會寄到信箱，記得去領。");
+  say(".info-src", "寵物披冠軍披風；不在第一名時", "寵物披冠軍披風，想穿別的可以自己到衣櫃換；不在第一名時");
+})();
 /* ---------- 說明驚嘆號：.info-src 長說明收進卡片右上角 ! ----------
    點 ! 開提示框，點其他任何地方（或 Esc）隱藏。版面保持乾淨。 */
 function initInfoPops(){
@@ -10697,7 +10705,7 @@ function renderPlayer(){
   $("sc-not-joined").classList.toggle("hidden", joined);
   $("install-token-row").classList.toggle("hidden", !joined);
   $("install-join-hint").classList.toggle("hidden", joined);
-  $("me-detail").classList.toggle("hidden", !joined);
+  $("me-detail").classList.toggle("hidden", !joined || NEXT_TEST_ON);
   $("me-leave-card").classList.toggle("hidden", !joined);
   $("shop-join-hint").classList.toggle("hidden", joined);
   if (!joined) { $("home-coins").textContent = "--"; $("shop-coins").textContent = "--";
@@ -10714,8 +10722,8 @@ function renderPlayer(){
     $("me-name").textContent = p.nickname;
     $("me-ava").textContent = String(p.nickname || "玩").trim().charAt(0).toUpperCase() || "玩";
     $("me-sub").textContent = "已加入排行榜 · 看個人頁";
-    $("me-url").textContent = BASE + "/upload";
-    $("me-token").textContent = p.token;
+    $("me-url").textContent = NEXT_TEST_ON ? "" : BASE + "/upload";
+    $("me-token").textContent = NEXT_TEST_ON ? "" : p.token;
   } else {
     $("profile-entry").setAttribute("aria-label", "開啟個人頁");
     $("hero-title").textContent = "今天動起來";
@@ -13839,7 +13847,10 @@ if (NEXT_TEST_ON) (function(){
       desc:"跨年限定。男生是霧藍長大衣配銀鏈，女生是霧藍緞面傘狀洋裝配肩上緞結，背後都有 2027。" });
 })();
 /* 2027 年 2 月的月目標獎品 */
-if (NEXT_TEST_ON) (function(){
+/* 2 月的獎品 1/31 才公開。手機一直開著跨過那天：回到畫面時重新打開一次 */
+var FEB_FROM = "2027-01-31", FEB_OPEN = todayTaipei() >= FEB_FROM;
+if (NEXT_TEST_ON && !FEB_OPEN) document.addEventListener("visibilitychange", function(){ if (!document.hidden && todayTaipei() >= FEB_FROM) location.reload(); });
+if (NEXT_TEST_ON && FEB_OPEN) (function(){
   var add = function(group, list, before){
     PX_SECTIONS.forEach(function(sec){
       if (sec.group !== group) return;
@@ -24883,7 +24894,7 @@ function px3BuildFurniture(key, box){
 /* ===== 新寵物與家具（網頁測試版）：六隻新貓、六隻新小狗、兔子、垂耳兔、倉鼠、熊貓 =====
    模型不塞在這個檔案裡：放在網頁旁邊的 cat3/，測試版進小屋時才下載那一隻。
    下載失敗或手機建不起來就照舊用原本的模型。原始碼在 步步小窩_建模研究/src/.build/gamecat.ts。 */
-var CAT3_VER = "3", CAT3_CODE = "29", CAT3_BIN = "5"; /* CAT3_BIN：.bin 模型檔的版本，換了模型一定要加，不然手機會一直用存著的舊檔 */
+var CAT3_VER = "3", CAT3_CODE = "29", CAT3_BIN = "6"; /* CAT3_BIN：.bin 模型檔的版本，換了模型一定要加，不然手機會一直用存著的舊檔 */
 /* 三種畫質：hair＝高（真的有毛）、flat＝中（毛畫成平面紋路）、pixel＝像素版（完全照遊戲原本的模型、家具和玩法）。
    只換外觀，互動和拜訪的流程都不變；選擇記在這支手機 */
 var CAT3_MODE_KEY = "aerobic_cat3_mode_v1", CAT3_MODES = [["hair", "高"], ["flat", "中"], ["pixel", "像素版"]];
@@ -43551,16 +43562,23 @@ function uMeRender(){
    「我的→設定→看這次更新了什麼」可以隨時再看。
    下次改版要再跳一次：換掉 NEWS_ID、NEWS_PAGES 和 NEWS_IMG（圖是內嵌的 JPEG）。 */
 var LS_NEWS_SEEN = "aerobic_news_seen_v1";
-var NEWS_ID = "2026.12.31-16", NEWS_SAME = "" /* 只改字的時候，填看過就不再跳的那一版 */, NEWS_HIST = [["2026.12.31-8", "2026.12.31-7"], ["2026.12.30-4", "2026.12.30-3"], ["2026.12.29-6"]]; /* App 以前跳過的版本，新的在前面 */
+var NEWS_ID = "2026.12.31-20", NEWS_SAME = "" /* 只改字的時候，填看過就不再跳的那一版 */, NEWS_HIST = [["2026.12.31-8", "2026.12.31-7"], ["2026.12.30-4", "2026.12.30-3"], ["2026.12.29-6"]]; /* App 以前跳過的版本，新的在前面 */
 /* 圖片和影片放在 news/ 資料夾，翻到那一頁才下載，不會拖慢開遊戲。
    figs：[檔名, 圖說, 給讀屏的說明]，檔名結尾 .mp4 的是影片，封面用同名的 .jpg。
    只寫玩得到、看得到的新東西（使用者 2026-12-29）：不寫技術改善、登入、步數，也不提測試版。
    只有 App 會自己跳出來；網頁測試版從「我的→看這次更新了什麼」看，網頁正式版沒有這些內容，不放入口。
    farm:1＝農場後台有開放才介紹。
+   from＝從這一天才開始介紹（2 月的獎品 1/31 才公開）；看過這一版的人，到那天會自己再跳一次，只有那一頁。
    old:1＝上一次介紹過的、old:2＝再上一次、old:3＝更早：App 自己跳出來、而且那次沒看過的人才會看到。app:1＝只有 App 有的。 */
-var NEWS_DIR = "news/", NEWS_VER = "?v=5", NEWS_IMG = {};
+var NEWS_DIR = "news/", NEWS_VER = "?v=6", NEWS_IMG = {};
 var NEWS_APP = document.documentElement.classList.contains("native-app");
 var NEWS_ALL = [
+    { title:"卡片可以換背景", figs:[["bg.jpg", "", "四張玩家卡片，背景是富士山和櫻花、巴黎鐵塔、荷蘭風車和九份紅燈籠"]],
+      text:"到「商店」點「頭像框」，再點「卡片背景」，有 15 款可以選，每款 100 金幣。買之前可以先試看，換上之後，大家在排行榜點你就看得到" },
+    { from:"2027-01-31", title:"2 月的獎品是舞獅套裝", figs:[["feb.jpg", "", "人和寵物穿著舞獅套裝，下面擺著燈籠髮箍、小獅帽、小獅子毛衣、臉頰小紅梅和繡球項圈"]],
+      text:"2 月走到 28 天，人和寵物的舞獅套裝一起送你，16 隻寵物都能穿。第 5、10、15、20、25 天也各有一樣，2 月 1 日開始算" },
+    { from:"2027-01-31", title:"漏掉的日子可以用金幣補", figs:[["pay.jpg", "", "月曆上點了漏掉的 2 月 13 日，問要不要花 30 金幣補"]],
+      text:"漏掉的日子，除了多走路會自動補，2 月開始也能花 30 金幣補。到「任務」點「看月曆」，再點漏掉的那天就好" },
     { title:"蒐藏圖鑑變成木頭櫃子", figs:[["coll.jpg", "", "木頭櫃子上擺著收集到的衣服，還沒有的是空的人形"]],
       text:"到「我的」點「蒐藏圖鑑」，收集到的衣服、寵物和家具都擺在櫃子上，還沒有的會寫去哪裡拿" },
     { title:"試衣間更好找衣服", figs:[["fit.jpg", "", "試衣間按了已擁有，只剩自己有的衣服"]],
@@ -43621,8 +43639,15 @@ var newsIdx = 0, newsBack = null;
 function newsSeen(){
   try { return [NEWS_ID, NEWS_SAME].indexOf(localStorage.getItem(LS_NEWS_SEEN)) >= 0; } catch(e){ return true; }
 }
+/* 到了那天才介紹的（from），還沒看過的 */
+var LS_NEWS_LATE = "aerobic_news_late_v1";
+function newsLate(){
+  var had; try { had = localStorage.getItem(LS_NEWS_LATE) || ""; } catch(e){ return []; }
+  return NEWS_ALL.filter(function(g){ return g.from && g.from > had && todayTaipei() >= g.from; });
+}
 function newsMarkSeen(){
-  try { localStorage.setItem(LS_NEWS_SEEN, NEWS_ID); } catch(e){}
+  var l = newsLate().map(function(g){ return g.from; }).sort();
+  try { localStorage.setItem(LS_NEWS_SEEN, NEWS_ID); if (l.length) localStorage.setItem(LS_NEWS_LATE, l.pop()); } catch(e){}
 }
 function newsUrl(n){ return NEWS_IMG[n] || NEWS_DIR + n + NEWS_VER; }
 /* 影片：靜音、自動重播；手機省電不給自動播，或影片讀不到，就停在封面圖 */
@@ -43696,8 +43721,8 @@ function newsRender(){
 function newsOpen(auto){
   var m = $("news-modal");
   if (!m || m.classList.contains("on")) return;
-  NEWS_PAGES = NEWS_ALL.filter(function(g){ return (!g.farm || !NEWS_APP || fc.on) && (!g.app || NEWS_APP) && (!g.old || auto && newsAge() > g.old); });
-  if (!NEWS_PAGES.length) { if (auto) return; NEWS_PAGES = NEWS_ALL.filter(function(g){ return !g.farm; }); } /* 農場沒開：不要跳空的 */
+  NEWS_PAGES = auto && newsSeen() ? newsLate() : NEWS_ALL.filter(function(g){ return (!g.from || todayTaipei() >= g.from) && (!g.farm || !NEWS_APP || fc.on) && (!g.app || NEWS_APP) && (!g.old || auto && newsAge() > g.old); });
+  if (!NEWS_PAGES.length) { if (auto) return; NEWS_PAGES = NEWS_ALL.filter(function(g){ return !g.farm && !g.from; }); } /* 農場沒開：不要跳空的 */
   newsIdx = 0;
   newsRender();
   newsBack = document.activeElement;
@@ -43768,7 +43793,7 @@ function newsHas(L){ try { return L.indexOf(localStorage.getItem(LS_NEWS_SEEN)) 
 /* 上次看的是幾版以前的消息：1＝上一版，很久沒更新＝99 */
 function newsAge(){ for (var i = 0; i < NEWS_HIST.length; i++) if (newsHas(NEWS_HIST[i])) return i + 1; return newsHas([NEWS_ID]) ? 0 : 99; }
 function newsMaybe(){
-  if (!NEWS_APP || newsSeen()) return;
+  if (!NEWS_APP || newsSeen() && !newsLate().length) return;
   if (!getPlayer()) { newsMarkSeen(); return; } /* 還沒加入：一進來就是新版，不用看更新消息 */
   if (document.hidden) return; /* 在背景：回到前景再跳 */
   var sm = $("step-remind-modal");
